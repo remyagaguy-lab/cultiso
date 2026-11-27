@@ -139,7 +139,7 @@ describe("version porteur (S4)", () => {
     expect(t).toContain("Les trois choses à surveiller");
     expect(t).toMatch(/Si les prix baissent/);
     expect(t).not.toMatch(/\bTRI\b|\bVAN\b|amortissement/i.toString().slice(1, -2));
-    expect(doc.sections.map((s) => s.titre)).toEqual(["Mon projet en une page", "Ce que je dois faire, mois par mois", "L'argent qui entre et qui sort chaque mois", "Les trois choses à surveiller", "Et si ça tourne mal ?", "Mes pièces à réunir", "Les mots à connaître"]);
+    expect(doc.sections.map((s) => s.titre)).toEqual(["Mon projet en une page", "Ce que je dois faire, mois par mois", "Mon calendrier de travail", "Mon financement, mois par mois", "Mes acheteurs", "L'argent qui entre et qui sort chaque mois", "Les trois choses à surveiller", "Et si ça tourne mal ?", "Mes pièces à réunir", "Les mots à connaître"]);
   });
 
   it("zéro emoji, zéro tiret cadratin dans les textes rédigés", () => {

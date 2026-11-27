@@ -1,7 +1,7 @@
 // Dossier de financement (S4) : 14 parties dans l'ordre du canevas ANPGF, complétées par le guide MAPAQ et le modèle tunisien
 // (ANALYSE-BASE-RESSOURCES §5.3). Texte rédigé ici ; chiffres lus dans les sorties des moteurs. Registre : impersonnel (le dossier est
 // lu par un financeur). Une rubrique que le porteur doit rédiger et qui manque est signalée « à compléter », jamais inventée.
-import { lexique } from "@/moteurs";
+import { lexique, type ExerciceBilan, type ResultatBilan } from "@/moteurs";
 import { fcfa, nombre, nomMois, moisN, pct, dateFr, STATUTS_LISIBLES } from "./format";
 import type { LigneChargePlan } from "../lignes";
 import { listerPieces } from "./pieces";
@@ -14,6 +14,99 @@ function texte(valeur: string | undefined, rubrique: string, manques: string[]):
   if (valeur && valeur.trim().length > 0) return { type: "paragraphe", texte: valeur.trim() };
   manques.push(rubrique);
   return { type: "alerte", niveau: "info", texte: `${A_COMPLETER} (${rubrique})` };
+}
+
+/** Bilan prévisionnel SYSCOHADA (§10.9) : actif, passif, contrôle de l'équilibre et partie hors activités ordinaires. */
+function blocsBilan(b: ResultatBilan | null, renvoi: (ref: string) => string, manques: string[]): Bloc[] {
+  if (!b || b.exercices.length === 0) {
+    manques.push("Bilan prévisionnel SYSCOHADA");
+    return [{ type: "alerte", niveau: "info", texte: "Le bilan prévisionnel au format SYSCOHADA (§10.9) n'est pas produit pour ce plan : il sera joint par l'expert-comptable." }];
+  }
+  const col = (f: (x: ExerciceBilan) => number) => b.exercices.map((x) => fcfa(f(x)));
+  const tete = ["Poste", ...b.exercices.map((x) => `Fin de l'an ${x.an}`)];
+  const blocs: Bloc[] = [
+    {
+      type: "tableau",
+      legende: `Bilan prévisionnel SYSCOHADA : actif${renvoi("§10.9")}`,
+      entetes: tete,
+      lignes: [
+        ["Actifs biologiques (plantations, cheptel)", ...col((x) => x.actif.immobilise.biologiques)],
+        ["Immobilisations corporelles nettes", ...col((x) => x.actif.immobilise.corporelles)],
+        ["Immobilisations incorporelles nettes", ...col((x) => x.actif.immobilise.incorporelles)],
+        ["Apports en nature", ...col((x) => x.actif.immobilise.apportsEnNature)],
+        ["TOTAL ACTIF IMMOBILISÉ", ...col((x) => x.actif.immobilise.total)],
+        ["Stocks et créances (non modélisés)", ...col((x) => x.actif.circulant.total)],
+        ["Trésorerie-actif", ...col((x) => x.actif.tresorerieActif)],
+        ["TOTAL ACTIF", ...col((x) => x.actif.total)],
+      ],
+      gras: [4, 7],
+    },
+    {
+      type: "tableau",
+      legende: "Bilan prévisionnel SYSCOHADA : passif",
+      entetes: tete,
+      lignes: [
+        ["Capital (apports en espèces et en nature)", ...col((x) => x.passif.capitauxPropres.capital)],
+        ["Résultat cumulé", ...col((x) => x.passif.capitauxPropres.resultatCumule)],
+        ["Prélèvements de l'exploitant (compte de l'exploitant)", ...col((x) => x.passif.capitauxPropres.prelevementsExploitant)],
+        ["Subventions d'investissement non reprises", ...col((x) => x.passif.capitauxPropres.subventionsInvestissement)],
+        ["TOTAL CAPITAUX PROPRES", ...col((x) => x.passif.capitauxPropres.total)],
+        ["Dettes financières", ...col((x) => x.passif.dettesFinancieres)],
+        ["Produits constatés d'avance (subventions d'exploitation)", ...col((x) => x.passif.dettesCirculantes)],
+        ["Trésorerie-passif (découvert)", ...col((x) => x.passif.tresoreriePassif)],
+        ["TOTAL PASSIF", ...col((x) => x.passif.total)],
+        ["Écart actif − passif (arrondis)", ...col((x) => x.ecart)],
+      ],
+      gras: [4, 8],
+    },
+    {
+      type: "tableau",
+      legende: "Hors activités ordinaires (HAO) et subventions de l'année",
+      entetes: ["Poste", ...b.exercices.map((x) => `An ${x.an}`)],
+      lignes: [
+        ["Reprise des subventions d'investissement (produit HAO)", ...col((x) => x.hao.produitsReprisesSubventionsInvestissement)],
+        ["Subventions d'exploitation rattachées au résultat", ...col((x) => x.hao.produitsSubventionsExploitation)],
+      ],
+    },
+  ];
+  for (const c of b.controles) blocs.push({ type: "alerte", niveau: c.niveau, texte: c.message });
+  return blocs;
+}
+
+const NOMS_HYPOTHESES: Record<string, string> = { prix: "prix de vente", rendement: "rendement", pertes: "pertes", intrants: "intrants", mainOeuvre: "main d'oeuvre" };
+export const nomHypothese = (cle: string): string => NOMS_HYPOTHESES[cle] ?? cle;
+
+/** Sensibilité en tableaux croisés : une ligne par hypothèse, une colonne par variation (résultat cumulé, puis point bas de trésorerie). */
+function tableauxSensibilite(sens: DonneesDossier["resultats"]["sensibilite"]): Bloc[] {
+  const variations = [...new Set(sens.variations.map((x) => x.variation))].sort((x, y) => x - y);
+  const hypotheses = [...new Set(sens.variations.map((x) => x.hypothese))];
+  const cellule = (h: string, v: number, champ: "resultatCumule" | "pointBasTresorerie") => {
+    const x = sens.variations.find((y) => y.hypothese === h && y.variation === v);
+    return x ? fcfa(x[champ]) : "n.d.";
+  };
+  const defs = [
+    ["Résultat cumulé sur l'horizon, selon la variation de chaque hypothèse", "resultatCumule"],
+    ["Point bas de la trésorerie, selon la variation de chaque hypothèse", "pointBasTresorerie"],
+  ] as const;
+  return defs.map(([legende, champ]) => ({
+    type: "tableau" as const,
+    legende,
+    entetes: ["Hypothèse", ...variations.map((v) => pct(v, 0))],
+    lignes: hypotheses.map((h) => [nomHypothese(h), ...variations.map((v) => cellule(h, v, champ))]),
+  }));
+}
+
+/** Étapes tirées du calendrier cultural (R1) des lignes du plan : une étape par ligne qui porte un profil mensuel, du premier au dernier mois du profil. */
+export function etapesDuCalendrierCultural(lignes: DonneesDossier["lignes"]): { etape: string; debutMois: number; finMois: number }[] {
+  const etapes: { etape: string; debutMois: number; finMois: number }[] = [];
+  for (const l of lignes) {
+    const cal = l.controles.calendrier;
+    if (!cal) continue;
+    const actifs = cal.parts.map((p, i) => (p > 0 ? i : -1)).filter((i) => i >= 0);
+    if (actifs.length === 0) continue;
+    etapes.push({ etape: l.libelle, debutMois: cal.debutMois + actifs[0], finMois: cal.debutMois + actifs[actifs.length - 1] });
+  }
+  return etapes.sort((x, y) => x.debutMois - y.debutMois || x.finMois - y.finMois);
 }
 
 export function construireDossier(d: DonneesDossier): DocumentExport {
@@ -185,20 +278,23 @@ export function construireDossier(d: DonneesDossier): DocumentExport {
     const m = d.mainOeuvre;
     technique.push({
       type: "paragraphe",
-      texte: `Main d'oeuvre : ${nombre(m.totaux.besoinHeures)} heures de travail par an, dont ${nombre(m.totaux.heuresFamilleUtilisees)} fournies par la famille et ${nombre(m.totaux.heuresSalarieesUtilisees)} par des salariés ou des saisonniers. Mois le plus chargé : ${nomMois(m.moisLePlusCharge.mois)} (${nombre(m.moisLePlusCharge.besoinHeures)} heures).${m.pointes.length > 0 ? ` Pointes de travail non couvertes aux mois ${m.pointes.map((p) => p.mois).join(", ")}.` : ""}`,
+      texte: `Main d'oeuvre : ${nombre(m.totaux.besoinHeures)} heures de travail par an, dont ${nombre(m.totaux.heuresFamilleUtilisees)} fournies par la famille et ${nombre(m.totaux.heuresSalarieesUtilisees)} par des salariés ou des saisonniers. Mois le plus chargé : ${nomMois(m.moisLePlusCharge.mois)} (${nombre(m.moisLePlusCharge.besoinHeures)} heures).${m.pointes.length > 0 ? ` Pointes de travail non couvertes aux mois ${[...m.pointes.map((p) => p.mois)].sort((x, y) => x - y).join(", ")}.` : ""}`,
     });
     if (m.valorisationFamille.montantAn !== null) technique.push({ type: "paragraphe", texte: `Le travail de la famille, valorisé au prix du marché (${fcfa(m.valorisationFamille.prixHeure)} l'heure, source : ${m.valorisationFamille.source}), représente ${fcfa(m.valorisationFamille.montantAn)} par an. Il entre dans le coût de revient mais pas dans la trésorerie.` });
   }
-  technique.push({
-    type: "tableau",
-    legende: "Calendrier de réalisation",
-    entetes: ["Étape", "Début (mois)", "Fin (mois)"],
-    lignes: (d.redaction.calendrier ?? []).map((c) => [c.etape, String(c.debutMois), String(c.finMois)]),
-  });
-  if (!d.redaction.calendrier || d.redaction.calendrier.length === 0) {
-    technique.pop();
+  const redige = d.redaction.calendrier ?? [];
+  const etapes = redige.length > 0 ? redige : etapesDuCalendrierCultural(d.lignes);
+  if (etapes.length > 0) {
+    technique.push({
+      type: "tableau",
+      legende: `Calendrier de réalisation${redige.length === 0 ? " (tiré du calendrier cultural du référentiel)" : ""}`,
+      entetes: ["Étape", "Début (mois)", "Fin (mois)"],
+      lignes: etapes.map((c) => [c.etape, String(c.debutMois), String(c.finMois)]),
+    });
+    if (redige.length === 0) technique.push({ type: "alerte", niveau: "info", texte: "Ces étapes viennent du calendrier cultural des lignes du plan (itinéraire technique du référentiel) : le porteur les complète avec l'achat du matériel, les démarches et la mise en place." });
+  } else {
     manques.push("Calendrier de réalisation du projet");
-    technique.push({ type: "alerte", niveau: "info", texte: `${A_COMPLETER} (calendrier de réalisation : en attendant le calendrier cultural du référentiel)` });
+    technique.push({ type: "alerte", niveau: "info", texte: `${A_COMPLETER} (calendrier de réalisation : aucun calendrier cultural n'est rattaché aux lignes du plan)` });
   }
   sections.push({ numero: "2, 5", titre: `Étude technique${renvoi("§2, §5")}`, nouvellePage: true, blocs: technique });
 
@@ -251,12 +347,19 @@ export function construireDossier(d: DonneesDossier): DocumentExport {
       ["Charges fixes (salaires compris)", ...r.annees.map((a) => fcfa(a.chargesFixes))],
       ["Excédent brut d'exploitation", ...r.annees.map((a) => fcfa(a.excedentBrut))],
       ["Amortissements", ...r.annees.map((a) => fcfa(a.amortissements))],
-      ["Intérêts", ...r.annees.map((a) => fcfa(a.interets))],
+      [r.annees.some((a) => a.taxeInterets > 0) ? "Frais financiers (intérêts et taxe)" : "Intérêts", ...r.annees.map((a) => fcfa(a.fraisFinanciers))],
       ["Impôts et taxes", ...r.annees.map((a) => fcfa(a.impots))],
+      ["Reprise des subventions (produit non encaissé)", ...r.annees.map((a) => fcfa(a.repriseSubventions))],
       ["Résultat", ...r.annees.map((a) => fcfa(a.resultat))],
       ["Capacité d'autofinancement nette", ...r.annees.map((a) => fcfa(a.cafNette))],
+      ...(r.annees.some((a) => a.travailFamilial > 0)
+        ? [
+            ["Valeur du travail de la famille (non décaissée)", ...r.annees.map((a) => fcfa(a.travailFamilial))],
+            ["Résultat après travail de la famille", ...r.annees.map((a) => fcfa(a.resultatApresTravailFamilial))],
+          ]
+        : []),
     ],
-    gras: [4, 8],
+    gras: [4, 9],
   });
   f.push({
     type: "tableau",
@@ -285,8 +388,7 @@ export function construireDossier(d: DonneesDossier): DocumentExport {
     ],
     gras: [5, 9, 11],
   });
-  f.push({ type: "alerte", niveau: "info", texte: "Le bilan prévisionnel au format SYSCOHADA (§10.9) n'est pas produit : le moteur de bilan n'est pas encore réalisé. Il sera joint par l'expert-comptable ou ajouté avec ce moteur." });
-  manques.push("Bilan prévisionnel SYSCOHADA (moteur de bilan non réalisé)");
+  f.push(...blocsBilan(d.bilan ?? null, renvoi, manques));
   f.push({
     type: "tableau",
     legende: "Seuil de rentabilité et seuil de commercialisation",
@@ -333,13 +435,8 @@ export function construireDossier(d: DonneesDossier): DocumentExport {
       entetes: ["Scénario", "CA an 1", "Résultat an 1", "VAN", "TRI", "Point bas", "Statut"],
       lignes: (["pessimiste", "realiste", "optimiste"] as const).map((k) => [k === "realiste" ? "Réaliste" : k === "pessimiste" ? "Pessimiste" : "Optimiste", fcfa(sc[k].annees[0].chiffreAffaires), fcfa(sc[k].annees[0].resultat), fcfa(sc[k].van), sc[k].tri === null ? "n.d." : pct(sc[k].tri), fcfa(sc[k].pointBasTresorerie.montant), libelleStatut(sc[k].statut)]),
     },
-    {
-      type: "tableau",
-      legende: "Effet d'une variation de chaque hypothèse sur le résultat cumulé",
-      entetes: ["Hypothèse", "Variation", "Résultat cumulé", "Écart", "Point bas"],
-      lignes: sensibilite.variations.map((x) => [x.hypothese, pct(x.variation, 0), fcfa(x.resultatCumule), fcfa(x.ecartResultat), fcfa(x.pointBasTresorerie)]),
-    },
-    { type: "paragraphe", texte: `Hypothèses classées de la plus à la moins influente : ${sensibilite.classement.join(", ")}.` },
+    ...tableauxSensibilite(sensibilite),
+    { type: "paragraphe", texte: `Hypothèses classées de la plus à la moins influente : ${sensibilite.classement.map(nomHypothese).join(", ")}.` },
     {
       type: "paragraphe",
       texte: `Test du prix bas (baisse de ${pct(Math.abs(sensibilite.testPrixBas.baisse), 0)}) : le plan devient « ${libelleStatut(sensibilite.testPrixBas.statut)} », avec un résultat cumulé de ${fcfa(sensibilite.testPrixBas.resultatCumule)} et un point bas de trésorerie de ${fcfa(sensibilite.testPrixBas.pointBasTresorerie)}.`,
@@ -364,7 +461,7 @@ export function construireDossier(d: DonneesDossier): DocumentExport {
     manques.push("Risques du projet et mesures d'atténuation (3 à 5)");
     risques.push({ type: "alerte", niveau: "info", texte: `${A_COMPLETER} (3 à 5 risques avec probabilité, impact et mesure)` });
   }
-  risques.push({ type: "paragraphe", texte: `Risques chiffrés par les moteurs : l'hypothèse qui pèse le plus sur le résultat est « ${sensibilite.classement[0] ?? "n.d."} » ; avec ${pct(Math.abs(sensibilite.testPrixBas.baisse), 0)} de baisse des prix, le plan est « ${libelleStatut(sensibilite.testPrixBas.statut)} ».` });
+  risques.push({ type: "paragraphe", texte: `Risques chiffrés par les moteurs : l'hypothèse qui pèse le plus sur le résultat est « ${nomHypothese(sensibilite.classement[0] ?? "n.d.")} » ; avec ${pct(Math.abs(sensibilite.testPrixBas.baisse), 0)} de baisse des prix, le plan est « ${libelleStatut(sensibilite.testPrixBas.statut)} ».` });
   sections.push({ numero: "7", titre: `Risques et mesures${renvoi("§7")}`, blocs: risques });
 
   // ---------------------------------------------------------------- 10. Impacts

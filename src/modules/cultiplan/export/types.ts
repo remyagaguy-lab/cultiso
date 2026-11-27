@@ -1,7 +1,7 @@
 // Dossier exporté (S4) : le modèle de document et les données d'entrée.
 // Principe : le texte est rédigé (gabarits de ce dossier) et les chiffres viennent UNIQUEMENT des moteurs (plan.resultats, financement,
 // débouchés, main d'oeuvre, crédit). Le constructeur de document est pur : il met en forme, il ne calcule rien d'important et ne lit aucune base.
-import type { ResultatCredit, ResultatFinancement } from "@/moteurs";
+import type { ResultatBilan, ResultatCredit, ResultatFinancement } from "@/moteurs";
 import type { ResultatFinance, ResultatScenario } from "@/moteurs/finance";
 import type { ResultatMainOeuvre } from "@/moteurs/main-oeuvre";
 import type { RegleFinanceurRef } from "@/referentiel";
@@ -92,6 +92,8 @@ export interface DonneesDossier {
   generation: InfosGeneration;
   lignes: LignePlan[];
   resultats: ResultatFinance;
+  /** Bilan prévisionnel SYSCOHADA (M9) ; absent : le dossier le signale comme non produit. */
+  bilan?: ResultatBilan | null;
   /** Scénario affiché dans les tableaux (réaliste). */
   scenario: ResultatScenario;
   /** Échéancier du crédit du plan (moteur de crédit) ; null sans crédit. */

@@ -3,17 +3,20 @@
 // Aucun chiffre n'est calculé ici : tous viennent des moteurs. Aucune écriture en base.
 import { z } from "zod";
 import { lireExploitation, type ClientBase } from "@/core/exploitation";
-import { calculerCredit, calculerFinancement } from "@/moteurs";
+import { calculerCredit, calculerFinancement, type ResultatFinancement } from "@/moteurs";
+import { bilanDuPlan } from "../bilan-plan";
+import { calculerAvecFinancement, type ResultatPlan } from "../calcul-plan";
+import { resoudreBaremesDetail } from "../baremes-plan";
 import type { ResultatScenario } from "@/moteurs/finance";
 import { trouverRegleFinanceur } from "@/referentiel";
 import { lireCircuits } from "@/referentiel/debouches";
 import { analyserDebouches, schemaDebouches } from "../debouches";
 import { ErreurPlan } from "../erreurs";
-import { assemblerFinancement, financerPlan, schemaDemandeFinancement } from "../financement";
+import { assemblerFinancement, schemaDemandeFinancement } from "../financement";
 import { verifier } from "../lignes";
 import { evaluerMainOeuvre, schemaDemandeMainOeuvre } from "../main-oeuvre";
 import { lireProfil } from "../profil";
-import { lirePlan, type Plan } from "../service";
+import { entreeFinance, lirePlan, type Plan } from "../service";
 import { construireDossier } from "./dossier";
 import { construirePorteur } from "./porteur";
 import { rendreHtml } from "./rendu-html";
@@ -87,7 +90,7 @@ const slug = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 export async function reunirDonnees(client: ClientBase, plan: Plan, demande: z.output<typeof schemaDemandeExport>, genereLe: string): Promise<DonneesDossier> {
   if (!plan.resultats) throw new ErreurPlan("Ce plan n'a pas encore de résultat : calcule-le d'abord.", "invalide");
-  const resultats = plan.resultats;
+
   const [exploitation, profil, regle] = await Promise.all([
     lireExploitation(client, plan.exploitationId),
     lireProfil(client, plan.exploitationId, { tolerant: true }),
@@ -95,20 +98,31 @@ export async function reunirDonnees(client: ClientBase, plan: Plan, demande: z.o
   ]);
   if (demande.financeur && !regle) throw new ErreurPlan(`Financeur inconnu du référentiel : ${demande.financeur.organisme}.`, "invalide");
 
-  const financement = demande.financement
-    ? (await financerPlan(client, plan.id, demande.financement)).financement
-    : plan.financement.detaille && resultats.financementDetaille
-      ? resultats.financementDetaille
-    : calculerFinancement(
-        assemblerFinancement(
-          plan,
-          schemaDemandeFinancement.parse({
-            apportEspeces: plan.financement.apport,
-            prets: plan.financement.credit ? [{ id: "credit-du-plan", libelle: "Crédit du plan", moisTirage: 0, credit: plan.financement.credit }] : [],
-          }),
-          new Map(),
-        ).entree,
-      );
+  // Financement et résultats cohérents entre eux : le bilan et le compte d'exploitation lisent la même grille que le financement.
+  let resultats: ResultatPlan = plan.resultats;
+  let financement: ResultatFinancement;
+  if (demande.financement) {
+    // « Et si ? » demandé pour l'export : le plan est recalculé avec ce financement, sans rien enregistrer.
+    const { horizonMois: _horizon, ...detail } = demande.financement;
+    const { detaille } = await resoudreBaremesDetail(client, detail);
+    const calcul = calculerAvecFinancement(entreeFinance(plan), detaille);
+    resultats = calcul.resultats;
+    financement = calcul.financement as ResultatFinancement;
+  } else if (plan.financement.detaille && resultats.financementDetaille) {
+    financement = resultats.financementDetaille;
+  } else {
+    financement = calculerFinancement(
+      assemblerFinancement(
+        plan,
+        schemaDemandeFinancement.parse({
+          apportEspeces: plan.financement.apport,
+          prets: plan.financement.credit ? [{ id: "credit-du-plan", libelle: "Crédit du plan", moisTirage: plan.financement.moisTirageCredit, credit: plan.financement.credit }] : [],
+        }),
+        new Map(),
+      ).entree,
+    );
+  }
+  const bilan = bilanDuPlan(plan.lignes, resultats.scenarios.realiste, financement);
 
   const debouches = demande.debouches ? analyserDebouches(demande.debouches, await lireCircuits(client)) : null;
   const mainOeuvre = demande.mainOeuvre ? (await evaluerMainOeuvre(client, plan.exploitationId, demande.mainOeuvre)).mainOeuvre : null;
@@ -127,6 +141,7 @@ export async function reunirDonnees(client: ClientBase, plan: Plan, demande: z.o
     credit: plan.financement.credit ? calculerCredit(plan.financement.credit) : null,
     financeur: regle,
     financement,
+    bilan,
     debouches,
     mainOeuvre,
     tresorerie: tresorerieDepuisScenario(resultats.scenarios.realiste),

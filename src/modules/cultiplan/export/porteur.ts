@@ -1,6 +1,7 @@
 // Version porteur (S4) : « mon projet », courte (8 à 10 pages), en langage simple et au tutoiement. Elle sert aussi de plan de campagne.
 // Mêmes données que le dossier de financement (jamais d'autres chiffres), sans jargon : chaque terme technique est expliqué ou renvoyé au lexique.
 import { lexique } from "@/moteurs";
+import { nomHypothese } from "./dossier";
 import { fcfa, nombre, nomMois, moisN, pct, dateFr } from "./format";
 import { listerPieces } from "./pieces";
 import type { Bloc, DocumentExport, DonneesDossier, SectionDocument } from "./types";
@@ -66,12 +67,71 @@ export function construirePorteur(d: DonneesDossier): DocumentExport {
         ? [
             {
               type: "paragraphe" as const,
-              texte: `Le travail : il faut environ ${nombre(d.mainOeuvre.totaux.besoinHeures)} heures dans l'année. Le mois le plus chargé est ${nomMois(d.mainOeuvre.moisLePlusCharge.mois)}.${d.mainOeuvre.pointes.length > 0 ? ` Attention : aux mois ${d.mainOeuvre.pointes.map((p) => p.mois).join(", ")}, tu n'as pas assez de bras. Prévois de l'aide à l'avance.` : " Tu as assez de bras tous les mois."}`,
+              texte: `Le travail : il faut environ ${nombre(d.mainOeuvre.totaux.besoinHeures)} heures dans l'année. Le mois le plus chargé est ${nomMois(d.mainOeuvre.moisLePlusCharge.mois)}.${d.mainOeuvre.pointes.length > 0 ? ` Attention : aux mois ${[...d.mainOeuvre.pointes.map((p) => p.mois)].sort((a, b) => a - b).join(", ")}, tu n'as pas assez de bras. Prévois de l'aide à l'avance.` : " Tu as assez de bras tous les mois."}`,
             },
           ]
         : []),
     ],
   });
+
+  // 2 bis. Mon calendrier de travail (main d'oeuvre) : seulement si la main d'oeuvre a été évaluée
+  if (d.mainOeuvre) {
+    const m = d.mainOeuvre;
+    const blocs: Bloc[] = [
+      { type: "paragraphe", texte: "Voici, mois par mois, les heures de travail dont tu as besoin, ce que ta famille peut faire, et ce qu'il te faut trouver ailleurs. Une journée de travail compte environ le nombre d'heures par jour que tu as indiqué : si une case « à trouver » n'est pas vide, prévois de l'aide ce mois-là." },
+      {
+        type: "tableau",
+        entetes: ["Mois", "Heures nécessaires", "Heures de ma famille", "Heures d'aide payée", "Heures à trouver"],
+        lignes: m.mois.map((x) => [nomMois(x.mois), nombre(x.besoinHeures), nombre(x.heuresFamilleUtilisees), nombre(x.heuresSalarieesUtilisees), nombre(x.heuresManquantes)]),
+      },
+    ];
+    if (m.pointes.length === 0) blocs.push({ type: "paragraphe", texte: "Tu as assez de bras tous les mois." });
+    if (m.norme.statut === "evalue" && m.norme.ratio !== null)
+      blocs.push({ type: "paragraphe", texte: m.norme.ratio > 1 ? `Ta surface (${nombre(m.norme.surfaceHa, 2)} ha) dépasse ce que ta famille peut conduire seule (${nombre(m.norme.surfaceMaxHa, 2)} ha d'après ${m.norme.source}) : compte sur de l'aide payée.` : `Ta surface (${nombre(m.norme.surfaceHa, 2)} ha) reste dans ce que ta famille peut conduire seule (${nombre(m.norme.surfaceMaxHa, 2)} ha d'après ${m.norme.source}).` });
+    if (m.valorisationFamille.montantAn !== null)
+      blocs.push({ type: "paragraphe", texte: `Le travail de ta famille vaut environ ${fcfa(m.valorisationFamille.montantAn)} par an (${nombre(m.valorisationFamille.heures)} heures à ${fcfa(m.valorisationFamille.prixHeure)} l'heure, ${m.valorisationFamille.source}). Tu ne le paies pas : ça ne sort pas de ta caisse. Mais si tu le comptes, voilà ce que ton projet te rapporte vraiment.` });
+    if (m.coutRevient.statut === "evalue" && m.coutRevient.parUniteVendue !== null)
+      blocs.push({ type: "paragraphe", texte: `Ce que te coûte une unité vendue : ${fcfa(m.coutRevient.parUniteVendue)} en comptant le travail de ta famille, ${fcfa(m.coutRevient.parUniteVendueSansFamille)} sans le compter. Compare avec ton prix de vente.` });
+    for (const c of m.controles.filter((x) => x.niveau !== "info")) blocs.push({ type: "alerte", niveau: c.niveau, texte: c.message });
+    sections.push({ numero: "", titre: "Mon calendrier de travail", nouvellePage: true, blocs });
+  }
+
+  // 2 ter. Mon financement mois par mois : seulement s'il y a des tirages ou des remboursements après le démarrage
+  const flux = d.financement.mois.filter((x) => x.mois > 0 && (x.entrees > 0 || x.sorties > 0));
+  if (flux.length > 0) {
+    const blocs: Bloc[] = [
+      { type: "paragraphe", texte: "Voici les mois où tu reçois de l'argent de tes financements et ceux où tu en rends. Les remboursements comprennent le capital, les intérêts et, s'il y en a, la taxe sur les intérêts." },
+      {
+        type: "tableau",
+        entetes: ["Mois", "Je reçois", "Je rends", "Je dois encore"],
+        lignes: flux.map((x) => [nomMois(x.mois), fcfa(x.entrees), fcfa(x.sorties), fcfa(x.encours)]),
+      },
+    ];
+    const a = d.financement.annees;
+    blocs.push({ type: "paragraphe", texte: `Au total, tes crédits te coûtent ${fcfa(a.reduce((t, x) => t + x.fraisFinanciers, 0))} d'intérêts et de taxe sur l'horizon. Ta dette la plus haute est ${fcfa(d.financement.encoursMaximum.montant)}, ${moisN(d.financement.encoursMaximum.mois)}.` });
+    for (const sub of d.financement.subventions) blocs.push({ type: "paragraphe", texte: `Ta subvention d'${sub.type === "investissement" ? "investissement" : "exploitation"} : ${fcfa(sub.montant)}${sub.avance > 0 ? `, dont ${fcfa(sub.avance)} reçus en avance et rendus sur la subvention` : ""}. ${sub.type === "investissement" ? "Elle compte comme un gain réparti sur la durée de vie du matériel, pas comme un gain de l'année où tu la reçois." : "Elle compte comme un gain réparti sur la période prévue."}` });
+    for (const c of d.financement.controles.filter((x) => x.niveau !== "info")) blocs.push({ type: "alerte", niveau: c.niveau, texte: c.message });
+    sections.push({ numero: "", titre: "Mon financement, mois par mois", nouvellePage: true, blocs });
+  }
+
+  // 2 quater. Mes acheteurs : seulement si les débouchés ont été analysés
+  if (d.debouches) {
+    const x = d.debouches;
+    const blocs: Bloc[] = [
+      { type: "paragraphe", texte: `À qui je vends mon ${x.produit}, et à quel prix : ${nombre(x.volumeVendu)} ${x.unite} vendus sur ${nombre(x.volumeVendableAn)} ${x.unite} possibles.` },
+      {
+        type: "tableau",
+        entetes: ["Où je vends", "Acheteur", "Part", "Prix moyen", "Ce que j'encaisse"],
+        lignes: x.circuits.map((c) => [c.libelle, c.client ?? "à nommer", pct(c.part, 0), fcfa(c.prixMoyen), fcfa(c.recettes)]),
+      },
+    ];
+    if (x.volumeNonVendu > 0) blocs.push({ type: "alerte", niveau: "alerte", texte: `${nombre(x.volumeNonVendu)} ${x.unite} n'ont pas d'acheteur dans ton plan : ils ne rapportent rien dans les calculs. Cherche des acheteurs ou produis moins.` });
+    for (const c of x.contrats) blocs.push({ type: "paragraphe", texte: `Contrat avec ${c.acheteur} : ${nombre(c.volumeFixe)} ${x.unite} par an, payés ${fcfa(c.paiementNetParUnite)} l'unité une fois les services déduits.` });
+    if (x.concentration.premierClient !== null && x.concentration.partPremierClient !== null)
+      blocs.push({ type: "paragraphe", texte: `Ton plus gros acheteur, ${x.concentration.premierClient}, te paie ${pct(x.concentration.partPremierClient, 0)} de tes ventes. S'il s'arrête, tu perds cette part : prévois d'autres acheteurs.` });
+    for (const c of x.controles.filter((y) => y.niveau !== "info")) blocs.push({ type: "alerte", niveau: c.niveau, texte: c.message });
+    sections.push({ numero: "", titre: "Mes acheteurs", nouvellePage: true, blocs });
+  }
 
   // 3. L'argent qui entre et qui sort
   sections.push({
@@ -121,7 +181,7 @@ export function construirePorteur(d: DonneesDossier): DocumentExport {
   // 5. Et si ça tourne mal ?
   const sens = d.resultats.sensibilite;
   const planB: Bloc[] = [
-    { type: "paragraphe", texte: `Ce qui pèse le plus sur ton résultat : ${sens.classement.slice(0, 3).join(", ")}.` },
+    { type: "paragraphe", texte: `Ce qui pèse le plus sur ton résultat : ${sens.classement.slice(0, 3).map(nomHypothese).join(", ")}.` },
     {
       type: "paragraphe",
       texte: `Si les prix baissent de ${pct(Math.abs(sens.testPrixBas.baisse), 0)}, ton projet devient « ${sens.testPrixBas.statut === "rentable" ? "rentable" : sens.testPrixBas.statut === "limite" ? "limite" : "déficitaire"} » et ta caisse tombe à ${fcfa(sens.testPrixBas.pointBasTresorerie)}.`,
@@ -150,6 +210,9 @@ export function construirePorteur(d: DonneesDossier): DocumentExport {
   // 7. Lexique
   sections.push({ numero: "7", titre: "Les mots à connaître", nouvellePage: true, blocs: [{ type: "definitions", lignes: lexique().map((e) => ({ terme: e.terme, definition: e.definition })) }] });
 
+  sections.forEach((sec, i) => {
+    sec.numero = String(i + 1);
+  });
   return {
     version: "porteur",
     format: "generique",

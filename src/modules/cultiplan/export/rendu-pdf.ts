@@ -14,7 +14,7 @@ const sur = (t: string): string => t.replace(/[  ]/g, " ").replace(/[→]/g
 type Doc = InstanceType<typeof PDFDocument>;
 
 function titre(doc: Doc, texte: string, taille: number, couleur = SARCELLE): void {
-  doc.fillColor(couleur).font("Helvetica-Bold").fontSize(taille).text(sur(texte), { width: doc.page.width - 2 * MARGE }).moveDown(0.4);
+  doc.fillColor(couleur).font("Helvetica-Bold").fontSize(taille).text(sur(texte), MARGE, doc.y, { width: doc.page.width - 2 * MARGE }).moveDown(0.4);
   doc.fillColor("#1b1b1b").font("Helvetica").fontSize(10);
 }
 
@@ -26,11 +26,37 @@ function tableau(doc: Doc, entetes: string[], lignes: string[][], gras: Set<numb
   const largeurUtile = doc.page.width - 2 * MARGE;
   const n = entetes.length;
   const taille = n > 9 ? 6.5 : n > 6 ? 7.5 : 9;
-  const poidsPremiere = n >= 3 ? 1.7 : 1.2;
-  const poids = entetes.map((_, i) => (i === 0 ? poidsPremiere : 1));
-  const total = poids.reduce((s, x) => s + x, 0);
-  const largeurs = poids.map((p) => (p / total) * largeurUtile);
   const rembourrage = 3;
+  const toutes = [entetes, ...lignes];
+  // Largeurs selon le contenu : chaque colonne a au moins la place de son mot le plus long (jamais de « FCF/A » coupé) et, si possible, celle de son contenu
+  // sur une ligne ; ce qui reste est réparti au prorata, la première colonne (le libellé) en tête.
+  const mesure = (police: string, texte: string) => doc.font(police).fontSize(taille).widthOfString(sur(texte));
+  const naturelle = entetes.map((_, i) => Math.max(...toutes.map((l, k) => mesure(k === 0 ? "Helvetica-Bold" : "Helvetica", l[i] ?? ""))) + 2 * rembourrage + 1);
+  const minimale = entetes.map(
+    // Un libellé court (« mois 10 ») ne se coupe jamais : sa largeur naturelle sert de minimum jusqu'à 60 points.
+    (_, i) =>
+      Math.max(Math.max(...toutes.map((l) => Math.max(...sur(l[i] ?? "").split(/\s+/).map((mot) => mesure("Helvetica-Bold", mot))))), Math.min(naturelle[i] - 2 * rembourrage - 1, 60)) + 2 * rembourrage + 1,
+  );
+  let largeurs = naturelle.slice();
+  const somme = (t: number[]) => t.reduce((s, x) => s + x, 0);
+  if (somme(largeurs) > largeurUtile) {
+    // Trop large : on rogne les colonnes au-dessus de leur minimum, au prorata de ce qu'elles peuvent céder.
+    const aCeder = somme(largeurs) - largeurUtile;
+    const cedable = largeurs.map((w, i) => Math.max(w - minimale[i], 0));
+    const totalCedable = somme(cedable);
+    largeurs = largeurs.map((w, i) => (totalCedable > 0 ? w - (cedable[i] / totalCedable) * Math.min(aCeder, totalCedable) : w));
+    const reste = somme(largeurs);
+    if (reste > largeurUtile) largeurs = largeurs.map((w) => (w / reste) * largeurUtile);
+  } else {
+    const poids = entetes.map((_, i) => (i === 0 ? 1.6 : 1));
+    const totalPoids = somme(poids);
+    const libre = largeurUtile - somme(largeurs);
+    largeurs = largeurs.map((w, i) => w + (poids[i] / totalPoids) * libre);
+  }
+  const estNombre = (c: string) => /^(-|n\.d\.|[-\d  ,.]+( (FCFA|%|an\(s\)|kg|h))?)$/.test(c.trim());
+  // Une colonne dont toutes les cellules sont des nombres (ou vides) est alignée à droite, son en-tête aussi.
+  const colonneNumerique = entetes.map((_, i) => i > 0 && lignes.length > 0 && lignes.every((l) => (l[i] ?? "") === "" || estNombre(l[i])));
+  const nombreAligne = (_c: string, i: number) => colonneNumerique[i];
 
   const hauteurLigne = (cellules: string[], police: string): number => {
     doc.font(police).fontSize(taille);
@@ -47,7 +73,7 @@ function tableau(doc: Doc, entetes: string[], lignes: string[][], gras: Set<numb
     if (fond) doc.rect(MARGE, y, largeurUtile, h).fill(fond);
     doc.fillColor("#1b1b1b").font(police).fontSize(taille);
     cellules.forEach((c, i) => {
-      doc.text(sur(c), x + rembourrage, y + rembourrage, { width: largeurs[i] - 2 * rembourrage, lineBreak: true });
+      doc.text(sur(c), x + rembourrage, y + rembourrage, { width: largeurs[i] - 2 * rembourrage, lineBreak: true, align: nombreAligne(c, i) ? "right" : "left" });
       x += largeurs[i];
     });
     doc.moveTo(MARGE, y + h).lineTo(MARGE + largeurUtile, y + h).strokeColor(FILET).lineWidth(0.5).stroke();
