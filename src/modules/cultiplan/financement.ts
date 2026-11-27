@@ -4,7 +4,6 @@
 // Le financement détaillé s'enregistre dans le plan (plans.financement.detaille) ; cette route le calcule à la demande sans l'enregistrer.
 import type { ClientBase } from "@/core/exploitation";
 import { calculerFinancement, plafondCampagne, type EntreeFinancement, type ResultatFinancement } from "@/moteurs";
-import type { MoisFinancement } from "@/moteurs/financement";
 import { ErreurPlan } from "./erreurs";
 import { verifier } from "./lignes";
 import { resoudreBaremesDetail } from "./baremes-plan";
@@ -131,30 +130,4 @@ export async function financerPlan(client: ClientBase, planId: string, corps: un
   origines.unshift("Investissement, besoin en fonds de roulement et CAF : moteur financier, scénario réaliste du plan sans son financement simple.");
   origines.push("Trésorerie : grille mensuelle du moteur financier (2.1.0) avec le financement détaillé à la place de l'apport et du crédit simples ; la retenue de l'acheteur est déjà dans le flux, elle n'est pas retranchée une seconde fois.");
   return { planId, financement: fin, tresorerie, origines, manques };
-}
-
-/**
- * Pur : trésorerie d'exploitation du plan (sans financement) + flux du financement détaillé (M6) − retenues de l'acheteur, mois par mois.
- * Les deux grilles suivent les mêmes conventions (mois 0 = démarrage). Sur la partie commune seulement : un écart d'horizon est signalé, jamais comblé.
- */
-export function additionnerFinancement(exploitation: { mois: number; solde: number }[], financement: Pick<MoisFinancement, "mois" | "flux" | "retenuesAcheteur">[]): TresorerieFinancee {
-  const notes: string[] = [];
-  const n = Math.min(exploitation.length, financement.length);
-  if (exploitation.length !== financement.length) {
-    notes.push(`Le plan couvre ${exploitation.length - 1} mois et le financement ${financement.length - 1} : seuls les ${n - 1} premiers mois sont additionnés.`);
-  }
-  let cumul = 0;
-  const mois: MoisTresorerieFinancee[] = [];
-  for (let m = 0; m < n; m++) {
-    const solde = exploitation[m].solde + financement[m].flux - financement[m].retenuesAcheteur;
-    cumul += solde;
-    mois.push({ mois: m, exploitation: exploitation[m].solde, financement: financement[m].flux, retenuesAcheteur: financement[m].retenuesAcheteur, solde, cumul });
-  }
-  const bas = mois.reduce((b, x) => (x.cumul < b.cumul ? x : b), mois[0]);
-  return {
-    mois,
-    pointBas: { montant: bas.cumul, mois: bas.mois },
-    moisTresorerieNegative: mois.filter((x) => x.cumul < 0).map((x) => x.mois),
-    notes,
-  };
 }

@@ -1,7 +1,6 @@
 /** @jest-environment node */
 import { calculerFinances, simulerBandes, simulerTroupeau, lignesDepuisBandes, lignesDepuisTroupeau } from "@/moteurs";
 import { choisirDureeVie } from "@/referentiel/duree-vie";
-import { additionnerFinancement } from "../financement";
 import { depuisSaisie, versLigne, versMoteur, type LignePlan } from "../lignes";
 import { lignesDePlan, retenirDureeVie, schemaDemandeAtelierPlan } from "../atelier-plan";
 import { entreeFinance } from "../service";
@@ -90,25 +89,5 @@ describe("durée de vie de l'investissement d'une bande", () => {
   it("la durée de l'appelant l'emporte sur le référentiel", () => {
     const r = choisirDureeVie("X", [inv("Bâtiment", 10)]);
     expect(retenirDureeVie({ valeur: 7, source: "devis" }, r).dureeVie).toMatchObject({ valeur: 7, origine: "appelant", source: "devis" });
-  });
-});
-
-describe("financement détaillé additionné à la trésorerie du plan (M6)", () => {
-  it("exploitation + flux − retenues de l'acheteur, cumul et point bas", () => {
-    const t = additionnerFinancement(
-      [{ mois: 0, solde: -1000 }, { mois: 1, solde: -200 }, { mois: 2, solde: 500 }],
-      [{ mois: 0, flux: 1500, retenuesAcheteur: 0 }, { mois: 1, flux: -100, retenuesAcheteur: 0 }, { mois: 2, flux: 0, retenuesAcheteur: 300 }],
-    );
-    expect(t.mois.map((m) => m.solde)).toEqual([500, -300, 200]);
-    expect(t.mois.map((m) => m.cumul)).toEqual([500, 200, 400]);
-    expect(t.pointBas).toEqual({ montant: 200, mois: 1 });
-    expect(t.moisTresorerieNegative).toEqual([]);
-    expect(t.notes).toEqual([]);
-  });
-  it("horizons différents : partie commune et note, rien n'est comblé", () => {
-    const t = additionnerFinancement([{ mois: 0, solde: -5 }, { mois: 1, solde: 1 }], [{ mois: 0, flux: 0, retenuesAcheteur: 0 }]);
-    expect(t.mois).toHaveLength(1);
-    expect(t.notes[0]).toContain("seuls");
-    expect(t.moisTresorerieNegative).toEqual([0]);
   });
 });
