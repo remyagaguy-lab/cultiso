@@ -183,7 +183,7 @@ export const schemaFinancementMensuel = z.object({
         apportEspeces: flux,
         /** Prêts, campagne, chaîne de valeur et avances reçues. */
         tirages: flux,
-        /** Subventions encaissées, nettes des avances remboursées. */
+        /** Subventions encaissées en totalité ; l'avance reçue et son remboursement sont dans `tirages` et `capital`. */
         subventionsEncaissees: flux,
         /** Intérêts de tous les crédits (prêts, campagne, chaîne, avances). */
         interets: flux,

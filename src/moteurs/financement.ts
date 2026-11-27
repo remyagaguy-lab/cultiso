@@ -16,6 +16,9 @@ import { z } from "zod";
 import { fcfa, somme, taux, valider, VERSION_MOTEURS } from "./commun";
 import { echeancierBrut, schemaCredit } from "./credit";
 
+/** Montant arrondi avec une espace entre les milliers, pour les phrases lues par le porteur. */
+const mt = (x: number): string => String(fcfa(x)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
 const moisIndex = z.number().int().min(0, "mois négatif").max(120, "au plus 120 mois");
 const sourceObligatoire = z.string().trim().min(2, "la source est obligatoire");
 
@@ -156,6 +159,10 @@ export interface MoisFinancement {
   taxeInterets: number;
   /** Subventions reprises au résultat ce mois-ci (produit non encaissé). */
   repriseSubventions: number;
+  /** Part de `repriseSubventions` qui vient des subventions d'investissement (SYSCOHADA : produit HAO, compte 865) ; le reste est un produit d'exploitation. */
+  repriseSubventionsInvestissement: number;
+  /** Part de `subventionsEncaissees` qui vient des subventions d'investissement (capitaux propres au bilan) ; le reste est rattaché au résultat sur son étalement. */
+  subventionsInvestissementEncaissees: number;
   /** Dette de financement restant due en fin de mois (prêts, campagne, chaîne de valeur, avances). */
   encours: number;
 }
@@ -252,7 +259,7 @@ export function calculerFinancement(entree: EntreeFinancement): ResultatFinancem
     Array.from({ length: H + 1 }, (_, m) => ({
       mois: m, entrees: 0, sorties: 0, flux: 0, apportEspeces: 0, tiragesPrets: 0, tiragesCampagne: 0, tiragesChaine: 0,
       subventionsEncaissees: 0, avancesRecues: 0, capitalPrets: 0, interetsPrets: 0, remboursementsCampagne: 0, interetsCampagne: 0,
-      retenuesAcheteur: 0, interetsChaine: 0, remboursementsAvances: 0, interetsAvances: 0, taxeInterets: 0, repriseSubventions: 0, encours: 0,
+      retenuesAcheteur: 0, interetsChaine: 0, remboursementsAvances: 0, interetsAvances: 0, taxeInterets: 0, repriseSubventions: 0, repriseSubventionsInvestissement: 0, subventionsInvestissementEncaissees: 0, encours: 0,
     }));
   const g = vide();
   const dansHorizon = (m: number) => m >= 0 && m <= H;
@@ -308,7 +315,7 @@ export function calculerFinancement(entree: EntreeFinancement): ResultatFinancem
           code: "PLAFOND_CAMPAGNE_DEPASSE",
           niveau: "alerte",
           valeurs: { credit: c.id, demande: fcfa(camp.montantDemande), autorise: fcfa(autorise), plafond: fcfa(c.plafond?.montant ?? 0), mois: camp.moisTirage },
-          message: `Le crédit de campagne « ${c.libelle} » est plafonné : tu demandes ${fcfa(camp.montantDemande)} FCFA, le barème n'en accorde que ${fcfa(autorise)} (source : ${c.plafond?.source}). Il manque ${fcfa(camp.montantDemande - tire)} FCFA à financer autrement.`,
+          message: `Le crédit de campagne « ${c.libelle} » est plafonné : tu demandes ${mt(camp.montantDemande)} FCFA, le barème n'en accorde que ${mt(autorise)} (source : ${c.plafond?.source}). Il manque ${mt(camp.montantDemande - tire)} FCFA à financer autrement.`,
         });
       }
     }
@@ -339,7 +346,7 @@ export function calculerFinancement(entree: EntreeFinancement): ResultatFinancem
         code: "RETENUE_ACHETEUR_NON_COUVERTE",
         niveau: "bloquant",
         valeurs: { credit: c.id, retenue: fcfa(c.montant + interets), paiementPrevu: fcfa(c.paiementPrevuAcheteur) },
-        message: `Avec « ${c.libelle} », ${c.acheteur} doit rembourser la banque ${fcfa(c.montant + interets)} FCFA sur ton paiement, mais il ne te doit que ${fcfa(c.paiementPrevuAcheteur)} FCFA ce mois-là : le paiement ne couvre pas la dette.`,
+        message: `Avec « ${c.libelle} », ${c.acheteur} doit rembourser la banque ${mt(c.montant + interets)} FCFA sur ton paiement, mais il ne te doit que ${mt(c.paiementPrevuAcheteur)} FCFA ce mois-là : le paiement ne couvre pas la dette.`,
       });
     }
   }
@@ -349,8 +356,9 @@ export function calculerFinancement(entree: EntreeFinancement): ResultatFinancem
   for (const s of e.subventions) {
     const avance = s.avance?.montant ?? 0;
     subventions.push({ id: s.id, type: s.type, montant: fcfa(s.montant), avance: fcfa(avance) });
-    // La subvention encaissée l'est nette de l'avance déjà versée ; l'avance est un flux à part.
-    ajouter(s.moisEncaissement, "subventionsEncaissees", s.montant - avance);
+    // La subvention est encaissée en totalité (elle sert à solder l'avance déjà versée) ; l'avance reçue et son remboursement sont des flux à part, de sorte que le net reçu est bien le montant de la subvention (et non montant − avance, ce que le moteur comptait en double avant 2.2.0).
+    ajouter(s.moisEncaissement, "subventionsEncaissees", s.montant);
+    if (s.type === "investissement") ajouter(s.moisEncaissement, "subventionsInvestissementEncaissees", s.montant);
     if (s.avance) {
       const interetsAvance = avance * s.avance.tauxAnnuel * ((s.moisEncaissement - s.avance.moisAvance) / 12);
       ajouter(s.avance.moisAvance, "avancesRecues", avance);
@@ -362,7 +370,10 @@ export function calculerFinancement(entree: EntreeFinancement): ResultatFinancem
     // Reprise au résultat : l'investissement sur la durée de reprise, l'exploitation sur l'étalement.
     if (s.type === "investissement") {
       const duree = Math.round((s.dureeRepriseAns ?? 1) * 12);
-      for (let k = 1; k <= duree; k++) ajouter(s.moisEncaissement + k, "repriseSubventions", s.montant / duree);
+      for (let k = 1; k <= duree; k++) {
+        ajouter(s.moisEncaissement + k, "repriseSubventions", s.montant / duree);
+        ajouter(s.moisEncaissement + k, "repriseSubventionsInvestissement", s.montant / duree);
+      }
     } else {
       for (let k = 0; k < s.etalementMois; k++) ajouter(s.moisEncaissement + k, "repriseSubventions", s.montant / s.etalementMois);
     }
@@ -404,7 +415,7 @@ export function calculerFinancement(entree: EntreeFinancement): ResultatFinancem
       code: "APPORT_NATURE_SANS_PIECE",
       niveau: "alerte",
       valeurs: { valeurNonRetenue: fcfa(nonRetenu), apports: sansPiece.join(", ") },
-      message: `Ton apport en nature (${sansPiece.join(", ")}) vaut ${fcfa(nonRetenu)} FCFA mais aucune pièce ne le prouve : il n'est pas compté dans ton apport. Joins le titre, l'attestation, la facture pro forma ou une expertise.`,
+      message: `Ton apport en nature (${sansPiece.join(", ")}) vaut ${mt(nonRetenu)} FCFA mais aucune pièce ne le prouve : il n'est pas compté dans ton apport. Joins le titre, l'attestation, la facture pro forma ou une expertise.`,
     });
   }
   const apportTotal = e.apportEspeces + retenu;
@@ -444,8 +455,8 @@ export function calculerFinancement(entree: EntreeFinancement): ResultatFinancem
       valeurs: { emplois: fcfa(totalE), ressources: fcfa(totalR), ecart: fcfa(totalR - totalE) },
       message:
         manque > 0
-          ? `Le plan de financement ne boucle pas : le démarrage coûte ${fcfa(totalE)} FCFA et les ressources n'en couvrent que ${fcfa(totalR)} FCFA. Il manque ${fcfa(manque)} FCFA.`
-          : `Les ressources (${fcfa(totalR)} FCFA) dépassent le coût du démarrage (${fcfa(totalE)} FCFA) de ${fcfa(-manque)} FCFA : ce surplus est de l'argent en caisse, pas un besoin.`,
+          ? `Le plan de financement ne boucle pas : le démarrage coûte ${mt(totalE)} FCFA et les ressources n'en couvrent que ${mt(totalR)} FCFA. Il manque ${mt(manque)} FCFA.`
+          : `Les ressources (${mt(totalR)} FCFA) dépassent le coût du démarrage (${mt(totalE)} FCFA) de ${mt(-manque)} FCFA : ce surplus est de l'argent en caisse, pas un besoin.`,
     });
   }
 
@@ -516,10 +527,10 @@ export function calculerFinancement(entree: EntreeFinancement): ResultatFinancem
   }
 
   // --- Lecture en langage simple
-  lecture.push(`Ton projet coûte ${fcfa(coutProjet)} FCFA au démarrage : ${fcfa(e.emploisInitiaux.investissement)} FCFA d'investissements et ${fcfa(e.emploisInitiaux.bfr)} FCFA de fonds de roulement.`);
-  if (coutProjet > 0) lecture.push(`Ton apport compte pour ${Math.round((apportTotal / coutProjet) * 1000) / 10} % du coût (${fcfa(e.apportEspeces)} FCFA en espèces, ${fcfa(retenu)} FCFA en nature avec pièce).`);
+  lecture.push(`Ton projet coûte ${mt(coutProjet)} FCFA au démarrage : ${mt(e.emploisInitiaux.investissement)} FCFA d'investissements et ${mt(e.emploisInitiaux.bfr)} FCFA de fonds de roulement.`);
+  if (coutProjet > 0) lecture.push(`Ton apport compte pour ${Math.round((apportTotal / coutProjet) * 1000) / 10} % du coût (${mt(e.apportEspeces)} FCFA en espèces, ${mt(retenu)} FCFA en nature avec pièce).`);
   if (e.taxeInterets) lecture.push(`La ${e.taxeInterets.nom} de ${Math.round(e.taxeInterets.taux * 1000) / 10} % sur les intérêts est comptée (source : ${e.taxeInterets.source}).`);
-  if (maxEncours.montant > 0) lecture.push(`Ta dette de financement culmine à ${fcfa(maxEncours.montant)} FCFA au mois ${maxEncours.mois}.`);
+  if (maxEncours.montant > 0) lecture.push(`Ta dette de financement culmine à ${mt(maxEncours.montant)} FCFA au mois ${maxEncours.mois}.`);
   if (campagneNonVerifiee) lecture.push("Le plafond du crédit de campagne n'est pas connu : le montant demandé n'est pas vérifié.");
   if (!ex) lecture.push("Le plan de financement annuel est partiel : la CAF, les investissements et la variation du besoin en fonds de roulement viennent du moteur financier et n'ont pas été fournis.");
 
@@ -532,7 +543,7 @@ export function calculerFinancement(entree: EntreeFinancement): ResultatFinancem
       subventionsEncaissees: fcfa(x.subventionsEncaissees), avancesRecues: fcfa(x.avancesRecues), capitalPrets: fcfa(x.capitalPrets),
       interetsPrets: fcfa(x.interetsPrets), remboursementsCampagne: fcfa(x.remboursementsCampagne), interetsCampagne: fcfa(x.interetsCampagne),
       retenuesAcheteur: fcfa(x.retenuesAcheteur), interetsChaine: fcfa(x.interetsChaine), remboursementsAvances: fcfa(x.remboursementsAvances),
-      interetsAvances: fcfa(x.interetsAvances), taxeInterets: fcfa(x.taxeInterets), repriseSubventions: fcfa(x.repriseSubventions), encours: fcfa(x.encours),
+      interetsAvances: fcfa(x.interetsAvances), taxeInterets: fcfa(x.taxeInterets), repriseSubventions: fcfa(x.repriseSubventions), repriseSubventionsInvestissement: fcfa(x.repriseSubventionsInvestissement), subventionsInvestissementEncaissees: fcfa(x.subventionsInvestissementEncaissees), encours: fcfa(x.encours),
     })),
     annees,
     planInitial,

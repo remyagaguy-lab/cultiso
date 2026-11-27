@@ -131,19 +131,19 @@ describe("financement (M6)", () => {
     expect(() => calculerFinancement({ ...base, subventions: [{ id: "s", libelle: "x", type: "investissement", montant: 1, moisEncaissement: 0 }] })).toThrow(ErreurMoteur);
   });
 
-  it("avance sur subvention : entre avant, se rembourse sur la subvention (encaissement net)", () => {
+  it("avance sur subvention : entre avant, se rembourse sur la subvention (le net reçu est la subvention)", () => {
     const r = calculerFinancement({
       ...base,
       subventions: [{ id: "s", libelle: "Appui", type: "exploitation", montant: 500_000, moisEncaissement: 9, avance: { montant: 300_000, moisAvance: 2 } }],
     });
     expect(r.mois[2].avancesRecues).toBe(300_000);
     expect(r.mois[2].encours).toBe(300_000);
-    expect(r.mois[9].subventionsEncaissees).toBe(200_000);
+    expect(r.mois[9].subventionsEncaissees).toBe(500_000);
     expect(r.mois[9].remboursementsAvances).toBe(300_000);
     expect(r.mois[9].encours).toBe(0);
     const entrees = r.mois.reduce((s, m) => s + m.entrees, 0);
     const sorties = r.mois.reduce((s, m) => s + m.sorties, 0);
-    expect(entrees - sorties).toBe(200_000); // le net final est la subvention moins l'avance déjà reçue puis rendue
+    expect(entrees - sorties).toBe(500_000); // avance reçue, puis subvention encaissée moins l'avance rendue : le net est la subvention
   });
 
   it("plan de financement initial : équilibré ou bloquant s'il manque", () => {
