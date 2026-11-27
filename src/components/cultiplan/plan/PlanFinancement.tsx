@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import type { ResultatFinancement } from "@/moteurs";
 import { appeler } from "../appeler";
 import { Carte, Feu, Section, fcfa, pourcent, type Teinte } from "../commun";
+import type { Plan } from "@/modules/cultiplan";
 import { usePlan } from "./PlanContext";
 
 /** Ce que renvoie POST /api/cultiplan/plans/:id/financement (voir ResultatFinancementPlan côté service). */
@@ -153,7 +154,7 @@ export function VuePlanFinancement({ r }: { r: ReponseFinancement }) {
                     </ul>
                   </>
                 )}
-                <p className="m-0 mt-2 text-muted">Ce plan de financement est calculé à la demande : il n&apos;est pas encore enregistré avec le plan.</p>
+                <p className="m-0 mt-2 text-muted">« Calculer » montre un « et si ? » sans rien enregistrer ; « Enregistrer dans le plan » le garde et recalcule le plan.</p>
               </div>
             ),
           },
@@ -165,16 +166,20 @@ export function VuePlanFinancement({ r }: { r: ReponseFinancement }) {
 
 /** Formulaire : le porteur dit son apport et un prêt éventuel ; Cultiplan monte le plan de financement. */
 export function PlanFinancement() {
-  const { plan } = usePlan();
+  const { plan, remplacer } = usePlan();
   const id = useId();
-  const [especes, setEspeces] = useState<number | null>(null);
-  const [natureLibelle, setNatureLibelle] = useState("");
-  const [natureValeur, setNatureValeur] = useState<number | null>(null);
-  const [naturePiece, setNaturePiece] = useState("");
-  const [pret, setPret] = useState<number | null>(null);
-  const [taux, setTaux] = useState<number | null>(null);
-  const [duree, setDuree] = useState<number | null>(null);
-  const [differe, setDiffere] = useState<number | null>(0);
+  const enregistre = plan.financement.detaille ?? null;
+  const n0 = enregistre?.apportsNature?.[0];
+  const p0 = enregistre?.prets?.[0];
+  const [especes, setEspeces] = useState<number | null>(enregistre?.apportEspeces ?? null);
+  const [natureLibelle, setNatureLibelle] = useState(n0?.libelle ?? "");
+  const [natureValeur, setNatureValeur] = useState<number | null>(n0?.valeur ?? null);
+  const [naturePiece, setNaturePiece] = useState(n0?.piece ?? "");
+  const [pret, setPret] = useState<number | null>(p0?.credit.montant ?? null);
+  const [taux, setTaux] = useState<number | null>(p0 ? Math.round(p0.credit.tauxAnnuel * 10000) / 100 : null);
+  const [duree, setDuree] = useState<number | null>(p0?.credit.dureeMois ?? null);
+  const [differe, setDiffere] = useState<number | null>(p0?.credit.differeMois ?? 0);
+  const [enregistrement, setEnregistrement] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [reponse, setReponse] = useState<ReponseFinancement | null>(null);
@@ -183,24 +188,44 @@ export function PlanFinancement() {
   const pretPartiel = (pret ?? 0) > 0 || taux !== null || duree !== null;
   const peutCalculer = Boolean(plan.resultats) && (!pretPartiel || pretComplet);
 
+  const corps = () => ({
+    apportEspeces: especes ?? 0,
+    apportsNature: natureLibelle.trim() && natureValeur ? [{ libelle: natureLibelle.trim(), valeur: natureValeur, ...(naturePiece.trim() ? { piece: naturePiece.trim() } : {}) }] : [],
+    prets: pretComplet
+      ? [{ id: "pret-1", libelle: "Prêt", moisTirage: 0, credit: { montant: pret, tauxAnnuel: (taux ?? 0) / 100, dureeMois: duree, differeMois: differe ?? 0 } }]
+      : [],
+  });
+
   async function calculer() {
     setEnCours(true);
     setErreur(null);
     try {
-      const corps = {
-        apportEspeces: especes ?? 0,
-        apportsNature: natureLibelle.trim() && natureValeur ? [{ libelle: natureLibelle.trim(), valeur: natureValeur, ...(naturePiece.trim() ? { piece: naturePiece.trim() } : {}) }] : [],
-        prets: pretComplet
-          ? [{ id: "pret-1", libelle: "Prêt", moisTirage: 0, credit: { montant: pret, tauxAnnuel: (taux ?? 0) / 100, dureeMois: duree, differeMois: differe ?? 0 } }]
-          : [],
-      };
-      setReponse(await appeler<ReponseFinancement>(`/api/cultiplan/plans/${plan.id}/financement`, { method: "POST", body: JSON.stringify(corps) }));
+      setReponse(await appeler<ReponseFinancement>(`/api/cultiplan/plans/${plan.id}/financement`, { method: "POST", body: JSON.stringify(corps()) }));
     } catch (e) {
       setErreur(e instanceof Error ? e.message : "Calcul impossible.");
     } finally {
       setEnCours(false);
     }
   }
+
+  async function enregistrer() {
+    setEnregistrement(true);
+    setErreur(null);
+    try {
+      // Le plan se recalcule avec ce financement ; le résultat détaillé revient dans plan.resultats.financementDetaille.
+      const mis = await appeler<Plan>(`/api/cultiplan/plans/${plan.id}`, { method: "PATCH", body: JSON.stringify({ financement: { detaille: corps() } }) });
+      remplacer(mis);
+      setReponse(null);
+    } catch (e) {
+      setErreur(e instanceof Error ? e.message : "Enregistrement impossible.");
+    } finally {
+      setEnregistrement(false);
+    }
+  }
+
+  const fige = plan.statut !== "brouillon";
+  const detail = (plan.resultats as { financementDetaille?: ResultatFinancement | null } | null)?.financementDetaille ?? null;
+  const affiche: ReponseFinancement | null = reponse ?? (detail ? { planId: plan.id, financement: detail, origines: ["Financement enregistré dans le plan."], manques: [] } : null);
 
   const champ = (cle: string, libelle: string, element: React.ReactNode) => (
     <div className="flex flex-col gap-1">
@@ -235,13 +260,18 @@ export function PlanFinancement() {
             <Button type="primary" htmlType="submit" loading={enCours} disabled={!peutCalculer} className="self-start">
               Monter le plan de financement
             </Button>
+            {peutCalculer && !fige && (
+              <Button onClick={() => void enregistrer()} loading={enregistrement} className="self-start">
+                Enregistrer dans le plan
+              </Button>
+            )}
             {pretPartiel && !pretComplet && <span className="text-xs text-muted">Pour un prêt, il faut le montant, le taux et la durée.</span>}
             {!plan.resultats && <span className="text-xs text-muted">Calcule d&apos;abord le plan.</span>}
           </div>
         </form>
       </Carte>
       {erreur && <Alert type="error" showIcon title={erreur} closable onClose={() => setErreur(null)} />}
-      {reponse && <VuePlanFinancement r={reponse} />}
+      {affiche && <VuePlanFinancement r={affiche} />}
     </Section>
   );
 }
