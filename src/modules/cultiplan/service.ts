@@ -29,6 +29,8 @@ import {
 } from "./lignes";
 import { appliquerCalendrier, lireCalendrierReferentiel } from "./calendrier";
 import { deduireDuProfil, lireProfil } from "./profil";
+import { lierIntrantsAuxItineraires } from "./intrants-itineraire";
+import { lireSeuilsControles } from "@/referentiel/controles";
 import { injecterPrix, lireRelevesRecents, produitsDesignes } from "./prix";
 
 export const STATUTS_PLAN = ["brouillon", "lance", "archive"] as const;
@@ -224,6 +226,8 @@ export async function genererPlan(
     exploitation.ateliers.map((a) => ({ atelierId: a.id, speculationCode: a.speculationCode })),
     refCalendaire,
   );
+  // INTRANTS_ECART_ITINERAIRE : quantité attendue d'après la fiche technique, seulement pour les modèles liés à un intrant (aucun lien aujourd'hui).
+  calendrier.notes.push(...(await lierIntrantsAuxItineraires(client, budget.charges, exploitation.ateliers.map((a) => ({ atelierId: a.id, speculationCode: a.speculationCode, taille: a.taille })))));
   // Profil du porteur (R9) : coût de vie, revenus extérieurs et apport déclarés alimentent M3, M4 et R11.
   // Ce que la demande précise elle-même l'emporte sur le profil.
   const deduit = deduireDuProfil(await lireProfil(client, exploitationId, { tolerant: true }));
@@ -331,7 +335,10 @@ export async function recalculer(client: ClientBase, planId: string, { premierCa
   exigerBrouillon(plan);
   let resultats: ResultatPlan;
   try {
-    resultats = calculerAvecFinancement(entreeFinance(plan), plan.financement.detaille ?? null).resultats;
+    // Seuils des contrôles du §3.6 : ceux de ref.seuils_controles qui ont une source (aucun aujourd'hui) ; sans seuil, le moteur donne la mesure sans jugement.
+    const { seuilsControles } = await lireSeuilsControles(client);
+    const entree = entreeFinance(plan);
+    resultats = calculerAvecFinancement(Object.keys(seuilsControles).length > 0 ? { ...entree, seuilsControles } : entree, plan.financement.detaille ?? null).resultats;
   } catch (erreur) {
     if (erreur instanceof ErreurMoteur) throw new ErreurPlan(`Calcul impossible : ${erreur.message}`, "invalide", erreur.details);
     throw erreur;
