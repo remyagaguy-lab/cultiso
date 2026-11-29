@@ -1,8 +1,8 @@
 "use client";
 
 import { SiDemo } from "@/components/espaces/SiDemo";
-import { AccueilParRole } from "@/components/espaces/AccueilParRole";
+import { AccueilDashboard } from "@/components/espaces/accueil/AccueilDashboard";
 
 export default function PageAccueil() {
-  return <SiDemo>{(membre) => <AccueilParRole membre={membre} />}</SiDemo>;
+  return <SiDemo>{(membre) => <AccueilDashboard membre={membre} />}</SiDemo>;
 }
