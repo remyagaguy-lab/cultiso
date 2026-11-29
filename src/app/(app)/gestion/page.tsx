@@ -6,7 +6,7 @@ import { CarteCycle } from "@/components/espaces/Cycles";
 import { Carte, EnTeteEcran, PageEspace, TitreSection } from "@/components/espaces/Structure";
 import { FeuPastille } from "@/components/espaces/Pastilles";
 import {
-  DEMO,
+  cyclesActuels,
   activitesVisibles,
   alertesPour,
   cyclesEnCours,
@@ -24,7 +24,7 @@ export default function PageGestion() {
         const cycles = cyclesEnCours().filter((c) => ids.has(c.activite_id));
         const enRetard = cycles.filter((c) => feuCycle(c).feu !== "vert");
         const alertes = alertesPour(membre).filter((a) => a.niveau === "important").slice(0, 3);
-        const clos = DEMO.cycles.filter((c) => c.statut === "cloture" && ids.has(c.activite_id));
+        const clos = cyclesActuels().filter((c) => c.statut === "cloture" && ids.has(c.activite_id));
 
         return (
           <PageEspace large>
@@ -91,7 +91,7 @@ export default function PageGestion() {
                     const m = bilanMarge(c);
                     return (
                       <Carte as="li" key={c.id} className="flex flex-wrap items-center justify-between gap-3">
-                        <Link href={`/gestion/cycles/${c.id}`} className="cul-focus text-[16px] leading-6 font-semibold text-foreground no-underline">
+                        <Link href={`/gestion/cycles/${c.id}`} className="cul-focus text-[16px] leading-6 font-semibold text-foreground no-underline inline-flex min-h-11 items-center">
                           {activite(c.activite_id)?.nom} : {c.nom.charAt(0).toLowerCase() + c.nom.slice(1)}
                         </Link>
                         {m && (

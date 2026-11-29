@@ -25,6 +25,26 @@ export const CALCULS = calculs as unknown as CalculsDemo;
 
 export const ID_ENTREPRISE_DEMO = "ent-kloto";
 
+/* ---------- Données effectives : la démo + les saisies locales de l'appareil ---------- */
+
+export interface DonneesEffectives {
+  activites: Activite[];
+  cycles: Cycle[];
+}
+
+let effectives: DonneesEffectives = { activites: DEMO.activites, cycles: DEMO.cycles };
+
+/**
+ * Remplace les activités et cycles lus par les fonctions ci-dessous (niveau modifié, tâche faite, saisie du journal, lancement).
+ * Appelée au rendu par DemoProvider avec une valeur dérivée du stockage local ; sans appel, c'est la démo d'origine.
+ */
+export function definirDonneesEffectives(d: DonneesEffectives | null): void {
+  effectives = d ?? { activites: DEMO.activites, cycles: DEMO.cycles };
+}
+
+export const activitesActuelles = (): Activite[] => effectives.activites;
+export const cyclesActuels = (): Cycle[] => effectives.cycles;
+
 /* ---------- Formats ---------- */
 
 const NBSP = " ";
@@ -85,23 +105,32 @@ export function membre(id: string): Membre | undefined {
 }
 
 export function activite(id: string): Activite | undefined {
-  return DEMO.activites.find((a) => a.id === id);
+  return effectives.activites.find((a) => a.id === id);
 }
 
 export function cycle(id: string): Cycle | undefined {
-  return DEMO.cycles.find((c) => c.id === id);
+  return effectives.cycles.find((c) => c.id === id);
 }
 
 export function cyclesEnCours(): Cycle[] {
-  return DEMO.cycles.filter((c) => c.statut === "en_cours");
+  return effectives.cycles.filter((c) => c.statut === "en_cours");
 }
 
 export function tacheParId(id: string): { tache: Tache; cycle: Cycle } | undefined {
-  for (const c of DEMO.cycles) {
+  for (const c of effectives.cycles) {
     const t = c.taches?.find((x) => x.id === id);
     if (t) return { tache: t, cycle: c };
   }
   return undefined;
+}
+
+/** L'état d'une tâche dans la démo d'origine (hors saisies de l'appareil). Une tâche née d'un lancement local n'y est pas : elle part « à faire ». */
+export function etatTacheDemo(id: string): Tache["etat"] {
+  for (const c of DEMO.cycles) {
+    const t = c.taches?.find((x) => x.id === id);
+    if (t) return t.etat;
+  }
+  return "a_faire";
 }
 
 export function sitePath(siteId: string): string[] {
@@ -117,10 +146,10 @@ export function sitePath(siteId: string): string[] {
 
 /** Activités visibles par un membre (les rôles sont appliqués côté serveur plus tard ; ici côté démo). */
 export function activitesVisibles(m: Membre): Activite[] {
-  if (m.activites === "toutes") return DEMO.activites;
+  if (m.activites === "toutes") return effectives.activites;
   if (!Array.isArray(m.activites)) return [];
   const ids = m.activites;
-  return DEMO.activites.filter((a) => ids.includes(a.id));
+  return effectives.activites.filter((a) => ids.includes(a.id));
 }
 
 export function peutVoirEspace(m: Membre, espace: string): boolean {
@@ -269,7 +298,7 @@ export interface ElementAujourdhui {
 export function aujourdhuiPour(m: Membre, jour = 0): ElementAujourdhui[] {
   const elements: ElementAujourdhui[] = [];
   for (const act of activitesVisibles(m)) {
-    const c = DEMO.cycles.find((x) => x.activite_id === act.id && x.statut === "en_cours");
+    const c = effectives.cycles.find((x) => x.activite_id === act.id && x.statut === "en_cours");
     if (!c) continue;
     const restantes = (c.taches ?? []).filter((t) => t.etat !== "terminee");
 
@@ -352,7 +381,7 @@ export function mortalitePct(c: Cycle): number | undefined {
 }
 
 export function indicateursActivite(a: Activite): Indicateur[] {
-  const c = DEMO.cycles.find((x) => x.activite_id === a.id && x.statut === "en_cours");
+  const c = effectives.cycles.find((x) => x.activite_id === a.id && x.statut === "en_cours");
   if (!c) return [];
   const budget: Indicateur = {
     libelle: "Budget consommé",
@@ -416,7 +445,7 @@ export function bilanMarge(c: Cycle): BilanMarge | undefined {
   const revenus = (b.effectif_depart - b.morts) * b.poids_moyen_vif_kg * b.prix_vente_reel_fcfa_kg;
   const couts = (b.couts_reels ?? []).reduce((s, l) => s + l.montant, 0);
   const reel = Math.round(revenus - couts);
-  const modele = DEMO.cycles.find((x) => x.activite_id === c.activite_id && x.statut === "en_cours");
+  const modele = effectives.cycles.find((x) => x.activite_id === c.activite_id && x.statut === "en_cours");
   const prevu = modele ? Math.round(margePrevue(modele)) : 0;
   const ecart = reel - prevu;
   return { reel, prevu, ecart, ecartPct: prevu ? Math.round((ecart / prevu) * 100) : 0 };

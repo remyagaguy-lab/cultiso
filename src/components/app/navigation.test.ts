@@ -14,6 +14,10 @@ describe("navigation à cinq espaces", () => {
     expect(espaceDeRoute("/gestion/taches/tom-07")?.cle).toBe("gestion");
     expect(espaceDeRoute("/cultima")?.cle).toBe("gestion");
     expect(espaceDeRoute("/marche/prix")?.cle).toBe("marche");
+    expect(espaceDeRoute("/marche/boutique")?.cle).toBe("marche");
+    expect(espaceDeRoute("/marche/prix/proposer")?.cle).toBe("marche");
+    expect(espaceDeRoute("/explorer")?.cle).toBe("projets");
+    expect(espaceDeRoute("/explorer/comparer")?.cle).toBe("projets");
     expect(espaceDeRoute("/experts/nouvelle")?.cle).toBe("experts");
     expect(espaceDeRoute("/cultisia")).toBeUndefined();
     expect(espaceDeRoute("/projetsfaux")).toBeUndefined();
@@ -29,6 +33,11 @@ describe("navigation à cinq espaces", () => {
   it("donne un titre lisible à chaque écran", () => {
     expect(titreDeRoute("/accueil/aujourdhui")).toBe("Aujourd'hui");
     expect(titreDeRoute("/gestion/ressources")).toBe("Ressources");
+    expect(titreDeRoute("/marche/prix/proposer")).toBe("Proposer un prix");
+    expect(titreDeRoute("/marche/prix")).toBe("Cours des prix");
+    expect(titreDeRoute("/marche/boutique")).toBe("Ma boutique");
+    expect(titreDeRoute("/marche/annuaire")).toBe("Annuaire");
+    expect(titreDeRoute("/explorer")).toBe("Explorateur de filières");
     expect(titreDeRoute("/inconnu")).toBe("Espace Cultiso");
   });
 

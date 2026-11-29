@@ -38,7 +38,7 @@ export default function PageAlertes() {
                         <OrigineBadge origine={a.source === "meteo" ? "mesure" : "calcule"} />
                       </p>
                     </div>
-                    <Link href={(CIBLE[a.source] ?? (() => "/accueil"))(a.cible)} className="cul-focus text-[14px] font-semibold text-t-brand no-underline shrink-0 min-h-11 flex items-center">
+                    <Link href={(CIBLE[a.source] ?? (() => "/accueil"))(a.cible)} className="cul-focus text-[14px] font-semibold text-t-brand no-underline shrink-0 min-h-11 min-w-11 flex items-center justify-center">
                       Ouvrir
                     </Link>
                   </Carte>

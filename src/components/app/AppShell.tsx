@@ -49,6 +49,7 @@ import { useDemo } from "./DemoContext";
 import { CommandPaletteDialog } from "./CommandPaletteDialog";
 import { CultisiaSidePanel } from "./CultisiaSidePanel";
 import { ArbreGestion } from "./ArbreGestion";
+import { BandeauHorsLigne, EnregistrerServiceWorker, viderPagesGardees } from "./HorsLigne";
 import { VisiteGuidee, lancerVisite } from "./VisiteGuidee";
 import { getLocalItem, setLocalItem, subscribeLocalStore } from "./localStore";
 import { ESPACES, espaceDeRoute, espacesVisibles, titreDeRoute, type CleEspace } from "./navigation";
@@ -153,6 +154,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const togglePinned = () => setLocalItem("cultiso_sidebar_pinned", String(!epingleChoisi));
 
   const handleLogout = async () => {
+    viderPagesGardees();
     await supabase.auth.signOut();
     router.push("/login");
     router.refresh();
@@ -416,7 +418,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }`}
       >
         <div className="flex h-[52px] items-center px-3.5 shrink-0 border-b border-border">
-          <Link href="/accueil" aria-label="Cultiso, aller à l'accueil" className={`flex items-center no-underline overflow-hidden ${isExpanded ? "w-[126px]" : "w-7 mx-auto"}`}>
+          <Link href="/accueil" aria-label="Cultiso, aller à l'accueil" className={`flex items-center no-underline overflow-hidden ${isExpanded ? "w-[126px] min-h-11" : "w-11 min-h-11 justify-center mx-auto"}`}>
             {isExpanded ? logo("horizontal", "w-full") : logo("symbol", "w-7")}
           </Link>
         </div>
@@ -528,7 +530,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 aria-label="Créer"
-                className="cul-focus hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--ork-use-radius-button)] bg-action hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action text-[14px] font-semibold transition-colors shadow-raised"
+                className="cul-focus hidden sm:inline-flex items-center gap-1.5 h-11 px-3 rounded-[var(--ork-use-radius-button)] bg-action hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action text-[14px] font-semibold transition-colors shadow-raised"
               >
                 <AddCircleIcon className="w-4 h-4" aria-hidden="true" />
                 Créer
@@ -540,7 +542,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => toggleCultisia(contexteCultisia)}
               aria-label="Ouvrir Cultisia"
               aria-pressed={isCultisiaOpen}
-              className={`cul-focus hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--ork-use-radius-button)] border text-[14px] font-semibold transition-colors ${
+              className={`cul-focus hidden md:inline-flex items-center gap-1.5 h-11 px-3 rounded-[var(--ork-use-radius-button)] border text-[14px] font-semibold transition-colors ${
                 isCultisiaOpen
                   ? "bg-selected text-t-brand border-[var(--ork-use-border-selected)]"
                   : "bg-[var(--ork-use-background-brand-subtle)] hover:bg-selected text-t-brand border-[var(--ork-use-border-selected)]"
@@ -576,7 +578,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Dropdown>
 
             <Dropdown menu={userMenuItems} trigger={["click"]} placement="bottomRight">
-              <button type="button" aria-label={`Menu de ${estDemo ? membreActif.nom : userDisplayName}`} className="cul-focus flex items-center gap-2 pl-1 pr-1.5 min-h-11 rounded-full hover:bg-sunken transition-colors">
+              <button type="button" aria-label={`Menu de ${estDemo ? membreActif.nom : userDisplayName}`} className="cul-focus flex items-center justify-center gap-2 pl-1 pr-1.5 min-h-11 min-w-11 rounded-full hover:bg-sunken transition-colors">
                 <Avatar size={30} style={{ backgroundColor: "var(--ork-comp-avatar-base-container-color)", color: "var(--ork-comp-avatar-base-label-color)", fontSize: "12px", fontWeight: 700 }}>
                   {estDemo ? membreActif.nom.split(" ").map((p) => p[0]).slice(0, 2).join("") : userInitials}
                 </Avatar>
@@ -588,6 +590,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
+        <BandeauHorsLigne actif={estDemo} />
+        <EnregistrerServiceWorker actif={estDemo} />
         <div className="flex-1 flex min-h-0 overflow-hidden">
           <main id="contenu-principal" tabIndex={-1} className="flex-1 min-w-0 overflow-y-auto custom-scrollbar focus:outline-none">
             {children}

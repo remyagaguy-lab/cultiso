@@ -23,7 +23,7 @@ import {
 } from "@solar-icons/react/bold-duotone";
 import { useAppWorkspace } from "./AppWorkspaceContext";
 import { useDemo } from "./DemoContext";
-import { DEMO } from "@/lib/demo";
+import { DEMO, cyclesActuels } from "@/lib/demo";
 
 interface CommandItem {
   id: string;
@@ -46,7 +46,7 @@ export function CommandPaletteDialog() {
     setActiveWorkspaceId,
     openCultisia,
   } = useAppWorkspace();
-  const { estDemo } = useDemo();
+  const { estDemo, etatLocal } = useDemo();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -103,7 +103,15 @@ export function CommandPaletteDialog() {
       lien("nav-equipe", "Équipe et temps", "Qui fait quoi", "/gestion/equipe"),
       lien("nav-finances", "Finances", "Comptes, crédit, échéances", "/gestion/finances"),
       lien("nav-terrain", "Terrain", "Météo et mesures", "/gestion/terrain"),
+      lien("nav-explorer", "Explorateur de filières", "Comparer des filières avant de choisir", "/explorer"),
       lien("nav-marche", "Cours des prix", "Relevés des marchés", "/marche/prix"),
+      ...(estDemo
+        ? [
+            lien("nav-prix-proposer", "Proposer un prix", "Ton prix du terrain, comparé à la référence", "/marche/prix/proposer", "action"),
+            lien("nav-boutique", "Ma boutique", "Produits, stock et commandes", "/marche/boutique"),
+            lien("nav-annuaire", "Annuaire", "Fournisseurs, acheteurs, prestataires", "/marche/annuaire"),
+          ]
+        : []),
       lien("nav-experts", "Experts", "Mes demandes à un expert", "/experts"),
       lien("nav-cultisia", "Cultisia (plein écran)", "Historique des conversations", "/cultisia"),
       lien("nav-compte", "Compte et abonnement", "Formule et crédits", "/compte"),
@@ -144,6 +152,7 @@ export function CommandPaletteDialog() {
       },
     ];
 
+    void etatLocal; // les tâches faites ou lancées sur l'appareil changent la liste (cyclesActuels)
     const planItems: CommandItem[] = estDemo
       ? [
           ...DEMO.plans.map((p): CommandItem => ({
@@ -154,7 +163,7 @@ export function CommandPaletteDialog() {
             renderIcon: (active: boolean) => active ? <DocumentTextBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <DocumentTextIcon className="w-4 h-4 text-muted" />,
             onSelect: () => router.push(`/projets/${p.id}`),
           })),
-          ...DEMO.cycles
+          ...cyclesActuels()
             .filter((c) => c.statut === "en_cours")
             .flatMap((c) => (c.taches ?? []).filter((t) => t.etat !== "terminee").map((t) => ({ t, c })))
             .map(({ t, c }): CommandItem => ({
@@ -185,7 +194,7 @@ export function CommandPaletteDialog() {
     }));
 
     return [...quickActions, ...navItems, ...planItems, ...wsItems];
-  }, [businessPlans, workspaces, router, openCultisia, setActiveWorkspaceId, estDemo]);
+  }, [businessPlans, workspaces, router, openCultisia, setActiveWorkspaceId, estDemo, etatLocal]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

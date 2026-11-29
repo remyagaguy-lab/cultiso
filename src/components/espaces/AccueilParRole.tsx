@@ -3,6 +3,7 @@
 import React from "react";
 import {
   DEMO,
+  cyclesActuels,
   LIBELLE_ROLE,
   activite,
   activitesVisibles,
@@ -151,7 +152,7 @@ const WIDGETS: Record<string, FabriqueWidget> = {
   ),
 
   operations_a_rapprocher: () => {
-    const ops = DEMO.cycles
+    const ops = cyclesActuels()
       .flatMap((c) => (c.operations ?? []).filter((o) => o.type === "depense" || o.type === "recette").map((o) => ({ ...o, cycle: c.nom })))
       .sort((a, b) => b.jour - a.jour)
       .slice(0, 6);

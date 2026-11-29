@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SiDemo } from "@/components/espaces/SiDemo";
 import { BarrePrevuReel, Carte, EnTeteEcran, PageEspace, TitreSection } from "@/components/espaces/Structure";
 import { FeuPastille, OrigineBadge } from "@/components/espaces/Pastilles";
-import { DEMO, activite, activitesVisibles, jourRelatif, sitePath, stocksSousSeuil } from "@/lib/demo";
+import { DEMO, cyclesActuels, activite, activitesVisibles, jourRelatif, sitePath, stocksSousSeuil } from "@/lib/demo";
 
 export default function PageRessources() {
   return (
@@ -70,7 +70,7 @@ export default function PageRessources() {
               <section aria-labelledby="titre-lots" className="space-y-3">
                 <TitreSection titre="Animaux" id="titre-lots" />
                 {lots.map((l) => {
-                  const c = DEMO.cycles.find((x) => x.id === l.cycle_id);
+                  const c = cyclesActuels().find((x) => x.id === l.cycle_id);
                   const act = c ? activite(c.activite_id) : undefined;
                   return (
                     <Carte key={l.id} className="space-y-1">

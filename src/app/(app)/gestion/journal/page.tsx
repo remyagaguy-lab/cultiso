@@ -5,7 +5,11 @@ import { Button, Form, Input, InputNumber, Segmented, Select } from "antd";
 import { SiDemo } from "@/components/espaces/SiDemo";
 import { Bandeau, Carte, EnTeteEcran, PageEspace, TitreSection } from "@/components/espaces/Structure";
 import { OrigineBadge } from "@/components/espaces/Pastilles";
-import { activitesVisibles, cyclesEnCours, DEMO, formatFcfa, jourRelatif, membre as trouverMembre, type Membre, type Operation } from "@/lib/demo";
+import { useDemo } from "@/components/app/DemoContext";
+import { ajouterSaisie } from "@/lib/local/etat";
+import { useEnLigne, useModifierEtat } from "@/lib/local/hooks";
+import { nouvelId } from "@/lib/local/file-synchro";
+import { activitesVisibles, cyclesActuels, cyclesEnCours, formatFcfa, jourRelatif, membre as trouverMembre, type Membre, type Operation } from "@/lib/demo";
 
 type TypeOp = "depense" | "recette" | "observation";
 
@@ -18,30 +22,35 @@ const LIBELLE_TYPE: Record<string, string> = {
 
 interface Saisie extends Operation {
   cycleNom: string;
-  nouveau?: boolean;
 }
 
 function Journal({ membre }: { membre: Membre }) {
-  const ids = useMemo(() => new Set(activitesVisibles(membre).map((a) => a.id)), [membre]);
-  const cycles = useMemo(() => cyclesEnCours().filter((c) => ids.has(c.activite_id)), [ids]);
+  const { etatLocal } = useDemo();
+  const modifier = useModifierEtat();
+  const enLigne = useEnLigne();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- activités et cycles dépendent des saisies locales
+  const ids = useMemo(() => new Set(activitesVisibles(membre).map((a) => a.id)), [membre, etatLocal]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const cycles = useMemo(() => cyclesEnCours().filter((c) => ids.has(c.activite_id)), [ids, etatLocal]);
   const [type, setType] = useState<TypeOp>("depense");
   const [cycleId, setCycleId] = useState<string | undefined>(cycles[0]?.id);
   const [ligne, setLigne] = useState<string | undefined>();
   const [libelle, setLibelle] = useState("");
   const [montant, setMontant] = useState<number | null>(null);
-  const [saisies, setSaisies] = useState<Saisie[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
   const cycle = cycles.find((c) => c.id === cycleId);
   const lignes = cycle?.lignes_charges ?? [];
 
   const existantes: Saisie[] = useMemo(
     () =>
-      DEMO.cycles
+      cyclesActuels()
         .filter((c) => ids.has(c.activite_id))
         .flatMap((c) => (c.operations ?? []).map((o) => ({ ...o, cycleNom: c.nom })))
         .sort((a, b) => b.jour - a.jour),
-    [ids],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- les saisies locales sont lues par cyclesActuels()
+    [ids, etatLocal],
   );
 
   const valider = () => {
@@ -49,10 +58,26 @@ function Journal({ membre }: { membre: Membre }) {
     if (!libelle.trim()) return setErreur("Écris en quelques mots ce que c'est.");
     if (type !== "observation" && (montant === null || montant <= 0)) return setErreur("Indique le montant en FCFA.");
     setErreur(null);
-    setSaisies((s) => [
-      { id: `nouv-${s.length + 1}`, jour: 0, type, ligne_cle: type === "depense" ? ligne : undefined, libelle: libelle.trim(), montant: type === "observation" ? undefined : (montant ?? 0), membre_id: membre.id, cycleNom: cycle.nom, nouveau: true },
-      ...s,
-    ]);
+    const maintenant = new Date().toISOString();
+    const ok = modifier((e) =>
+      ajouterSaisie(e, {
+        id: nouvelId("saisie"),
+        cycleId: cycle.id,
+        type,
+        ligneCle: type === "depense" ? ligne : undefined,
+        libelle: libelle.trim(),
+        montant: type === "observation" ? undefined : (montant ?? 0),
+        membreId: membre.id,
+        creeLe: maintenant,
+      }),
+    );
+    setMessage(
+      ok
+        ? enLigne
+          ? "Saisie enregistrée sur cet appareil. Elle est envoyée dans la foulée (envoi simulé dans la démo)."
+          : "Saisie enregistrée sur cet appareil. Elle partira dès que tu auras du réseau."
+        : "Ta saisie n'a pas pu être gardée sur cet appareil (stockage plein ou bloqué). Elle reste visible jusqu'à la fermeture de la page.",
+    );
     setLibelle("");
     setMontant(null);
     setLigne(undefined);
@@ -119,6 +144,11 @@ function Journal({ membre }: { membre: Membre }) {
               />
             </Form.Item>
           )}
+          {message && !erreur && (
+            <div className="mb-3" role="status">
+              <Bandeau ton="info">{message}</Bandeau>
+            </div>
+          )}
           {erreur && (
             <div className="mb-3">
               <Bandeau ton="orange">{erreur}</Bandeau>
@@ -128,13 +158,13 @@ function Journal({ membre }: { membre: Membre }) {
             Enregistrer
           </Button>
         </Form>
-        <p className="m-0 text-[13px] leading-5 text-muted">Dans cette démo, tes saisies restent sur cette page et ne modifient pas les chiffres de Kloto.</p>
+        <p className="m-0 text-[13px] leading-5 text-muted">Dans cette démo, tes saisies restent sur cet appareil, même sans réseau. Elles modifient les chiffres de Kloto que tu vois, pas ceux des autres appareils.</p>
       </Carte>
 
       <section aria-labelledby="titre-liste" className="space-y-3">
         <TitreSection titre="Dernières saisies" id="titre-liste" />
         <ul className="m-0 p-0 list-none bg-surface border border-border rounded-[var(--ork-use-radius-card)] overflow-hidden" aria-live="polite">
-          {[...saisies, ...existantes].map((o) => (
+          {existantes.map((o) => (
             <li key={o.id} className="flex items-start justify-between gap-3 px-4 py-3 border-b border-border last:border-b-0">
               <div className="min-w-0">
                 <p className="m-0 text-[15px] leading-6 text-foreground">{o.libelle}</p>

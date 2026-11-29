@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import { useDemo } from "@/components/app/DemoContext";
+import { definirNote, definirTacheFaite } from "@/lib/local/etat";
+import { useModifierEtat } from "@/lib/local/hooks";
 import Link from "next/link";
 import { Button, Input } from "antd";
 import { DangerTriangleIcon } from "@solar-icons/react/linear";
-import { jourRelatif, retardJours, membre as trouverMembre, type Cycle, type Tache } from "@/lib/demo";
+import { etatTacheDemo, jourRelatif, retardJours, membre as trouverMembre, type Cycle, type Tache } from "@/lib/demo";
 import { Bandeau, Carte } from "./Structure";
 
 const STATUT_CONTENU: Record<string, string> = {
@@ -28,7 +31,14 @@ function Bloc({ titre, children }: { titre: string; children: React.ReactNode })
  * Les fiches restreintes (produit et dose) n'affichent jamais de produit ni de dose.
  */
 export function FicheTache({ tache, cycle, repliee = false }: { tache: Tache; cycle: Cycle; repliee?: boolean }) {
-  const [faite, setFaite] = useState(tache.etat === "terminee");
+  const { etatLocal } = useDemo();
+  const modifier = useModifierEtat();
+  const [gardee, setGardee] = useState(true);
+  const faite = tache.etat === "terminee"; // `tache` porte déjà l'état de l'appareil
+  const faiteDansLaDemo = etatTacheDemo(tache.id) === "terminee";
+  const basculer = () =>
+    setGardee(modifier((e) => definirTacheFaite(e, tache.id, tache.titre, !faite, etatTacheDemo(tache.id), new Date().toISOString())));
+  const noteLocale = etatLocal.notes[tache.id] ?? tache.note ?? "";
   const [ouverte, setOuverte] = useState(!repliee);
   const retard = retardJours(tache);
   const fiche = tache.fiche;
@@ -54,11 +64,16 @@ export function FicheTache({ tache, cycle, repliee = false }: { tache: Tache; cy
           </Bandeau>
         )}
         <div className="flex flex-wrap gap-2 pt-1">
-          <Button type="primary" size="large" onClick={() => setFaite((v) => !v)} aria-pressed={faite}>
+          <Button type="primary" size="large" onClick={basculer} aria-pressed={faite}>
             {faite ? "Faite, annuler" : "Marquer comme faite"}
           </Button>
         </div>
-        {faite && tache.etat !== "terminee" && (
+        {!gardee && (
+          <p className="m-0 text-[14px] leading-5 text-[var(--cul-feu-orange-fg)]" role="status">
+            Ce changement n&apos;a pas pu être gardé sur cet appareil (stockage plein ou bloqué).
+          </p>
+        )}
+        {faite && !faiteDansLaDemo && (
           <p className="m-0 text-[14px] leading-5 text-muted" role="status">
             Si cette tâche a coûté de l&apos;argent, <Link href="/gestion/journal" className="text-t-brand font-semibold">note la dépense réelle dans le journal</Link>.
           </p>
@@ -101,9 +116,17 @@ export function FicheTache({ tache, cycle, repliee = false }: { tache: Tache; cy
 
       <Carte className="space-y-2">
         <label htmlFor="note-tache" className="block text-[14px] leading-5 font-semibold text-muted">Ta note</label>
-        <Input.TextArea id="note-tache" rows={3} defaultValue={tache.note ?? ""} placeholder="Ce que tu as vu, ce qui a changé…" aria-describedby="note-aide" />
+        <Input.TextArea
+          id="note-tache"
+          key={noteLocale}
+          rows={3}
+          defaultValue={noteLocale}
+          onBlur={(ev) => {
+            if (ev.target.value !== noteLocale) modifier((e) => definirNote(e, tache.id, ev.target.value));
+          }}
+          placeholder="Ce que tu as vu, ce qui a changé…" aria-describedby="note-aide" />
         <p id="note-aide" className="m-0 text-[13px] leading-5 text-muted">
-          Ta note reste sur ton appareil dans cette démo.
+          Ta note reste sur ton appareil, même sans réseau, et part avec le reste au retour du réseau.
         </p>
       </Carte>
     </article>

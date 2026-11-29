@@ -1,0 +1,290 @@
+{
+ "meta": {
+  "genere_par": "Entreprise-demo/outils/calculer-explorateur.mjs",
+  "moteur": "2.2.0",
+  "referentiel_version": "2026-11-27",
+  "avertissement": "Fiches calculées par le moteur Cultiplan sur les données de départ (brouillon_ia), à taille standard et sans financement : ce sont des ordres de grandeur, pas des références validées."
+ },
+ "fiches": [
+  {
+   "code": "tomate",
+   "nom": "Tomate",
+   "secteur": "vegetal",
+   "sous_secteur": "maraichage",
+   "taille": {
+    "valeur": 1,
+    "unite": "ha"
+   },
+   "duree_cycle_jours": 70,
+   "cycles_par_an": 1,
+   "capital_minimum_fcfa": 382667,
+   "investissement_fcfa": 0,
+   "besoin_fonds_roulement_fcfa": 382667,
+   "roi_realiste": 0.89,
+   "delai_retour_ans": 0,
+   "resultat_an1": {
+    "pessimiste": 115000,
+    "realiste": 565000,
+    "optimiste": 1165000
+   },
+   "chiffre_affaires_an1": 1200000,
+   "risque": "moyen",
+   "point_bas_caisse_fcfa": -382667,
+   "avertissements": [],
+   "source": "Agripilot, filieres.json (maraichage-tomates). Mois de décaissement et de vente : hypothèse Cultiso d'après la durée du cycle.",
+   "statut_donnees": "brouillon_ia"
+  },
+  {
+   "code": "piment",
+   "nom": "Piment",
+   "secteur": "vegetal",
+   "sous_secteur": "maraichage",
+   "taille": {
+    "valeur": 1,
+    "unite": "ha"
+   },
+   "duree_cycle_jours": 90,
+   "cycles_par_an": 1,
+   "capital_minimum_fcfa": 373333,
+   "investissement_fcfa": 0,
+   "besoin_fonds_roulement_fcfa": 373333,
+   "roi_realiste": 1.065,
+   "delai_retour_ans": 0,
+   "resultat_an1": {
+    "pessimiste": 162000,
+    "realiste": 722000,
+    "optimiste": 1562000
+   },
+   "chiffre_affaires_an1": 1400000,
+   "risque": "moyen",
+   "point_bas_caisse_fcfa": -373333,
+   "avertissements": [],
+   "source": "Agripilot, filieres.json (maraichage-piments). Mois : hypothèse Cultiso d'après la durée du cycle.",
+   "statut_donnees": "brouillon_ia"
+  },
+  {
+   "code": "oignon",
+   "nom": "Oignon",
+   "secteur": "vegetal",
+   "sous_secteur": "maraichage",
+   "taille": {
+    "valeur": 1,
+    "unite": "ha"
+   },
+   "duree_cycle_jours": 120,
+   "cycles_par_an": 1,
+   "capital_minimum_fcfa": 494833,
+   "investissement_fcfa": 0,
+   "besoin_fonds_roulement_fcfa": 494833,
+   "roi_realiste": 4.815,
+   "delai_retour_ans": 0,
+   "resultat_an1": {
+    "pessimiste": 1463500,
+    "realiste": 3353500,
+    "optimiste": 5243500
+   },
+   "chiffre_affaires_an1": 4050000,
+   "risque": "faible",
+   "point_bas_caisse_fcfa": -494833,
+   "avertissements": [],
+   "source": "Agripilot, filieres.json (maraichage-oignon). Mois : hypothèse Cultiso d'après la durée du cycle.",
+   "statut_donnees": "brouillon_ia"
+  },
+  {
+   "code": "mais",
+   "nom": "Maïs",
+   "secteur": "vegetal",
+   "sous_secteur": "cultures_vivrieres",
+   "taille": {
+    "valeur": 1,
+    "unite": "ha"
+   },
+   "duree_cycle_jours": 90,
+   "cycles_par_an": 1,
+   "capital_minimum_fcfa": 208500,
+   "investissement_fcfa": 0,
+   "besoin_fonds_roulement_fcfa": 208500,
+   "roi_realiste": 0.667,
+   "delai_retour_ans": 0,
+   "resultat_an1": {
+    "pessimiste": 0,
+    "realiste": 175000,
+    "optimiste": 437500
+   },
+   "chiffre_affaires_an1": 437500,
+   "risque": "moyen",
+   "point_bas_caisse_fcfa": -208500,
+   "avertissements": [],
+   "source": "Agripilot, filieres.json (cultures-vivrieres-mais). Semences à 600 FCFA/kg dans Agripilot, 1 500 à 2 000 FCFA/kg dans le Stimulateur : à trancher. Mois : hypothèse Cultiso.",
+   "statut_donnees": "brouillon_ia"
+  },
+  {
+   "code": "soja",
+   "nom": "Soja",
+   "secteur": "vegetal",
+   "sous_secteur": "cultures_vivrieres",
+   "taille": {
+    "valeur": 1,
+    "unite": "ha"
+   },
+   "duree_cycle_jours": null,
+   "cycles_par_an": 1,
+   "capital_minimum_fcfa": 230000,
+   "investissement_fcfa": 0,
+   "besoin_fonds_roulement_fcfa": 230000,
+   "roi_realiste": 1.087,
+   "delai_retour_ans": 0,
+   "resultat_an1": {
+    "pessimiste": 106000,
+    "realiste": 250000,
+    "optimiste": 490000
+   },
+   "chiffre_affaires_an1": 480000,
+   "risque": "faible",
+   "point_bas_caisse_fcfa": -230000,
+   "avertissements": [],
+   "source": "Stimulateur, calculations.js (barème Soja : préparation 90 000, intrants 140 000 FCFA/ha, 1,2 t/ha) et countries.js (Togo : soja 300 à 500 FCFA/kg, moyenne 400). Scénarios : coefficients du Stimulateur (0,7 débutant, 1,5 bon). Détail des postes, durée du cycle et mois : à compléter.",
+   "statut_donnees": "brouillon_ia"
+  },
+  {
+   "code": "poulet_chair",
+   "nom": "Poulet de chair",
+   "secteur": "animal",
+   "sous_secteur": "aviculture",
+   "taille": {
+    "valeur": 500,
+    "unite": "sujet"
+   },
+   "duree_cycle_jours": 45,
+   "cycles_par_an": 4,
+   "capital_minimum_fcfa": 2802500,
+   "investissement_fcfa": 1900000,
+   "besoin_fonds_roulement_fcfa": 902500,
+   "roi_realiste": 0.545,
+   "delai_retour_ans": 0.61,
+   "resultat_an1": {
+    "pessimiste": 1716000,
+    "realiste": 2884500,
+    "optimiste": 3663500
+   },
+   "chiffre_affaires_an1": 8179500,
+   "risque": "faible",
+   "point_bas_caisse_fcfa": -2802500,
+   "avertissements": [],
+   "source": "Agripilot, filieres.json (elevage-volaille-poulets), lot de 200 ramené à 1 sujet ; Stimulateur (4 cycles par an, mortalité 5 %, bâtiment 3 500 FCFA par tête, équipement 150 000 FCFA, ramené ici à un lot de 500). Durées de vie : hypothèse Cultiso.",
+   "statut_donnees": "brouillon_ia"
+  },
+  {
+   "code": "poule_pondeuse",
+   "nom": "Poules pondeuses",
+   "secteur": "animal",
+   "sous_secteur": "aviculture",
+   "taille": {
+    "valeur": 100,
+    "unite": "poule"
+   },
+   "duree_cycle_jours": 365,
+   "cycles_par_an": 1,
+   "capital_minimum_fcfa": 2030833,
+   "investissement_fcfa": 650000,
+   "besoin_fonds_roulement_fcfa": 1380833,
+   "roi_realiste": -0.15,
+   "delai_retour_ans": null,
+   "resultat_an1": {
+    "pessimiste": -815000,
+    "realiste": -435000,
+    "optimiste": -150000
+   },
+   "chiffre_affaires_an1": 2470000,
+   "risque": "eleve",
+   "point_bas_caisse_fcfa": -2030833,
+   "avertissements": [],
+   "source": "Agripilot, filieres.json (elevage-pondeuses), lot de 100 ramené à 1 poule ; Stimulateur (bâtiment 4 500 FCFA par tête, équipement 200 000 FCFA, ramené ici à un lot de 100 ; 240 œufs et 8 % de mortalité, non repris car le rendement d'Agripilot est déjà par poule logée). Aliment : 3,5 kg par poule et par mois (Stimulateur), car les 20 sacs par mois pour 100 poules d'Agripilot font 333 g par jour, trois fois la ration habituelle. Durées de vie : hypothèse Cultiso. Poules de réforme (coproduit) : à ajouter.",
+   "statut_donnees": "brouillon_ia"
+  },
+  {
+   "code": "tilapia",
+   "nom": "Tilapia en étang",
+   "secteur": "halieutique",
+   "sous_secteur": "pisciculture",
+   "taille": {
+    "valeur": 1,
+    "unite": "étang de 5 000 alevins"
+   },
+   "duree_cycle_jours": 180,
+   "cycles_par_an": 2,
+   "capital_minimum_fcfa": 1280333,
+   "investissement_fcfa": 165000,
+   "besoin_fonds_roulement_fcfa": 1115333,
+   "roi_realiste": 1.507,
+   "delai_retour_ans": 0.04,
+   "resultat_an1": {
+    "pessimiste": 1327000,
+    "realiste": 3967000,
+    "optimiste": 7267000
+   },
+   "chiffre_affaires_an1": 6600000,
+   "risque": "faible",
+   "point_bas_caisse_fcfa": -1280333,
+   "avertissements": [],
+   "source": "Agripilot, filieres.json (pisciculture-tilapia). Deux cycles par an déduits de la durée du cycle (180 jours). Construction de l'étang non comprise (Stimulateur : 800 FCFA par alevin, à valider). Durées de vie : hypothèse Cultiso.",
+   "statut_donnees": "brouillon_ia"
+  },
+  {
+   "code": "gari",
+   "nom": "Gari de manioc",
+   "secteur": "transformation",
+   "sous_secteur": "transformation_manioc",
+   "taille": {
+    "valeur": 1,
+    "unite": "fournée de 500 kg de manioc"
+   },
+   "duree_cycle_jours": 7,
+   "cycles_par_an": 40,
+   "capital_minimum_fcfa": 123150,
+   "investissement_fcfa": 0,
+   "besoin_fonds_roulement_fcfa": 123150,
+   "roi_realiste": -0.499,
+   "delai_retour_ans": 0,
+   "resultat_an1": {
+    "pessimiste": -1972000,
+    "realiste": -1642000,
+    "optimiste": -1367000
+   },
+   "chiffre_affaires_an1": 1650000,
+   "risque": "eleve",
+   "point_bas_caisse_fcfa": -123150,
+   "avertissements": [],
+   "source": "Agripilot, filieres.json (transformation-gari-manioc), modèle artisanal avec râpe louée. 40 fournées par an : hypothèse Cultiso à valider. Unité semi-industrielle (Stimulateur : équipement 2,5 M, aménagement 0,6 M FCFA) non reprise.",
+   "statut_donnees": "brouillon_ia"
+  },
+  {
+   "code": "embouche_ovine",
+   "nom": "Embouche de petits ruminants (moutons)",
+   "secteur": "animal",
+   "sous_secteur": "elevage_ruminants",
+   "taille": {
+    "valeur": 20,
+    "unite": "tête"
+   },
+   "duree_cycle_jours": 180,
+   "cycles_par_an": 2,
+   "capital_minimum_fcfa": 2180000,
+   "investissement_fcfa": 780000,
+   "besoin_fonds_roulement_fcfa": 1400000,
+   "roi_realiste": 0.483,
+   "delai_retour_ans": 0.52,
+   "resultat_an1": {
+    "pessimiste": 1424000,
+    "realiste": 1424000,
+    "optimiste": 1424000
+   },
+   "chiffre_affaires_an1": 4370000,
+   "risque": "faible",
+   "point_bas_caisse_fcfa": -2180000,
+   "avertissements": [],
+   "source": "Stimulateur, calculations.js (Ovins : 2 cycles par an, mortalité 5 %, 180 kg d'aliment par tête, bâtiment 35 000 FCFA par tête, équipement 80 000 FCFA, ramené ici à un lot de 20) et countries.js (Togo : agneau 45 000 à 75 000, agneau vendu 80 000 à 150 000, botte de foin 500 à 1 000 FCFA). Vaccination : Agripilot (elevage-caprins). Botte de 15 kg, durées de vie et absence d'écart entre scénarios : hypothèses Cultiso à valider.",
+   "statut_donnees": "brouillon_ia"
+  }
+ ]
+}

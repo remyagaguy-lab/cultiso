@@ -98,7 +98,7 @@ export function TitreSection({
       {lien && (
         <Link
           href={lien.href}
-          className="cul-focus text-[14px] leading-5 font-semibold text-t-brand no-underline inline-flex items-center gap-1 shrink-0"
+          className="cul-focus text-[14px] leading-5 font-semibold text-t-brand no-underline inline-flex items-center gap-1 shrink-0 min-h-11"
         >
           {lien.libelle}
           <ArrowRightIcon className="w-3.5 h-3.5" aria-hidden="true" />

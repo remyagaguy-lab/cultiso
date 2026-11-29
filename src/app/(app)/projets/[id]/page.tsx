@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Table } from "antd";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useDemo } from "@/components/app/DemoContext";
 import { Bandeau, Carte, EnTeteEcran, EtatVide, PageEspace, TitreSection } from "@/components/espaces/Structure";
 import { FeuPastille, OrigineBadge, feuDeControle, origineDepuis } from "@/components/espaces/Pastilles";
+import { AssistantLancer } from "@/components/espaces/AssistantLancer";
+import { ProjetReel } from "@/components/espaces/ProjetReel";
 import { CALCULS, DEMO, formatFcfa, formatNombre, type ControleMoteur, type Feu } from "@/lib/demo";
 
 const NOM_SCENARIO: Record<string, string> = { pessimiste: "Prudent", realiste: "Réaliste", optimiste: "Optimiste" };
@@ -18,6 +20,8 @@ const VERDICT: Record<string, { feu: Feu; mot: string }> = {
 };
 
 function Fiche({ id }: { id: string }) {
+  const { membreActif, etatLocal } = useDemo();
+  const [assistant, setAssistant] = useState(false);
   const plan = DEMO.plans.find((p) => p.id === id);
   const calc = CALCULS.plans[id];
   if (!plan || !calc) {
@@ -34,7 +38,9 @@ function Fiche({ id }: { id: string }) {
   const verdict = VERDICT[reel.statut] ?? VERDICT.limite;
   const tresorerie = calc.resultats.tresorerieMensuelleAn1Realiste.map((m) => ({ mois: `M${m.mois}`, cumul: m.cumul }));
   const bas = reel.pointBasTresorerie;
-  const cycle = plan.cycle_ids[0];
+  const lancementLocal = etatLocal.lancements.find((l) => l.planId === plan.id);
+  const lance = plan.statut === "lance" || Boolean(lancementLocal);
+  const cycle = lancementLocal?.cycle.id ?? plan.cycle_ids?.[0];
 
   return (
     <PageEspace large>
@@ -42,17 +48,25 @@ function Fiche({ id }: { id: string }) {
         <Link href="/projets" className="text-muted">Projets</Link> › {plan.nom}
       </nav>
       <EnTeteEcran
-        signature={plan.statut === "lance" ? "Projet lancé" : "Brouillon"}
+        signature={lance ? "Projet lancé" : "Brouillon"}
         titre={plan.nom}
         etat={
           bloquants.length > 0
             ? `${bloquants.length} point${bloquants.length > 1 ? "s" : ""} bloquant${bloquants.length > 1 ? "s" : ""} à régler avant de lancer.`
-            : plan.statut === "lance"
+            : lance
               ? "Ce projet est lancé : son budget sert de référence au suivi."
               : "Aucun point bloquant."
         }
-        action={cycle ? { libelle: "Voir le cycle", href: `/gestion/cycles/${cycle}` } : undefined}
+        action={
+          cycle
+            ? { libelle: "Voir le cycle", href: `/gestion/cycles/${cycle}` }
+            : !lance && !assistant
+              ? { libelle: "Lancer ce projet", onClick: () => setAssistant(true) }
+              : undefined
+        }
       />
+
+      {assistant && !lance && <AssistantLancer plan={plan} calc={calc} membre={membreActif} onFermer={() => setAssistant(false)} />}
 
       <Carte className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
@@ -160,13 +174,9 @@ function Fiche({ id }: { id: string }) {
 export default function PageProjet() {
   const { id } = useParams<{ id: string }>();
   const { estDemo } = useDemo();
-  const router = useRouter();
   const estPlanDemo = estDemo && DEMO.plans.some((p) => p.id === id);
 
-  useEffect(() => {
-    if (!estPlanDemo) router.replace(`/cultiplan/plans/${id}`);
-  }, [estPlanDemo, id, router]);
-
-  if (!estPlanDemo) return null;
+  // Un plan réel n'est plus redirigé : une page relie vers ses sous-pages Cultiplan.
+  if (!estPlanDemo) return <ProjetReel planId={id} />;
   return <Fiche id={id} />;
 }

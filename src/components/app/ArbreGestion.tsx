@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AltArrowRightIcon } from "@solar-icons/react/linear";
-import { DEMO, activitesVisibles, type Activite, type Cycle, type Membre, type Site } from "@/lib/demo";
+import { DEMO, activitesActuelles, cyclesActuels, activitesVisibles, type Activite, type Cycle, type Membre, type Site } from "@/lib/demo";
 
 /**
  * Arbre Site > Activité > Cycle de l'espace Gestion (DESIGN-FRONT.md §5.3).
@@ -17,11 +17,11 @@ export function ArbreGestion({ membre, onNavigate }: { membre: Membre; onNavigat
 
   const idsActivites = new Set(visibles.map((a) => a.id));
   const cyclesDe = (a: Activite): Cycle[] =>
-    DEMO.cycles.filter((c) => c.activite_id === a.id && c.statut === "en_cours");
+    cyclesActuels().filter((c) => c.activite_id === a.id && c.statut === "en_cours");
 
   // Un site est affiché s'il porte, directement ou plus bas, une activité visible.
   const contientVisible = (site: Site): boolean =>
-    DEMO.activites.some((a) => a.site_id === site.id && idsActivites.has(a.id)) ||
+    activitesActuelles().some((a) => a.site_id === site.id && idsActivites.has(a.id)) ||
     DEMO.sites.filter((s) => s.parent_id === site.id).some(contientVisible);
 
   const rendreActivite = (a: Activite) => (
@@ -53,7 +53,7 @@ export function ArbreGestion({ membre, onNavigate }: { membre: Membre; onNavigat
   const rendreSite = (site: Site, niveau: number): React.ReactNode => {
     if (!contientVisible(site)) return null;
     const enfants = DEMO.sites.filter((s) => s.parent_id === site.id);
-    const activites = DEMO.activites.filter((a) => a.site_id === site.id && idsActivites.has(a.id));
+    const activites = activitesActuelles().filter((a) => a.site_id === site.id && idsActivites.has(a.id));
     return (
       <li key={site.id}>
         <details open className="group">

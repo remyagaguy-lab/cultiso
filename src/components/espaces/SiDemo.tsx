@@ -5,6 +5,7 @@ import { DocumentTextIcon } from "@solar-icons/react/linear";
 import { useDemo } from "@/components/app/DemoContext";
 import { useAppWorkspace } from "@/components/app/AppWorkspaceContext";
 import type { Membre } from "@/lib/demo";
+import { useEtatPret } from "@/lib/local/hooks";
 import { EtatVide, PageEspace } from "./Structure";
 
 /**
@@ -14,8 +15,13 @@ import { EtatVide, PageEspace } from "./Structure";
 export function SiDemo({ children }: { children: (membre: Membre) => React.ReactNode }) {
   const { estDemo, membreActif } = useDemo();
   const { workspaces, setActiveWorkspaceId } = useAppWorkspace();
+  const pret = useEtatPret();
 
-  if (estDemo) return <>{children(membreActif)}</>;
+  if (estDemo) {
+    // Avant l'hydratation, l'état de l'appareil n'est pas lu : on ne montre pas la démo d'origine un instant.
+    if (!pret) return <div aria-busy="true" className="min-h-[60vh]" />;
+    return <>{children(membreActif)}</>;
+  }
 
   const demo = workspaces.find((w) => w.isDemo);
   return (

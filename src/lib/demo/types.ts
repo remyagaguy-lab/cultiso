@@ -248,9 +248,36 @@ export interface PrixReference {
   source: string;
 }
 
+export interface ProduitBoutique {
+  id: string;
+  libelle: string;
+  activite_id?: string;
+  /** Prix de vente fixé par l'entreprise (gari). */
+  prix_fcfa_kg?: number;
+  /** Prix indicatif, tant que le produit n'est pas encore en stock. */
+  prix_indicatif_fcfa_kg?: number;
+  stock_kg?: number;
+  /** Jour relatif à J0 où le produit sera disponible. */
+  disponible_jour?: number;
+}
+
+export interface CommandeBoutique {
+  id: string;
+  jour: number;
+  client: string;
+  produit: string;
+  quantite_kg: number;
+  montant_fcfa: number;
+  statut: "nouvelle" | "a_livrer" | "livree" | string;
+}
+
 export interface Boutique {
-  produits: { id: string; libelle: string; prix_fcfa_kg: number; stock_kg: number }[];
-  commandes: { id: string; jour: number; client: string; produit: string; quantite_kg: number; montant_fcfa: number; statut: string }[];
+  site_id?: string;
+  phase?: string;
+  /** Canal par lequel un client commande : à définir tant que la décision n'est pas prise. */
+  canal_commande?: string;
+  produits: ProduitBoutique[];
+  commandes: CommandeBoutique[];
 }
 
 export interface PrixPropose {
@@ -301,9 +328,14 @@ export interface PlanDemo {
   version: number;
   variante_de?: string;
   activite_id?: string;
-  cycle_ids: string[];
+  cycle_ids?: string[];
   controles_supplementaires?: ControleMoteur[];
   note?: string;
+  /** Projet d'une activité nouvelle (pas une variante d'une activité existante). */
+  speculation_code?: string;
+  type_activite?: TypeActivite;
+  site_prevu?: string;
+  taille?: { valeur: number; unite: string };
   generation?: { speculation_code: string; taille: number; cycles_par_an: number };
 }
 

@@ -97,3 +97,20 @@
   outline: 2px solid var(--ork-use-border-focused);
   outline-offset: 2px;
 }
+
+/* Cibles tactiles de 44 px : choix segmentés et interrupteurs (zone de toucher agrandie sans changer le dessin). */
+.ant-segmented .ant-segmented-item-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  line-height: 20px;
+}
+.ant-switch {
+  position: relative;
+}
+.ant-switch::before {
+  content: "";
+  position: absolute;
+  inset: -11px -4px;
+}

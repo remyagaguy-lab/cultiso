@@ -16,10 +16,23 @@ function feuDuPlan(p: PlanDemo) {
 }
 
 export default function PageProjets() {
-  const { estDemo } = useDemo();
-  if (!estDemo) return <MesPlans />;
+  const { estDemo, etatLocal } = useDemo();
+  if (!estDemo) {
+    return (
+      <>
+        <p className="m-0 mx-auto w-full max-w-4xl px-4 sm:px-8 pt-4 text-[15px] leading-6">
+          <Link href="/explorer" className="cul-focus text-t-brand font-semibold">Explorer les filières</Link>
+          <span className="text-muted"> avant de simuler un projet.</span>
+        </p>
+        <MesPlans />
+      </>
+    );
+  }
 
-  const par = (statut: PlanDemo["statut"]) => DEMO.plans.filter((p) => p.statut === statut);
+  // Un projet lancé sur cet appareil passe dans « Lancés ».
+  const lancesLocalement = new Set(etatLocal.lancements.map((l) => l.planId));
+  const statutDe = (p: PlanDemo): PlanDemo["statut"] => (lancesLocalement.has(p.id) ? "lance" : p.statut);
+  const par = (statut: PlanDemo["statut"]) => DEMO.plans.filter((p) => statutDe(p) === statut);
   const groupes: { titre: string; plans: PlanDemo[] }[] = [
     { titre: "Lancés", plans: par("lance") },
     { titre: "Brouillons", plans: par("brouillon") },
@@ -33,6 +46,10 @@ export default function PageProjets() {
         etat="Un projet est une simulation : tu vois si ça rapporte et si ta caisse tient, avant d'investir."
         action={{ libelle: "Nouveau projet", href: "/cultiplan" }}
       />
+      <p className="m-0 text-[15px] leading-6">
+        <Link href="/explorer" className="cul-focus text-t-brand font-semibold">Explorer les filières</Link>
+        <span className="text-muted"> pour comparer avant de simuler.</span>
+      </p>
       {groupes.map((g) =>
         g.plans.length === 0 ? null : (
           <section key={g.titre} aria-label={g.titre} className="space-y-3">

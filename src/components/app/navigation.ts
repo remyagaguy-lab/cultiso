@@ -71,6 +71,7 @@ export const TITRES_ROUTES: [string, string][] = [
   ["/gestion/parametres", "Paramètres de l'entreprise"],
   ["/gestion", "Gestion"],
   ["/cultima", "Gestion"],
+  ["/marche/prix/proposer", "Proposer un prix"],
   ["/marche/prix", "Cours des prix"],
   ["/marche/boutique", "Ma boutique"],
   ["/marche/annuaire", "Annuaire"],
