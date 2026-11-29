@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import {
   MagnifierIcon,
   Widget2Icon,
-  GraphNewUpIcon,
   BoltIcon,
   BotIcon,
-  Chart2Icon,
   AddCircleIcon,
   ArrowRightIcon,
   Buildings2Icon,
@@ -17,19 +15,19 @@ import {
 } from "@solar-icons/react/linear";
 import {
   Widget2Icon as Widget2BoldDuotoneIcon,
-  GraphNewUpIcon as GraphNewUpBoldDuotoneIcon,
   BoltIcon as BoltBoldDuotoneIcon,
   BotIcon as BotBoldDuotoneIcon,
-  Chart2Icon as Chart2BoldDuotoneIcon,
   AddCircleIcon as AddCircleBoldDuotoneIcon,
   Buildings2Icon as Buildings2BoldDuotoneIcon,
   DocumentTextIcon as DocumentTextBoldDuotoneIcon,
 } from "@solar-icons/react/bold-duotone";
 import { useAppWorkspace } from "./AppWorkspaceContext";
+import { useDemo } from "./DemoContext";
+import { DEMO } from "@/lib/demo";
 
 interface CommandItem {
   id: string;
-  group: "Navigation" | "Actions rapides" | "Business Plans" | "Exploitations";
+  group: "Aller à" | "Actions rapides" | "Projets" | "Tâches" | "Entreprises";
   label: string;
   hint?: string;
   renderIcon: (active: boolean) => React.ReactNode;
@@ -48,6 +46,7 @@ export function CommandPaletteDialog() {
     setActiveWorkspaceId,
     openCultisia,
   } = useAppWorkspace();
+  const { estDemo } = useDemo();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -76,96 +75,117 @@ export function CommandPaletteDialog() {
   };
 
   const items = useMemo<CommandItem[]>(() => {
+    const lien = (id: string, label: string, hint: string, href: string, kind: "brand" | "action" = "brand"): CommandItem => ({
+      id,
+      group: "Aller à",
+      label,
+      hint,
+      renderIcon: (active) =>
+        kind === "action" ? (
+          active ? <BoltBoldDuotoneIcon className="w-4 h-4 text-t-action" /> : <BoltIcon className="w-4 h-4 text-t-action" />
+        ) : active ? (
+          <Widget2BoldDuotoneIcon className="w-4 h-4 text-t-brand" />
+        ) : (
+          <Widget2Icon className="w-4 h-4 text-t-brand" />
+        ),
+      onSelect: () => router.push(href),
+    });
+
     const navItems: CommandItem[] = [
-      {
-        id: "nav-dashboard",
-        group: "Navigation",
-        label: "Tableau de bord",
-        hint: "Centre de commandement",
-        renderIcon: (active) => active ? <Widget2BoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <Widget2Icon className="w-4 h-4 text-t-brand" />,
-        onSelect: () => router.push("/dashboard"),
-      },
-      {
-        id: "nav-cultiplan",
-        group: "Navigation",
-        label: "Cultiplan",
-        hint: "Simuler & modéliser un business plan",
-        renderIcon: (active) => active ? <Chart2BoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <Chart2Icon className="w-4 h-4 text-t-brand" />,
-        onSelect: () => router.push("/cultiplan"),
-      },
-      {
-        id: "nav-cultima",
-        group: "Navigation",
-        label: "Cultima ERP",
-        hint: "Parcelles, élevage, trésorerie & stocks",
-        renderIcon: (active) => active ? <BoltBoldDuotoneIcon className="w-4 h-4 text-t-action" /> : <BoltIcon className="w-4 h-4 text-t-action" />,
-        onSelect: () => router.push("/cultima"),
-      },
-      {
-        id: "nav-marches",
-        group: "Navigation",
-        label: "Cours des prix agricoles",
-        hint: "Relevés des marchés locaux",
-        renderIcon: (active) => active ? <GraphNewUpBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <GraphNewUpIcon className="w-4 h-4 text-t-brand" />,
-        onSelect: () => router.push("/marches"),
-      },
-      {
-        id: "nav-cultisia",
-        group: "Navigation",
-        label: "Cultisia (Plein écran)",
-        hint: "Historique & discussions agronomiques",
-        renderIcon: (active) => active ? <BotBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <BotIcon className="w-4 h-4 text-t-brand" />,
-        onSelect: () => router.push("/cultisia"),
-      },
+      lien("nav-accueil", "Accueil", "Ton tableau de bord", "/accueil"),
+      lien("nav-aujourdhui", "Aujourd'hui", "Les actions du jour", "/accueil/aujourdhui"),
+      lien("nav-point", "Le point avec toi", "Les sept feux de ton projet", "/accueil/point"),
+      lien("nav-alertes", "Alertes", "Ce qui demande ton attention", "/accueil/alertes"),
+      lien("nav-projets", "Projets", "Simuler avant d'investir (Cultiplan)", "/projets"),
+      lien("nav-gestion", "Gestion", "Piloter tes cycles (Cultima)", "/gestion"),
+      lien("nav-journal", "Journal", "Dépenses, recettes, observations", "/gestion/journal", "action"),
+      lien("nav-ressources", "Ressources", "Stocks, matériel, animaux", "/gestion/ressources"),
+      lien("nav-equipe", "Équipe et temps", "Qui fait quoi", "/gestion/equipe"),
+      lien("nav-finances", "Finances", "Comptes, crédit, échéances", "/gestion/finances"),
+      lien("nav-terrain", "Terrain", "Météo et mesures", "/gestion/terrain"),
+      lien("nav-marche", "Cours des prix", "Relevés des marchés", "/marche/prix"),
+      lien("nav-experts", "Experts", "Mes demandes à un expert", "/experts"),
+      lien("nav-cultisia", "Cultisia (plein écran)", "Historique des conversations", "/cultisia"),
+      lien("nav-compte", "Compte et abonnement", "Formule et crédits", "/compte"),
     ];
 
     const quickActions: CommandItem[] = [
       {
         id: "act-new-plan",
         group: "Actions rapides",
-        label: "Créer un nouveau Business Plan",
-        hint: "Ouvrir le copilote Cultiplan",
+        label: "Créer un nouveau projet",
+        hint: "Cultisia te pose les questions",
         renderIcon: (active) => active ? <AddCircleBoldDuotoneIcon className="w-4 h-4 text-t-action" /> : <AddCircleIcon className="w-4 h-4 text-t-action" />,
         onSelect: () => router.push("/cultiplan"),
       },
       {
+        id: "act-expense",
+        group: "Actions rapides",
+        label: "Saisir une dépense ou une recette",
+        hint: "Dans le journal de gestion",
+        renderIcon: (active) => active ? <BoltBoldDuotoneIcon className="w-4 h-4 text-t-action" /> : <BoltIcon className="w-4 h-4 text-t-action" />,
+        onSelect: () => router.push("/gestion/journal"),
+      },
+      {
+        id: "act-expert",
+        group: "Actions rapides",
+        label: "Demander un expert",
+        hint: "Ton dossier est joint tout seul",
+        renderIcon: (active) => active ? <BotBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <BotIcon className="w-4 h-4 text-t-brand" />,
+        onSelect: () => router.push("/experts/nouvelle"),
+      },
+      {
         id: "act-ask-cultisia",
         group: "Actions rapides",
-        label: "Ouvrir le copilote Cultisia (panneau latéral)",
-        hint: "Poser une question sur n'importe quelle page",
+        label: "Demander à Cultisia",
+        hint: "Ouvre le panneau sur cette page",
         renderIcon: (active) => active ? <BotBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <BotIcon className="w-4 h-4 text-t-brand" />,
         onSelect: () => openCultisia("cultisia"),
       },
-      {
-        id: "act-treasury",
-        group: "Actions rapides",
-        label: "Ouvrir la Trésorerie (Cultima)",
-        hint: "Saisir une recette ou une dépense en FCFA",
-        renderIcon: (active) => active ? <BoltBoldDuotoneIcon className="w-4 h-4 text-t-action" /> : <BoltIcon className="w-4 h-4 text-t-action" />,
-        onSelect: () => router.push("/cultima?view=finance"),
-      },
     ];
 
-    const planItems: CommandItem[] = businessPlans.slice(0, 6).map((plan) => ({
-      id: `plan-${plan.id}`,
-      group: "Business Plans",
-      label: plan.title,
-      hint: "Cultiplan",
-      renderIcon: (active) => active ? <DocumentTextBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <DocumentTextIcon className="w-4 h-4 text-muted" />,
-      onSelect: () => router.push("/cultiplan"),
-    }));
+    const planItems: CommandItem[] = estDemo
+      ? [
+          ...DEMO.plans.map((p): CommandItem => ({
+            id: `plan-${p.id}`,
+            group: "Projets",
+            label: p.nom,
+            hint: p.statut === "lance" ? "Projet lancé" : "Brouillon",
+            renderIcon: (active: boolean) => active ? <DocumentTextBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <DocumentTextIcon className="w-4 h-4 text-muted" />,
+            onSelect: () => router.push(`/projets/${p.id}`),
+          })),
+          ...DEMO.cycles
+            .filter((c) => c.statut === "en_cours")
+            .flatMap((c) => (c.taches ?? []).filter((t) => t.etat !== "terminee").map((t) => ({ t, c })))
+            .map(({ t, c }): CommandItem => ({
+              id: `tache-${t.id}`,
+              group: "Tâches",
+              label: t.titre,
+              hint: c.nom,
+              renderIcon: (active: boolean) => active ? <DocumentTextBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <DocumentTextIcon className="w-4 h-4 text-muted" />,
+              onSelect: () => router.push(`/gestion/taches/${t.id}`),
+            })),
+        ]
+      : businessPlans.slice(0, 6).map((plan): CommandItem => ({
+          id: `plan-${plan.id}`,
+          group: "Projets",
+          label: plan.title,
+          hint: "Cultiplan",
+          renderIcon: (active: boolean) => active ? <DocumentTextBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <DocumentTextIcon className="w-4 h-4 text-muted" />,
+          onSelect: () => router.push("/cultiplan"),
+        }));
 
     const wsItems: CommandItem[] = workspaces.map((ws) => ({
       id: `ws-${ws.id}`,
-      group: "Exploitations",
+      group: "Entreprises",
       label: ws.name,
-      hint: ws.location || ws.domain || "Espace d'exploitation",
+      hint: ws.location || ws.domain || "Entreprise agricole",
       renderIcon: (active) => active ? <Buildings2BoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <Buildings2Icon className="w-4 h-4 text-t-brand" />,
       onSelect: () => setActiveWorkspaceId(ws.id),
     }));
 
     return [...quickActions, ...navItems, ...planItems, ...wsItems];
-  }, [businessPlans, workspaces, router, openCultisia, setActiveWorkspaceId]);
+  }, [businessPlans, workspaces, router, openCultisia, setActiveWorkspaceId, estDemo]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -254,7 +274,7 @@ export function CommandPaletteDialog() {
             setActiveIndex(0);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Aller à un module, un projet, une exploitation..."
+          placeholder="Chercher un écran, une tâche, un projet…"
           aria-label="Rechercher dans Cultiso"
           className="flex-1 min-w-0 bg-transparent text-sm text-foreground placeholder:text-muted focus:outline-none"
         />
@@ -275,7 +295,7 @@ export function CommandPaletteDialog() {
               Aucun résultat pour « {query} »
             </p>
             <p className="text-xs text-muted mb-4">
-              Essayez un module (Cultiplan, Cultima) ou posez la question à Cultisia.
+              Essaie un autre mot ou pose la question à Cultisia.
             </p>
             <button
               type="button"

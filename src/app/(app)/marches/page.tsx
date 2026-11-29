@@ -90,7 +90,7 @@ export default async function MarchesPage() {
             Cours des prix agricoles
           </h1>
           <p className="text-[13.5px] text-muted m-0 mt-1">
-            Relevés actualisés des marchés pour piloter vos ventes et marges.
+            Relevés des marchés pour piloter tes ventes et tes marges. Chaque prix indique sa date et son lieu.
           </p>
         </div>
       </div>

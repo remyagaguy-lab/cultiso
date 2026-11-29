@@ -1,0 +1,43 @@
+/** @jest-environment node */
+import { ESPACES, REDIRECTIONS, espaceDeRoute, espacesVisibles, titreDeRoute } from "./navigation";
+
+describe("navigation à cinq espaces", () => {
+  it("définit exactement cinq espaces fixes, dans l'ordre validé", () => {
+    expect(ESPACES.map((e) => e.cle)).toEqual(["accueil", "projets", "gestion", "marche", "experts"]);
+  });
+
+  it("rattache les routes en français et les anciennes routes à leur espace", () => {
+    expect(espaceDeRoute("/accueil/aujourdhui")?.cle).toBe("accueil");
+    expect(espaceDeRoute("/dashboard")?.cle).toBe("accueil");
+    expect(espaceDeRoute("/cultiplan/plans/abc")?.cle).toBe("projets");
+    expect(espaceDeRoute("/projets/pl-tomate")?.cle).toBe("projets");
+    expect(espaceDeRoute("/gestion/taches/tom-07")?.cle).toBe("gestion");
+    expect(espaceDeRoute("/cultima")?.cle).toBe("gestion");
+    expect(espaceDeRoute("/marche/prix")?.cle).toBe("marche");
+    expect(espaceDeRoute("/experts/nouvelle")?.cle).toBe("experts");
+    expect(espaceDeRoute("/cultisia")).toBeUndefined();
+    expect(espaceDeRoute("/projetsfaux")).toBeUndefined();
+  });
+
+  it("ne garde que les espaces autorisés au rôle", () => {
+    expect(espacesVisibles(["accueil"]).map((e) => e.cle)).toEqual(["accueil"]);
+    expect(espacesVisibles(["gestion"]).map((e) => e.cle)).toEqual(["accueil", "gestion"]);
+    expect(espacesVisibles(["experts"]).map((e) => e.cle)).toEqual(["accueil", "experts"]);
+    expect(espacesVisibles(["accueil", "gestion", "marche"]).map((e) => e.cle)).toEqual(["accueil", "gestion", "marche"]);
+  });
+
+  it("donne un titre lisible à chaque écran", () => {
+    expect(titreDeRoute("/accueil/aujourdhui")).toBe("Aujourd'hui");
+    expect(titreDeRoute("/gestion/ressources")).toBe("Ressources");
+    expect(titreDeRoute("/inconnu")).toBe("Espace Cultiso");
+  });
+
+  it("redirige les anciennes routes vers les routes en français", () => {
+    const table = Object.fromEntries(REDIRECTIONS.map((r) => [r.source, r.destination]));
+    expect(table["/dashboard"]).toBe("/accueil");
+    expect(table["/cultima"]).toBe("/gestion");
+    expect(table["/marches"]).toBe("/marche/prix");
+    expect(table["/cultiseil"]).toBe("/experts");
+    expect(table["/cultiplan/mes-plans"]).toBe("/projets");
+  });
+});

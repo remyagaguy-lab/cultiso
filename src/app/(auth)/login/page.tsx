@@ -30,7 +30,7 @@ export default function LoginPage() {
       setLoading(false);
     } else {
       message.success("Connexion réussie !");
-      router.push("/dashboard");
+      router.push("/accueil");
       router.refresh();
     }
   };

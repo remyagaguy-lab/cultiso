@@ -2,25 +2,20 @@
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Widget2Icon,
+  Home2Icon,
   Chart2Icon,
   ChecklistMinimalisticIcon,
-  BoltIcon,
-  BotIcon,
   GraphNewUpIcon,
-  Bag2Icon,
   UserCheckIcon,
   MagnifierIcon,
   BellIcon,
   AddCircleIcon,
   AltArrowDownIcon,
   PinIcon,
-  Buildings2Icon,
   CheckCircleIcon,
   StarsIcon,
   HamburgerMenuIcon,
@@ -31,65 +26,65 @@ import {
   AltArrowRightIcon,
   SunIcon,
   MoonIcon,
+  EyeIcon,
+  BoltIcon,
 } from "@solar-icons/react/linear";
 import {
-  Widget2Icon as Widget2BoldDuotoneIcon,
+  Home2Icon as Home2BoldDuotoneIcon,
   Chart2Icon as Chart2BoldDuotoneIcon,
   ChecklistMinimalisticIcon as ChecklistMinimalisticBoldDuotoneIcon,
-  BoltIcon as BoltBoldDuotoneIcon,
-  BotIcon as BotBoldDuotoneIcon,
   GraphNewUpIcon as GraphNewUpBoldDuotoneIcon,
+  UserCheckIcon as UserCheckBoldDuotoneIcon,
   PinIcon as PinBoldDuotoneIcon,
   Buildings2Icon as Buildings2BoldDuotoneIcon,
-  CheckCircleIcon as CheckCircleBoldDuotoneIcon,
   StarsIcon as StarsBoldDuotoneIcon,
 } from "@solar-icons/react/bold-duotone";
 import { Dropdown, Avatar } from "antd";
 import Logo from "@/components/ui/Logo";
-import {
-  setCultisoTheme,
-  type CultisoThemeMode,
-} from "@/components/ui/DsThemeProvider";
+import { setCultisoTheme, type CultisoThemeMode } from "@/components/ui/DsThemeProvider";
 import { createClient } from "@/lib/supabase/client";
+import { DEMO, LIBELLE_ROLE, alertesPour, jourRelatif } from "@/lib/demo";
 import { useAppWorkspace } from "./AppWorkspaceContext";
+import { useDemo } from "./DemoContext";
 import { CommandPaletteDialog } from "./CommandPaletteDialog";
 import { CultisiaSidePanel } from "./CultisiaSidePanel";
+import { ArbreGestion } from "./ArbreGestion";
+import { VisiteGuidee, lancerVisite } from "./VisiteGuidee";
 import { getLocalItem, setLocalItem, subscribeLocalStore } from "./localStore";
+import { ESPACES, espaceDeRoute, espacesVisibles, titreDeRoute, type CleEspace } from "./navigation";
 
-interface NavItem {
-  name: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  activeIcon: React.ComponentType<{ className?: string }>;
-  badge?: string;
+type Icone = React.ComponentType<{ className?: string }>;
+
+const ICONES: Record<CleEspace, { icone: Icone; actif: Icone }> = {
+  accueil: { icone: Home2Icon, actif: Home2BoldDuotoneIcon },
+  projets: { icone: Chart2Icon, actif: Chart2BoldDuotoneIcon },
+  gestion: { icone: ChecklistMinimalisticIcon, actif: ChecklistMinimalisticBoldDuotoneIcon },
+  marche: { icone: GraphNewUpIcon, actif: GraphNewUpBoldDuotoneIcon },
+  experts: { icone: UserCheckIcon, actif: UserCheckBoldDuotoneIcon },
+};
+
+const LARGEUR_ETENDUE = 264;
+
+function abonnerOrdinateur(rappel: () => void): () => void {
+  const mq = window.matchMedia("(min-width: 1024px)");
+  mq.addEventListener("change", rappel);
+  return () => mq.removeEventListener("change", rappel);
 }
 
-const PILOTAGE_ITEMS: NavItem[] = [
-  { name: "Tableau de bord", href: "/dashboard", icon: Widget2Icon, activeIcon: Widget2BoldDuotoneIcon },
-  { name: "Cours des prix", href: "/marches", icon: GraphNewUpIcon, activeIcon: GraphNewUpBoldDuotoneIcon },
-];
-
-const SUITE_ITEMS: NavItem[] = [
-  { name: "Cultiplan", href: "/cultiplan", icon: Chart2Icon, activeIcon: Chart2BoldDuotoneIcon },
-  { name: "Mes plans", href: "/cultiplan/mes-plans", icon: ChecklistMinimalisticIcon, activeIcon: ChecklistMinimalisticBoldDuotoneIcon },
-  { name: "Cultima ERP", href: "/cultima", icon: BoltIcon, activeIcon: BoltBoldDuotoneIcon },
-  { name: "Cultisia IA", href: "/cultisia", icon: BotIcon, activeIcon: BotBoldDuotoneIcon },
-];
-
-const UPCOMING_ITEMS = [
-  { name: "Cultishop", desc: "Achats d'intrants", icon: Bag2Icon },
-  { name: "Cultiseil", desc: "Experts agronomes", icon: UserCheckIcon },
-];
-
-const ROUTE_TITLES: Record<string, string> = {
-  "/dashboard": "Tableau de bord",
-  "/marches": "Cours des prix",
-  "/cultiplan": "Cultiplan",
-  "/cultiplan/mes-plans": "Mes plans",
-  "/cultima": "Cultima ERP",
-  "/cultisia": "Cultisia IA",
-  "/cultiseil": "Cultiseil",
-};
+function routeAlerte(source: string, cible: string): string {
+  switch (source) {
+    case "tache":
+      return `/gestion/taches/${cible}`;
+    case "stock":
+      return "/gestion/ressources";
+    case "finances":
+      return "/gestion/finances";
+    case "meteo":
+      return "/gestion/terrain";
+    default:
+      return "/accueil/alertes";
+  }
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -99,7 +94,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     userDisplayName,
     userInitials,
-    userRole,
     tokensBalance,
     workspaces,
     activeWorkspace,
@@ -108,13 +102,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     isCultisiaOpen,
     toggleCultisia,
   } = useAppWorkspace();
+  const { estDemo, membreActif, membres, choisirMembre } = useDemo();
 
   const savedPinned = useSyncExternalStore(
     subscribeLocalStore,
     () => getLocalItem("cultiso_sidebar_pinned"),
-    () => "true"
+    () => "true",
   );
-  const isPinned = savedPinned !== "false";
+  const epingleChoisi = savedPinned !== "false";
+  // Sur tablette la barre est toujours réduite (elle s'étend au survol) ; l'épinglage ne vaut que sur ordinateur.
+  const estOrdinateur = useSyncExternalStore(
+    abonnerOrdinateur,
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => true,
+  );
+  const isPinned = epingleChoisi && estOrdinateur;
 
   const [isHovered, setIsHovered] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
@@ -125,8 +127,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useIsomorphicLayoutEffect(() => {
     const root = document.documentElement;
-    const syncTheme = () =>
-      setThemeMode(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    const syncTheme = () => setThemeMode(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
     syncTheme();
     const obs = new MutationObserver(syncTheme);
     obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
@@ -149,10 +150,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [isMobileDrawerOpen]);
 
-  const togglePinned = () => {
-    const next = !isPinned;
-    setLocalItem("cultiso_sidebar_pinned", String(next));
-  };
+  const togglePinned = () => setLocalItem("cultiso_sidebar_pinned", String(!epingleChoisi));
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -162,132 +160,111 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isExpanded = isPinned || isHovered;
 
-  const currentSectionTitle = useMemo(() => {
-    const match = Object.entries(ROUTE_TITLES).find(([prefix]) =>
-      pathname?.startsWith(prefix)
-    );
-    return match ? match[1] : "Espace Cultiso";
-  }, [pathname]);
+  const espaceActif = espaceDeRoute(pathname);
+  const titreEcran = titreDeRoute(pathname);
+  const contexteCultisia = espaceActif?.contexteCultisia ?? "cultisia";
 
-  const activeCultisiaContext = pathname?.startsWith("/cultima")
-    ? "cultima"
-    : pathname?.startsWith("/cultiplan")
-      ? "cultiplan"
-      : "cultisia";
+  // Les espaces absents du rôle n'existent pas (aucun élément grisé). Hors démo : les cinq espaces.
+  const espaces = useMemo(
+    () => (estDemo ? espacesVisibles(membreActif.espaces) : ESPACES),
+    [estDemo, membreActif],
+  );
+
+  const alertes = useMemo(() => (estDemo ? alertesPour(membreActif) : []), [estDemo, membreActif]);
+  const nbImportantes = alertes.filter((a) => a.niveau === "important").length;
+
+  /* ---------- Menus ---------- */
 
   const workspaceMenu = {
     items: [
       {
         key: "header",
         type: "group" as const,
-        label: (
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-muted">
-            Mes exploitations
-          </span>
-        ),
+        label: <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">Mes entreprises</span>,
         children: workspaces.map((ws) => ({
           key: ws.id,
           onClick: () => setActiveWorkspaceId(ws.id),
           label: (
-            <div className="flex items-center justify-between gap-4 py-0.5 min-w-[200px]">
+            <div className="flex items-center justify-between gap-4 py-0.5 min-w-[220px]">
               <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-foreground flex items-center gap-1.5">
+                <div className="text-[14px] font-semibold text-foreground flex items-center gap-1.5">
                   <span className="truncate">{ws.name}</span>
                   {ws.isDemo && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-[var(--ork-use-radius-badge)] bg-sunken text-muted border border-border">
+                    <span className="text-[11px] font-semibold px-1.5 rounded-[var(--ork-use-radius-badge)] bg-sunken text-muted border border-border">
                       Démo
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-muted truncate">
-                  {ws.location || ws.domain || "Exploitation agricole"}
-                </div>
+                <div className="text-[12px] text-muted truncate">{ws.location || ws.domain || "Entreprise agricole"}</div>
               </div>
-              {ws.id === activeWorkspace.id && (
-                <CheckCircleBoldDuotoneIcon className="w-4 h-4 text-t-brand shrink-0" />
-              )}
+              {ws.id === activeWorkspace.id && <CheckCircleIcon className="w-4 h-4 text-t-brand shrink-0" aria-label="Entreprise active" />}
             </div>
           ),
         })),
       },
       { type: "divider" as const },
       {
-        key: "new-project",
-        icon: <AddCircleIcon className="w-3.5 h-3.5 text-t-action" />,
-        label: (
-          <span className="text-[13px] font-semibold text-t-action">
-            Nouveau projet Cultiplan
-          </span>
-        ),
-        onClick: () => router.push("/cultiplan"),
+        key: "creer",
+        icon: <AddCircleIcon className="w-4 h-4 text-t-action" />,
+        label: <span className="text-[14px] font-semibold text-t-action">Créer mon entreprise</span>,
+        onClick: () => router.push("/accueil/creation"),
       },
     ],
   };
 
   const quickCreateMenu = {
     items: [
-      {
-        key: "new-bp",
-        icon: <Chart2Icon className="w-4 h-4 text-t-brand" />,
-        label: "Nouveau Business Plan (Cultiplan)",
-        onClick: () => router.push("/cultiplan"),
-      },
-      {
-        key: "new-tx",
-        icon: <BoltIcon className="w-4 h-4 text-t-action" />,
-        label: "Saisir une opération (Cultima)",
-        onClick: () => router.push("/cultima?view=finance"),
-      },
-      {
-        key: "new-ai",
-        icon: <StarsIcon className="w-4 h-4 text-t-brand" />,
-        label: "Consulter Cultisia IA",
-        onClick: () => toggleCultisia(activeCultisiaContext),
-      },
+      { key: "nv-projet", icon: <Chart2Icon className="w-4 h-4 text-t-brand" />, label: "Nouveau projet", onClick: () => router.push("/projets/nouveau") },
+      { key: "nv-depense", icon: <BoltIcon className="w-4 h-4 text-t-action" />, label: "Saisir une dépense ou une recette", onClick: () => router.push("/gestion/journal") },
+      { key: "nv-expert", icon: <UserCheckIcon className="w-4 h-4 text-t-brand" />, label: "Demander un expert", onClick: () => router.push("/experts/nouvelle") },
+      { key: "nv-ia", icon: <StarsIcon className="w-4 h-4 text-t-brand" />, label: "Demander à Cultisia", onClick: () => toggleCultisia(contexteCultisia) },
     ],
   };
 
   const notificationMenu = {
     items: [
       {
-        key: "notif-title",
+        key: "notif-titre",
         disabled: true,
-        label: (
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
-            Centre d&apos;alertes
-          </span>
-        ),
+        label: <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">Pour toi aujourd&apos;hui</span>,
       },
-      {
-        key: "notif-1",
-        label: (
-          <div className="max-w-[260px] py-1">
-            <div className="text-[12.5px] font-semibold text-foreground">
-              Cours des marchés à jour
-            </div>
-            <div className="text-[11.5px] text-muted">
-              Consultez les derniers prix relevés dans « Cours des prix ».
-            </div>
-          </div>
-        ),
-        onClick: () => router.push("/marches"),
-      },
-      {
-        key: "notif-2",
-        label: (
-          <div className="max-w-[260px] py-1">
-            <div className="text-[12.5px] font-semibold text-foreground">
-              Copilote Cultisia disponible
-            </div>
-            <div className="text-[11.5px] text-muted">
-              Ouvrez le panneau IA depuis n&apos;importe quelle page via la barre du haut.
-            </div>
-          </div>
-        ),
-        onClick: () => toggleCultisia(activeCultisiaContext),
-      },
+      ...(alertes.length === 0
+        ? [{ key: "aucune", disabled: true, label: <span className="text-[14px] text-muted">Rien de nouveau.</span> }]
+        : alertes.slice(0, 5).map((a) => ({
+            key: a.id,
+            label: (
+              <div className="max-w-[300px] py-1 whitespace-normal">
+                <div className="text-[14px] leading-5 text-foreground">{a.message}</div>
+                <div className="text-[12px] text-muted">{a.niveau === "important" ? "À traiter" : "Pour info"} · {jourRelatif(a.jour)}</div>
+              </div>
+            ),
+            onClick: () => router.push(routeAlerte(a.source, a.cible)),
+          }))),
+      { type: "divider" as const },
+      { key: "toutes", label: <span className="text-[14px] font-semibold text-t-brand">Voir toutes les alertes</span>, onClick: () => router.push("/accueil/alertes") },
     ],
   };
+
+  const voirCommeItems = estDemo
+    ? [
+        { type: "divider" as const },
+        {
+          key: "voir-comme",
+          type: "group" as const,
+          label: <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">Voir la démo comme</span>,
+          children: membres.map((m) => ({
+            key: `m-${m.id}`,
+            icon: <EyeIcon className="w-4 h-4" />,
+            label: (
+              <span className="text-[14px]">
+                {m.nom.split(" ")[0]} <span className="text-muted">({LIBELLE_ROLE[m.role]})</span>
+              </span>
+            ),
+            onClick: () => choisirMembre(m.id),
+          })),
+        },
+      ]
+    : [];
 
   const userMenuItems = {
     items: [
@@ -296,268 +273,170 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         disabled: true,
         label: (
           <div className="py-0.5">
-            <div className="text-xs font-bold text-foreground">
-              {userDisplayName}
-            </div>
-            <div className="text-[11px] text-muted capitalize">
-              {userRole}
-            </div>
+            <div className="text-[14px] font-bold text-foreground">{estDemo ? membreActif.nom : userDisplayName}</div>
+            <div className="text-[12px] text-muted">{estDemo ? `${LIBELLE_ROLE[membreActif.role]} · ${membreActif.poste}` : activeWorkspace.name}</div>
           </div>
         ),
       },
+      ...voirCommeItems,
+      ...(estDemo ? [{ key: "visite", label: "Refaire la visite guidée", icon: <EyeIcon className="w-4 h-4" />, onClick: () => lancerVisite() }] : []),
       { type: "divider" as const },
-      {
-        key: "dashboard",
-        label: "Tableau de bord",
-        icon: <UserIcon className="w-3.5 h-3.5" />,
-        onClick: () => router.push("/dashboard"),
-      },
-      {
-        key: "cultima",
-        label: "Configuration Cultima",
-        icon: <SettingsIcon className="w-3.5 h-3.5" />,
-        onClick: () => router.push("/cultima"),
-      },
+      { key: "compte", label: "Compte et abonnement", icon: <UserIcon className="w-4 h-4" />, onClick: () => router.push("/compte") },
+      { key: "param", label: "Paramètres de l'entreprise", icon: <SettingsIcon className="w-4 h-4" />, onClick: () => router.push("/gestion/parametres") },
       { type: "divider" as const },
-      {
-        key: "logout",
-        label: "Se déconnecter",
-        icon: <Logout2Icon className="w-3.5 h-3.5" />,
-        onClick: handleLogout,
-        danger: true,
-      },
+      { key: "logout", label: "Se déconnecter", icon: <Logout2Icon className="w-4 h-4" />, onClick: handleLogout, danger: true },
     ],
   };
 
-  const renderSidebarNavContent = (expanded: boolean) => (
-    <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5 custom-scrollbar">
-      {/* Workspace Switcher */}
-      <div>
-        <Dropdown menu={workspaceMenu} trigger={["click"]} placement="bottomLeft">
-          <button
-            type="button"
-            aria-label="Changer d'exploitation active"
-            className={`w-full flex items-center gap-2.5 rounded-[var(--ork-use-radius-control)] border border-border bg-sunken/70 hover:bg-sunken transition-colors text-left ${
-              expanded ? "px-2.5 py-2 justify-between" : "p-2 justify-center"
-            }`}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-[var(--ork-use-radius-control)] bg-brand text-on-brand flex items-center justify-center text-xs font-bold shrink-0">
-                {activeWorkspace.name.slice(0, 2).toUpperCase()}
+  /* ---------- Contenu de la navigation (barre latérale et tiroir) ---------- */
+
+  const classeLien = (actif: boolean, deploye: boolean) =>
+    `cul-focus flex items-center gap-3 min-h-11 rounded-[var(--ork-use-radius-control)] text-[15px] font-medium no-underline transition-colors ${
+      deploye ? "px-3 justify-start" : "justify-center px-0"
+    } ${actif ? "bg-selected text-t-brand font-semibold ring-1 ring-inset ring-[var(--ork-use-border-selected)]" : "text-foreground/85 hover:text-foreground hover:bg-sunken"}`;
+
+  const renderNav = (deploye: boolean, fermer?: () => void) => (
+    <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4 custom-scrollbar">
+      <Dropdown menu={workspaceMenu} trigger={["click"]} placement="bottomLeft">
+        <button
+          type="button"
+          aria-label={`Changer d'entreprise. Entreprise active : ${activeWorkspace.name}`}
+          className={`cul-focus w-full flex items-center gap-2.5 rounded-[var(--ork-use-radius-control)] border border-border bg-sunken/70 hover:bg-sunken transition-colors text-left min-h-11 ${
+            deploye ? "px-2.5 py-2 justify-between" : "p-2 justify-center"
+          }`}
+        >
+          <span className="flex items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-[var(--ork-use-radius-control)] bg-brand text-on-brand flex items-center justify-center text-[13px] font-bold shrink-0">
+              {activeWorkspace.name.slice(0, 2).toUpperCase()}
+            </span>
+            {deploye && (
+              <span className="min-w-0">
+                <span className="block text-[14px] font-bold text-foreground truncate">{activeWorkspace.name}</span>
+                <span className="block text-[12px] text-muted truncate">{activeWorkspace.isDemo ? "Entreprise de démonstration" : activeWorkspace.location || "Entreprise"}</span>
               </span>
-              {expanded && (
-                <div className="min-w-0">
-                  <div className="text-[12.5px] font-bold text-foreground truncate">
-                    {activeWorkspace.name}
-                  </div>
-                  <div className="text-[10.5px] text-muted truncate">
-                    {activeWorkspace.location || "Exploitation"}
-                  </div>
+            )}
+          </span>
+          {deploye && <AltArrowDownIcon className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />}
+        </button>
+      </Dropdown>
+
+      <ul className="list-none m-0 p-0 space-y-1">
+        {espaces.map((e) => {
+          const actif = espaceActif?.cle === e.cle;
+          const { icone, actif: iconeActive } = ICONES[e.cle];
+          const Icone = actif ? iconeActive : icone;
+          return (
+            <li key={e.cle}>
+              <Link
+                href={e.href}
+                onClick={fermer}
+                aria-current={actif ? "page" : undefined}
+                title={!deploye ? e.nom : undefined}
+                className={classeLien(actif, deploye)}
+              >
+                <Icone className={`w-5 h-5 shrink-0 ${actif ? "text-t-brand" : "text-muted"}`} />
+                {deploye && (
+                  <span className="truncate">
+                    {e.nom}
+                    {e.signature && <span className="ml-1.5 text-[12px] font-normal text-muted">{e.signature}</span>}
+                  </span>
+                )}
+              </Link>
+              {deploye && actif && e.cle === "gestion" && estDemo && (
+                <div className="mt-1 mb-2 pl-2">
+                  <ArbreGestion membre={membreActif} onNavigate={fermer} />
                 </div>
               )}
-            </div>
-            {expanded && (
-              <AltArrowDownIcon
-                className="w-3.5 h-3.5 text-muted shrink-0"
-                aria-hidden="true"
-              />
-            )}
-          </button>
-        </Dropdown>
-      </div>
+            </li>
+          );
+        })}
+      </ul>
 
-      {/* Pilotage Group */}
-      <div>
-        {expanded && (
-          <div className="px-2.5 mb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-muted">
-            Pilotage
-          </div>
-        )}
-        <ul className="list-none m-0 p-0 space-y-1">
-          {PILOTAGE_ITEMS.map((item) => {
-            const isActive = pathname?.startsWith(item.href);
-            const Icon = isActive ? item.activeIcon : item.icon;
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={isActive ? "page" : undefined}
-                  title={!expanded ? item.name : undefined}
-                  className={`flex items-center gap-2.5 h-9 rounded-[var(--ork-use-radius-control)] text-[13.5px] font-medium no-underline transition-colors ${
-                    expanded ? "px-2.5 justify-start" : "justify-center px-0"
-                  } ${
-                    isActive
-                      ? "bg-selected text-t-brand font-semibold ring-1 ring-inset ring-[var(--ork-use-border-selected)]"
-                      : "text-foreground/85 hover:text-foreground hover:bg-sunken"
-                  }`}
-                >
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      isActive ? "text-t-brand" : "text-muted"
-                    }`}
-                  />
-                  {expanded && <span className="truncate">{item.name}</span>}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      {/* Modules Suite Cultiso */}
-      <div>
-        {expanded && (
-          <div className="px-2.5 mb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-muted">
-            Modules Cultiso
-          </div>
-        )}
-        <ul className="list-none m-0 p-0 space-y-1">
-          {SUITE_ITEMS.map((item) => {
-            const isActive = pathname?.startsWith(item.href);
-            const Icon = isActive ? item.activeIcon : item.icon;
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={isActive ? "page" : undefined}
-                  title={!expanded ? item.name : undefined}
-                  className={`flex items-center gap-2.5 h-9 rounded-[var(--ork-use-radius-control)] text-[13.5px] font-medium no-underline transition-colors ${
-                    expanded ? "px-2.5 justify-start" : "justify-center px-0"
-                  } ${
-                    isActive
-                      ? "bg-selected text-t-brand font-semibold ring-1 ring-inset ring-[var(--ork-use-border-selected)]"
-                      : "text-foreground/85 hover:text-foreground hover:bg-sunken"
-                  }`}
-                >
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      isActive ? "text-t-brand" : "text-muted"
-                    }`}
-                  />
-                  {expanded && <span className="truncate">{item.name}</span>}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      {/* Upcoming Modules (discreet) */}
-      <div>
-        {expanded && (
-          <div className="px-2.5 mb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-muted opacity-80">
-            Prochainement
-          </div>
-        )}
-        <ul className="list-none m-0 p-0 space-y-1">
-          {UPCOMING_ITEMS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <li key={item.name} title={!expanded ? `${item.name} (Bientôt)` : undefined}>
-                <div
-                  aria-disabled="true"
-                  className={`flex items-center gap-2.5 h-9 rounded-[var(--ork-use-radius-control)] text-[13px] text-muted opacity-70 cursor-default select-none ${
-                    expanded ? "px-2.5 justify-between" : "justify-center px-0"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Icon className="w-4 h-4 shrink-0 opacity-75" />
-                    {expanded && <span className="truncate">{item.name}</span>}
-                  </div>
-                  {expanded && (
-                    <span className="text-[9.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-[var(--ork-use-radius-badge)] bg-sunken text-muted">
-                      Bientôt
-                    </span>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+      <div className="border-t border-border pt-3 space-y-1">
+        <button
+          type="button"
+          onClick={() => {
+            fermer?.();
+            toggleCultisia(contexteCultisia);
+          }}
+          aria-pressed={isCultisiaOpen}
+          title={!deploye ? "Cultisia" : undefined}
+          className={`${classeLien(isCultisiaOpen, deploye)} w-full bg-transparent border-0 cursor-pointer`}
+        >
+          {isCultisiaOpen ? <StarsBoldDuotoneIcon className="w-5 h-5 shrink-0 text-t-brand" /> : <StarsIcon className="w-5 h-5 shrink-0 text-muted" />}
+          {deploye && <span>Cultisia</span>}
+        </button>
+        <Link
+          href="/compte"
+          onClick={fermer}
+          title={!deploye ? "Compte" : undefined}
+          aria-current={pathname?.startsWith("/compte") ? "page" : undefined}
+          className={classeLien(Boolean(pathname?.startsWith("/compte")), deploye)}
+        >
+          <UserIcon className="w-5 h-5 shrink-0 text-muted" />
+          {deploye && <span>Compte</span>}
+        </Link>
       </div>
     </div>
   );
 
-  const isOutsideMobileDialog = (e: React.PointerEvent<HTMLDialogElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    return (
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom
-    );
+  const hors = (e: React.PointerEvent<HTMLDialogElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
   };
+
+  const logo = (taille: "horizontal" | "symbol", classe: string) => (
+    <>
+      <span className="contents [[data-theme=dark]_&]:hidden">
+        <Logo variant={taille} size="sm" tone="on-light" priority className={classe} />
+      </span>
+      <span className="hidden [[data-theme=dark]_&]:contents">
+        <Logo variant={taille} size="sm" tone="on-dark" priority className={classe} />
+      </span>
+    </>
+  );
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-background text-foreground flex flex-col lg:flex-row">
-      {/* ══ DESKTOP SIDEBAR (ClickUp-inspired structured rail) ══ */}
+      <a
+        href="#contenu-principal"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:px-3 focus:py-2 focus:rounded-[var(--ork-use-radius-control)] focus:bg-surface focus:text-foreground focus:border focus:border-border"
+      >
+        Aller au contenu
+      </a>
+
+      {/* ══ Barre latérale (tablette réduite, ordinateur étendue) ══ */}
       <aside
         aria-label="Navigation principale"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`hidden lg:flex inset-y-0 left-0 z-30 flex-col bg-surface border-r border-border absolute h-full transition-all duration-200 ease-out ${
-          isExpanded
-            ? "w-[236px] shadow-overlay"
-            : "w-[64px]"
+        style={{ width: isExpanded ? LARGEUR_ETENDUE : 64 }}
+        className={`hidden md:flex inset-y-0 left-0 z-30 flex-col bg-surface border-r border-border absolute h-full transition-[width] duration-200 ease-out motion-reduce:transition-none ${
+          isExpanded && !isPinned ? "shadow-overlay" : ""
         }`}
       >
-        {/* Brand Row */}
-        <div className="flex h-[52px] items-center justify-between px-3.5 shrink-0 border-b border-border">
-          <Link
-            href="/dashboard"
-            className={`flex items-center no-underline overflow-hidden ${
-              isExpanded ? "w-[126px]" : "w-7 mx-auto"
-            }`}
-          >
-            {isExpanded ? (
-              <>
-                <span className="contents [[data-theme=dark]_&]:hidden">
-                  <Logo variant="horizontal" size="sm" tone="on-light" priority className="w-full" />
-                </span>
-                <span className="hidden [[data-theme=dark]_&]:contents">
-                  <Logo variant="horizontal" size="sm" tone="on-dark" priority className="w-full" />
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="contents [[data-theme=dark]_&]:hidden">
-                  <Logo variant="symbol" size="sm" tone="on-light" className="w-7" />
-                </span>
-                <span className="hidden [[data-theme=dark]_&]:contents">
-                  <Logo variant="symbol" size="sm" tone="on-dark" className="w-7" />
-                </span>
-              </>
-            )}
+        <div className="flex h-[52px] items-center px-3.5 shrink-0 border-b border-border">
+          <Link href="/accueil" aria-label="Cultiso, aller à l'accueil" className={`flex items-center no-underline overflow-hidden ${isExpanded ? "w-[126px]" : "w-7 mx-auto"}`}>
+            {isExpanded ? logo("horizontal", "w-full") : logo("symbol", "w-7")}
           </Link>
         </div>
-
-        {renderSidebarNavContent(isExpanded)}
-
-        {/* Pin Toggle */}
-        <div className="border-t border-border p-2.5 shrink-0 bg-sunken/50">
+        {renderNav(isExpanded)}
+        <div className="border-t border-border p-2.5 shrink-0 bg-sunken/50 hidden lg:block">
           <button
             type="button"
             onClick={togglePinned}
-            aria-label={isPinned ? "Détacher la barre latérale" : "Épingler la barre latérale"}
-            className={`w-full flex items-center gap-2.5 h-8 rounded-[var(--ork-use-radius-control)] text-xs font-medium text-muted hover:text-foreground hover:bg-sunken transition-colors ${
+            aria-label={isPinned ? "Réduire la barre latérale" : "Épingler la barre latérale"}
+            className={`cul-focus w-full flex items-center gap-2.5 min-h-9 rounded-[var(--ork-use-radius-control)] text-[13px] font-medium text-muted hover:text-foreground hover:bg-sunken transition-colors ${
               isExpanded ? "px-2.5 justify-start" : "justify-center"
             }`}
           >
-            {isPinned ? (
-              <PinBoldDuotoneIcon className="w-3.5 h-3.5 shrink-0 text-t-brand" />
-            ) : (
-              <PinIcon className="w-3.5 h-3.5 shrink-0" />
-            )}
-            {isExpanded && (
-              <span className="truncate">
-                {isPinned ? "Réduire le menu" : "Épingler le menu"}
-              </span>
-            )}
+            {isPinned ? <PinBoldDuotoneIcon className="w-4 h-4 shrink-0 text-t-brand" /> : <PinIcon className="w-4 h-4 shrink-0" />}
+            {isExpanded && <span className="truncate">{isPinned ? "Réduire le menu" : "Épingler le menu"}</span>}
           </button>
         </div>
       </aside>
 
-      {/* ══ MOBILE NAVIGATION DRAWER (<dialog>) ══ */}
+      {/* ══ Tiroir de navigation (téléphone) ══ */}
       <dialog
         ref={mobileDialogRef}
         aria-label="Menu de navigation Cultiso"
@@ -568,243 +447,190 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           setIsMobileDrawerOpen(false);
         }}
         onPointerDown={(e) => {
-          pressedOutsideMobileRef.current = isOutsideMobileDialog(e);
+          pressedOutsideMobileRef.current = hors(e);
         }}
         onPointerUp={(e) => {
-          if (pressedOutsideMobileRef.current && isOutsideMobileDialog(e)) {
-            setIsMobileDrawerOpen(false);
-          }
+          if (pressedOutsideMobileRef.current && hors(e)) setIsMobileDrawerOpen(false);
           pressedOutsideMobileRef.current = false;
         }}
-        className="m-0 h-dvh max-h-dvh w-[min(280px,82dvw)] max-w-none border-r border-border bg-surface p-0 text-foreground shadow-overlay open:flex open:flex-col"
+        className="m-0 h-dvh max-h-dvh w-[min(300px,86dvw)] max-w-none border-r border-border bg-surface p-0 text-foreground shadow-overlay open:flex open:flex-col"
       >
         <div className="h-[52px] px-4 border-b border-border flex items-center justify-between shrink-0">
-          <Link href="/dashboard" onClick={() => setIsMobileDrawerOpen(false)} className="block w-[122px]">
-            <span className="contents [[data-theme=dark]_&]:hidden">
-              <Logo variant="horizontal" size="sm" tone="on-light" />
-            </span>
-            <span className="hidden [[data-theme=dark]_&]:contents">
-              <Logo variant="horizontal" size="sm" tone="on-dark" />
-            </span>
+          <Link href="/accueil" onClick={() => setIsMobileDrawerOpen(false)} aria-label="Cultiso, aller à l'accueil" className="block w-[122px]">
+            {logo("horizontal", "")}
           </Link>
           <button
             type="button"
             autoFocus
             onClick={() => setIsMobileDrawerOpen(false)}
             aria-label="Fermer le menu"
-            className="p-1.5 rounded-[var(--ork-use-radius-control)] text-muted hover:text-foreground hover:bg-sunken"
+            className="cul-focus min-w-11 min-h-11 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-muted hover:text-foreground hover:bg-sunken"
           >
             <CloseIcon className="w-5 h-5" />
           </button>
         </div>
-        <div
-          className="flex-1 flex flex-col min-h-0 overflow-hidden"
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest("a")) {
-              setIsMobileDrawerOpen(false);
-            }
-          }}
-        >
-          {isMobileDrawerOpen && renderSidebarNavContent(true)}
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          {isMobileDrawerOpen && renderNav(true, () => setIsMobileDrawerOpen(false))}
         </div>
       </dialog>
 
-      {/* ══ MAIN COLUMN ══ */}
-      <div
-        className={`flex-1 flex flex-col min-w-0 overflow-hidden relative transition-all duration-200 ease-out ${
-          isPinned ? "lg:ml-[236px]" : "lg:ml-[64px]"
-        } pb-16 lg:pb-0`}
-      >
-        {/* Unified Topbar (52px, present on every route) */}
+      {/* ══ Colonne principale ══ */}
+      <div className={`flex-1 flex flex-col min-w-0 overflow-hidden relative transition-[margin] duration-200 ease-out motion-reduce:transition-none md:ml-[64px] ${isPinned ? "lg:ml-[264px]" : "lg:ml-[64px]"} pb-16 md:pb-0`}>
         <header className="h-[52px] shrink-0 bg-surface border-b border-border px-3 sm:px-5 flex items-center justify-between gap-3 z-20">
-          {/* Left: Mobile menu + Breadcrumb */}
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setIsMobileDrawerOpen(true)}
               aria-label="Ouvrir le menu de navigation"
               aria-expanded={isMobileDrawerOpen}
-              className="lg:hidden p-1.5 rounded-[var(--ork-use-radius-control)] text-foreground hover:bg-sunken transition-colors"
+              className="cul-focus md:hidden min-w-11 min-h-11 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-foreground hover:bg-sunken"
             >
               <HamburgerMenuIcon className="w-5 h-5" />
             </button>
-
-            <nav aria-label="Fil d'Ariane" className="flex items-center gap-1.5 text-[13px] min-w-0">
-              <span className="hidden md:inline-flex items-center gap-1.5 text-muted font-medium truncate max-w-[150px]">
-                <Buildings2BoldDuotoneIcon className="w-3.5 h-3.5 text-t-brand shrink-0" aria-hidden="true" />
+            <nav aria-label="Fil d'Ariane" className="flex items-center gap-1.5 text-[14px] min-w-0">
+              <span className="hidden md:inline-flex items-center gap-1.5 text-muted font-medium truncate max-w-[180px]">
+                <Buildings2BoldDuotoneIcon className="w-4 h-4 text-t-brand shrink-0" aria-hidden="true" />
                 <span className="truncate">{activeWorkspace.name}</span>
               </span>
-              <AltArrowRightIcon
-                className="hidden md:inline w-3.5 h-3.5 text-muted/70 shrink-0"
-                aria-hidden="true"
-              />
-              <span className="font-title font-bold text-foreground truncate">
-                {currentSectionTitle}
-              </span>
+              <AltArrowRightIcon className="hidden md:inline w-3.5 h-3.5 text-muted/70 shrink-0" aria-hidden="true" />
+              <span className="font-title font-bold text-foreground truncate" aria-current="page">{titreEcran}</span>
             </nav>
           </div>
 
-          {/* Center: Command Palette Trigger */}
           <button
             type="button"
             onClick={openCommand}
             aria-label="Rechercher ou exécuter une commande (Ctrl+K)"
-            className="hidden lg:flex items-center justify-between gap-4 w-full max-w-[340px] h-8 px-3 rounded-[var(--ork-use-radius-control)] bg-sunken hover:bg-selected/50 border border-border text-xs text-muted transition-colors"
+            className="cul-focus hidden lg:flex items-center justify-between gap-4 w-full max-w-[340px] h-9 px-3 rounded-[var(--ork-use-radius-control)] bg-sunken hover:bg-selected/50 border border-border text-[13px] text-muted transition-colors"
           >
             <span className="flex items-center gap-2 truncate">
-              <MagnifierIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">Rechercher, naviguer, créer...</span>
+              <MagnifierIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Chercher, aller à, créer</span>
             </span>
-            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-muted bg-surface border border-border rounded">
-              ⌘K
-            </kbd>
+            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[11px] font-semibold text-muted bg-surface border border-border rounded">Ctrl K</kbd>
           </button>
 
-          {/* Right: Theme switch + Quick actions + Cultisia Brain + Tokens + Alerts + Profile */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={openCommand}
-              aria-label="Rechercher"
-              className="lg:hidden p-2 rounded-[var(--ork-use-radius-control)] text-muted hover:text-foreground hover:bg-sunken"
-            >
-              <MagnifierIcon className="w-4 h-4" />
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <button type="button" onClick={openCommand} aria-label="Rechercher" className="cul-focus lg:hidden min-w-11 min-h-11 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-muted hover:text-foreground hover:bg-sunken">
+              <MagnifierIcon className="w-5 h-5" />
             </button>
 
             <button
               type="button"
               onClick={toggleThemeMode}
               aria-label={themeMode === "dark" ? "Activer le mode clair" : "Activer le mode nuit"}
-              title={themeMode === "dark" ? "Passer en thème clair" : "Passer en thème nuit"}
-              className="p-2 rounded-[var(--ork-use-radius-control)] text-muted hover:text-foreground hover:bg-sunken transition-colors"
+              className="cul-focus hidden sm:flex min-w-11 min-h-11 items-center justify-center rounded-[var(--ork-use-radius-control)] text-muted hover:text-foreground hover:bg-sunken transition-colors"
             >
-              {themeMode === "dark" ? (
-                <SunIcon className="w-4 h-4 text-[var(--ork-use-icon-warning)]" aria-hidden="true" />
-              ) : (
-                <MoonIcon className="w-4 h-4" aria-hidden="true" />
-              )}
+              {themeMode === "dark" ? <SunIcon className="w-5 h-5 text-[var(--ork-use-icon-warning)]" aria-hidden="true" /> : <MoonIcon className="w-5 h-5" aria-hidden="true" />}
             </button>
 
             <Dropdown menu={quickCreateMenu} trigger={["click"]} placement="bottomRight">
               <button
                 type="button"
-                aria-label="Créer un nouvel élément"
-                className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-[var(--ork-use-radius-button)] bg-action hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action text-xs font-semibold transition-colors shadow-raised"
+                aria-label="Créer"
+                className="cul-focus hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--ork-use-radius-button)] bg-action hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action text-[14px] font-semibold transition-colors shadow-raised"
               >
-                <AddCircleIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Nouveau</span>
+                <AddCircleIcon className="w-4 h-4" aria-hidden="true" />
+                Créer
               </button>
             </Dropdown>
 
             <button
               type="button"
-              onClick={() => toggleCultisia(activeCultisiaContext)}
-              aria-label="Ouvrir le copilote Cultisia"
+              onClick={() => toggleCultisia(contexteCultisia)}
+              aria-label="Ouvrir Cultisia"
               aria-pressed={isCultisiaOpen}
-              className={`inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-[var(--ork-use-radius-button)] border text-xs font-semibold transition-colors ${
+              className={`cul-focus hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--ork-use-radius-button)] border text-[14px] font-semibold transition-colors ${
                 isCultisiaOpen
-                  ? "bg-selected text-t-brand border-[var(--ork-use-border-selected)] ring-1 ring-inset ring-[var(--ork-use-border-selected)]"
+                  ? "bg-selected text-t-brand border-[var(--ork-use-border-selected)]"
                   : "bg-[var(--ork-use-background-brand-subtle)] hover:bg-selected text-t-brand border-[var(--ork-use-border-selected)]"
               }`}
             >
-              {isCultisiaOpen ? (
-                <StarsBoldDuotoneIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <StarsIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              )}
-              <span className="hidden sm:inline">Cultisia</span>
+              {isCultisiaOpen ? <StarsBoldDuotoneIcon className="w-4 h-4" aria-hidden="true" /> : <StarsIcon className="w-4 h-4" aria-hidden="true" />}
+              Cultisia
             </button>
 
-            <div className="hidden xl:flex items-center gap-1 bg-[var(--ork-use-background-brand-subtle)] text-t-brand px-2 py-1 rounded-[var(--ork-use-radius-badge)] border border-[var(--ork-use-border-selected)]">
-              <BoltBoldDuotoneIcon className="w-3 h-3 text-t-action" aria-hidden="true" />
-              <span className="text-[11.5px] font-bold font-mono-numbers">
-                {new Intl.NumberFormat("fr-FR").format(tokensBalance)}
+            <div
+              className="hidden xl:flex items-center gap-1 bg-[var(--ork-use-background-brand-subtle)] text-t-brand px-2 h-7 rounded-[var(--ork-use-radius-badge)] border border-[var(--ork-use-border-selected)]"
+              title="Crédits Cultisia"
+            >
+              <BoltIcon className="w-3.5 h-3.5 text-t-action" aria-hidden="true" />
+              <span className="text-[12px] font-bold font-mono-numbers" aria-label={`${estDemo ? DEMO.compte.credits_cultisia.solde : tokensBalance} crédits Cultisia`}>
+                {new Intl.NumberFormat("fr-FR").format(estDemo ? DEMO.compte.credits_cultisia.solde : tokensBalance)}
               </span>
             </div>
 
             <Dropdown menu={notificationMenu} trigger={["click"]} placement="bottomRight">
               <button
                 type="button"
-                aria-label="Notifications"
-                className="relative p-1.5 rounded-[var(--ork-use-radius-control)] text-muted hover:text-foreground hover:bg-sunken transition-colors"
+                aria-label={nbImportantes > 0 ? `Notifications, ${nbImportantes} à traiter` : "Notifications"}
+                className="cul-focus relative min-w-11 min-h-11 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-muted hover:text-foreground hover:bg-sunken transition-colors"
               >
-                <BellIcon className="w-4 h-4" />
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-action" />
+                <BellIcon className="w-5 h-5" />
+                {nbImportantes > 0 && (
+                  <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-action text-on-action text-[11px] font-bold flex items-center justify-center" aria-hidden="true">
+                    {nbImportantes}
+                  </span>
+                )}
               </button>
             </Dropdown>
 
             <Dropdown menu={userMenuItems} trigger={["click"]} placement="bottomRight">
-              <button
-                type="button"
-                aria-label={`Menu de ${userDisplayName}`}
-                className="flex items-center gap-2 pl-1 pr-1.5 py-0.5 rounded-full hover:bg-sunken transition-colors"
-              >
-                <Avatar
-                  size={28}
-                  style={{
-                    backgroundColor: "var(--ork-comp-avatar-base-container-color)",
-                    color: "var(--ork-comp-avatar-base-label-color)",
-                    fontSize: "11px",
-                    fontWeight: 700,
-                  }}
-                >
-                  {userInitials}
+              <button type="button" aria-label={`Menu de ${estDemo ? membreActif.nom : userDisplayName}`} className="cul-focus flex items-center gap-2 pl-1 pr-1.5 min-h-11 rounded-full hover:bg-sunken transition-colors">
+                <Avatar size={30} style={{ backgroundColor: "var(--ork-comp-avatar-base-container-color)", color: "var(--ork-comp-avatar-base-label-color)", fontSize: "12px", fontWeight: 700 }}>
+                  {estDemo ? membreActif.nom.split(" ").map((p) => p[0]).slice(0, 2).join("") : userInitials}
                 </Avatar>
-                <span className="hidden xl:inline text-xs font-semibold text-foreground max-w-[110px] truncate">
-                  {userDisplayName.split(" ")[0]}
+                <span className="hidden xl:inline text-[13px] font-semibold text-foreground max-w-[110px] truncate">
+                  {(estDemo ? membreActif.nom : userDisplayName).split(" ")[0]}
                 </span>
               </button>
             </Dropdown>
           </div>
         </header>
 
-        {/* Body + Optional Global Cultisia Copilote Drawer */}
         <div className="flex-1 flex min-h-0 overflow-hidden">
-          <main className="flex-1 min-w-0 overflow-y-auto custom-scrollbar">
+          <main id="contenu-principal" tabIndex={-1} className="flex-1 min-w-0 overflow-y-auto custom-scrollbar focus:outline-none">
             {children}
           </main>
           <CultisiaSidePanel />
         </div>
       </div>
 
-      {/* ══ MOBILE BOTTOM NAVIGATION (Clean 4 items + Menu) ══ */}
+      {/* ══ Barre du bas (téléphone) : les cinq espaces, Cultisia en bouton flottant ══ */}
       <nav
-        aria-label="Navigation rapide mobile"
-        className="lg:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-border flex justify-around items-center h-16 z-30"
+        aria-label="Les espaces de Cultiso"
+        className="md:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-border flex justify-around items-stretch h-16 z-30"
       >
-        {[
-          { name: "Accueil", href: "/dashboard", icon: Widget2Icon, activeIcon: Widget2BoldDuotoneIcon },
-          { name: "Cultiplan", href: "/cultiplan", icon: Chart2Icon, activeIcon: Chart2BoldDuotoneIcon },
-          { name: "Cultima", href: "/cultima", icon: BoltIcon, activeIcon: BoltBoldDuotoneIcon },
-          { name: "Marchés", href: "/marches", icon: GraphNewUpIcon, activeIcon: GraphNewUpBoldDuotoneIcon },
-        ].map((item) => {
-          const isActive = pathname?.startsWith(item.href);
-          const Icon = isActive ? item.activeIcon : item.icon;
+        {espaces.map((e) => {
+          const actif = espaceActif?.cle === e.cle;
+          const { icone, actif: iconeActive } = ICONES[e.cle];
+          const Icone = actif ? iconeActive : icone;
           return (
             <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive ? "page" : undefined}
-              className={`flex flex-col items-center justify-center flex-1 h-full gap-1 no-underline transition-colors ${
-                isActive ? "text-t-brand" : "text-muted"
-              }`}
+              key={e.cle}
+              href={e.href}
+              aria-current={actif ? "page" : undefined}
+              className={`cul-focus flex flex-col items-center justify-center flex-1 min-w-0 gap-0.5 no-underline transition-colors ${actif ? "text-t-brand" : "text-muted"}`}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10.5px] font-semibold">{item.name}</span>
+              <Icone className="w-6 h-6" />
+              <span className="text-[12px] font-semibold leading-4">{e.nom}</span>
             </Link>
           );
         })}
-        <button
-          type="button"
-          onClick={() => setIsMobileDrawerOpen(true)}
-          className="flex flex-col items-center justify-center flex-1 h-full gap-1 text-muted"
-        >
-          <HamburgerMenuIcon className="w-5 h-5" />
-          <span className="text-[10.5px] font-semibold">Plus</span>
-        </button>
       </nav>
 
-      {/* Native <dialog> Command Palette */}
+      {!isCultisiaOpen && (
+        <button
+          type="button"
+          onClick={() => toggleCultisia(contexteCultisia)}
+          aria-label="Ouvrir Cultisia"
+          className="cul-focus md:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-full bg-brand text-on-brand shadow-overlay flex items-center justify-center active:scale-95 transition-transform"
+        >
+          <StarsBoldDuotoneIcon className="w-6 h-6" aria-hidden="true" />
+        </button>
+      )}
+
+      <VisiteGuidee />
       <CommandPaletteDialog />
     </div>
   );

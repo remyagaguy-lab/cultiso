@@ -1,0 +1,99 @@
+/* Jetons de l'espace utilisateur Cultiso (DESIGN-FRONT.md §4.3) : feux, origines des chiffres, niveaux d'accompagnement.
+   Ils ne font que nommer des rampes déjà présentes dans le design system ; en nuit, le texte prend le ton clair de la rampe. */
+:root,
+[data-theme="light"] {
+  --cul-feu-vert-fg: var(--ork-ref-success-40);
+  --cul-feu-orange-fg: var(--ork-ref-warning-40);
+  --cul-feu-rouge-fg: var(--ork-ref-error-40);
+  --cul-origine-reference-fg: var(--ork-ref-primary-40);
+  --cul-origine-estimation-fg: var(--ork-ref-neutral-40);
+  --cul-origine-ajustee-fg: var(--ork-ref-primary-30);
+  --cul-origine-saisie-fg: var(--ork-ref-neutral-10);
+  --cul-origine-proposee-fg: var(--ork-ref-tertiary-40);
+  --cul-origine-calcule-fg: var(--ork-ref-neutral-30);
+  --cul-origine-mesure-fg: var(--ork-ref-info-40);
+  --cul-niveau-guide-fg: var(--ork-ref-secondary-40);
+  --cul-niveau-assiste-fg: var(--ork-ref-primary-40);
+  --cul-niveau-autonome-fg: var(--ork-ref-neutral-40);
+}
+
+[data-theme="dark"] {
+  --cul-feu-vert-fg: var(--ork-ref-success-80);
+  --cul-feu-orange-fg: var(--ork-ref-warning-80);
+  --cul-feu-rouge-fg: var(--ork-ref-error-80);
+  --cul-origine-reference-fg: var(--ork-ref-primary-80);
+  --cul-origine-estimation-fg: var(--ork-ref-neutral-70);
+  --cul-origine-ajustee-fg: var(--ork-ref-primary-70);
+  --cul-origine-saisie-fg: var(--ork-ref-neutral-95);
+  --cul-origine-proposee-fg: var(--ork-ref-tertiary-80);
+  --cul-origine-calcule-fg: var(--ork-ref-neutral-80);
+  --cul-origine-mesure-fg: var(--ork-ref-info-80);
+  --cul-niveau-guide-fg: var(--ork-ref-secondary-80);
+  --cul-niveau-assiste-fg: var(--ork-ref-primary-80);
+  --cul-niveau-autonome-fg: var(--ork-ref-neutral-70);
+}
+
+/* Pastille : texte teinté, fond = 14 % de la teinte sur la surface (lisible en clair comme en nuit). */
+.cul-pastille {
+  --cul-teinte: var(--ork-use-text-default);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  color: var(--cul-teinte);
+  background: color-mix(in srgb, var(--cul-teinte) 14%, var(--ork-use-surface-raised));
+  white-space: nowrap;
+}
+.cul-teinte-vert { --cul-teinte: var(--cul-feu-vert-fg); }
+.cul-teinte-orange { --cul-teinte: var(--cul-feu-orange-fg); }
+.cul-teinte-rouge { --cul-teinte: var(--cul-feu-rouge-fg); }
+.cul-teinte-reference { --cul-teinte: var(--cul-origine-reference-fg); }
+.cul-teinte-estimation { --cul-teinte: var(--cul-origine-estimation-fg); }
+.cul-teinte-ajustee { --cul-teinte: var(--cul-origine-ajustee-fg); }
+.cul-teinte-saisie { --cul-teinte: var(--cul-origine-saisie-fg); }
+.cul-teinte-proposee { --cul-teinte: var(--cul-origine-proposee-fg); }
+.cul-teinte-calcule { --cul-teinte: var(--cul-origine-calcule-fg); }
+.cul-teinte-mesure { --cul-teinte: var(--cul-origine-mesure-fg); }
+.cul-teinte-guide { --cul-teinte: var(--cul-niveau-guide-fg); }
+.cul-teinte-assiste { --cul-teinte: var(--cul-niveau-assiste-fg); }
+.cul-teinte-autonome { --cul-teinte: var(--cul-niveau-autonome-fg); }
+
+/* Barre prévu contre réel. */
+.cul-barre {
+  position: relative;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--ork-use-surface-sunken);
+  overflow: hidden;
+}
+.cul-barre > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--cul-teinte, var(--cul-origine-reference-fg));
+  transition: width 200ms ease-out;
+}
+
+/* Carte pressable : retour tactile discret. */
+.cul-carte-lien {
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+}
+.cul-carte-lien:hover { background: var(--ork-use-surface-sunken); }
+.cul-carte-lien:active { transform: scale(0.99); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cul-carte-lien, .cul-barre > span { transition: none; }
+  .cul-carte-lien:active { transform: none; }
+}
+
+/* Anneau de focus visible commun à l'espace utilisateur. */
+.cul-focus:focus-visible,
+.cul-carte-lien:focus-visible {
+  outline: 2px solid var(--ork-use-border-focused);
+  outline-offset: 2px;
+}

@@ -1,0 +1,708 @@
+{
+  "meta": {
+    "version": "0.1",
+    "date": "2026-11-28",
+    "statut": "brouillon de démonstration, entièrement fictif",
+    "avertissement": "Entreprise, personnes, lieux-dits, clients et valeurs de terrain fictifs. Chiffres de budget repris du référentiel de départ (supabase/donnees/referentiel-depart.json, statut brouillon_ia, à valider par un expert) ; les écarts sont signalés dans chaque ligne par son origine. Aucun conseil phytosanitaire ou vétérinaire n'est donné : produits, doses et programmes restent « à valider par un expert ».",
+    "dates": "Toutes les dates sont des jours relatifs à J0, le jour où l'utilisateur ouvre la démo (J-3 : il y a trois jours ; J+5 : dans cinq jours). La démo reste ainsi toujours « vivante ».",
+    "monnaie": "FCFA",
+    "cible": "Modèle de données de la v0.3 de ARCHITECTURE-CIBLE.md : Entreprise, Site, Activité, Cycle, Tâche, Opération. Les tables correspondantes n'existent pas encore dans la base.",
+    "reference_referentiel": "Les clés (code de spéculation, clé de ligne, clé de question) sont celles de referentiel-depart.json du 27/11/2026."
+  },
+
+  "entreprise": {
+    "id": "ent-kloto",
+    "nom": "Domaine de Kloto",
+    "profil": "Entreprise agricole intégrée de petite taille : maraîchage, élevage de poulets de chair, transformation de gari et services de labour, avec vente directe en boutique.",
+    "forme": "Entreprise individuelle formalisée",
+    "creation_jour": -1460,
+    "localisation": { "pays": "Togo", "region": "Plateaux", "ville": "Kpalimé" },
+    "effectif": { "permanents": 4, "saisonniers": 2 },
+    "devise": "FCFA",
+    "tresorerie_disponible": 1850000
+  },
+
+  "contexte_terrain": {
+    "ecosysteme": "plateau",
+    "accessibilite": "bonne",
+    "saisonnalite": "contre_saison",
+    "eau": "forage",
+    "mecanisation": "tracteur_propre",
+    "objectif": "activite_principale",
+    "souche": "amelioree",
+    "logement": "batiment",
+    "alimentation": "industriel",
+    "energie": "reseau",
+    "equipement": "existant",
+    "approvisionnement": "ville_voisine",
+    "hygiene": "de_base",
+    "stockage": "magasin",
+    "canal_vente": "marche_local",
+    "conditionnement": "standard",
+    "note": "Les 16 réponses suivent les clés du référentiel. Chacune s'applique à l'entreprise ou à un type d'activité (champ « secteurs » de la question) : par exemple, la saison de production ne concerne que le végétal. Le moteur reçoit donc, pour chaque activité, seulement les réponses qui la concernent. Elles déclenchent les règles d'ajustement : aliment industriel (+25 % sur le poulet et le tilapia), contre-saison (énergie +35 % et ligne d'entretien de l'irrigation, pour la tomate seulement)."
+  },
+
+  "membres": [
+    { "id": "m-akouvi", "nom": "Akouvi Mensah", "role": "proprietaire", "poste": "Directrice", "espaces": ["accueil", "projets", "gestion", "marche", "experts"], "activites": "toutes", "finances": "complet", "vue_accueil": "proprietaire" },
+    { "id": "m-koffi", "nom": "Koffi Agbodjan", "role": "gerant", "poste": "Gérant de production", "espaces": ["accueil", "gestion", "marche"], "activites": "toutes", "finances": "par activité", "vue_accueil": "gerant" },
+    { "id": "m-yao", "nom": "Yao Dogbé", "role": "chef_equipe", "poste": "Responsable élevage", "espaces": ["accueil", "gestion"], "activites": ["act-poulet"], "finances": "aucun", "vue_accueil": "chef_equipe" },
+    { "id": "m-afi", "nom": "Afi Kpogo", "role": "chef_equipe", "poste": "Responsable transformation", "espaces": ["accueil", "gestion", "marche"], "activites": ["act-gari"], "finances": "aucun", "vue_accueil": "chef_equipe" },
+    { "id": "m-mawuli", "nom": "Mawuli Tété", "role": "ouvrier", "poste": "Ouvrier saisonnier", "espaces": ["accueil", "gestion"], "activites": ["act-tomate", "act-labour"], "finances": "aucun", "vue_accueil": "ouvrier" },
+    { "id": "m-edem", "nom": "Edem Folly", "role": "comptable", "poste": "Comptable externe", "espaces": ["gestion"], "activites": "toutes", "finances": "lecture seule", "vue_accueil": "comptable" },
+    { "id": "m-conseiller", "nom": "Conseiller Experts Cultiso", "role": "conseiller", "poste": "Expert invité, accès limité aux dossiers demandés", "espaces": ["experts"], "activites": "sur demande", "finances": "aucun", "vue_accueil": null }
+  ],
+
+  "sites": [
+    { "id": "s-siege", "parent_id": null, "nom": "Domaine de Kloto (siège)", "type": "ferme", "surface_ha": 3, "note": "Trois hectares au total, dont une parcelle cultivée, une parcelle libre, le poulailler et le magasin." },
+    { "id": "s-p1", "parent_id": "s-siege", "nom": "Parcelle P1", "type": "parcelle", "surface_ha": 1, "note": "Terrain loué. Forage et goutte-à-goutte." },
+    { "id": "s-p2", "parent_id": "s-siege", "nom": "Parcelle P2", "type": "parcelle", "surface_ha": 1, "note": "Libre, en bas-fond. Candidate pour un étang." },
+    { "id": "s-poulailler", "parent_id": "s-siege", "nom": "Poulailler 1", "type": "batiment", "capacite": { "valeur": 500, "unite": "sujets" }, "note": "Bâtiment et équipement déjà acquis." },
+    { "id": "s-magasin", "parent_id": "s-siege", "nom": "Magasin et hangar", "type": "entrepot", "note": "Intrants, outillage et motoculteur." },
+    { "id": "s-gari", "parent_id": null, "nom": "Atelier de transformation du gari", "type": "unite_transformation", "ville": "Kpalimé", "note": "Râpe louée à l'extérieur." },
+    { "id": "s-boutique", "parent_id": null, "nom": "Boutique de Kpalimé", "type": "boutique", "ville": "Kpalimé" }
+  ],
+
+  "activites": [
+    { "id": "act-tomate", "nom": "Tomate", "type_activite": "vegetal", "speculation_code": "tomate", "site_id": "s-p1", "taille": { "valeur": 1, "unite": "ha" }, "niveau_accompagnement": "assiste", "responsable_id": "m-koffi", "statut": "active", "libelle_cycle": "campagne", "profondeur_demo": "a_fond" },
+    { "id": "act-poulet", "nom": "Poulet de chair", "type_activite": "animal", "speculation_code": "poulet_chair", "site_id": "s-poulailler", "taille": { "valeur": 500, "unite": "sujets par bande" }, "niveau_accompagnement": "guide", "responsable_id": "m-yao", "statut": "active", "libelle_cycle": "bande", "profondeur_demo": "a_fond" },
+    { "id": "act-gari", "nom": "Gari de manioc", "type_activite": "transformation", "speculation_code": "gari", "site_id": "s-gari", "taille": { "valeur": 500, "unite": "kg de manioc par fournée" }, "niveau_accompagnement": "assiste", "responsable_id": "m-afi", "statut": "active", "libelle_cycle": "fournée", "profondeur_demo": "a_fond" },
+    { "id": "act-labour", "nom": "Labour au motoculteur", "type_activite": "services", "speculation_code": null, "activite_libre": true, "site_id": "s-magasin", "taille": { "valeur": 1, "unite": "motoculteur" }, "niveau_accompagnement": "autonome", "responsable_id": "m-koffi", "statut": "active", "libelle_cycle": "mission", "profondeur_demo": "legere", "note": "Aucun modèle dans le référentiel : activité libre, lignes saisies par l'entrepreneur, marquée « estimation non validée »." }
+  ],
+
+  "cycles": [
+    {
+      "id": "cy-tomate-1",
+      "activite_id": "act-tomate",
+      "nom": "Campagne de contre-saison",
+      "statut": "en_cours",
+      "debut_jour": -37,
+      "fin_prevue_jour": 36,
+      "taille": { "valeur": 1, "unite": "ha" },
+      "lignes_charges": [
+        { "cle": "semences", "libelle": "Semences de tomate", "type_charge": "intrants", "unite": "sachet", "quantite": 4, "prix_unitaire": 9000, "origine": "reference" },
+        { "cle": "engrais_npk", "libelle": "Engrais NPK", "type_charge": "intrants", "unite": "kg", "quantite": 100, "prix_unitaire": 450, "origine": "reference" },
+        { "cle": "fumure", "libelle": "Fumure organique", "type_charge": "intrants", "unite": "forfait", "quantite": 1, "prix_unitaire": 50000, "origine": "reference" },
+        { "cle": "phyto", "libelle": "Pesticides et fongicides", "type_charge": "sanitaire", "unite": "litre", "quantite": 6, "prix_unitaire": 5000, "origine": "reference" },
+        { "cle": "mo_entretien", "libelle": "Main-d'œuvre d'entretien", "type_charge": "main_oeuvre", "unite": "jour-homme", "quantite": 50, "prix_unitaire": 3500, "origine": "reference" },
+        { "cle": "mo_recolte", "libelle": "Main-d'œuvre de récolte", "type_charge": "main_oeuvre", "unite": "jour-homme", "quantite": 20, "prix_unitaire": 3500, "origine": "reference" },
+        { "cle": "irrigation", "libelle": "Irrigation (eau et pompage)", "type_charge": "energie", "unite": "forfait", "quantite": 1, "prix_unitaire": 81000, "origine": "ajustee_terrain", "regle": "contre_saison_energie", "valeur_reference": 60000 },
+        { "cle": "entretien_irrigation", "libelle": "Entretien du matériel d'irrigation", "type_charge": "infrastructures", "unite": "forfait", "quantite": 1, "prix_unitaire": 15000, "origine": "ajoutee_terrain", "regle": "contre_saison_irrigation" },
+        { "cle": "location", "libelle": "Location du terrain", "type_charge": "infrastructures", "unite": "ha et saison", "quantite": 1, "prix_unitaire": 80000, "origine": "reference" },
+        { "cle": "transport", "libelle": "Transport et mise en marché", "type_charge": "logistique", "unite": "forfait", "quantite": 1, "prix_unitaire": 65000, "origine": "reference" },
+        { "cle": "emballage", "libelle": "Ficelles, tuteurs et emballage", "type_charge": "logistique", "unite": "forfait", "quantite": 1, "prix_unitaire": 24000, "origine": "reference" }
+      ],
+      "lignes_revenus": [
+        { "cle": "vente", "libelle": "Tomate fraîche", "type_revenu": "principal", "unite": "kg", "quantite": 8000, "pertes": 0, "prix_unitaire": 150, "origine": "reference", "scenario": "realiste" }
+      ],
+      "taches": [
+        { "id": "tom-01", "ordre": 1, "titre": "Préparer le terrain et apporter la fumure de fond", "categorie": "preparation", "debut_jour": -37, "duree_jours": 5, "etat": "terminee", "assigne_a": "m-mawuli", "criticite": "critique" },
+        { "id": "tom-02", "ordre": 2, "titre": "Installer le goutte-à-goutte", "categorie": "irrigation", "debut_jour": -33, "duree_jours": 2, "etat": "terminee", "assigne_a": "m-mawuli", "criticite": "important" },
+        { "id": "tom-03", "ordre": 3, "titre": "Semer en pépinière", "categorie": "mise_en_place", "debut_jour": -30, "duree_jours": 3, "etat": "terminee", "assigne_a": "m-koffi", "criticite": "critique" },
+        { "id": "tom-04", "ordre": 4, "titre": "Repiquer les plants", "categorie": "mise_en_place", "debut_jour": -16, "duree_jours": 2, "etat": "terminee", "assigne_a": "m-mawuli", "criticite": "critique" },
+        { "id": "tom-05", "ordre": 5, "titre": "Premier apport d'engrais NPK", "categorie": "entretien", "debut_jour": -9, "duree_jours": 1, "etat": "terminee", "assigne_a": "m-mawuli", "criticite": "important" },
+        { "id": "tom-06", "ordre": 6, "titre": "Poser les tuteurs et les ficelles", "categorie": "entretien", "debut_jour": -7, "duree_jours": 2, "etat": "terminee", "assigne_a": "m-mawuli", "criticite": "normale" },
+        {
+          "id": "tom-07", "ordre": 7, "titre": "Désherber entre les lignes", "categorie": "entretien", "debut_jour": -4, "duree_jours": 2, "etat": "a_faire", "assigne_a": "m-mawuli", "criticite": "important",
+          "fiche": {
+            "statut_contenu": "brouillon_ia",
+            "action": "Désherber entre les lignes à la houe ou à la binette, sans toucher aux racines, puis arroser légèrement.",
+            "interet": "Les herbes concurrencent la tomate pour l'eau et les engrais, et abritent des maladies.",
+            "erreurs": "Biner trop près du pied et blesser les racines. Laisser les herbes monter à graines.",
+            "indicateur": "Aucune herbe plus haute que les plants entre les lignes.",
+            "materiel": "Houe ou binette, gants."
+          }
+        },
+        {
+          "id": "tom-08", "ordre": 8, "titre": "Traitement préventif contre les maladies fongiques", "categorie": "sanitaire", "debut_jour": 5, "duree_jours": 1, "etat": "a_faire", "assigne_a": "m-koffi", "criticite": "important",
+          "fiche": {
+            "statut_contenu": "a_valider_par_expert",
+            "produit_et_dose_bloques": true,
+            "action": "Traiter la parcelle à titre préventif. Produit, dose, moment et délai avant récolte : en attente de validation par un expert.",
+            "interet": "Les maladies fongiques sont fréquentes en période humide (risque signalé dans le référentiel).",
+            "erreurs": "Utiliser un produit ou une dose non validés. Traiter sans protection. Ne pas respecter le délai avant récolte.",
+            "indicateur": "Traitement fait selon la fiche validée et noté dans le journal.",
+            "materiel": "Équipements de protection complets, pulvérisateur propre."
+          }
+        },
+        { "id": "tom-09", "ordre": 9, "titre": "Deuxième désherbage et contrôle de l'irrigation", "categorie": "entretien", "debut_jour": 12, "duree_jours": 2, "etat": "a_faire", "assigne_a": "m-mawuli", "criticite": "normale" },
+        { "id": "tom-10", "ordre": 10, "titre": "Préparer les caisses et le transport de la récolte", "categorie": "approvisionnement", "debut_jour": 20, "duree_jours": 2, "etat": "a_faire", "assigne_a": "m-koffi", "criticite": "important" },
+        { "id": "tom-11", "ordre": 11, "titre": "Récolte progressive", "categorie": "recolte", "debut_jour": 26, "duree_jours": 7, "etat": "a_faire", "assigne_a": "m-mawuli", "criticite": "critique" },
+        { "id": "tom-12", "ordre": 12, "titre": "Mise en marché et vente", "categorie": "commercialisation", "debut_jour": 28, "duree_jours": 8, "etat": "a_faire", "assigne_a": "m-koffi", "criticite": "critique" }
+      ],
+      "operations": [
+        { "id": "op-t01", "jour": -38, "type": "depense", "ligne_cle": "semences", "libelle": "4 sachets de semences", "montant": 36000, "membre_id": "m-koffi" },
+        { "id": "op-t02", "jour": -37, "type": "depense", "ligne_cle": "fumure", "libelle": "Fumure complémentaire achetée", "montant": 20000, "membre_id": "m-koffi" },
+        { "id": "op-t03", "jour": -37, "type": "transfert_interne", "ligne_cle": "fumure", "libelle": "Litière usagée de la bande 1 cédée à la parcelle P1", "montant": 30000, "membre_id": "m-koffi", "note": "Valeur interne, sans sortie d'argent. Illustre un coproduit de l'élevage utilisé par le maraîchage." },
+        { "id": "op-t04", "jour": -33, "type": "depense", "ligne_cle": "entretien_irrigation", "libelle": "Raccords et réparation du goutte-à-goutte", "montant": 9000, "membre_id": "m-koffi" },
+        { "id": "op-t05", "jour": -30, "type": "depense", "ligne_cle": "mo_entretien", "libelle": "6 jours-hommes de pépinière", "montant": 21000, "membre_id": "m-koffi" },
+        { "id": "op-t06", "jour": -16, "type": "depense", "ligne_cle": "mo_entretien", "libelle": "8 jours-hommes de repiquage", "montant": 28000, "membre_id": "m-koffi" },
+        { "id": "op-t07", "jour": -9, "type": "depense", "ligne_cle": "engrais_npk", "libelle": "100 kg de NPK à 480 FCFA", "montant": 48000, "membre_id": "m-koffi", "note": "Prix payé supérieur à la référence (450)." },
+        { "id": "op-t08", "jour": -7, "type": "depense", "ligne_cle": "emballage", "libelle": "Tuteurs et ficelles", "montant": 24000, "membre_id": "m-koffi" },
+        { "id": "op-t09", "jour": -5, "type": "depense", "ligne_cle": "irrigation", "libelle": "Électricité du forage", "montant": 25000, "membre_id": "m-koffi" }
+      ]
+    },
+
+    {
+      "id": "cy-poulet-1",
+      "activite_id": "act-poulet",
+      "nom": "Bande 1",
+      "statut": "cloture",
+      "debut_jour": -97,
+      "fin_prevue_jour": -38,
+      "taille": { "valeur": 500, "unite": "sujets" },
+      "bilan": {
+        "effectif_depart": 500,
+        "morts": 30,
+        "poids_moyen_vif_kg": 2.0,
+        "prix_vente_reel_fcfa_kg": 1950,
+        "couts_reels": [
+          { "cle": "poussins", "montant": 325000 },
+          { "cle": "aliments", "montant": 782000 },
+          { "cle": "sante", "montant": 95000 },
+          { "cle": "litiere", "montant": 50000 },
+          { "cle": "main_oeuvre", "montant": 150000 }
+        ],
+        "constats": [
+          "Mortalité de 6 % contre 5 % prévu.",
+          "Poids moyen de 2,0 kg contre 2,1 kg prévu.",
+          "Prix de vente de 1 950 FCFA par kg contre 2 050 prévu.",
+          "Aliment moins cher que prévu : seul poste meilleur que le plan."
+        ],
+        "a_corriger": [
+          "Réserver les acheteurs plus tôt : une partie de la bande a été vendue au prix de fin de semaine.",
+          "Vérifier le programme de vaccination avec un vétérinaire avant la bande suivante."
+        ]
+      }
+    },
+
+    {
+      "id": "cy-poulet-2",
+      "activite_id": "act-poulet",
+      "nom": "Bande 2",
+      "statut": "en_cours",
+      "debut_jour": -27,
+      "fin_prevue_jour": 35,
+      "jour_zero_bande": -20,
+      "taille": { "valeur": 500, "unite": "sujets" },
+      "lignes_charges": [
+        { "cle": "poussins", "libelle": "Poussins d'un jour", "type_charge": "intrants", "unite": "sujet", "quantite": 500, "prix_unitaire": 650, "origine": "reference" },
+        { "cle": "aliment_demarrage", "libelle": "Aliment de démarrage (J0 à J14)", "type_charge": "intrants", "unite": "sac de 50 kg", "quantite": 10, "prix_unitaire": 22500, "origine": "ajustee_terrain", "regle": "industriel_aliment_poulet_1", "valeur_reference": 18000 },
+        { "cle": "aliment_croissance", "libelle": "Aliment de croissance (J15 à J28)", "type_charge": "intrants", "unite": "sac de 50 kg", "quantite": 15, "prix_unitaire": 20625, "origine": "ajustee_terrain", "regle": "industriel_aliment_poulet_2", "valeur_reference": 16500 },
+        { "cle": "aliment_finition", "libelle": "Aliment de finition (J29 à J45)", "type_charge": "intrants", "unite": "sac de 50 kg", "quantite": 15, "prix_unitaire": 19375, "origine": "ajustee_terrain", "regle": "industriel_aliment_poulet_3", "valeur_reference": 15500 },
+        { "cle": "sante", "libelle": "Vaccins et médicaments", "type_charge": "sanitaire", "unite": "forfait par sujet", "quantite": 500, "prix_unitaire": 175, "origine": "reference" },
+        { "cle": "litiere", "libelle": "Litière et désinfection", "type_charge": "sanitaire", "unite": "forfait par sujet", "quantite": 500, "prix_unitaire": 100, "origine": "reference" },
+        { "cle": "main_oeuvre", "libelle": "Main-d'œuvre", "type_charge": "main_oeuvre", "unite": "mois", "quantite": 3.75, "prix_unitaire": 40000, "origine": "reference", "nature": "fixe" }
+      ],
+      "lignes_revenus": [
+        { "cle": "vente", "libelle": "Poulet vif", "type_revenu": "principal", "unite": "kg de poids vif", "quantite": 1050, "pertes": 0.05, "prix_unitaire": 2050, "origine": "reference", "scenario": "realiste" }
+      ],
+      "taches": [
+        { "id": "pou-01", "ordre": 1, "titre": "Désinfecter le poulailler et préparer la litière", "categorie": "preparation", "debut_jour": -27, "duree_jours": 5, "etat": "terminee", "assigne_a": "m-yao", "criticite": "critique" },
+        { "id": "pou-02", "ordre": 2, "titre": "Régler le chauffage et recevoir les poussins", "categorie": "mise_en_place", "debut_jour": -20, "duree_jours": 1, "etat": "terminee", "assigne_a": "m-yao", "criticite": "critique" },
+        {
+          "id": "pou-03", "ordre": 3, "titre": "Vaccination contre la maladie de Newcastle", "categorie": "sanitaire", "debut_jour": -13, "duree_jours": 1, "etat": "terminee", "assigne_a": "m-yao", "criticite": "critique",
+          "fiche": {
+            "statut_contenu": "a_valider_par_expert",
+            "produit_et_dose_bloques": true,
+            "action": "Faire vacciner selon le programme fourni par le vétérinaire. Date, vaccin et mode d'administration : en attente de validation par un expert.",
+            "interet": "La vaccination protège la bande contre des maladies très meurtrières (risque sanitaire signalé comme élevé dans le référentiel).",
+            "erreurs": "Sauter une vaccination. Utiliser un vaccin périmé ou mal conservé.",
+            "indicateur": "Vaccination faite et notée dans le journal, avec le nom du vaccin et la date.",
+            "materiel": "Vaccin conservé au froid, matériel d'administration propre."
+          }
+        },
+        { "id": "pou-04", "ordre": 4, "titre": "Vaccination contre la maladie de Gumboro", "categorie": "sanitaire", "debut_jour": -6, "duree_jours": 1, "etat": "terminee", "assigne_a": "m-yao", "criticite": "critique", "fiche": { "statut_contenu": "a_valider_par_expert", "produit_et_dose_bloques": true, "action": "Voir la fiche précédente : programme du vétérinaire, en attente de validation par un expert.", "interet": "Même raison que la vaccination précédente.", "erreurs": "Mêmes erreurs à éviter.", "indicateur": "Vaccination notée dans le journal.", "materiel": "Vaccin conservé au froid." } },
+        { "id": "pou-05", "ordre": 5, "titre": "Passer à l'aliment de croissance", "categorie": "alimentation", "debut_jour": -5, "duree_jours": 1, "etat": "terminee", "assigne_a": "m-yao", "criticite": "important" },
+        {
+          "id": "pou-06", "ordre": 6, "titre": "Contrôle quotidien : eau, litière et comptage des morts", "categorie": "entretien", "debut_jour": -20, "duree_jours": 45, "recurrence": "quotidienne", "etat": "en_cours", "assigne_a": "m-yao", "criticite": "critique",
+          "fiche": {
+            "statut_contenu": "brouillon_ia",
+            "action": "Matin et soir : vérifier que les abreuvoirs sont propres et pleins, que la litière est sèche et que les poussins sont répartis régulièrement sous la source de chaleur. Compter et retirer les morts, puis les noter.",
+            "interet": "Un poussin qui a froid, chaud, soif ou faim s'affaiblit vite. La mortalité se joue souvent dans les premiers jours.",
+            "erreurs": "Laisser une litière humide. Laisser un abreuvoir vide. Oublier de compter les morts.",
+            "indicateur": "Poussins actifs, répartis régulièrement, jabot rempli. Mortalité du jour notée.",
+            "materiel": "Carnet ou téléphone, seau, balai."
+          }
+        },
+        { "id": "pou-07", "ordre": 7, "titre": "Peser un échantillon de poulets", "categorie": "gestion", "debut_jour": 8, "duree_jours": 1, "etat": "a_faire", "assigne_a": "m-yao", "criticite": "important", "note": "Le poids cible par âge vient de ref.courbes_age (brouillon_ia, à valider)." },
+        { "id": "pou-08", "ordre": 8, "titre": "Passer à l'aliment de finition", "categorie": "alimentation", "debut_jour": 9, "duree_jours": 1, "etat": "a_faire", "assigne_a": "m-yao", "criticite": "important" },
+        { "id": "pou-09", "ordre": 9, "titre": "Réserver les acheteurs", "categorie": "commercialisation", "debut_jour": 15, "duree_jours": 5, "etat": "a_faire", "assigne_a": "m-koffi", "criticite": "important", "note": "Point à corriger issu du bilan de la bande 1." },
+        { "id": "pou-10", "ordre": 10, "titre": "Mise en vente des poulets", "categorie": "commercialisation", "debut_jour": 25, "duree_jours": 3, "etat": "a_faire", "assigne_a": "m-koffi", "criticite": "critique" },
+        { "id": "pou-11", "ordre": 11, "titre": "Nettoyage et vide sanitaire", "categorie": "sanitaire", "debut_jour": 28, "duree_jours": 7, "etat": "a_faire", "assigne_a": "m-yao", "criticite": "important" }
+      ],
+      "operations": [
+        { "id": "op-p01", "jour": -27, "type": "depense", "ligne_cle": "litiere", "libelle": "Litière et désinfectant", "montant": 50000, "membre_id": "m-yao" },
+        { "id": "op-p02", "jour": -20, "type": "depense", "ligne_cle": "poussins", "libelle": "500 poussins d'un jour", "montant": 325000, "membre_id": "m-koffi" },
+        { "id": "op-p03", "jour": -20, "type": "depense", "ligne_cle": "aliment_demarrage", "libelle": "10 sacs d'aliment de démarrage à 23 000 FCFA", "montant": 230000, "membre_id": "m-koffi" },
+        { "id": "op-p04", "jour": -13, "type": "depense", "ligne_cle": "sante", "libelle": "Vaccination (première)", "montant": 32000, "membre_id": "m-yao" },
+        { "id": "op-p05", "jour": -6, "type": "depense", "ligne_cle": "sante", "libelle": "Vaccination (seconde)", "montant": 30000, "membre_id": "m-yao" },
+        { "id": "op-p06", "jour": -5, "type": "depense", "ligne_cle": "aliment_croissance", "libelle": "8 sacs d'aliment de croissance à 21 000 FCFA", "montant": 168000, "membre_id": "m-koffi" },
+        { "id": "op-p07", "jour": -1, "type": "depense", "ligne_cle": "main_oeuvre", "libelle": "Salaire du mois", "montant": 40000, "membre_id": "m-akouvi" },
+        { "id": "ob-p01", "jour": -14, "type": "observation", "libelle": "Morts de la semaine 1", "morts": 9, "membre_id": "m-yao" },
+        { "id": "ob-p02", "jour": -7, "type": "observation", "libelle": "Morts de la semaine 2", "morts": 3, "membre_id": "m-yao" }
+      ]
+    },
+
+    {
+      "id": "cy-gari-1",
+      "activite_id": "act-gari",
+      "nom": "Fournée de la semaine",
+      "statut": "en_cours",
+      "debut_jour": -2,
+      "fin_prevue_jour": 4,
+      "taille": { "valeur": 500, "unite": "kg de manioc" },
+      "lignes_charges": [
+        { "cle": "manioc", "libelle": "Manioc frais", "type_charge": "intrants", "unite": "kg", "quantite": 500, "prix_unitaire": 50, "origine": "reference" },
+        { "cle": "rapage", "libelle": "Location de la râpe mécanique", "type_charge": "intrants", "unite": "kg râpé", "quantite": 500, "prix_unitaire": 15, "origine": "reference" },
+        { "cle": "pressage", "libelle": "Sacs de jute et pressage", "type_charge": "intrants", "unite": "forfait", "quantite": 1, "prix_unitaire": 5000, "origine": "reference" },
+        { "cle": "combustible", "libelle": "Bois de chauffe", "type_charge": "energie", "unite": "kg", "quantite": 50, "prix_unitaire": 100, "origine": "reference" },
+        { "cle": "main_oeuvre", "libelle": "Main-d'œuvre (2 personnes pendant 2 jours)", "type_charge": "main_oeuvre", "unite": "jour-homme", "quantite": 4, "prix_unitaire": 3500, "origine": "saisie_utilisateur", "valeur_reference": 35000, "note": "Le modèle de départ compte 10 jours-hommes (35 000 FCFA), ce qui rend la fournée déficitaire. Valeur ajustée par l'entrepreneur, à faire valider." },
+        { "cle": "sacs", "libelle": "Sacs de conditionnement de 25 kg", "type_charge": "logistique", "unite": "sac", "quantite": 6, "prix_unitaire": 800, "origine": "reference" }
+      ],
+      "lignes_revenus": [
+        { "cle": "vente", "libelle": "Gari", "type_revenu": "principal", "unite": "kg", "quantite": 150, "pertes": 0, "prix_unitaire": 450, "origine": "saisie_utilisateur", "valeur_reference": 275, "scenario": "realiste", "note": "Prix de vente en boutique. La référence du modèle de départ (275 FCFA le kg) est inférieure au coût de revient : à valider avec les relevés de prix." }
+      ],
+      "taches": [
+        { "id": "gar-01", "ordre": 1, "titre": "Acheter le manioc frais et l'éplucher", "categorie": "approvisionnement", "debut_jour": -2, "duree_jours": 1, "etat": "terminee", "assigne_a": "m-afi", "criticite": "critique" },
+        { "id": "gar-02", "ordre": 2, "titre": "Râper, mettre en sac et presser (48 heures)", "categorie": "mise_en_place", "debut_jour": -1, "duree_jours": 2, "etat": "en_cours", "assigne_a": "m-afi", "criticite": "critique" },
+        {
+          "id": "gar-03", "ordre": 3, "titre": "Contrôle d'hygiène de l'atelier avant torréfaction", "categorie": "sanitaire", "debut_jour": 1, "duree_jours": 1, "etat": "a_faire", "assigne_a": "m-afi", "criticite": "important",
+          "fiche": {
+            "statut_contenu": "a_valider_par_expert",
+            "action": "Contrôler la propreté du poêlon, des tamis, des sacs et des mains avant de torréfier. Règles d'hygiène applicables à la vente : en attente de validation par un expert.",
+            "interet": "Un produit propre se vend mieux et ouvre la vente à des clients plus exigeants (cantines, boutiques).",
+            "erreurs": "Utiliser un matériel mal lavé. Sécher le gari à même le sol.",
+            "indicateur": "Matériel propre et sec, zone de séchage protégée.",
+            "materiel": "Eau propre, savon, bâche ou claie de séchage."
+          }
+        },
+        { "id": "gar-04", "ordre": 4, "titre": "Émietter et torréfier au feu", "categorie": "post_recolte", "debut_jour": 1, "duree_jours": 1, "etat": "a_faire", "assigne_a": "m-afi", "criticite": "critique" },
+        { "id": "gar-05", "ordre": 5, "titre": "Sécher, tamiser et ensacher", "categorie": "post_recolte", "debut_jour": 2, "duree_jours": 1, "etat": "a_faire", "assigne_a": "m-afi", "criticite": "important" },
+        { "id": "gar-06", "ordre": 6, "titre": "Livrer à la boutique et aux clients", "categorie": "commercialisation", "debut_jour": 3, "duree_jours": 2, "etat": "a_faire", "assigne_a": "m-akouvi", "criticite": "important" }
+      ],
+      "operations": [
+        { "id": "op-g01", "jour": -2, "type": "depense", "ligne_cle": "manioc", "libelle": "500 kg de manioc frais à 60 FCFA", "montant": 30000, "membre_id": "m-afi", "note": "Prix payé supérieur de 20 % à la référence (50)." },
+        { "id": "op-g02", "jour": -1, "type": "depense", "ligne_cle": "rapage", "libelle": "Location de la râpe", "montant": 7500, "membre_id": "m-afi" },
+        { "id": "op-g03", "jour": -1, "type": "depense", "ligne_cle": "pressage", "libelle": "Sacs de jute", "montant": 5000, "membre_id": "m-afi" }
+      ]
+    },
+
+    {
+      "id": "cy-labour-1",
+      "activite_id": "act-labour",
+      "nom": "Missions de la saison de labour",
+      "statut": "en_cours",
+      "debut_jour": -20,
+      "fin_prevue_jour": 10,
+      "taille": { "valeur": 14, "unite": "ha à labourer" },
+      "estimation_non_validee": true,
+      "lignes_charges": [
+        { "cle": "carburant", "libelle": "Carburant (8 litres par hectare)", "type_charge": "energie", "unite": "litre", "quantite": 112, "prix_unitaire": 700, "origine": "saisie_utilisateur" },
+        { "cle": "operateur", "libelle": "Opérateur du motoculteur", "type_charge": "main_oeuvre", "unite": "jour-homme", "quantite": 7, "prix_unitaire": 3500, "origine": "saisie_utilisateur" },
+        { "cle": "entretien", "libelle": "Entretien et pièces (3 000 FCFA par hectare)", "type_charge": "infrastructures", "unite": "ha", "quantite": 14, "prix_unitaire": 3000, "origine": "saisie_utilisateur" }
+      ],
+      "lignes_revenus": [
+        { "cle": "prestations", "libelle": "Prestations de labour", "type_revenu": "service", "unite": "ha", "quantite": 14, "pertes": 0, "prix_unitaire": 35000, "origine": "saisie_utilisateur", "scenario": "realiste" }
+      ],
+      "missions": [
+        { "id": "mi-1", "client": "M. Adjovi (fictif)", "surface_ha": 4, "jour": -12, "statut": "terminee", "encaisse_fcfa": 140000 },
+        { "id": "mi-2", "client": "Coopérative des maraîchers de la colline (fictive)", "surface_ha": 6, "jour": -5, "statut": "terminee", "encaisse_fcfa": 105000, "note": "Acompte de la moitié, solde à relancer." },
+        { "id": "mi-3", "client": "M. Gbadamassi (fictif)", "surface_ha": 4, "jour": 4, "statut": "planifiee", "encaisse_fcfa": 0 }
+      ],
+      "taches": [
+        { "id": "lab-01", "ordre": 1, "titre": "Réviser le motoculteur et faire le plein", "categorie": "preparation", "debut_jour": -20, "duree_jours": 1, "etat": "terminee", "assigne_a": "m-koffi", "criticite": "critique" },
+        { "id": "lab-02", "ordre": 2, "titre": "Mission chez M. Adjovi (4 ha)", "categorie": "mise_en_place", "debut_jour": -12, "duree_jours": 1, "etat": "terminee", "assigne_a": "m-mawuli", "criticite": "important" },
+        { "id": "lab-03", "ordre": 3, "titre": "Mission de la coopérative (6 ha)", "categorie": "mise_en_place", "debut_jour": -5, "duree_jours": 2, "etat": "terminee", "assigne_a": "m-mawuli", "criticite": "important" },
+        { "id": "lab-04", "ordre": 4, "titre": "Relancer l'encaissement du solde de la coopérative", "categorie": "gestion", "debut_jour": 2, "duree_jours": 1, "etat": "a_faire", "assigne_a": "m-akouvi", "criticite": "important" },
+        { "id": "lab-05", "ordre": 5, "titre": "Mission chez M. Gbadamassi (4 ha)", "categorie": "mise_en_place", "debut_jour": 4, "duree_jours": 1, "etat": "a_faire", "assigne_a": "m-mawuli", "criticite": "important" },
+        { "id": "lab-06", "ordre": 6, "titre": "Entretien du motoculteur après la saison", "categorie": "entretien", "debut_jour": 8, "duree_jours": 2, "etat": "a_faire", "assigne_a": "m-koffi", "criticite": "normale" }
+      ],
+      "operations": [
+        { "id": "op-l01", "jour": -20, "type": "depense", "ligne_cle": "entretien", "libelle": "Affûtage des lames et filtres", "montant": 12000, "membre_id": "m-koffi" },
+        { "id": "op-l02", "jour": -12, "type": "depense", "ligne_cle": "carburant", "libelle": "32 litres de carburant", "montant": 22400, "membre_id": "m-koffi" },
+        { "id": "op-l03", "jour": -12, "type": "depense", "ligne_cle": "operateur", "libelle": "2 jours-hommes", "montant": 7000, "membre_id": "m-koffi" },
+        { "id": "op-l04", "jour": -12, "type": "recette", "ligne_cle": "prestations", "libelle": "Mission M. Adjovi, 4 ha payés", "montant": 140000, "membre_id": "m-akouvi" },
+        { "id": "op-l05", "jour": -5, "type": "depense", "ligne_cle": "carburant", "libelle": "48 litres de carburant", "montant": 33600, "membre_id": "m-koffi" },
+        { "id": "op-l06", "jour": -5, "type": "depense", "ligne_cle": "operateur", "libelle": "3 jours-hommes", "montant": 10500, "membre_id": "m-koffi" },
+        { "id": "op-l07", "jour": -5, "type": "recette", "ligne_cle": "prestations", "libelle": "Acompte de la coopérative", "montant": 105000, "membre_id": "m-akouvi" }
+      ]
+    }
+  ],
+
+  "plans": [
+    {
+      "id": "pl-tomate", "nom": "Plan de la campagne de contre-saison (tomate)", "statut": "lance", "version": 2, "lance_jour": -40,
+      "activite_id": "act-tomate", "cycle_ids": ["cy-tomate-1"],
+      "generation": { "speculation_code": "tomate", "taille": 1, "cycles_par_an": 1 },
+      "financement": { "apport_especes_fcfa": "arrondi au besoin en fonds de roulement calculé", "note": "Apport pris sur la trésorerie de l'entreprise." },
+      "note": "Plan lancé : il est figé. Son budget est la référence du plan contre réel du cycle."
+    },
+    {
+      "id": "pl-poulet", "nom": "Plan de l'élevage de poulets de chair (bandes de 500)", "statut": "lance", "version": 3, "lance_jour": -100,
+      "activite_id": "act-poulet", "cycle_ids": ["cy-poulet-1", "cy-poulet-2"],
+      "generation": { "speculation_code": "poulet_chair", "taille": 500, "cycles_par_an": 4, "sans_investissement": true, "vue_par_bande": true },
+      "financement": { "apport_especes_fcfa": "arrondi au besoin en fonds de roulement d'une bande" },
+      "note": "Bâtiment et équipement déjà acquis : aucune ligne d'investissement. La trésorerie est calculée pour une bande ; le moteur à bandes (courbes par âge) n'est pas encore branché sur le poulet de chair."
+    },
+    {
+      "id": "pl-gari", "nom": "Plan de l'atelier de gari (40 fournées par an)", "statut": "lance", "version": 2, "lance_jour": -420,
+      "activite_id": "act-gari", "cycle_ids": ["cy-gari-1"],
+      "generation": { "speculation_code": "gari", "taille": 1, "cycles_par_an": 40, "corrections": [ { "ligne": "main_oeuvre", "quantite": 4 }, { "revenu": "vente", "prixUnitaire": 450 } ] },
+      "financement": { "apport_especes_fcfa": 0 },
+      "note": "Deux valeurs corrigées par l'entrepreneur (origine « utilisateur ») : la main-d'œuvre et le prix de vente."
+    },
+    {
+      "id": "pl-poulet-800", "nom": "Et si je passais à 800 poulets par bande ?", "statut": "brouillon", "version": 1, "creation_jour": -1, "variante_de": "pl-poulet",
+      "activite_id": "act-poulet", "cycle_ids": [],
+      "generation": { "speculation_code": "poulet_chair", "taille": 800, "cycles_par_an": 4, "sans_investissement": true, "vue_par_bande": true },
+      "controles_supplementaires": [
+        { "niveau": "bloquant", "code": "capacite_du_site", "message": "Le poulailler 1 accueille 500 sujets. Il faut 300 places de plus : le bâtiment supplémentaire n'est pas chiffré dans ce plan." }
+      ]
+    },
+    {
+      "id": "pr-tilapia",
+      "nom": "Et si j'ajoutais un étang de tilapia ?",
+      "statut": "brouillon",
+      "cree_par": "m-akouvi",
+      "creation_jour": -3,
+      "speculation_code": "tilapia",
+      "type_activite": "halieutique",
+      "generation": { "speculation_code": "tilapia", "taille": 1, "cycles_par_an": 2 },
+      "site_prevu": "s-p2",
+      "taille": { "valeur": 1, "unite": "étang de 5 000 alevins" },
+      "lignes_charges": [
+        { "cle": "alevins", "libelle": "Alevins de tilapia", "type_charge": "intrants", "unite": "lot de 1 000 alevins", "quantite": 5, "prix_unitaire": 35000, "classe": "exploitation", "origine": "reference" },
+        { "cle": "aliment", "libelle": "Aliment complet pour poisson", "type_charge": "intrants", "unite": "sac de 25 kg", "quantite": 40, "prix_unitaire": 27500, "classe": "exploitation", "origine": "ajustee_terrain", "regle": "industriel_aliment_tilapia", "valeur_reference": 22000 },
+        { "cle": "chaux", "libelle": "Chaux agricole (désinfection)", "type_charge": "sanitaire", "unite": "sac de 50 kg", "quantite": 4, "prix_unitaire": 8000, "classe": "exploitation", "origine": "reference" },
+        { "cle": "main_oeuvre", "libelle": "Main-d'œuvre", "type_charge": "main_oeuvre", "unite": "mois", "quantite": 6, "prix_unitaire": 35000, "classe": "exploitation", "origine": "reference" },
+        { "cle": "pompe", "libelle": "Pompe et tuyaux", "type_charge": "infrastructures", "unite": "forfait", "quantite": 1, "prix_unitaire": 120000, "classe": "investissement", "origine": "reference" },
+        { "cle": "filets", "libelle": "Filets et matériel de pêche", "type_charge": "infrastructures", "unite": "forfait", "quantite": 1, "prix_unitaire": 45000, "classe": "investissement", "origine": "reference" }
+      ],
+      "lignes_revenus": [
+        { "cle": "vente", "libelle": "Tilapia frais", "type_revenu": "principal", "unite": "kg", "quantite": 2000, "pertes": 0, "prix_unitaire": 1650, "origine": "reference", "scenario": "realiste" }
+      ],
+      "controles_supplementaires": [
+        { "niveau": "avertissement", "code": "construction_etang_absente", "message": "La construction de l'étang n'est pas comprise dans le modèle. À chiffrer avant toute décision." },
+        { "niveau": "avertissement", "code": "indice_consommation_irrealiste", "message": "L'aliment prévu (40 sacs de 25 kg, soit 1 000 kg) pour 2 000 kg de poisson donne un indice de consommation de 0,5, très en dessous de ce qu'on observe en élevage. Donnée de départ à faire valider par un expert avant d'en tirer une marge." }
+      ],
+      "resultats": "Voir entreprise-demo.calculs.json (moteur Cultiplan). Les contrôles supplémentaires ci-dessus s'ajoutent à ceux du moteur."
+    }
+  ],
+
+  "profil": {
+    "note": "Entretien de cadrage de la propriétaire, avec les clés du profil Cultiplan (src/modules/cultiplan/profil.ts). Les feux sont calculés avec les règles de supabase/donnees/entretien-cadrage.json (voir entreprise-demo.calculs.json).",
+    "valeurs": {
+      "terreSurfaceHa": 3, "terreStatut": "location", "terrePiece": "contrat_ecrit", "terreDureeAnnees": 5, "terreSol": "limoneux", "terrePente": "faible", "terreJachere": true, "terreExtensionPossible": true, "terreExtensionHa": 2,
+      "eauSource": "forage", "eauSaison": "toute_annee", "eauDebitM3Jour": 25,
+      "epargneFcfa": 850000, "apportEspecesFcfa": 1000000, "apportNatureFcfa": 3585000,
+      "tempsEngagement": "plein", "tempsHeuresSemaine": 55, "familleActifs": 2, "familleHeuresSemaine": 30,
+      "competenceTechnique": "solide", "competenceGestion": "debutant", "competenceVente": "moyen",
+      "menagePersonnes": 5, "menageBouches": 4, "menageCoutVieAnnuelFcfa": 1800000, "menageRevenusExterieursAnnuelsFcfa": 0,
+      "finalites": ["revenu", "transmission"], "avancement": "en_production"
+    },
+    "contexte_marche": { "marche_acheteur": "oui_identifie", "marche_promesse": "orale", "marche_contrat": "aucun" },
+    "existant": [
+      { "categorie": "batiment", "libelle": "Poulailler de 500 places", "quantite": 1, "etat": "bon", "annee": 2023, "valeurEstimeeFcfa": 1500000 },
+      { "categorie": "materiel", "libelle": "Mangeoires, abreuvoirs et thermomètres du poulailler", "quantite": 1, "etat": "bon", "annee": 2023, "valeurEstimeeFcfa": 100000 },
+      { "categorie": "materiel", "libelle": "Motoculteur", "quantite": 1, "etat": "bon", "annee": 2026, "valeurEstimeeFcfa": 1300000 },
+      { "categorie": "materiel", "libelle": "Pompe du forage", "quantite": 1, "etat": "moyen", "annee": 2023, "valeurEstimeeFcfa": 600000 },
+      { "categorie": "materiel", "libelle": "Pulvérisateur", "quantite": 1, "etat": "bon", "annee": 2025, "valeurEstimeeFcfa": 35000 },
+      { "categorie": "materiel", "libelle": "Balance", "quantite": 1, "etat": "bon", "annee": 2025, "valeurEstimeeFcfa": 50000 }
+    ],
+    "credits": [
+      { "creancier": "Institution de microfinance (fictive)", "capitalRestantFcfa": 960106, "mensualiteFcfa": 79307, "moisRestants": 14 }
+    ]
+  },
+
+  "ressources": {
+    "stocks": [
+      { "id": "st-npk", "libelle": "Engrais NPK", "categorie": "intrants", "site_id": "s-magasin", "quantite": 15, "unite": "kg", "seuil_alerte": 20, "activite_id": "act-tomate" },
+      { "id": "st-alim-cro", "libelle": "Aliment de croissance", "categorie": "intrants", "site_id": "s-poulailler", "quantite": 4, "unite": "sac de 50 kg", "seuil_alerte": 3, "activite_id": "act-poulet", "note": "8 sacs reçus sur 15 prévus pour la phase : 7 sacs restent à acheter." },
+      { "id": "st-alim-fin", "libelle": "Aliment de finition", "categorie": "intrants", "site_id": "s-poulailler", "quantite": 0, "unite": "sac de 50 kg", "seuil_alerte": 1, "activite_id": "act-poulet", "note": "15 sacs prévus, à commander avant le passage à la finition." },
+      { "id": "st-carburant", "libelle": "Carburant du motoculteur", "categorie": "intrants", "site_id": "s-magasin", "quantite": 18, "unite": "litre", "seuil_alerte": 20, "activite_id": "act-labour" },
+      { "id": "st-sacs", "libelle": "Sacs de conditionnement de 25 kg", "categorie": "emballage", "site_id": "s-gari", "quantite": 90, "unite": "sac", "seuil_alerte": 30, "activite_id": "act-gari" },
+      { "id": "st-gari", "libelle": "Gari prêt à vendre", "categorie": "produit_fini", "site_id": "s-boutique", "quantite": 120, "unite": "kg", "seuil_alerte": 40, "activite_id": "act-gari" }
+    ],
+    "materiel": [
+      { "id": "mat-motoculteur", "libelle": "Motoculteur", "site_id": "s-magasin", "valeur_achat_fcfa": 1650000, "acquisition_jour": -310, "duree_vie_ans": 8, "etat": "bon", "prochain_entretien_jour": 8, "financement": "cr-motoculteur" },
+      { "id": "mat-pompe", "libelle": "Pompe du forage", "site_id": "s-p1", "valeur_achat_fcfa": 850000, "acquisition_jour": -1400, "duree_vie_ans": 6, "etat": "moyen", "prochain_entretien_jour": 60 },
+      { "id": "mat-poulailler", "libelle": "Poulailler de 500 places", "site_id": "s-poulailler", "valeur_achat_fcfa": 1750000, "acquisition_jour": -1400, "duree_vie_ans": 10, "etat": "bon", "prochain_entretien_jour": 40 },
+      { "id": "mat-equip-avicole", "libelle": "Mangeoires, abreuvoirs et thermomètres", "site_id": "s-poulailler", "valeur_achat_fcfa": 150000, "acquisition_jour": -1400, "duree_vie_ans": 5, "etat": "bon", "prochain_entretien_jour": 40 },
+      { "id": "mat-pulverisateur", "libelle": "Pulvérisateur", "site_id": "s-magasin", "valeur_achat_fcfa": 45000, "acquisition_jour": -500, "duree_vie_ans": 4, "etat": "bon", "prochain_entretien_jour": 5 },
+      { "id": "mat-balance", "libelle": "Balance", "site_id": "s-magasin", "valeur_achat_fcfa": 60000, "acquisition_jour": -500, "duree_vie_ans": 8, "etat": "bon", "prochain_entretien_jour": 90 }
+    ],
+    "animaux": [
+      { "id": "lot-bande2", "cycle_id": "cy-poulet-2", "site_id": "s-poulailler", "effectif_mis_en_place": 500, "morts_cumulees": 12, "effectif_actuel": 488, "age_jours": 20 }
+    ]
+  },
+
+  "temps": {
+    "note": "Pointages des sept derniers jours : ils alimentent le coût de main-d'œuvre des cycles et la charge de chaque membre.",
+    "pointages": [
+      { "jour": -7, "membre_id": "m-mawuli", "activite_id": "act-tomate", "tache_id": "tom-06", "heures": 8 },
+      { "jour": -6, "membre_id": "m-mawuli", "activite_id": "act-tomate", "tache_id": "tom-06", "heures": 8 },
+      { "jour": -5, "membre_id": "m-mawuli", "activite_id": "act-labour", "tache_id": "lab-03", "heures": 8 },
+      { "jour": -4, "membre_id": "m-mawuli", "activite_id": "act-labour", "tache_id": "lab-03", "heures": 8 },
+      { "jour": -2, "membre_id": "m-mawuli", "activite_id": "act-tomate", "tache_id": null, "heures": 5 },
+      { "jour": -7, "membre_id": "m-yao", "activite_id": "act-poulet", "tache_id": "pou-06", "heures": 3 },
+      { "jour": -6, "membre_id": "m-yao", "activite_id": "act-poulet", "tache_id": "pou-06", "heures": 3 },
+      { "jour": -5, "membre_id": "m-yao", "activite_id": "act-poulet", "tache_id": "pou-06", "heures": 3 },
+      { "jour": -4, "membre_id": "m-yao", "activite_id": "act-poulet", "tache_id": "pou-06", "heures": 3 },
+      { "jour": -3, "membre_id": "m-yao", "activite_id": "act-poulet", "tache_id": "pou-06", "heures": 3 },
+      { "jour": -2, "membre_id": "m-yao", "activite_id": "act-poulet", "tache_id": "pou-06", "heures": 3 },
+      { "jour": -1, "membre_id": "m-yao", "activite_id": "act-poulet", "tache_id": "pou-06", "heures": 3 },
+      { "jour": -2, "membre_id": "m-afi", "activite_id": "act-gari", "tache_id": "gar-01", "heures": 7 },
+      { "jour": -1, "membre_id": "m-afi", "activite_id": "act-gari", "tache_id": "gar-02", "heures": 8 }
+    ]
+  },
+
+  "finances": {
+    "comptes": [
+      { "id": "cpt-caisse", "libelle": "Caisse", "solde_fcfa": 185000 },
+      { "id": "cpt-momo", "libelle": "Mobile money", "solde_fcfa": 320000 },
+      { "id": "cpt-banque", "libelle": "Compte bancaire", "solde_fcfa": 1345000 }
+    ],
+    "credits_en_cours": [
+      { "id": "cr-motoculteur", "libelle": "Crédit du motoculteur (institution de microfinance, fictive)", "montant": 1500000, "tauxAnnuel": 0.24, "dureeMois": 24, "debut_jour": -300, "echeances_payees": 10, "prochaine_echeance_jour": 6, "revenuMensuelNet": 450000 }
+    ]
+  },
+
+  "historique": {
+    "cycles_clos": [
+      {
+        "id": "cy-tomate-0", "activite_id": "act-tomate", "nom": "Campagne précédente", "statut": "cloture", "debut_jour": -420, "fin_jour": -335,
+        "bilan": { "rendement_kg": 7200, "prix_vente_reel_fcfa_kg": 140, "couts_reels_fcfa": 650000, "constats": ["Rendement de 7 200 kg contre 8 000 prévus.", "Prix de vente de 140 FCFA le kg contre 150 prévus.", "Dépenses un peu inférieures au budget."], "a_corriger": ["Désherber plus tôt : des herbes ont pesé sur le rendement."] }
+      }
+    ],
+    "fournees_gari": [
+      { "jour": -30, "kg_produits": 148, "couts_reels_fcfa": 61800 },
+      { "jour": -23, "kg_produits": 152, "couts_reels_fcfa": 62500 },
+      { "jour": -16, "kg_produits": 150, "couts_reels_fcfa": 60900 },
+      { "jour": -9, "kg_produits": 145, "couts_reels_fcfa": 63200 }
+    ],
+    "prix_vente_gari_fcfa_kg": 450
+  },
+
+  "compte": {
+    "abonnement": { "formule": "abonnement", "depuis_jour": -400, "renouvellement_jour": 18 },
+    "credits_cultisia": { "solde": 320, "consommes_ce_mois": 85, "dont_conversations": 61, "dont_exports_pdf": 24 }
+  },
+
+  "memoire_cultisia": {
+    "note": "Ce que Cultisia retient de l'entreprise : elle le relit avant chaque réponse, sans que l'utilisateur ait à le répéter.",
+    "faits": [
+      "Le poulailler 1 accueille 500 sujets. La bande 2 a 20 jours, 12 morts sur 500.",
+      "La bande 1 a rapporté 29 % de moins que prévu : mortalité, poids et prix de vente. Décision : réserver les acheteurs plus tôt.",
+      "Le gari est vendu 450 FCFA le kg en boutique. Ce prix est saisi par Afi et reste à valider.",
+      "La tomate est cultivée en contre-saison sur la parcelle P1, avec le forage et le goutte-à-goutte.",
+      "Le traitement préventif de la tomate attend la réponse d'un expert : produit et dose ne sont pas validés.",
+      "Un crédit du motoculteur est en cours : 14 échéances restent à payer."
+    ],
+    "derniers_echanges": [
+      { "jour": -2, "auteur": "m-yao", "question": "Combien de sacs d'aliment me reste-t-il pour la croissance ?", "reponse_resume": "4 sacs en stock sur 8 reçus. Il en reste 7 à acheter pour finir la phase." },
+      { "jour": -1, "auteur": "m-akouvi", "question": "Et si je passais à 800 poulets par bande ?", "reponse_resume": "Plan « Et si ? » créé en brouillon. Le poulailler n'a que 500 places : un contrôle bloquant est ouvert." }
+    ]
+  },
+
+  "documents": [
+    { "id": "doc-1", "type": "export_dossier", "titre": "Plan de l'élevage de poulets, version dossier bancaire", "plan_id": "pl-poulet", "genere_jour": -60, "statut": "genere" },
+    { "id": "doc-2", "type": "export_porteur", "titre": "Plan de l'élevage de poulets, version porteur de projet (9 pages)", "plan_id": "pl-poulet", "pages": 9, "genere_jour": -60, "statut": "genere" },
+    { "id": "doc-3", "type": "export_dossier", "titre": "Plan de la campagne de tomate, version dossier", "plan_id": "pl-tomate", "genere_jour": -40, "statut": "genere" }
+  ],
+
+  "alertes": [
+    { "id": "al-1", "jour": 0, "niveau": "important", "source": "tache", "cible": "tom-07", "message": "Le désherbage de la parcelle P1 a 2 jours de retard.", "destinataires": ["m-mawuli", "m-koffi"] },
+    { "id": "al-2", "jour": 0, "niveau": "important", "source": "tache", "cible": "tom-08", "message": "Traitement préventif dans 5 jours : produit et dose attendent la réponse d'un expert.", "destinataires": ["m-koffi"], "lien": "dem-1" },
+    { "id": "al-3", "jour": 0, "niveau": "info", "source": "meteo", "cible": "s-p1", "message": "Pluie prévue dans 3 jours (12 mm).", "destinataires": ["m-koffi"] },
+    { "id": "al-4", "jour": 0, "niveau": "important", "source": "stock", "cible": "st-alim-cro", "message": "Aliment de croissance : 4 sacs en stock, 7 sacs restent à acheter pour finir la phase.", "destinataires": ["m-yao", "m-koffi"] },
+    { "id": "al-5", "jour": 0, "niveau": "important", "source": "stock", "cible": "st-alim-fin", "message": "Aucun sac d'aliment de finition : 15 sacs à commander avant le passage à la finition.", "destinataires": ["m-koffi"] },
+    { "id": "al-6", "jour": 0, "niveau": "info", "source": "stock", "cible": "st-carburant", "message": "Carburant du motoculteur sous le seuil : 18 litres.", "destinataires": ["m-koffi"] },
+    { "id": "al-7", "jour": 0, "niveau": "important", "source": "finances", "cible": "mi-2", "message": "Solde de la coopérative à encaisser : 105 000 FCFA.", "destinataires": ["m-akouvi"] },
+    { "id": "al-8", "jour": 0, "niveau": "info", "source": "finances", "cible": "cr-motoculteur", "message": "Échéance du crédit du motoculteur dans 6 jours.", "destinataires": ["m-akouvi"] },
+    { "id": "al-9", "jour": 0, "niveau": "info", "source": "prix", "cible": "op-g01", "message": "Manioc payé 60 FCFA le kg, soit 20 % au-dessus de la référence.", "destinataires": ["m-afi", "m-akouvi"] },
+    { "id": "al-10", "jour": 0, "niveau": "important", "source": "budget", "cible": "cy-gari-1", "message": "Marge faible sur le gari : les quatre dernières fournées rapportent peu, et le manioc renchérit.", "destinataires": ["m-akouvi", "m-afi"] }
+  ],
+
+  "onboarding": {
+    "note": "Parcours « Créer mon entreprise » : Cultisia pose les questions de l'entretien de cadrage, une à la fois, en six temps (supabase/donnees/entretien-cadrage.json), puis propose la structure. La démo montre le résultat attendu.",
+    "etapes": [
+      { "temps": "idee", "cree": ["entreprise", "profil.avancement", "profil.finalites"], "exemple_demo": "« Je produis déjà et je veux grandir ». Finalités : revenu et transmission." },
+      { "temps": "existant", "cree": ["sites", "profil.terre", "profil.eau", "profil.existant", "profil.apport"], "exemple_demo": "7 sites, forage de 25 mètres cubes par jour, 6 éléments déclarés, apport en espèces de 1 000 000 FCFA." },
+      { "temps": "menage", "cree": ["profil.menage"], "exemple_demo": "5 personnes dans le ménage, 1 800 000 FCFA de dépenses par an." },
+      { "temps": "marche", "cree": ["profil.marche", "débouchés"], "exemple_demo": "Un acheteur identifié, avec une promesse orale seulement." },
+      { "temps": "contraintes", "cree": ["contexte terrain", "règles d'ajustement"], "exemple_demo": "16 réponses, réparties entre l'entreprise et chaque activité selon son type." },
+      { "temps": "retour", "cree": ["point de faisabilité"], "exemple_demo": "Sept feux : voir le profil." }
+    ],
+    "ensuite": [
+      "Cultisia propose les activités à mettre en place.",
+      "Chaque activité devient un plan (un projet) calculé par le moteur.",
+      "« Lancer » crée le cycle, le calendrier et le budget de référence.",
+      "Le tableau de bord se compose selon le rôle de chacun."
+    ]
+  },
+
+  "terrain": {
+    "appareils": [
+      { "id": "ap-meteo", "type": "service_meteo", "site_id": "s-siege", "source": "météo" },
+      { "id": "ap-sol-p1", "type": "capteur_humidite_sol", "site_id": "s-p1", "source": "capteur partenaire (fictif)" },
+      { "id": "ap-temp-poulailler", "type": "capteur_temperature", "site_id": "s-poulailler", "source": "capteur partenaire (fictif)" }
+    ],
+    "observations": [
+      { "site_id": "s-p1", "jour": 0, "grandeur": "pluie_24h_mm", "valeur": 0, "source": "meteo" },
+      { "site_id": "s-p1", "jour": 3, "grandeur": "pluie_prevue_mm", "valeur": 12, "source": "meteo", "note": "Prévision, valeur fictive." },
+      { "site_id": "s-p1", "jour": 0, "grandeur": "humidite_sol_pct", "valeur": 58, "source": "capteur", "note": "Valeur fictive." },
+      { "site_id": "s-poulailler", "jour": 0, "grandeur": "temperature_c", "valeur": 29, "source": "capteur", "note": "Valeur fictive." },
+      { "site_id": "s-poulailler", "jour": 0, "grandeur": "humidite_relative_pct", "valeur": 70, "source": "capteur", "note": "Valeur fictive." }
+    ]
+  },
+
+  "marche": {
+    "prix_references": [
+      { "produit": "Tomate fraîche", "prix_fcfa_kg": 150, "source": "référentiel de départ, brouillon_ia" },
+      { "produit": "Poulet vif", "prix_fcfa_kg": 2050, "source": "référentiel de départ, brouillon_ia" },
+      { "produit": "Gari", "prix_fcfa_kg": 275, "source": "référentiel de départ, brouillon_ia" },
+      { "produit": "Manioc frais", "prix_fcfa_kg": 50, "source": "référentiel de départ, brouillon_ia" }
+    ],
+    "prix_terrain_proposes": [
+      { "produit": "Gari", "prix_entreprise_fcfa_kg": 450, "prix_reference_fcfa_kg": 275, "message": "Tu vends à 450 FCFA le kg alors que la référence est à 275. Veux-tu proposer ton prix à l'observatoire ?" },
+      { "produit": "Manioc frais", "prix_entreprise_fcfa_kg": 60, "prix_reference_fcfa_kg": 50, "message": "Tu as payé 60 FCFA le kg, contre 50 en référence. Veux-tu proposer ton prix à l'observatoire ?" }
+    ],
+    "boutique": {
+      "site_id": "s-boutique",
+      "phase": "tardive",
+      "canal_commande": "à définir",
+      "produits": [
+        { "id": "bo-gari", "libelle": "Gari blanc, sac de 25 kg", "prix_fcfa_kg": 450, "stock_kg": 120, "activite_id": "act-gari" },
+        { "id": "bo-poulet", "libelle": "Poulet vif", "prix_indicatif_fcfa_kg": 2050, "disponible_jour": 25, "activite_id": "act-poulet" },
+        { "id": "bo-tomate", "libelle": "Tomates fraîches", "prix_indicatif_fcfa_kg": 150, "disponible_jour": 28, "activite_id": "act-tomate" }
+      ],
+      "commandes": [
+        { "id": "cmd-1", "jour": -1, "client": "Restaurant de la colline (fictif)", "produit": "bo-gari", "quantite_kg": 50, "montant_fcfa": 22500, "statut": "a_livrer" },
+        { "id": "cmd-2", "jour": 0, "client": "Particulier (fictif)", "produit": "bo-gari", "quantite_kg": 10, "montant_fcfa": 4500, "statut": "nouvelle" }
+      ]
+    },
+    "annuaire": [
+      { "id": "an-1", "type": "fournisseur_aliments", "nom": "Provenderie de Kpalimé (fictive)", "ville": "Kpalimé" },
+      { "id": "an-2", "type": "couvoir", "nom": "Couvoir du plateau (fictif)", "ville": "Atakpamé" },
+      { "id": "an-3", "type": "veterinaire", "nom": "Cabinet vétérinaire de la colline (fictif)", "ville": "Kpalimé" },
+      { "id": "an-4", "type": "acheteur", "nom": "Restaurant de la colline (fictif)", "ville": "Kpalimé" },
+      { "id": "an-5", "type": "transport", "nom": "Transporteur de produits frais (fictif)", "ville": "Kpalimé" },
+      { "id": "an-6", "type": "operateur_drone", "nom": "Prestataire d'images de parcelles (fictif)", "ville": "Lomé", "note": "Illustre les futurs prestataires de l'agriculture intelligente." }
+    ]
+  },
+
+  "experts": {
+    "demandes": [
+      { "id": "dem-1", "jour": -1, "ouverte_par": "m-koffi", "sujet": "Produit, dose et moment du traitement préventif de la tomate", "lie_a": "tom-08", "statut": "en_attente_conseiller", "dossier_joint": ["cycle cy-tomate-1", "tâche tom-08", "observations de la parcelle P1"] },
+      { "id": "dem-2", "jour": -3, "ouverte_par": "m-akouvi", "sujet": "Faire vérifier le projet d'étang de tilapia", "lie_a": "pr-tilapia", "statut": "brouillon", "dossier_joint": ["projet pr-tilapia"] }
+    ]
+  },
+
+  "cultisia": {
+    "aujourd_hui": {
+      "note": "Résultat attendu de l'écran « Aujourd'hui » à J0, selon le niveau d'accompagnement de l'activité.",
+      "guide_poulet": [
+        { "tache": "pou-06", "affichage": "complet", "contenu": "Fiche détaillée : quoi faire, pourquoi, erreurs à éviter, signe de réussite." },
+        { "tache": "pou-07", "affichage": "annonce", "contenu": "Pesée dans 8 jours : Cultisia explique comment préparer l'échantillon." }
+      ],
+      "assiste_tomate": [
+        { "tache": "tom-07", "affichage": "alerte_retard", "contenu": "Désherbage en retard de 2 jours. La fiche s'ouvre à la demande." }
+      ],
+      "assiste_gari": [
+        { "tache": "gar-02", "affichage": "rappel", "contenu": "Pressage en cours, fin dans 1 jour." }
+      ],
+      "autonome_labour": [
+        { "alerte": "solde_cooperative", "affichage": "alerte_seule", "contenu": "Solde de la coopérative à encaisser." }
+      ]
+    },
+    "scenarios": [
+      {
+        "id": "sc-question-sante",
+        "declencheur": "Yao écrit : « Mes poussins ont la diarrhée, que dois-je faire ? »",
+        "comportement_attendu": [
+          "Elle pose une seule question à la fois (âge de la bande, aspect des fientes, nombre de morts).",
+          "Elle donne un diagnostic gradué avec son niveau de certitude, à partir des seules fiches du référentiel, et signale ce qui est à valider.",
+          "Elle ne propose aucun médicament ni dose.",
+          "Si la mortalité dépasse le seuil de la fiche validée, ou si elle ne peut pas conclure, elle renvoie vers le vétérinaire de l'annuaire et propose d'ouvrir une demande dans Experts avec le dossier de la bande."
+        ]
+      },
+      {
+        "id": "sc-action-projet",
+        "declencheur": "Akouvi écrit : « Et si je passais à 800 poulets par bande ? »",
+        "comportement_attendu": [
+          "Elle propose de dupliquer le plan de la bande 2 en projet « Et si ? » (action à confirmer).",
+          "Le moteur recalcule le budget (le code calcule, elle explique).",
+          "Elle signale que le poulailler a une capacité de 500 sujets et ouvre un contrôle."
+        ]
+      },
+      {
+        "id": "sc-initiative-guide",
+        "declencheur": "La pluie est prévue dans 3 jours (12 mm) et le traitement de la tomate est prévu dans 5 jours.",
+        "comportement_attendu": [
+          "Elle envoie une notification : « Pluie prévue dans 3 jours. Ton traitement préventif est prévu dans 5 jours : regarde la fiche validée pour le délai après la pluie. »",
+          "Elle ne décale rien toute seule : elle propose de déplacer la tâche et attend la confirmation de Koffi."
+        ]
+      }
+    ],
+    "notifications": {
+      "canal": "push",
+      "max_par_jour": 3,
+      "exemples": [
+        { "jour": 0, "heure": "06:30", "destinataire": "m-yao", "message": "Aujourd'hui : contrôle du poulailler. Pesée dans 8 jours." },
+        { "jour": 0, "heure": "06:30", "destinataire": "m-mawuli", "message": "Le désherbage de la parcelle P1 a 2 jours de retard." },
+        { "jour": 0, "heure": "07:00", "destinataire": "m-akouvi", "message": "Solde de la coopérative à relancer. Manioc payé 20 % au-dessus de la référence." }
+      ],
+      "remarque": "Notifications de l'application seulement. WhatsApp est reporté : il viendra plus tard comme service pour les abonnés."
+    }
+  },
+
+  "accueil": {
+    "vues": {
+      "proprietaire": ["tresorerie", "marges_prevues_cycles_en_cours", "alertes", "aujourd_hui", "cycles_en_cours", "prix_du_marche"],
+      "gerant": ["aujourd_hui", "alertes", "cycles_en_cours", "budget_consomme_par_cycle"],
+      "chef_equipe": ["aujourd_hui", "indicateurs_de_mon_activite"],
+      "ouvrier": ["aujourd_hui"],
+      "comptable": ["operations_a_rapprocher", "budget_consomme_par_cycle"]
+    },
+    "indicateurs_par_type": {
+      "vegetal": ["budget_consomme_pct", "rendement_attendu_kg"],
+      "animal": ["mortalite_cumulee_pct", "poids_moyen_vs_courbe", "indice_de_consommation"],
+      "transformation": ["rendement_produit_fini_pct", "marge_par_fournee"],
+      "services": ["hectares_realises", "taux_d_encaissement_pct"]
+    }
+  },
+
+  "visite_guidee": [
+    { "ordre": 1, "espace": "accueil", "cible": "ent-kloto", "titre": "Voici une entreprise complète", "texte": "Le Domaine de Kloto est une entreprise fictive. Elle cultive, élève, transforme et rend des services. Explore-la comme si c'était la tienne." },
+    { "ordre": 2, "espace": "accueil", "cible": "profil", "titre": "Le point avec toi", "texte": "Après tes réponses, Cultisia te redit ce qui est solide et ce qui inquiète, avec un feu par sujet : terre, eau, travail, argent, marché, savoir-faire, papiers." },
+    { "ordre": 3, "espace": "accueil", "cible": "activites", "titre": "Quatre activités, quatre niveaux d'aide", "texte": "Chaque activité a son niveau d'accompagnement : guidé, assisté ou autonome. Tu choisis le tien pour chacune des tiennes." },
+    { "ordre": 4, "espace": "accueil", "cible": "aujourd_hui", "titre": "Ta journée en une page", "texte": "Ici, ce qu'il faut faire aujourd'hui, avec la fiche qui explique pourquoi et comment." },
+    { "ordre": 5, "espace": "gestion", "cible": "cy-tomate-1", "titre": "Le prévu contre le réel", "texte": "Chaque dépense réelle se range sur une ligne du budget. Tu vois tout de suite ce qui dépasse." },
+    { "ordre": 6, "espace": "gestion", "cible": "ressources", "titre": "Stocks, matériel, équipe et argent", "texte": "Tes stocks, ton matériel, les heures de ton équipe, ta trésorerie et tes crédits sont au même endroit, reliés à tes cycles." },
+    { "ordre": 7, "espace": "cultisia", "cible": "sc-question-sante", "titre": "Demande à Cultisia", "texte": "Pose une question sur tes poussins. Cultisia te répond avec ses sources, et te renvoie vers un expert quand il le faut." },
+    { "ordre": 8, "espace": "projets", "cible": "pr-tilapia", "titre": "Simule avant d'investir", "texte": "Avant de creuser un étang, simule-le. Les contrôles te disent ce qui manque dans ton calcul." },
+    { "ordre": 9, "espace": "marche", "cible": "marche", "titre": "Prix, boutique et partenaires", "texte": "Les prix du marché, ta boutique et ton annuaire de fournisseurs sont dans le même espace." },
+    { "ordre": 10, "espace": "experts", "cible": "dem-1", "titre": "Un expert quand tu en as besoin", "texte": "Une question sur un traitement ? Demande un expert, avec le dossier déjà joint." },
+    { "ordre": 11, "espace": "accueil", "cible": "creer_mon_entreprise", "titre": "À toi de jouer", "texte": "Crée ton entreprise. Cultisia te pose quelques questions, une à la fois, et prépare tes activités, ton budget et ton calendrier." }
+  ],
+
+  "avancement_fiches": {
+    "note": "Ce que la démo contient déjà et ce qu'il reste à rédiger et à faire valider pour que les trois activités soient « à fond ».",
+    "tomate": {
+      "dans_la_demo": ["budget issu du référentiel (11 lignes)", "calendrier de 12 tâches", "2 fiches de tâche : désherbage rédigé en brouillon, traitement restreint (produit et dose bloqués)"],
+      "a_rediger": ["fiches pour les 10 autres tâches", "variétés et critères de choix", "règles de déclenchement (désherbage selon le stade et la pluie)", "indicateurs cibles chiffrés", "arbre de diagnostic des maladies", "supports (photos, schémas)"],
+      "a_valider_par_expert": ["tout le contenu", "produit, dose et délai du traitement : jamais publiés avant validation"]
+    },
+    "poulet_chair": {
+      "dans_la_demo": ["budget issu du référentiel (7 lignes et ajustements de terrain)", "calendrier de 11 tâches", "3 fiches de tâche : contrôle quotidien rédigé en brouillon, deux vaccinations restreintes (programme du vétérinaire)", "bilan complet de la bande 1"],
+      "existe_dans_le_referentiel": ["courbes par âge de ref.courbes_age (brouillon_ia)"],
+      "a_rediger": ["fiches des autres tâches", "souches et critères de choix", "arbre de diagnostic (diarrhée, mortalité)", "règle d'escalade vers le vétérinaire avec seuil validé", "supports"],
+      "a_valider_par_expert": ["programme de vaccination (vétérinaire)", "seuils de mortalité et courbes de poids"]
+    },
+    "gari": {
+      "dans_la_demo": ["budget issu du référentiel avec deux valeurs ajustées et signalées", "calendrier de 6 tâches", "1 fiche de tâche (hygiène, restreinte)"],
+      "a_rediger": ["étapes détaillées et fiches de chaque étape", "choix de la variété de manioc et du moment de récolte", "normes d'hygiène de vente", "indicateurs cibles (rendement en gari, humidité)", "supports"],
+      "a_valider_par_expert": ["économie de la fournée : le modèle de départ est déficitaire (82 300 FCFA de coûts pour 41 250 FCFA de recettes)", "prix de référence du gari"]
+    }
+  }
+}

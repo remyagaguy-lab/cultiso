@@ -46,7 +46,7 @@ export function CultisiaSidePanel() {
               <span className="ork-avatar-ai-label shrink-0">IA</span>
             </div>
             <div className="text-[11px] text-muted truncate">
-              Contexte : {cultisiaContext === "cultima" ? "Cultima ERP" : cultisiaContext === "cultiplan" ? "Cultiplan" : "Agronomie & Business"}
+              Tu es dans : {cultisiaContext === "cultima" ? "Gestion" : cultisiaContext === "cultiplan" ? "Projets" : cultisiaContext === "cultiseil" ? "Experts" : "Cultiso"}
             </div>
           </div>
         </div>

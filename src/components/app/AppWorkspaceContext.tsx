@@ -67,11 +67,11 @@ interface AppWorkspaceContextValue {
 }
 
 const DEMO_WORKSPACE: CultisoWorkspace = {
-  id: "demo-ferme-cultiso",
-  name: "Ferme Cultiso",
-  domain: "Polyculure & Élevage",
+  id: "demo-domaine-kloto",
+  name: "Domaine de Kloto",
+  domain: "Maraîchage, élevage, transformation et services",
   status: "demo",
-  surface_area: 12,
+  surface_area: 3,
   surface_unit: "ha",
   location: "Kpalimé, Togo",
   isDemo: true,

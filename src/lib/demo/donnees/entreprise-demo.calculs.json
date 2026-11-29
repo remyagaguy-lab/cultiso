@@ -1,0 +1,2425 @@
+{
+ "meta": {
+  "genere_par": "Entreprise-demo/outils/calculer-demo.mjs",
+  "moteur": "2.2.0",
+  "referentiel_version": "2026-11-27",
+  "entretien_version": "2026-11-27",
+  "avertissement": "Calculs du vrai moteur Cultiplan sur les données de départ (brouillon_ia) : ce sont des chiffres de démonstration, pas des références. À relancer quand le référentiel ou le moteur change."
+ },
+ "contexte_par_activite": {
+  "act-tomate": {
+   "ecosysteme": "plateau",
+   "accessibilite": "bonne",
+   "saisonnalite": "contre_saison",
+   "eau": "forage",
+   "mecanisation": "tracteur_propre",
+   "objectif": "activite_principale",
+   "energie": "reseau",
+   "equipement": "existant",
+   "approvisionnement": "ville_voisine",
+   "stockage": "magasin",
+   "canal_vente": "marche_local",
+   "conditionnement": "standard"
+  },
+  "act-poulet": {
+   "ecosysteme": "plateau",
+   "accessibilite": "bonne",
+   "eau": "forage",
+   "objectif": "activite_principale",
+   "souche": "amelioree",
+   "logement": "batiment",
+   "alimentation": "industriel",
+   "energie": "reseau",
+   "equipement": "existant",
+   "approvisionnement": "ville_voisine",
+   "hygiene": "de_base",
+   "stockage": "magasin",
+   "canal_vente": "marche_local",
+   "conditionnement": "standard"
+  },
+  "act-gari": {
+   "ecosysteme": "plateau",
+   "accessibilite": "bonne",
+   "eau": "forage",
+   "objectif": "activite_principale",
+   "energie": "reseau",
+   "equipement": "existant",
+   "approvisionnement": "ville_voisine",
+   "hygiene": "de_base",
+   "stockage": "magasin",
+   "canal_vente": "marche_local",
+   "conditionnement": "standard"
+  },
+  "act-labour": {
+   "ecosysteme": "plateau",
+   "accessibilite": "bonne",
+   "eau": "forage",
+   "objectif": "activite_principale",
+   "energie": "reseau",
+   "equipement": "existant",
+   "approvisionnement": "ville_voisine",
+   "stockage": "magasin",
+   "canal_vente": "marche_local",
+   "conditionnement": "standard"
+  }
+ },
+ "plans": {
+  "pl-tomate": {
+   "plan_id": "pl-tomate",
+   "statut": "lance",
+   "taille": 1,
+   "cycles_par_an": 1,
+   "vue": "année",
+   "apport_especes_fcfa": 400000,
+   "ateliers_sans_modele": [],
+   "contexte_applique": {
+    "ecosysteme": "plateau",
+    "accessibilite": "bonne",
+    "saisonnalite": "contre_saison",
+    "eau": "forage",
+    "mecanisation": "tracteur_propre",
+    "objectif": "activite_principale",
+    "energie": "reseau",
+    "equipement": "existant",
+    "approvisionnement": "ville_voisine",
+    "stockage": "magasin",
+    "canal_vente": "marche_local",
+    "conditionnement": "standard"
+   },
+   "ajustements": [
+    {
+     "regle": "contre_saison_irrigation_tomate",
+     "effet": "ajouter_ligne",
+     "coefficient": null
+    },
+    {
+     "regle": "contre_saison_energie",
+     "effet": "multiplier",
+     "coefficient": 1.35
+    }
+   ],
+   "lignes_charges": [
+    {
+     "id": "pl-tomate:tomate.semences",
+     "libelle": "Semences de tomate",
+     "type": "intrants",
+     "unite": "sachet",
+     "quantite": 4,
+     "prixUnitaire": 9000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-tomate:tomate.engrais_npk",
+     "libelle": "Engrais NPK",
+     "type": "intrants",
+     "unite": "kg",
+     "quantite": 100,
+     "prixUnitaire": 450,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-tomate:tomate.fumure",
+     "libelle": "Fumure organique",
+     "type": "intrants",
+     "unite": "forfait",
+     "quantite": 1,
+     "prixUnitaire": 50000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-tomate:tomate.phyto",
+     "libelle": "Pesticides et fongicides",
+     "type": "sanitaire",
+     "unite": "litre",
+     "quantite": 6,
+     "prixUnitaire": 5000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-tomate:tomate.mo_entretien",
+     "libelle": "Main-d'œuvre d'entretien",
+     "type": "main_oeuvre",
+     "unite": "jour-homme",
+     "quantite": 50,
+     "prixUnitaire": 3500,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-tomate:tomate.mo_recolte",
+     "libelle": "Main-d'œuvre de récolte",
+     "type": "main_oeuvre",
+     "unite": "jour-homme",
+     "quantite": 20,
+     "prixUnitaire": 3500,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-tomate:tomate.irrigation",
+     "libelle": "Irrigation (eau et pompage)",
+     "type": "energie",
+     "unite": "forfait",
+     "quantite": 1.35,
+     "prixUnitaire": 60000,
+     "classe": "exploitation",
+     "origine": "ajustee_terrain"
+    },
+    {
+     "id": "pl-tomate:tomate.location",
+     "libelle": "Location du terrain",
+     "type": "infrastructures",
+     "unite": "ha et saison",
+     "quantite": 1,
+     "prixUnitaire": 80000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-tomate:tomate.transport",
+     "libelle": "Transport et mise en marché",
+     "type": "logistique",
+     "unite": "forfait",
+     "quantite": 1,
+     "prixUnitaire": 65000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-tomate:tomate.emballage",
+     "libelle": "Ficelles, tuteurs et emballage",
+     "type": "logistique",
+     "unite": "forfait",
+     "quantite": 1,
+     "prixUnitaire": 24000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-tomate:contre_saison_irrigation_tomate",
+     "libelle": "Entretien du matériel d'irrigation",
+     "type": "infrastructures",
+     "unite": "forfait",
+     "quantite": 1,
+     "prixUnitaire": 15000,
+     "classe": "exploitation",
+     "origine": "ajustee_terrain"
+    }
+   ],
+   "lignes_revenus": [
+    {
+     "id": "pl-tomate:tomate.vente",
+     "libelle": "Tomate fraîche",
+     "type": "principal",
+     "unite": "kg",
+     "quantite": {
+      "pessimiste": 5000,
+      "realiste": 8000,
+      "optimiste": 12000
+     },
+     "prixUnitaire": 150,
+     "pertes": 0,
+     "origine": "estimation"
+    }
+   ],
+   "charges_exploitation_par_cycle": 671000,
+   "resultats": {
+    "versionMoteur": "2.2.0",
+    "investissementTotal": 0,
+    "besoinFinancement": 0,
+    "scenarios": {
+     "pessimiste": {
+      "statut": "rentable",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": true,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 750000,
+        "chargesVariables": 591000,
+        "chargesFixes": 80000,
+        "margeBrute": 159000,
+        "amortissements": 0,
+        "resultat": 79000,
+        "cafNette": 79000
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 750000,
+        "chargesVariables": 591000,
+        "chargesFixes": 80000,
+        "margeBrute": 159000,
+        "amortissements": 0,
+        "resultat": 79000,
+        "cafNette": 79000
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 750000,
+        "chargesVariables": 591000,
+        "chargesFixes": 80000,
+        "margeBrute": 159000,
+        "amortissements": 0,
+        "resultat": 79000,
+        "cafNette": 79000
+       }
+      ],
+      "van": 189745,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 0.1177,
+      "besoinFondsRoulement": 399167,
+      "seuilRentabilite": {
+       "chiffreAffaires": 377358,
+       "moisAtteint": 3
+      },
+      "pointBasTresorerie": {
+       "montant": 833,
+       "mois": 2
+      },
+      "moisTresorerieNegative": 0
+     },
+     "realiste": {
+      "statut": "rentable",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": true,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 1200000,
+        "chargesVariables": 591000,
+        "chargesFixes": 80000,
+        "margeBrute": 609000,
+        "amortissements": 0,
+        "resultat": 529000,
+        "cafNette": 529000
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 1200000,
+        "chargesVariables": 591000,
+        "chargesFixes": 80000,
+        "margeBrute": 609000,
+        "amortissements": 0,
+        "resultat": 529000,
+        "cafNette": 529000
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 1200000,
+        "chargesVariables": 591000,
+        "chargesFixes": 80000,
+        "margeBrute": 609000,
+        "amortissements": 0,
+        "resultat": 529000,
+        "cafNette": 529000
+       }
+      ],
+      "van": 1270569,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 0.7884,
+      "besoinFondsRoulement": 399167,
+      "seuilRentabilite": {
+       "chiffreAffaires": 157635,
+       "moisAtteint": 3
+      },
+      "pointBasTresorerie": {
+       "montant": 833,
+       "mois": 2
+      },
+      "moisTresorerieNegative": 0
+     },
+     "optimiste": {
+      "statut": "rentable",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": true,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 1800000,
+        "chargesVariables": 591000,
+        "chargesFixes": 80000,
+        "margeBrute": 1209000,
+        "amortissements": 0,
+        "resultat": 1129000,
+        "cafNette": 1129000
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 1800000,
+        "chargesVariables": 591000,
+        "chargesFixes": 80000,
+        "margeBrute": 1209000,
+        "amortissements": 0,
+        "resultat": 1129000,
+        "cafNette": 1129000
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 1800000,
+        "chargesVariables": 591000,
+        "chargesFixes": 80000,
+        "margeBrute": 1209000,
+        "amortissements": 0,
+        "resultat": 1129000,
+        "cafNette": 1129000
+       }
+      ],
+      "van": 2711668,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 1.6826,
+      "besoinFondsRoulement": 399167,
+      "seuilRentabilite": {
+       "chiffreAffaires": 119107,
+       "moisAtteint": 3
+      },
+      "pointBasTresorerie": {
+       "montant": 833,
+       "mois": 2
+      },
+      "moisTresorerieNegative": 0
+     }
+    },
+    "tresorerieMensuelleAn1Realiste": [
+     {
+      "mois": 0,
+      "entrees": 400000,
+      "sorties": 0,
+      "solde": 400000,
+      "cumul": 400000
+     },
+     {
+      "mois": 1,
+      "entrees": 0,
+      "sorties": 275083,
+      "solde": -275083,
+      "cumul": 124917
+     },
+     {
+      "mois": 2,
+      "entrees": 0,
+      "sorties": 124083,
+      "solde": -124083,
+      "cumul": 833
+     },
+     {
+      "mois": 3,
+      "entrees": 1200000,
+      "sorties": 260583,
+      "solde": 939417,
+      "cumul": 940250
+     },
+     {
+      "mois": 4,
+      "entrees": 0,
+      "sorties": 1250,
+      "solde": -1250,
+      "cumul": 939000
+     },
+     {
+      "mois": 5,
+      "entrees": 0,
+      "sorties": 1250,
+      "solde": -1250,
+      "cumul": 937750
+     },
+     {
+      "mois": 6,
+      "entrees": 0,
+      "sorties": 1250,
+      "solde": -1250,
+      "cumul": 936500
+     },
+     {
+      "mois": 7,
+      "entrees": 0,
+      "sorties": 1250,
+      "solde": -1250,
+      "cumul": 935250
+     },
+     {
+      "mois": 8,
+      "entrees": 0,
+      "sorties": 1250,
+      "solde": -1250,
+      "cumul": 934000
+     },
+     {
+      "mois": 9,
+      "entrees": 0,
+      "sorties": 1250,
+      "solde": -1250,
+      "cumul": 932750
+     },
+     {
+      "mois": 10,
+      "entrees": 0,
+      "sorties": 1250,
+      "solde": -1250,
+      "cumul": 931500
+     },
+     {
+      "mois": 11,
+      "entrees": 0,
+      "sorties": 1250,
+      "solde": -1250,
+      "cumul": 930250
+     },
+     {
+      "mois": 12,
+      "entrees": 0,
+      "sorties": 1250,
+      "solde": -1250,
+      "cumul": 929000
+     }
+    ],
+    "controles": [
+     {
+      "code": "TRESORERIE_NEGATIVE",
+      "niveau": "ok",
+      "message": "Ta caisse reste positive tous les mois du plan (au plus bas : 833 FCFA au mois 2)."
+     },
+     {
+      "code": "HORIZON_INSUFFISANT",
+      "niveau": "ok",
+      "message": "Ton plan dure 3 ans : assez pour le crédit et pour atteindre le plein régime."
+     },
+     {
+      "code": "MENAGE_NON_RENSEIGNE",
+      "niveau": "info",
+      "message": "Le coût de vie de ta famille n'est pas renseigné : on ne peut pas encore dire si le projet la fait vivre et rembourse le crédit."
+     },
+     {
+      "code": "BFR_NON_FINANCE",
+      "niveau": "ok",
+      "message": "Ton apport et ton crédit couvrent le matériel et l'argent pour tenir jusqu'aux premières ventes."
+     },
+     {
+      "code": "DERNIERES_ANNEES_DEFICITAIRES",
+      "niveau": "ok",
+      "message": "Le projet gagne de l'argent en fin d'horizon."
+     },
+     {
+      "code": "VARIATION_BFR",
+      "niveau": "ok",
+      "message": "L'argent pour tenir jusqu'aux premières ventes est compté une seule fois, au démarrage, et pas chaque année."
+     },
+     {
+      "code": "BFR_AMORTI",
+      "niveau": "ok",
+      "message": "Seul le matériel durable est amorti."
+     }
+    ],
+    "ratios": {
+     "coutProjet": 399167,
+     "endettement": 0,
+     "dettesSurCaf": 0,
+     "chargesFinancieresSurCA": 0,
+     "partApport": 1.0021
+    }
+   }
+  },
+  "pl-poulet": {
+   "plan_id": "pl-poulet",
+   "statut": "lance",
+   "taille": 500,
+   "cycles_par_an": 4,
+   "vue": "une bande",
+   "apport_especes_fcfa": 1050000,
+   "ateliers_sans_modele": [],
+   "contexte_applique": {
+    "ecosysteme": "plateau",
+    "accessibilite": "bonne",
+    "eau": "forage",
+    "objectif": "activite_principale",
+    "souche": "amelioree",
+    "logement": "batiment",
+    "alimentation": "industriel",
+    "energie": "reseau",
+    "equipement": "existant",
+    "approvisionnement": "ville_voisine",
+    "hygiene": "de_base",
+    "stockage": "magasin",
+    "canal_vente": "marche_local",
+    "conditionnement": "standard"
+   },
+   "ajustements": [
+    {
+     "regle": "industriel_aliment_poulet_1",
+     "effet": "multiplier",
+     "coefficient": 1.25
+    },
+    {
+     "regle": "industriel_aliment_poulet_2",
+     "effet": "multiplier",
+     "coefficient": 1.25
+    },
+    {
+     "regle": "industriel_aliment_poulet_3",
+     "effet": "multiplier",
+     "coefficient": 1.25
+    }
+   ],
+   "lignes_charges": [
+    {
+     "id": "pl-poulet:poulet_chair.poussins",
+     "libelle": "Poussins d'un jour",
+     "type": "intrants",
+     "unite": "sujet",
+     "quantite": 500,
+     "prixUnitaire": 650,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-poulet:poulet_chair.aliment_demarrage",
+     "libelle": "Aliment de démarrage (J0 à J14)",
+     "type": "intrants",
+     "unite": "sac de 50 kg",
+     "quantite": 12.5,
+     "prixUnitaire": 18000,
+     "classe": "exploitation",
+     "origine": "ajustee_terrain"
+    },
+    {
+     "id": "pl-poulet:poulet_chair.aliment_croissance",
+     "libelle": "Aliment de croissance (J15 à J28)",
+     "type": "intrants",
+     "unite": "sac de 50 kg",
+     "quantite": 18.75,
+     "prixUnitaire": 16500,
+     "classe": "exploitation",
+     "origine": "ajustee_terrain"
+    },
+    {
+     "id": "pl-poulet:poulet_chair.aliment_finition",
+     "libelle": "Aliment de finition (J29 à J45)",
+     "type": "intrants",
+     "unite": "sac de 50 kg",
+     "quantite": 18.75,
+     "prixUnitaire": 15500,
+     "classe": "exploitation",
+     "origine": "ajustee_terrain"
+    },
+    {
+     "id": "pl-poulet:poulet_chair.sante",
+     "libelle": "Vaccins et médicaments",
+     "type": "sanitaire",
+     "unite": "forfait par sujet",
+     "quantite": 500,
+     "prixUnitaire": 175,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-poulet:poulet_chair.litiere",
+     "libelle": "Litière et désinfection",
+     "type": "sanitaire",
+     "unite": "forfait par sujet",
+     "quantite": 500,
+     "prixUnitaire": 100,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-poulet:poulet_chair.main_oeuvre",
+     "libelle": "Main-d'œuvre",
+     "type": "main_oeuvre",
+     "unite": "mois",
+     "quantite": 3.75,
+     "prixUnitaire": 40000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    }
+   ],
+   "lignes_revenus": [
+    {
+     "id": "pl-poulet:poulet_chair.vente",
+     "libelle": "Poulet vif",
+     "type": "principal",
+     "unite": "kg de poids vif",
+     "quantite": {
+      "pessimiste": 900,
+      "realiste": 1050,
+      "optimiste": 1150
+     },
+     "prixUnitaire": 2050,
+     "pertes": 0.05,
+     "origine": "estimation"
+    }
+   ],
+   "charges_exploitation_par_cycle": 1437500,
+   "resultats": {
+    "versionMoteur": "2.2.0",
+    "investissementTotal": 0,
+    "besoinFinancement": 0,
+    "scenarios": {
+     "pessimiste": {
+      "statut": "rentable",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": true,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 1752750,
+        "chargesVariables": 1287500,
+        "chargesFixes": 150000,
+        "margeBrute": 465250,
+        "amortissements": 0,
+        "resultat": 315250,
+        "cafNette": 315250
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 1752750,
+        "chargesVariables": 1287500,
+        "chargesFixes": 150000,
+        "margeBrute": 465250,
+        "amortissements": 0,
+        "resultat": 315250,
+        "cafNette": 315250
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 1752750,
+        "chargesVariables": 1287500,
+        "chargesFixes": 150000,
+        "margeBrute": 465250,
+        "amortissements": 0,
+        "resultat": 315250,
+        "cafNette": 315250
+       }
+      ],
+      "van": 757177,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 0.2193,
+      "besoinFondsRoulement": 1009375,
+      "seuilRentabilite": {
+       "chiffreAffaires": 565099,
+       "moisAtteint": 2
+      },
+      "pointBasTresorerie": {
+       "montant": 40625,
+       "mois": 1
+      },
+      "moisTresorerieNegative": 0
+     },
+     "realiste": {
+      "statut": "rentable",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": true,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 2044875,
+        "chargesVariables": 1287500,
+        "chargesFixes": 150000,
+        "margeBrute": 757375,
+        "amortissements": 0,
+        "resultat": 607375,
+        "cafNette": 607375
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 2044875,
+        "chargesVariables": 1287500,
+        "chargesFixes": 150000,
+        "margeBrute": 757375,
+        "amortissements": 0,
+        "resultat": 607375,
+        "cafNette": 607375
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 2044875,
+        "chargesVariables": 1287500,
+        "chargesFixes": 150000,
+        "margeBrute": 757375,
+        "amortissements": 0,
+        "resultat": 607375,
+        "cafNette": 607375
+       }
+      ],
+      "van": 1458812,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 0.4225,
+      "besoinFondsRoulement": 1009375,
+      "seuilRentabilite": {
+       "chiffreAffaires": 404993,
+       "moisAtteint": 2
+      },
+      "pointBasTresorerie": {
+       "montant": 40625,
+       "mois": 1
+      },
+      "moisTresorerieNegative": 0
+     },
+     "optimiste": {
+      "statut": "rentable",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": true,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 2239625,
+        "chargesVariables": 1287500,
+        "chargesFixes": 150000,
+        "margeBrute": 952125,
+        "amortissements": 0,
+        "resultat": 802125,
+        "cafNette": 802125
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 2239625,
+        "chargesVariables": 1287500,
+        "chargesFixes": 150000,
+        "margeBrute": 952125,
+        "amortissements": 0,
+        "resultat": 802125,
+        "cafNette": 802125
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 2239625,
+        "chargesVariables": 1287500,
+        "chargesFixes": 150000,
+        "margeBrute": 952125,
+        "amortissements": 0,
+        "resultat": 802125,
+        "cafNette": 802125
+       }
+      ],
+      "van": 1926569,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 0.558,
+      "besoinFondsRoulement": 1009375,
+      "seuilRentabilite": {
+       "chiffreAffaires": 352836,
+       "moisAtteint": 2
+      },
+      "pointBasTresorerie": {
+       "montant": 40625,
+       "mois": 1
+      },
+      "moisTresorerieNegative": 0
+     }
+    },
+    "tresorerieMensuelleAn1Realiste": [
+     {
+      "mois": 0,
+      "entrees": 1050000,
+      "sorties": 0,
+      "solde": 1050000,
+      "cumul": 1050000
+     },
+     {
+      "mois": 1,
+      "entrees": 0,
+      "sorties": 1009375,
+      "solde": -1009375,
+      "cumul": 40625
+     },
+     {
+      "mois": 2,
+      "entrees": 2044875,
+      "sorties": 303125,
+      "solde": 1741750,
+      "cumul": 1782375
+     },
+     {
+      "mois": 3,
+      "entrees": 0,
+      "sorties": 12500,
+      "solde": -12500,
+      "cumul": 1769875
+     },
+     {
+      "mois": 4,
+      "entrees": 0,
+      "sorties": 12500,
+      "solde": -12500,
+      "cumul": 1757375
+     },
+     {
+      "mois": 5,
+      "entrees": 0,
+      "sorties": 12500,
+      "solde": -12500,
+      "cumul": 1744875
+     },
+     {
+      "mois": 6,
+      "entrees": 0,
+      "sorties": 12500,
+      "solde": -12500,
+      "cumul": 1732375
+     },
+     {
+      "mois": 7,
+      "entrees": 0,
+      "sorties": 12500,
+      "solde": -12500,
+      "cumul": 1719875
+     },
+     {
+      "mois": 8,
+      "entrees": 0,
+      "sorties": 12500,
+      "solde": -12500,
+      "cumul": 1707375
+     },
+     {
+      "mois": 9,
+      "entrees": 0,
+      "sorties": 12500,
+      "solde": -12500,
+      "cumul": 1694875
+     },
+     {
+      "mois": 10,
+      "entrees": 0,
+      "sorties": 12500,
+      "solde": -12500,
+      "cumul": 1682375
+     },
+     {
+      "mois": 11,
+      "entrees": 0,
+      "sorties": 12500,
+      "solde": -12500,
+      "cumul": 1669875
+     },
+     {
+      "mois": 12,
+      "entrees": 0,
+      "sorties": 12500,
+      "solde": -12500,
+      "cumul": 1657375
+     }
+    ],
+    "controles": [
+     {
+      "code": "TRESORERIE_NEGATIVE",
+      "niveau": "ok",
+      "message": "Ta caisse reste positive tous les mois du plan (au plus bas : 40 625 FCFA au mois 1)."
+     },
+     {
+      "code": "HORIZON_INSUFFISANT",
+      "niveau": "ok",
+      "message": "Ton plan dure 3 ans : assez pour le crédit et pour atteindre le plein régime."
+     },
+     {
+      "code": "MENAGE_NON_RENSEIGNE",
+      "niveau": "info",
+      "message": "Le coût de vie de ta famille n'est pas renseigné : on ne peut pas encore dire si le projet la fait vivre et rembourse le crédit."
+     },
+     {
+      "code": "BFR_NON_FINANCE",
+      "niveau": "ok",
+      "message": "Ton apport et ton crédit couvrent le matériel et l'argent pour tenir jusqu'aux premières ventes."
+     },
+     {
+      "code": "DERNIERES_ANNEES_DEFICITAIRES",
+      "niveau": "ok",
+      "message": "Le projet gagne de l'argent en fin d'horizon."
+     },
+     {
+      "code": "VARIATION_BFR",
+      "niveau": "ok",
+      "message": "L'argent pour tenir jusqu'aux premières ventes est compté une seule fois, au démarrage, et pas chaque année."
+     },
+     {
+      "code": "BFR_AMORTI",
+      "niveau": "ok",
+      "message": "Seul le matériel durable est amorti."
+     }
+    ],
+    "ratios": {
+     "coutProjet": 1009375,
+     "endettement": 0,
+     "dettesSurCaf": 0,
+     "chargesFinancieresSurCA": 0,
+     "partApport": 1.0402
+    }
+   },
+   "vue_annuelle": {
+    "note": "Quatre bandes par an : chiffre d'affaires et résultat annuels du moteur. La trésorerie annuelle n'est pas donnée : le moteur général place les dépenses des quatre bandes dans les mêmes mois ; le moteur à bandes n'est pas encore branché sur le poulet de chair.",
+    "scenarios": {
+     "pessimiste": {
+      "an1": {
+       "an": 1,
+       "chiffreAffaires": 7011000,
+       "chargesVariables": 5150000,
+       "chargesFixes": 600000,
+       "margeBrute": 1861000,
+       "amortissements": 0,
+       "resultat": 1261000,
+       "cafNette": 1261000
+      }
+     },
+     "realiste": {
+      "an1": {
+       "an": 1,
+       "chiffreAffaires": 8179500,
+       "chargesVariables": 5150000,
+       "chargesFixes": 600000,
+       "margeBrute": 3029500,
+       "amortissements": 0,
+       "resultat": 2429500,
+       "cafNette": 2429500
+      }
+     },
+     "optimiste": {
+      "an1": {
+       "an": 1,
+       "chiffreAffaires": 8958500,
+       "chargesVariables": 5150000,
+       "chargesFixes": 600000,
+       "margeBrute": 3808500,
+       "amortissements": 0,
+       "resultat": 3208500,
+       "cafNette": 3208500
+      }
+     }
+    }
+   }
+  },
+  "pl-gari": {
+   "plan_id": "pl-gari",
+   "statut": "lance",
+   "taille": 1,
+   "cycles_par_an": 40,
+   "vue": "année",
+   "apport_especes_fcfa": 0,
+   "ateliers_sans_modele": [],
+   "contexte_applique": {
+    "ecosysteme": "plateau",
+    "accessibilite": "bonne",
+    "eau": "forage",
+    "objectif": "activite_principale",
+    "energie": "reseau",
+    "equipement": "existant",
+    "approvisionnement": "ville_voisine",
+    "hygiene": "de_base",
+    "stockage": "magasin",
+    "canal_vente": "marche_local",
+    "conditionnement": "standard"
+   },
+   "ajustements": [],
+   "lignes_charges": [
+    {
+     "id": "pl-gari:gari.manioc",
+     "libelle": "Manioc frais",
+     "type": "intrants",
+     "unite": "kg",
+     "quantite": 500,
+     "prixUnitaire": 50,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-gari:gari.rapage",
+     "libelle": "Location de la râpe mécanique",
+     "type": "intrants",
+     "unite": "kg râpé",
+     "quantite": 500,
+     "prixUnitaire": 15,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-gari:gari.pressage",
+     "libelle": "Sacs de jute et pressage",
+     "type": "intrants",
+     "unite": "forfait",
+     "quantite": 1,
+     "prixUnitaire": 5000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-gari:gari.combustible",
+     "libelle": "Bois de chauffe (séchage et torréfaction)",
+     "type": "energie",
+     "unite": "kg",
+     "quantite": 50,
+     "prixUnitaire": 100,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-gari:gari.main_oeuvre",
+     "libelle": "Main-d'œuvre (2 personnes pendant 5 jours)",
+     "type": "main_oeuvre",
+     "unite": "jour-homme",
+     "quantite": 4,
+     "prixUnitaire": 3500,
+     "classe": "exploitation",
+     "origine": "utilisateur"
+    },
+    {
+     "id": "pl-gari:gari.sacs",
+     "libelle": "Sacs de conditionnement de 25 kg",
+     "type": "logistique",
+     "unite": "sac",
+     "quantite": 6,
+     "prixUnitaire": 800,
+     "classe": "exploitation",
+     "origine": "estimation"
+    }
+   ],
+   "lignes_revenus": [
+    {
+     "id": "pl-gari:gari.vente",
+     "libelle": "Gari",
+     "type": "principal",
+     "unite": "kg",
+     "quantite": {
+      "pessimiste": 120,
+      "realiste": 150,
+      "optimiste": 175
+     },
+     "prixUnitaire": 450,
+     "pertes": 0,
+     "origine": "utilisateur"
+    }
+   ],
+   "charges_exploitation_par_cycle": 61300,
+   "resultats": {
+    "versionMoteur": "2.2.0",
+    "investissementTotal": 0,
+    "besoinFinancement": 0,
+    "scenarios": {
+     "pessimiste": {
+      "statut": "deficitaire",
+      "verdict": {
+       "rentabilite": "deficitaire",
+       "tresorerieToujoursPositive": false,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 2160000,
+        "chargesVariables": 2452000,
+        "chargesFixes": 0,
+        "margeBrute": -292000,
+        "amortissements": 0,
+        "resultat": -292000,
+        "cafNette": -292000
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 2160000,
+        "chargesVariables": 2452000,
+        "chargesFixes": 0,
+        "margeBrute": -292000,
+        "amortissements": 0,
+        "resultat": -292000,
+        "cafNette": -292000
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 2160000,
+        "chargesVariables": 2452000,
+        "chargesFixes": 0,
+        "margeBrute": -292000,
+        "amortissements": 0,
+        "resultat": -292000,
+        "cafNette": -292000
+       }
+      ],
+      "van": -701335,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": -0.1191,
+      "besoinFondsRoulement": 876000,
+      "seuilRentabilite": {
+       "chiffreAffaires": null,
+       "moisAtteint": null
+      },
+      "pointBasTresorerie": {
+       "montant": -876000,
+       "mois": 36
+      },
+      "moisTresorerieNegative": 36
+     },
+     "realiste": {
+      "statut": "rentable",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": true,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 2700000,
+        "chargesVariables": 2452000,
+        "chargesFixes": 0,
+        "margeBrute": 248000,
+        "amortissements": 0,
+        "resultat": 248000,
+        "cafNette": 248000
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 2700000,
+        "chargesVariables": 2452000,
+        "chargesFixes": 0,
+        "margeBrute": 248000,
+        "amortissements": 0,
+        "resultat": 248000,
+        "cafNette": 248000
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 2700000,
+        "chargesVariables": 2452000,
+        "chargesFixes": 0,
+        "margeBrute": 248000,
+        "amortissements": 0,
+        "resultat": 248000,
+        "cafNette": 248000
+       }
+      ],
+      "van": 595654,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 0.1011,
+      "besoinFondsRoulement": 0,
+      "seuilRentabilite": {
+       "chiffreAffaires": 0,
+       "moisAtteint": 1
+      },
+      "pointBasTresorerie": {
+       "montant": 0,
+       "mois": 0
+      },
+      "moisTresorerieNegative": 0
+     },
+     "optimiste": {
+      "statut": "rentable",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": true,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 3150000,
+        "chargesVariables": 2452000,
+        "chargesFixes": 0,
+        "margeBrute": 698000,
+        "amortissements": 0,
+        "resultat": 698000,
+        "cafNette": 698000
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 3150000,
+        "chargesVariables": 2452000,
+        "chargesFixes": 0,
+        "margeBrute": 698000,
+        "amortissements": 0,
+        "resultat": 698000,
+        "cafNette": 698000
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 3150000,
+        "chargesVariables": 2452000,
+        "chargesFixes": 0,
+        "margeBrute": 698000,
+        "amortissements": 0,
+        "resultat": 698000,
+        "cafNette": 698000
+       }
+      ],
+      "van": 1676478,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 0.2847,
+      "besoinFondsRoulement": 0,
+      "seuilRentabilite": {
+       "chiffreAffaires": 0,
+       "moisAtteint": 1
+      },
+      "pointBasTresorerie": {
+       "montant": 0,
+       "mois": 0
+      },
+      "moisTresorerieNegative": 0
+     }
+    },
+    "tresorerieMensuelleAn1Realiste": [
+     {
+      "mois": 0,
+      "entrees": 0,
+      "sorties": 0,
+      "solde": 0,
+      "cumul": 0
+     },
+     {
+      "mois": 1,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 20667
+     },
+     {
+      "mois": 2,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 41333
+     },
+     {
+      "mois": 3,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 62000
+     },
+     {
+      "mois": 4,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 82667
+     },
+     {
+      "mois": 5,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 103333
+     },
+     {
+      "mois": 6,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 124000
+     },
+     {
+      "mois": 7,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 144667
+     },
+     {
+      "mois": 8,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 165333
+     },
+     {
+      "mois": 9,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 186000
+     },
+     {
+      "mois": 10,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 206667
+     },
+     {
+      "mois": 11,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 227333
+     },
+     {
+      "mois": 12,
+      "entrees": 225000,
+      "sorties": 204333,
+      "solde": 20667,
+      "cumul": 248000
+     }
+    ],
+    "controles": [
+     {
+      "code": "TRESORERIE_NEGATIVE",
+      "niveau": "ok",
+      "message": "Ta caisse reste positive tous les mois du plan (au plus bas : 0 FCFA au mois 0)."
+     },
+     {
+      "code": "HORIZON_INSUFFISANT",
+      "niveau": "ok",
+      "message": "Ton plan dure 3 ans : assez pour le crédit et pour atteindre le plein régime."
+     },
+     {
+      "code": "MENAGE_NON_RENSEIGNE",
+      "niveau": "info",
+      "message": "Le coût de vie de ta famille n'est pas renseigné : on ne peut pas encore dire si le projet la fait vivre et rembourse le crédit."
+     },
+     {
+      "code": "BFR_NON_FINANCE",
+      "niveau": "ok",
+      "message": "Ton apport et ton crédit couvrent le matériel et l'argent pour tenir jusqu'aux premières ventes."
+     },
+     {
+      "code": "DERNIERES_ANNEES_DEFICITAIRES",
+      "niveau": "ok",
+      "message": "Le projet gagne de l'argent en fin d'horizon."
+     },
+     {
+      "code": "VARIATION_BFR",
+      "niveau": "ok",
+      "message": "L'argent pour tenir jusqu'aux premières ventes est compté une seule fois, au démarrage, et pas chaque année."
+     },
+     {
+      "code": "BFR_AMORTI",
+      "niveau": "ok",
+      "message": "Seul le matériel durable est amorti."
+     },
+     {
+      "code": "ALERTE_EXPOSITION_PRIX",
+      "niveau": "alerte",
+      "message": "Prudence : si le prix de vente baisse de 20 %, le projet passe de « rentable » à « deficitaire ». Les intrants et la main d'oeuvre pèsent déjà 84 % de tes dépenses. Plus tu dépenses en intrants et en main d'oeuvre pour produire davantage, plus un prix bas te coûte cher : assure-toi d'un acheteur ou d'un prix minimum avant d'intensifier."
+     }
+    ],
+    "ratios": {
+     "coutProjet": 0,
+     "endettement": null,
+     "dettesSurCaf": 0,
+     "chargesFinancieresSurCA": 0,
+     "partApport": null
+    }
+   }
+  },
+  "pl-poulet-800": {
+   "plan_id": "pl-poulet-800",
+   "statut": "brouillon",
+   "taille": 800,
+   "cycles_par_an": 4,
+   "vue": "une bande",
+   "apport_especes_fcfa": 0,
+   "ateliers_sans_modele": [],
+   "contexte_applique": {
+    "ecosysteme": "plateau",
+    "accessibilite": "bonne",
+    "eau": "forage",
+    "objectif": "activite_principale",
+    "souche": "amelioree",
+    "logement": "batiment",
+    "alimentation": "industriel",
+    "energie": "reseau",
+    "equipement": "existant",
+    "approvisionnement": "ville_voisine",
+    "hygiene": "de_base",
+    "stockage": "magasin",
+    "canal_vente": "marche_local",
+    "conditionnement": "standard"
+   },
+   "ajustements": [
+    {
+     "regle": "industriel_aliment_poulet_1",
+     "effet": "multiplier",
+     "coefficient": 1.25
+    },
+    {
+     "regle": "industriel_aliment_poulet_2",
+     "effet": "multiplier",
+     "coefficient": 1.25
+    },
+    {
+     "regle": "industriel_aliment_poulet_3",
+     "effet": "multiplier",
+     "coefficient": 1.25
+    }
+   ],
+   "lignes_charges": [
+    {
+     "id": "pl-poulet-800:poulet_chair.poussins",
+     "libelle": "Poussins d'un jour",
+     "type": "intrants",
+     "unite": "sujet",
+     "quantite": 800,
+     "prixUnitaire": 650,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-poulet-800:poulet_chair.aliment_demarrage",
+     "libelle": "Aliment de démarrage (J0 à J14)",
+     "type": "intrants",
+     "unite": "sac de 50 kg",
+     "quantite": 20,
+     "prixUnitaire": 18000,
+     "classe": "exploitation",
+     "origine": "ajustee_terrain"
+    },
+    {
+     "id": "pl-poulet-800:poulet_chair.aliment_croissance",
+     "libelle": "Aliment de croissance (J15 à J28)",
+     "type": "intrants",
+     "unite": "sac de 50 kg",
+     "quantite": 30,
+     "prixUnitaire": 16500,
+     "classe": "exploitation",
+     "origine": "ajustee_terrain"
+    },
+    {
+     "id": "pl-poulet-800:poulet_chair.aliment_finition",
+     "libelle": "Aliment de finition (J29 à J45)",
+     "type": "intrants",
+     "unite": "sac de 50 kg",
+     "quantite": 30,
+     "prixUnitaire": 15500,
+     "classe": "exploitation",
+     "origine": "ajustee_terrain"
+    },
+    {
+     "id": "pl-poulet-800:poulet_chair.sante",
+     "libelle": "Vaccins et médicaments",
+     "type": "sanitaire",
+     "unite": "forfait par sujet",
+     "quantite": 800,
+     "prixUnitaire": 175,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-poulet-800:poulet_chair.litiere",
+     "libelle": "Litière et désinfection",
+     "type": "sanitaire",
+     "unite": "forfait par sujet",
+     "quantite": 800,
+     "prixUnitaire": 100,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pl-poulet-800:poulet_chair.main_oeuvre",
+     "libelle": "Main-d'œuvre",
+     "type": "main_oeuvre",
+     "unite": "mois",
+     "quantite": 6,
+     "prixUnitaire": 40000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    }
+   ],
+   "lignes_revenus": [
+    {
+     "id": "pl-poulet-800:poulet_chair.vente",
+     "libelle": "Poulet vif",
+     "type": "principal",
+     "unite": "kg de poids vif",
+     "quantite": {
+      "pessimiste": 1440,
+      "realiste": 1680,
+      "optimiste": 1839.9999999999998
+     },
+     "prixUnitaire": 2050,
+     "pertes": 0.05,
+     "origine": "estimation"
+    }
+   ],
+   "charges_exploitation_par_cycle": 2300000,
+   "resultats": {
+    "versionMoteur": "2.2.0",
+    "investissementTotal": 0,
+    "besoinFinancement": 1615000,
+    "scenarios": {
+     "pessimiste": {
+      "statut": "limite",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": false,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 2804400,
+        "chargesVariables": 2060000,
+        "chargesFixes": 240000,
+        "margeBrute": 744400,
+        "amortissements": 0,
+        "resultat": 504400,
+        "cafNette": 504400
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 2804400,
+        "chargesVariables": 2060000,
+        "chargesFixes": 240000,
+        "margeBrute": 744400,
+        "amortissements": 0,
+        "resultat": 504400,
+        "cafNette": 504400
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 2804400,
+        "chargesVariables": 2060000,
+        "chargesFixes": 240000,
+        "margeBrute": 744400,
+        "amortissements": 0,
+        "resultat": 504400,
+        "cafNette": 504400
+       }
+      ],
+      "van": 1211484,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 0.2193,
+      "besoinFondsRoulement": 1615000,
+      "seuilRentabilite": {
+       "chiffreAffaires": 904159,
+       "moisAtteint": 2
+      },
+      "pointBasTresorerie": {
+       "montant": -1615000,
+       "mois": 1
+      },
+      "moisTresorerieNegative": 3
+     },
+     "realiste": {
+      "statut": "limite",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": false,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 3271800,
+        "chargesVariables": 2060000,
+        "chargesFixes": 240000,
+        "margeBrute": 1211800,
+        "amortissements": 0,
+        "resultat": 971800,
+        "cafNette": 971800
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 3271800,
+        "chargesVariables": 2060000,
+        "chargesFixes": 240000,
+        "margeBrute": 1211800,
+        "amortissements": 0,
+        "resultat": 971800,
+        "cafNette": 971800
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 3271800,
+        "chargesVariables": 2060000,
+        "chargesFixes": 240000,
+        "margeBrute": 1211800,
+        "amortissements": 0,
+        "resultat": 971800,
+        "cafNette": 971800
+       }
+      ],
+      "van": 2334100,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 0.4225,
+      "besoinFondsRoulement": 1615000,
+      "seuilRentabilite": {
+       "chiffreAffaires": 647988,
+       "moisAtteint": 2
+      },
+      "pointBasTresorerie": {
+       "montant": -1615000,
+       "mois": 1
+      },
+      "moisTresorerieNegative": 2
+     },
+     "optimiste": {
+      "statut": "limite",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": false,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 3583400,
+        "chargesVariables": 2060000,
+        "chargesFixes": 240000,
+        "margeBrute": 1523400,
+        "amortissements": 0,
+        "resultat": 1283400,
+        "cafNette": 1283400
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 3583400,
+        "chargesVariables": 2060000,
+        "chargesFixes": 240000,
+        "margeBrute": 1523400,
+        "amortissements": 0,
+        "resultat": 1283400,
+        "cafNette": 1283400
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 3583400,
+        "chargesVariables": 2060000,
+        "chargesFixes": 240000,
+        "margeBrute": 1523400,
+        "amortissements": 0,
+        "resultat": 1283400,
+        "cafNette": 1283400
+       }
+      ],
+      "van": 3082510,
+      "tri": null,
+      "delaiRecuperationAns": 0,
+      "rentabilite": 0.558,
+      "besoinFondsRoulement": 1615000,
+      "seuilRentabilite": {
+       "chiffreAffaires": 564537,
+       "moisAtteint": 2
+      },
+      "pointBasTresorerie": {
+       "montant": -1615000,
+       "mois": 1
+      },
+      "moisTresorerieNegative": 2
+     }
+    },
+    "tresorerieMensuelleAn1Realiste": [
+     {
+      "mois": 0,
+      "entrees": 0,
+      "sorties": 0,
+      "solde": 0,
+      "cumul": 0
+     },
+     {
+      "mois": 1,
+      "entrees": 0,
+      "sorties": 1615000,
+      "solde": -1615000,
+      "cumul": -1615000
+     },
+     {
+      "mois": 2,
+      "entrees": 3271800,
+      "sorties": 485000,
+      "solde": 2786800,
+      "cumul": 1171800
+     },
+     {
+      "mois": 3,
+      "entrees": 0,
+      "sorties": 20000,
+      "solde": -20000,
+      "cumul": 1151800
+     },
+     {
+      "mois": 4,
+      "entrees": 0,
+      "sorties": 20000,
+      "solde": -20000,
+      "cumul": 1131800
+     },
+     {
+      "mois": 5,
+      "entrees": 0,
+      "sorties": 20000,
+      "solde": -20000,
+      "cumul": 1111800
+     },
+     {
+      "mois": 6,
+      "entrees": 0,
+      "sorties": 20000,
+      "solde": -20000,
+      "cumul": 1091800
+     },
+     {
+      "mois": 7,
+      "entrees": 0,
+      "sorties": 20000,
+      "solde": -20000,
+      "cumul": 1071800
+     },
+     {
+      "mois": 8,
+      "entrees": 0,
+      "sorties": 20000,
+      "solde": -20000,
+      "cumul": 1051800
+     },
+     {
+      "mois": 9,
+      "entrees": 0,
+      "sorties": 20000,
+      "solde": -20000,
+      "cumul": 1031800
+     },
+     {
+      "mois": 10,
+      "entrees": 0,
+      "sorties": 20000,
+      "solde": -20000,
+      "cumul": 1011800
+     },
+     {
+      "mois": 11,
+      "entrees": 0,
+      "sorties": 20000,
+      "solde": -20000,
+      "cumul": 991800
+     },
+     {
+      "mois": 12,
+      "entrees": 0,
+      "sorties": 20000,
+      "solde": -20000,
+      "cumul": 971800
+     }
+    ],
+    "controles": [
+     {
+      "code": "TRESORERIE_NEGATIVE",
+      "niveau": "bloquant",
+      "message": "Ta caisse passe sous zéro aux mois 1, 13. Au plus bas (mois 1), il manque 1 615 000 FCFA : il faut plus d'apport, un crédit de campagne ou décaler des dépenses."
+     },
+     {
+      "code": "HORIZON_INSUFFISANT",
+      "niveau": "ok",
+      "message": "Ton plan dure 3 ans : assez pour le crédit et pour atteindre le plein régime."
+     },
+     {
+      "code": "MENAGE_NON_RENSEIGNE",
+      "niveau": "info",
+      "message": "Le coût de vie de ta famille n'est pas renseigné : on ne peut pas encore dire si le projet la fait vivre et rembourse le crédit."
+     },
+     {
+      "code": "BFR_NON_FINANCE",
+      "niveau": "bloquant",
+      "message": "Ton apport et ton crédit (0 FCFA) ne couvrent pas l'achat du matériel (0 FCFA) plus l'argent pour tenir jusqu'aux premières ventes (1 615 000 FCFA). Il manque 1 615 000 FCFA."
+     },
+     {
+      "code": "DERNIERES_ANNEES_DEFICITAIRES",
+      "niveau": "ok",
+      "message": "Le projet gagne de l'argent en fin d'horizon."
+     },
+     {
+      "code": "VARIATION_BFR",
+      "niveau": "ok",
+      "message": "L'argent pour tenir jusqu'aux premières ventes est compté une seule fois, au démarrage, et pas chaque année."
+     },
+     {
+      "code": "BFR_AMORTI",
+      "niveau": "ok",
+      "message": "Seul le matériel durable est amorti."
+     },
+     {
+      "code": "ALERTE_MOIS_DEFICITAIRES_NON_FINANCES",
+      "niveau": "alerte",
+      "message": "Prudence : au mois 1, tu dépenses plus que tu ne reçois alors que ta caisse est déjà à sec (jusqu'à -1 615 000 FCFA). Ces mois-là ne sont financés par rien : prévois de l'argent d'avance, un crédit de campagne ou un décalage des dépenses."
+     },
+     {
+      "code": "ALERTE_POINT_BAS_NON_COUVERT",
+      "niveau": "alerte",
+      "message": "Prudence : au mois 1, la caisse est au plus bas et il lui manque 1 615 000 FCFA. Cet argent doit être trouvé avant de commencer (apport, crédit de campagne), sinon tu ne tiendras pas jusqu'aux ventes."
+     }
+    ],
+    "ratios": {
+     "coutProjet": 1615000,
+     "endettement": null,
+     "dettesSurCaf": 0,
+     "chargesFinancieresSurCA": 0,
+     "partApport": 0
+    }
+   },
+   "vue_annuelle": {
+    "note": "Quatre bandes par an : chiffre d'affaires et résultat annuels du moteur. La trésorerie annuelle n'est pas donnée : le moteur général place les dépenses des quatre bandes dans les mêmes mois ; le moteur à bandes n'est pas encore branché sur le poulet de chair.",
+    "scenarios": {
+     "pessimiste": {
+      "an1": {
+       "an": 1,
+       "chiffreAffaires": 11217600,
+       "chargesVariables": 8240000,
+       "chargesFixes": 960000,
+       "margeBrute": 2977600,
+       "amortissements": 0,
+       "resultat": 2017600,
+       "cafNette": 2017600
+      }
+     },
+     "realiste": {
+      "an1": {
+       "an": 1,
+       "chiffreAffaires": 13087200,
+       "chargesVariables": 8240000,
+       "chargesFixes": 960000,
+       "margeBrute": 4847200,
+       "amortissements": 0,
+       "resultat": 3887200,
+       "cafNette": 3887200
+      }
+     },
+     "optimiste": {
+      "an1": {
+       "an": 1,
+       "chiffreAffaires": 14333600,
+       "chargesVariables": 8240000,
+       "chargesFixes": 960000,
+       "margeBrute": 6093600,
+       "amortissements": 0,
+       "resultat": 5133600,
+       "cafNette": 5133600
+      }
+     }
+    }
+   }
+  },
+  "pr-tilapia": {
+   "plan_id": "pr-tilapia",
+   "statut": "brouillon",
+   "taille": 1,
+   "cycles_par_an": 2,
+   "vue": "année",
+   "apport_especes_fcfa": 0,
+   "ateliers_sans_modele": [],
+   "contexte_applique": {
+    "ecosysteme": "plateau",
+    "accessibilite": "bonne",
+    "eau": "forage",
+    "objectif": "activite_principale",
+    "souche": "amelioree",
+    "logement": "batiment",
+    "alimentation": "industriel",
+    "energie": "reseau",
+    "equipement": "existant",
+    "approvisionnement": "ville_voisine",
+    "hygiene": "de_base",
+    "stockage": "magasin",
+    "canal_vente": "marche_local",
+    "conditionnement": "standard"
+   },
+   "ajustements": [
+    {
+     "regle": "industriel_aliment_tilapia",
+     "effet": "multiplier",
+     "coefficient": 1.25
+    }
+   ],
+   "lignes_charges": [
+    {
+     "id": "pr-tilapia:tilapia.alevins",
+     "libelle": "Alevins de tilapia",
+     "type": "intrants",
+     "unite": "lot de 1 000 alevins",
+     "quantite": 5,
+     "prixUnitaire": 35000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pr-tilapia:tilapia.aliment",
+     "libelle": "Aliment complet pour poisson",
+     "type": "intrants",
+     "unite": "sac de 25 kg",
+     "quantite": 50,
+     "prixUnitaire": 22000,
+     "classe": "exploitation",
+     "origine": "ajustee_terrain"
+    },
+    {
+     "id": "pr-tilapia:tilapia.chaux",
+     "libelle": "Chaux agricole (désinfection)",
+     "type": "sanitaire",
+     "unite": "sac de 50 kg",
+     "quantite": 4,
+     "prixUnitaire": 8000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pr-tilapia:tilapia.main_oeuvre",
+     "libelle": "Main-d'œuvre",
+     "type": "main_oeuvre",
+     "unite": "mois",
+     "quantite": 6,
+     "prixUnitaire": 35000,
+     "classe": "exploitation",
+     "origine": "estimation"
+    },
+    {
+     "id": "pr-tilapia:tilapia.pompe",
+     "libelle": "Pompe et tuyaux",
+     "type": "infrastructures",
+     "unite": "forfait",
+     "quantite": 1,
+     "prixUnitaire": 120000,
+     "classe": "investissement",
+     "origine": "estimation"
+    },
+    {
+     "id": "pr-tilapia:tilapia.filets",
+     "libelle": "Filets et matériel de pêche",
+     "type": "infrastructures",
+     "unite": "forfait",
+     "quantite": 1,
+     "prixUnitaire": 45000,
+     "classe": "investissement",
+     "origine": "estimation"
+    }
+   ],
+   "lignes_revenus": [
+    {
+     "id": "pr-tilapia:tilapia.vente",
+     "libelle": "Tilapia frais",
+     "type": "principal",
+     "unite": "kg",
+     "quantite": {
+      "pessimiste": 1200,
+      "realiste": 2000,
+      "optimiste": 3000
+     },
+     "prixUnitaire": 1650,
+     "pertes": 0,
+     "origine": "estimation"
+    }
+   ],
+   "charges_exploitation_par_cycle": 1517000,
+   "resultats": {
+    "versionMoteur": "2.2.0",
+    "investissementTotal": 165000,
+    "besoinFinancement": 2762333,
+    "scenarios": {
+     "pessimiste": {
+      "statut": "limite",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": false,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 3960000,
+        "chargesVariables": 2614000,
+        "chargesFixes": 420000,
+        "margeBrute": 1346000,
+        "amortissements": 39000,
+        "resultat": 887000,
+        "cafNette": 926000
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 3960000,
+        "chargesVariables": 2614000,
+        "chargesFixes": 420000,
+        "margeBrute": 1346000,
+        "amortissements": 39000,
+        "resultat": 887000,
+        "cafNette": 926000
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 3960000,
+        "chargesVariables": 2614000,
+        "chargesFixes": 420000,
+        "margeBrute": 1346000,
+        "amortissements": 39000,
+        "resultat": 887000,
+        "cafNette": 926000
+       }
+      ],
+      "van": 2059096,
+      "tri": 5.5925,
+      "delaiRecuperationAns": 0.18,
+      "rentabilite": 0.2886,
+      "besoinFondsRoulement": 2597333,
+      "seuilRentabilite": {
+       "chiffreAffaires": 1350401,
+       "moisAtteint": 6
+      },
+      "pointBasTresorerie": {
+       "montant": -2762333,
+       "mois": 5
+      },
+      "moisTresorerieNegative": 26
+     },
+     "realiste": {
+      "statut": "limite",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": false,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 6600000,
+        "chargesVariables": 2614000,
+        "chargesFixes": 420000,
+        "margeBrute": 3986000,
+        "amortissements": 39000,
+        "resultat": 3527000,
+        "cafNette": 3566000
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 6600000,
+        "chargesVariables": 2614000,
+        "chargesFixes": 420000,
+        "margeBrute": 3986000,
+        "amortissements": 39000,
+        "resultat": 3527000,
+        "cafNette": 3566000
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 6600000,
+        "chargesVariables": 2614000,
+        "chargesFixes": 420000,
+        "margeBrute": 3986000,
+        "amortissements": 39000,
+        "resultat": 3527000,
+        "cafNette": 3566000
+       }
+      ],
+      "van": 8399930,
+      "tri": null,
+      "delaiRecuperationAns": 0.05,
+      "rentabilite": 1.1477,
+      "besoinFondsRoulement": 2597333,
+      "seuilRentabilite": {
+       "chiffreAffaires": 760010,
+       "moisAtteint": 6
+      },
+      "pointBasTresorerie": {
+       "montant": -2762333,
+       "mois": 5
+      },
+      "moisTresorerieNegative": 6
+     },
+     "optimiste": {
+      "statut": "limite",
+      "verdict": {
+       "rentabilite": "rentable",
+       "tresorerieToujoursPositive": false,
+       "menageCouvert": null
+      },
+      "annees": [
+       {
+        "an": 1,
+        "chiffreAffaires": 9900000,
+        "chargesVariables": 2614000,
+        "chargesFixes": 420000,
+        "margeBrute": 7286000,
+        "amortissements": 39000,
+        "resultat": 6827000,
+        "cafNette": 6866000
+       },
+       {
+        "an": 2,
+        "chiffreAffaires": 9900000,
+        "chargesVariables": 2614000,
+        "chargesFixes": 420000,
+        "margeBrute": 7286000,
+        "amortissements": 39000,
+        "resultat": 6827000,
+        "cafNette": 6866000
+       },
+       {
+        "an": 3,
+        "chiffreAffaires": 9900000,
+        "chargesVariables": 2614000,
+        "chargesFixes": 420000,
+        "margeBrute": 7286000,
+        "amortissements": 39000,
+        "resultat": 6827000,
+        "cafNette": 6866000
+       }
+      ],
+      "van": 16325973,
+      "tri": null,
+      "delaiRecuperationAns": 0.02,
+      "rentabilite": 2.2216,
+      "besoinFondsRoulement": 2597333,
+      "seuilRentabilite": {
+       "chiffreAffaires": 623676,
+       "moisAtteint": 6
+      },
+      "pointBasTresorerie": {
+       "montant": -2762333,
+       "mois": 5
+      },
+      "moisTresorerieNegative": 6
+     }
+    },
+    "tresorerieMensuelleAn1Realiste": [
+     {
+      "mois": 0,
+      "entrees": 0,
+      "sorties": 165000,
+      "solde": -165000,
+      "cumul": -165000
+     },
+     {
+      "mois": 1,
+      "entrees": 0,
+      "sorties": 850667,
+      "solde": -850667,
+      "cumul": -1015667
+     },
+     {
+      "mois": 2,
+      "entrees": 0,
+      "sorties": 436667,
+      "solde": -436667,
+      "cumul": -1452333
+     },
+     {
+      "mois": 3,
+      "entrees": 0,
+      "sorties": 436667,
+      "solde": -436667,
+      "cumul": -1889000
+     },
+     {
+      "mois": 4,
+      "entrees": 0,
+      "sorties": 436667,
+      "solde": -436667,
+      "cumul": -2325667
+     },
+     {
+      "mois": 5,
+      "entrees": 0,
+      "sorties": 436667,
+      "solde": -436667,
+      "cumul": -2762333
+     },
+     {
+      "mois": 6,
+      "entrees": 3300000,
+      "sorties": 436667,
+      "solde": 2863333,
+      "cumul": 101000
+     },
+     {
+      "mois": 7,
+      "entrees": 0,
+      "sorties": 0,
+      "solde": 0,
+      "cumul": 101000
+     },
+     {
+      "mois": 8,
+      "entrees": 0,
+      "sorties": 0,
+      "solde": 0,
+      "cumul": 101000
+     },
+     {
+      "mois": 9,
+      "entrees": 0,
+      "sorties": 0,
+      "solde": 0,
+      "cumul": 101000
+     },
+     {
+      "mois": 10,
+      "entrees": 0,
+      "sorties": 0,
+      "solde": 0,
+      "cumul": 101000
+     },
+     {
+      "mois": 11,
+      "entrees": 0,
+      "sorties": 0,
+      "solde": 0,
+      "cumul": 101000
+     },
+     {
+      "mois": 12,
+      "entrees": 3300000,
+      "sorties": 0,
+      "solde": 3300000,
+      "cumul": 3401000
+     }
+    ],
+    "controles": [
+     {
+      "code": "TRESORERIE_NEGATIVE",
+      "niveau": "bloquant",
+      "message": "Ta caisse passe sous zéro aux mois 0, 1, 2, 3, 4, 5 de la première année. Au plus bas (mois 5), il manque 2 762 333 FCFA : il faut plus d'apport, un crédit de campagne ou décaler des dépenses."
+     },
+     {
+      "code": "HORIZON_INSUFFISANT",
+      "niveau": "ok",
+      "message": "Ton plan dure 3 ans : assez pour le crédit et pour atteindre le plein régime."
+     },
+     {
+      "code": "MENAGE_NON_RENSEIGNE",
+      "niveau": "info",
+      "message": "Le coût de vie de ta famille n'est pas renseigné : on ne peut pas encore dire si le projet la fait vivre et rembourse le crédit."
+     },
+     {
+      "code": "BFR_NON_FINANCE",
+      "niveau": "bloquant",
+      "message": "Ton apport et ton crédit (0 FCFA) ne couvrent pas l'achat du matériel (165 000 FCFA) plus l'argent pour tenir jusqu'aux premières ventes (2 597 333 FCFA). Il manque 2 762 333 FCFA."
+     },
+     {
+      "code": "DERNIERES_ANNEES_DEFICITAIRES",
+      "niveau": "ok",
+      "message": "Le projet gagne de l'argent en fin d'horizon."
+     },
+     {
+      "code": "VARIATION_BFR",
+      "niveau": "ok",
+      "message": "L'argent pour tenir jusqu'aux premières ventes est compté une seule fois, au démarrage, et pas chaque année."
+     },
+     {
+      "code": "BFR_AMORTI",
+      "niveau": "ok",
+      "message": "Seul le matériel durable est amorti."
+     },
+     {
+      "code": "ALERTE_MOIS_DEFICITAIRES_NON_FINANCES",
+      "niveau": "alerte",
+      "message": "Prudence : aux mois 1, 2, 3, 4, 5, tu dépenses plus que tu ne reçois alors que ta caisse est déjà à sec (jusqu'à -2 762 333 FCFA). Ces mois-là ne sont financés par rien : prévois de l'argent d'avance, un crédit de campagne ou un décalage des dépenses."
+     },
+     {
+      "code": "ALERTE_POINT_BAS_NON_COUVERT",
+      "niveau": "alerte",
+      "message": "Prudence : au mois 5, la caisse est au plus bas et il lui manque 2 762 333 FCFA. Cet argent doit être trouvé avant de commencer (apport, crédit de campagne), sinon tu ne tiendras pas jusqu'aux ventes."
+     }
+    ],
+    "ratios": {
+     "coutProjet": 2762333,
+     "endettement": null,
+     "dettesSurCaf": 0,
+     "chargesFinancieresSurCA": 0,
+     "partApport": 0
+    }
+   }
+  }
+ },
+ "credits": {
+  "cr-motoculteur": {
+   "mensualite": 79307,
+   "totalRembourse": 1903360,
+   "coutTotal": 403360,
+   "tauxEndettement": 0.1762,
+   "echeances_payees": 10,
+   "mois_restants": 14,
+   "capital_restant_du": 960106,
+   "prochaine_echeance": {
+    "mois": 11,
+    "interets": 19202,
+    "amortissement": 60105,
+    "echeance": 79307
+   }
+  }
+ },
+ "profil_feux": {
+  "dimensions": [
+   {
+    "dimension": "terre",
+    "libelle": "La terre",
+    "feu": "vert",
+    "phrase": "Tu disposes de la terre.",
+    "points": []
+   },
+   {
+    "dimension": "eau",
+    "libelle": "L'eau",
+    "feu": "vert",
+    "phrase": "Tu as de l'eau toute l'année.",
+    "points": []
+   },
+   {
+    "dimension": "travail",
+    "libelle": "Le travail",
+    "feu": "vert",
+    "phrase": "Tu peux t'y consacrer à plein temps.",
+    "points": []
+   },
+   {
+    "dimension": "argent",
+    "libelle": "L'argent",
+    "feu": "orange",
+    "phrase": "Tu as déjà des crédits en cours. Leurs mensualités pèsent sur ton revenu : on les comptera dans le plan.",
+    "points": [
+     {
+      "feu": "orange",
+      "phrase": "Tu as déjà des crédits en cours. Leurs mensualités pèsent sur ton revenu : on les comptera dans le plan."
+     }
+    ]
+   },
+   {
+    "dimension": "marche",
+    "libelle": "Le marché",
+    "feu": "orange",
+    "phrase": "Ton acheteur a promis à l'oral. C'est un début, mais cela ne te protège pas : essaie de le mettre par écrit.",
+    "points": [
+     {
+      "feu": "orange",
+      "phrase": "Ton acheteur a promis à l'oral. C'est un début, mais cela ne te protège pas : essaie de le mettre par écrit."
+     }
+    ]
+   },
+   {
+    "dimension": "savoir_faire",
+    "libelle": "Le savoir-faire",
+    "feu": "vert",
+    "phrase": "Tu connais déjà le métier.",
+    "points": []
+   },
+   {
+    "dimension": "regles",
+    "libelle": "Les règles et papiers",
+    "feu": "vert",
+    "phrase": "Tu as une pièce écrite sur la terre. C'est un bon point pour un dossier, à confirmer avec le financeur visé.",
+    "points": []
+   }
+  ],
+  "feuGlobal": "orange"
+ }
+}

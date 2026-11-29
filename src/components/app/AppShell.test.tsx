@@ -1,32 +1,18 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { AppWorkspaceProvider } from "./AppWorkspaceContext";
+import { DemoProvider } from "./DemoContext";
 import { AppShell } from "./AppShell";
-import DashboardPage from "@/app/(app)/dashboard/page";
 
-// Mock next/navigation
+let mockPathname = "/accueil";
 const mockPush = jest.fn();
-const mockRefresh = jest.fn();
 jest.mock("next/navigation", () => ({
-  usePathname: () => "/dashboard",
-  useRouter: () => ({
-    push: mockPush,
-    refresh: mockRefresh,
-    replace: jest.fn(),
-  }),
+  usePathname: () => mockPathname,
+  useRouter: () => ({ push: mockPush, refresh: jest.fn(), replace: jest.fn() }),
 }));
 
-// Mock next/link
 jest.mock("next/link", () => {
-  return function MockLink({
-    children,
-    href,
-    ...rest
-  }: {
-    children: React.ReactNode;
-    href: string;
-    [key: string]: unknown;
-  }) {
+  return function MockLink({ children, href, ...rest }: { children: React.ReactNode; href: string; [key: string]: unknown }) {
     return (
       <a href={href} {...rest}>
         {children}
@@ -35,63 +21,17 @@ jest.mock("next/link", () => {
   };
 });
 
-// Mock Supabase client
 jest.mock("@/lib/supabase/client", () => ({
   createClient: () => ({
-    auth: {
-      getUser: async () => ({
-        data: {
-          user: {
-            id: "user-1",
-            email: "remy@cultiso.com",
-            user_metadata: { full_name: "Rémy Guy", role: "fondateur" },
-            app_metadata: { tokens_balance: 20000 },
-          },
-        },
-      }),
-      signOut: async () => ({ error: null }),
-    },
-    from: () => ({
-      select: () => ({
-        eq: () => ({
-          order: () => ({
-            limit: async () => ({ data: [], error: null }),
-          }),
-        }),
-      }),
-    }),
+    auth: { getUser: async () => ({ data: { user: null } }), signOut: async () => ({ error: null }) },
+    from: () => ({ select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [], error: null }) }) }) }) }),
   }),
 }));
 
-// Mock SharedChat to keep tests focused on AppShell & Dashboard
 jest.mock("@/components/cultisia/SharedChat", () => ({
-  SharedChat: ({ toolContext }: { toolContext: string }) => (
-    <div data-testid="mock-shared-chat">Chat {toolContext}</div>
-  ),
+  SharedChat: ({ toolContext }: { toolContext: string }) => <div data-testid="mock-shared-chat">Chat {toolContext}</div>,
 }));
 
-// Mock price server action
-jest.mock("@/app/actions/priceActions", () => ({
-  getFilteredPrices: async () => ({
-    data: [
-      {
-        id: "p1",
-        price: 210,
-        location: "Kpalimé",
-        record_date: "2026-11-20",
-        product_id: "prod-1",
-        product: {
-          id: "prod-1",
-          name: "Maïs blanc",
-          category: "Céréales",
-          default_unit: "kg",
-        },
-      },
-    ],
-  }),
-}));
-
-// Polyfill showModal/close for JSDOM <dialog> & ResizeObserver for Ant Design
 beforeAll(() => {
   if (typeof global.ResizeObserver === "undefined") {
     global.ResizeObserver = class ResizeObserver {
@@ -99,6 +39,19 @@ beforeAll(() => {
       unobserve() {}
       disconnect() {}
     };
+  }
+  {
+    // Écran d'ordinateur : la barre latérale est étendue.
+    window.matchMedia = ((query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      onchange: null,
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
   }
   if (typeof HTMLDialogElement !== "undefined") {
     HTMLDialogElement.prototype.showModal = function () {
@@ -110,96 +63,70 @@ beforeAll(() => {
   }
 });
 
-describe("AppShell & DashboardPage", () => {
+function monter() {
+  return render(
+    <AppWorkspaceProvider>
+      <DemoProvider>
+        <AppShell>
+          <p>Contenu de la page</p>
+        </AppShell>
+      </DemoProvider>
+    </AppWorkspaceProvider>,
+  );
+}
+
+describe("AppShell : cinq espaces fixes", () => {
   beforeEach(() => {
     localStorage.clear();
+    // Visite guidée déjà vue : elle ne doit pas gêner les vérifications.
+    localStorage.setItem("cultiso_visite_guidee", "fermee");
+    mockPathname = "/accueil";
   });
 
-  it("affiche la navigation hiérarchisée et la topbar unifiée", async () => {
-    render(
-      <AppWorkspaceProvider>
-        <AppShell>
-          <DashboardPage />
-        </AppShell>
-      </AppWorkspaceProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText(/Bonjour Rémy/i)).toBeInTheDocument();
-    });
-
-    expect(screen.getAllByText("Pilotage").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Modules Cultiso").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Prochainement").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Cours des prix").length).toBeGreaterThan(0);
+  it("montre les cinq espaces dans l'ordre, sans ancien nom de module", async () => {
+    monter();
+    const nav = await screen.findByRole("navigation", { name: "Les espaces de Cultiso" });
+    const noms = within(nav).getAllByRole("link").map((a) => a.textContent);
+    expect(noms).toEqual(["Accueil", "Projets", "Gestion", "Marché", "Experts"]);
+    expect(screen.queryByText("Cultima ERP")).not.toBeInTheDocument();
+    expect(screen.queryByText("Prochainement")).not.toBeInTheDocument();
   });
 
-  it("permet d'ouvrir le panneau latéral Cultisia depuis la topbar", async () => {
-    render(
-      <AppWorkspaceProvider>
-        <AppShell>
-          <DashboardPage />
-        </AppShell>
-      </AppWorkspaceProvider>
-    );
+  it("marque l'espace actif avec aria-current, même sur une ancienne route", async () => {
+    mockPathname = "/gestion/cycles/cy-tomate-1";
+    monter();
+    const nav = await screen.findByRole("navigation", { name: "Les espaces de Cultiso" });
+    expect(within(nav).getByRole("link", { name: "Gestion" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "Accueil" })).not.toHaveAttribute("aria-current");
+  });
 
-    await waitFor(() => {
-      expect(screen.getByText(/Bonjour Rémy/i)).toBeInTheDocument();
-    });
+  it("n'affiche à l'ouvrier que l'accueil et la gestion (Projets, Marché et Experts n'existent pas)", async () => {
+    localStorage.setItem("cultiso_demo_membre", "m-mawuli");
+    monter();
+    const nav = await screen.findByRole("navigation", { name: "Les espaces de Cultiso" });
+    await waitFor(() => expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Accueil", "Gestion"]));
+  });
 
-    const cultisiaButtons = screen.getAllByRole("button", { name: /Cultisia/i });
-    fireEvent.click(cultisiaButtons[0]);
+  it("montre l'arbre Site > Activité > Cycle dans Gestion pour la démo", async () => {
+    mockPathname = "/gestion";
+    monter();
+    const arbre = await screen.findByRole("navigation", { name: "Sites, activités et cycles" });
+    expect(within(arbre).getByText("Campagne de contre-saison")).toBeInTheDocument();
+    expect(within(arbre).getByText("Bande 2")).toBeInTheDocument();
+  });
 
+  it("ouvre le panneau Cultisia depuis la barre haute", async () => {
+    monter();
+    const boutons = await screen.findAllByRole("button", { name: /Ouvrir Cultisia/i });
+    fireEvent.click(boutons[0]);
     expect(screen.getByTestId("mock-shared-chat")).toBeInTheDocument();
   });
 
-  it("permet d'ajouter une tâche du jour et de filtrer les onglets Cultiplan", async () => {
-    render(
-      <AppWorkspaceProvider>
-        <AppShell>
-          <DashboardPage />
-        </AppShell>
-      </AppWorkspaceProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText(/Bonjour Rémy/i)).toBeInTheDocument();
-    });
-
-    const taskInput = screen.getByLabelText("Ajouter une tâche du jour");
-    fireEvent.change(taskInput, { target: { value: "Acheter engrais NPK" } });
-    fireEvent.submit(taskInput.closest("form")!);
-
-    expect(screen.getByText("Acheter engrais NPK")).toBeInTheDocument();
-
-    const doneTab = screen.getByRole("tab", { name: /Finalisés/i });
-    fireEvent.click(doneTab);
-    expect(doneTab).toHaveAttribute("aria-selected", "true");
-  });
-
-  it("ouvre la palette de commandes (⌘K) depuis la topbar et filtre les résultats", async () => {
-    render(
-      <AppWorkspaceProvider>
-        <AppShell>
-          <DashboardPage />
-        </AppShell>
-      </AppWorkspaceProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText(/Bonjour Rémy/i)).toBeInTheDocument();
-    });
-
-    const cmdBtn = screen.getByRole("button", {
-      name: /Rechercher ou exécuter une commande/i,
-    });
-    fireEvent.click(cmdBtn);
-
-    const searchInput = screen.getByLabelText("Rechercher dans Cultiso");
-    expect(searchInput).toBeInTheDocument();
-    fireEvent.change(searchInput, { target: { value: "Trésorerie" } });
-    expect(
-      screen.getByText(/Ouvrir la Trésorerie \(Cultima\)/i)
-    ).toBeInTheDocument();
+  it("ouvre la palette de commandes et trouve une tâche de la démo", async () => {
+    monter();
+    fireEvent.click(await screen.findByRole("button", { name: /Rechercher ou exécuter une commande/i }));
+    const champ = screen.getByLabelText("Rechercher dans Cultiso");
+    fireEvent.change(champ, { target: { value: "désherber" } });
+    expect(screen.getByText("Désherber entre les lignes")).toBeInTheDocument();
   });
 });
