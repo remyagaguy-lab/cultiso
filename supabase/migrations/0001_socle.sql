@@ -1,6 +1,6 @@
 -- Cultiso, schéma socle v1 : 0001, le socle technique.
 -- Conception : 2_Pilotage/03_Produit-et-technologie/ARCHITECTURE-SOCLE.md (§8.2, §8.3) et SCHEMA-SOCLE.md.
--- Brouillon testé sur une base isolée (scripts/socle/tester-socle.mjs). Rien n'est appliqué en ligne.
+-- Testé sur une base isolée (npm run test:socle). Rien n'est appliqué en ligne.
 --
 -- Contenu : extensions, fonctions communes, paramètres, drapeaux, événements (outbox), journal d'audit.
 
