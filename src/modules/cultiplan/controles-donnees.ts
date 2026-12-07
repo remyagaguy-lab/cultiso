@@ -176,11 +176,11 @@ export async function relierDebouchesAuPlan(client: ClientBase, planId: string, 
     avertissements.push(`Le volume vendable des débouchés (${entree.volumeAn.realiste} ${entree.unite}) diffère de celui de la ligne remplacée (${vendable} ${ligne.unite}) : c'est le volume des débouchés qui est compté.`);
   }
   const ordre = plan.lignes.reduce((max, l) => Math.max(max, l.ordre), -1) + 1;
-  const nouvelles = debouches.lignesRevenu.map((v, i) => depuisSaisie(planId, ligneRevenuDePlan(v, entree.unite, ligne.atelierId), "utilisateur", ordre + i));
+  const nouvelles = debouches.lignesRevenu.map((v, i) => depuisSaisie({ entrepriseId: plan.exploitationId, versionId: planId }, ligneRevenuDePlan(v, entree.unite, ligne.atelierId), "utilisateur", ordre + i));
   if (nouvelles.length === 0) throw new ErreurPlan("Aucune recette dans ces débouchés : la ligne n'est pas remplacée.", "invalide");
-  const ins = await client.from("plan_lignes").insert(nouvelles, { defaultToNull: false });
+  const ins = await client.schema("plan").from("lignes").insert(nouvelles, { defaultToNull: false });
   if (ins.error) throw erreurBase(ins.error);
-  const sup = await client.from("plan_lignes").delete().eq("plan_id", planId).eq("id", ligneId);
+  const sup = await client.schema("plan").from("lignes").delete().eq("version_id", planId).eq("id", ligneId);
   if (sup.error) throw erreurBase(sup.error);
   return { plan: await recalculer(client, planId), debouches, lignes: { ajoutees: nouvelles.length, remplacee: ligne.libelle }, avertissements };
 }

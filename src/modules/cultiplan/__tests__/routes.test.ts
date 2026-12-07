@@ -65,16 +65,12 @@ describe("couche HTTP de /api/cultiplan", () => {
   });
 
   it("GET /plans/:id lit le paramètre de route", async () => {
-    const client = {
-      from: () => ({
-        select: () => ({
-          eq: () => ({
-            maybeSingle: async () => ({ data: null, error: null }),
-            order: () => ({ order: async () => ({ data: [], error: null }) }),
-          }),
-        }),
-      }),
-    } as unknown as ClientBase;
+    // Toute lecture ne trouve rien : la version demandée n'existe pas.
+    const requeteVide: Record<string, unknown> = {};
+    for (const m of ["from", "select", "eq", "not", "order"]) requeteVide[m] = () => requeteVide;
+    requeteVide.maybeSingle = async () => ({ data: null, error: null });
+    requeteVide.then = (ok: (v: unknown) => unknown) => ok({ data: [], error: null });
+    const client = { schema: () => requeteVide } as unknown as ClientBase;
     remplacerFabrique(async () => client);
     const r = await lirePlanRoute(requete(), { params: Promise.resolve({ id: "plan-absent" }) });
     expect(r.status).toBe(404);

@@ -28,7 +28,7 @@ decrire("base locale : atelier animal dans le plan, débouchés et main d'oeuvre
   let plan: Plan;
 
   beforeAll(async () => {
-    const statut = JSON.parse(execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) as { API_URL: string; ANON_KEY: string; SERVICE_ROLE_KEY: string };
+    const statut = JSON.parse(execSync(`npx supabase status -o json${process.env.SUPABASE_WORKDIR ? ` --workdir "${process.env.SUPABASE_WORKDIR}"` : ""}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) as { API_URL: string; ANON_KEY: string; SERVICE_ROLE_KEY: string };
     if (!statut.API_URL.includes("127.0.0.1") && !statut.API_URL.includes("localhost")) throw new Error("Ce test ne tourne que sur la base locale.");
     admin = createClient<Database>(statut.API_URL, statut.SERVICE_ROLE_KEY, { auth: { persistSession: false } });
     const email = `test-${randomUUID()}@cultiso.test`;
@@ -76,7 +76,7 @@ decrire("base locale : atelier animal dans le plan, débouchés et main d'oeuvre
   }, 300000);
 
   afterAll(async () => {
-    if (exploitationId) await admin.from("cultisos").delete().eq("id", exploitationId);
+    if (exploitationId) await admin.schema("org").from("entreprises").delete().eq("id", exploitationId);
     for (const id of ids) await admin.auth.admin.deleteUser(id);
     for (const code of [BANDES, SANS_COURBES]) await admin.schema("ref").from("speculations").delete().eq("code", code);
   });

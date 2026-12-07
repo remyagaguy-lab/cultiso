@@ -7,7 +7,9 @@ import type { Database } from "@/types/supabase";
 import { ErreurReferentiel } from "..";
 import { assemblerVariantes } from "../elevage";
 
-const SQL = readFileSync(join(process.cwd(), "supabase/migrations/20261127180000_ref_courbes_age.sql"), "utf8");
+// Le référentiel métier est repris dans une seule migration, avec un repère par fichier d'origine.
+const MIGRATION = readFileSync(join(process.cwd(), "supabase/migrations/0008_ref_metier.sql"), "utf8");
+const SQL = MIGRATION.split("===== 20261127180000_ref_courbes_age.sql =====")[1].split("===== ")[0];
 
 /** Les tableaux de valeurs de la variante burkinabè, par grandeur, tels qu'écrits dans la migration. */
 function courbesDeLaMigration(): Record<string, number[]> {

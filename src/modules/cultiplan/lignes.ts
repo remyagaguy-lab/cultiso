@@ -58,8 +58,19 @@ export type OriginePlan = Origine | "utilisateur" | "cultisia";
 /** Qui corrige ou ajoute une ligne. */
 export type Auteur = "utilisateur" | "cultisia";
 
-export type RangeeLigne = Database["public"]["Tables"]["plan_lignes"]["Row"];
-export type InsertionLigne = Database["public"]["Tables"]["plan_lignes"]["Insert"];
+export type RangeeLigne = Database["plan"]["Tables"]["lignes"]["Row"];
+export type InsertionLigne = Database["plan"]["Tables"]["lignes"]["Insert"];
+
+/** Où ranger une ligne : l'entreprise et la version du dossier (l'identifiant de plan de l'API). */
+export interface CibleLigne {
+  entrepriseId: string;
+  versionId: string;
+}
+
+// La base nomme deux origines autrement que le moteur et les écrans.
+const ORIGINE_BASE: Partial<Record<OriginePlan, string>> = { utilisateur: "saisie", ajustee_terrain: "terrain" };
+export const versOrigineBase = (origine: OriginePlan): string => ORIGINE_BASE[origine] ?? origine;
+export const depuisOrigineBase = (origine: string): OriginePlan => (origine === "saisie" ? "utilisateur" : origine === "terrain" ? "ajustee_terrain" : (origine as OriginePlan));
 
 interface LigneCommune {
   id: string;
@@ -172,7 +183,7 @@ export function verifier<S extends z.ZodType>(schema: S, entree: unknown): z.out
 
 /** Ligne du générateur de budget → rangée à insérer. */
 export function depuisBudget(
-  planId: string,
+  cible: CibleLigne,
   ligne: LigneChargeBudget | LigneRevenuBudget,
   journal: AjustementApplique[],
   ordre: number,
@@ -181,14 +192,15 @@ export function depuisBudget(
     .filter((j) => j.ligneId === ligne.id)
     .map(({ regleId, effet, coefficient }) => ({ regleId, effet, coefficient }));
   const trace = {
-    plan_id: planId,
-    atelier_id: ligne.atelierId,
+    entreprise_id: cible.entrepriseId,
+    version_id: cible.versionId,
+    activite_id: ligne.atelierId,
     libelle: ligne.libelle,
     unite: ligne.unite,
     prix_unitaire: ligne.prixUnitaire,
     base: ligne.base ?? "cycle",
     cycles_par_an: ligne.cyclesParAn ?? 1,
-    origine: ligne.origine,
+    origine: versOrigineBase(ligne.origine),
     modele_id: ligne.modeleId,
     ajustements: versJson(ajustements),
     source_prix: ligne.sourcePrix as unknown as Json,
@@ -267,14 +279,14 @@ function lireControles<S extends z.ZodType>(schema: S, r: RangeeLigne): z.output
 export function versLigne(r: RangeeLigne): LignePlan {
   const commune: LigneCommune = {
     id: r.id,
-    atelierId: r.atelier_id,
+    atelierId: r.activite_id,
     libelle: r.libelle,
-    unite: r.unite,
+    unite: r.unite ?? "",
     prixUnitaire: Number(r.prix_unitaire),
-    base: r.base as "cycle" | "an",
-    cyclesParAn: Number(r.cycles_par_an),
+    base: (r.base ?? "cycle") as "cycle" | "an",
+    cyclesParAn: Number(r.cycles_par_an ?? 1),
     mois: r.mois,
-    origine: r.origine as OriginePlan,
+    origine: depuisOrigineBase(r.origine),
     modeleId: r.modele_id,
     ajustements: (r.ajustements ?? []) as unknown as LigneCommune["ajustements"],
     sourcePrix: (r.source_prix ?? null) as unknown as LigneCommune["sourcePrix"],
@@ -347,18 +359,19 @@ export function versMoteur(l: LignePlan): { charge: LigneCharge } | { revenu: Li
 }
 
 /** Nouvelle ligne validée → rangée à insérer. */
-export function depuisSaisie(planId: string, entree: NouvelleLigne, origine: Auteur, ordre: number): InsertionLigne {
+export function depuisSaisie(cible: CibleLigne, entree: NouvelleLigne, origine: Auteur, ordre: number): InsertionLigne {
   const l = verifier(schemaNouvelleLigne, entree);
   const trace = {
-    plan_id: planId,
-    atelier_id: l.atelierId ?? null,
+    entreprise_id: cible.entrepriseId,
+    version_id: cible.versionId,
+    activite_id: l.atelierId ?? null,
     libelle: l.libelle,
     unite: l.unite,
     prix_unitaire: l.prixUnitaire,
     base: l.base,
     cycles_par_an: l.cyclesParAn,
     mois: l.mois ?? null,
-    origine,
+    origine: versOrigineBase(origine),
     modele_id: null,
     ajustements: versJson([]),
     source_prix: null,
@@ -394,7 +407,7 @@ export function depuisSaisie(planId: string, entree: NouvelleLigne, origine: Aut
  * Applique une correction à une ligne et renvoie les colonnes à mettre à jour.
  * La ligne corrigée est revalidée par le schéma du moteur : une correction incohérente est refusée avant la base.
  */
-export function appliquerCorrection(ligne: LignePlan, correction: CorrectionLigne, origine: Auteur): Database["public"]["Tables"]["plan_lignes"]["Update"] {
+export function appliquerCorrection(ligne: LignePlan, correction: CorrectionLigne, origine: Auteur): Database["plan"]["Tables"]["lignes"]["Update"] {
   const c = verifier(schemaCorrectionLigne, correction);
   const propresCharge = ["quantite", "frequence", "nature", "classe", "dureeVieAns"] as const;
   const propresRevenu = ["quantites", "pertes"] as const;
@@ -417,7 +430,7 @@ export function appliquerCorrection(ligne: LignePlan, correction: CorrectionLign
     const details = r.error.issues.map((i) => `${i.path.join(".")} : ${i.message}`);
     throw new ErreurPlan(`Correction incohérente : ${details.join(" ; ")}`, "invalide", details);
   }
-  const maj: Database["public"]["Tables"]["plan_lignes"]["Update"] = { origine };
+  const maj: Database["plan"]["Tables"]["lignes"]["Update"] = { origine: versOrigineBase(origine) };
   if (c.libelle !== undefined) maj.libelle = c.libelle;
   if (c.unite !== undefined) maj.unite = c.unite;
   if (c.prixUnitaire !== undefined) {

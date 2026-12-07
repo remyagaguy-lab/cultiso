@@ -5,9 +5,11 @@ type Rangee = Record<string, unknown>;
 
 export function fauxClientProfil(initial: Record<string, Rangee[]> = {}, erreurs: Record<string, { code: string; message: string }> = {}) {
   const tables: Record<string, Rangee[]> = {
-    profil_porteur: [],
-    profil_existant: [],
-    profil_credits: [],
+    profils_porteur: [],
+    existant: [],
+    credits_en_cours: [],
+    versions: [],
+    activites: [],
     ...initial,
   };
   let sequence = 0;
@@ -16,7 +18,7 @@ export function fauxClientProfil(initial: Record<string, Rangee[]> = {}, erreurs
     const erreur = erreurs[nom] ?? null;
     const lignes = () => tables[nom];
     const lecture = (filtres: [string, unknown][]) =>
-      lignes().filter((l) => filtres.every(([c, v]) => (v === "__non_nul__" ? l[c] !== null && l[c] !== undefined : l[c] === v)));
+      lignes().filter((l) => filtres.every(([c, v]) => (v === "__non_nul__" ? l[c] !== null && l[c] !== undefined : v === "__nul__" ? l[c] === null || l[c] === undefined : l[c] === v)));
     const select = () => {
       const filtres: [string, unknown][] = [];
       const resultat = () => ({ data: erreur ? null : lecture(filtres), error: erreur });
@@ -26,7 +28,11 @@ export function fauxClientProfil(initial: Record<string, Rangee[]> = {}, erreurs
           return chaine;
         },
         order: () => chaine,
-        returns: () => chaine,
+        limit: () => chaine,
+        is(c: string, v: null) {
+          filtres.push([c, v === null ? "__nul__" : v]);
+          return chaine;
+        },
         not(c: string, op: string, v: unknown) {
           if (op === "is" && v === null) filtres.push([c, "__non_nul__"]);
           return chaine;
@@ -45,7 +51,7 @@ export function fauxClientProfil(initial: Record<string, Rangee[]> = {}, erreurs
       upsert: async (ligne: Rangee, options: { onConflict: string }) => {
         if (erreur) return { error: erreur };
         const cles = options.onConflict.split(",");
-        const i = lignes().findIndex((l) => cles.every((c) => l[c] === ligne[c]));
+        const i = lignes().findIndex((l) => cles.every((c) => (l[c] ?? null) === (ligne[c] ?? null)));
         if (i >= 0) lignes()[i] = { ...lignes()[i], ...ligne };
         else lignes().push({ ...ligne });
         return { error: null };
@@ -64,7 +70,7 @@ export function fauxClientProfil(initial: Record<string, Rangee[]> = {}, erreurs
       }),
     };
   };
-  // Les schémas de la v0.3 (core, ops...) répondent avec les mêmes tables simulées.
+  // Tous les schémas (org, plan, exploitation...) répondent avec les mêmes tables simulées.
   const schema = () => ({ from });
   return { client: { from, schema } as unknown as ClientBase, tables };
 }

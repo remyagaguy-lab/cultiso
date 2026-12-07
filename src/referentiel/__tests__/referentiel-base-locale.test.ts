@@ -33,7 +33,7 @@ decrire("base locale : référentiel ref", () => {
   let userId: string;
 
   beforeAll(async () => {
-    statut = JSON.parse(execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+    statut = JSON.parse(execSync(`npx supabase status -o json${process.env.SUPABASE_WORKDIR ? ` --workdir "${process.env.SUPABASE_WORKDIR}"` : ""}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
     if (!statut.API_URL.includes("127.0.0.1") && !statut.API_URL.includes("localhost")) {
       throw new Error("Ce test ne tourne que sur la base locale.");
     }
@@ -176,6 +176,8 @@ decrire("base locale : référentiel ref", () => {
     expect(specs.map((s) => s.code).sort()).toEqual(["poulet_chair", "tomate"]);
     expect((await lireQuestionsTerrain(utilisateur)).filter((q) => !q.cle.startsWith("test_"))).toHaveLength(16);
 
+    // Une seule simulation gratuite par compte : celle du test précédent est retirée.
+    await admin.schema("org").from("entreprises").delete().eq("cree_par", userId);
     const e = await creerExploitation(utilisateur, { nom: "Ferme de départ" });
     await ajouterAtelier(utilisateur, e.id, { speculationCode: "tomate", taille: 2, unite: "ha" });
     await ajouterAtelier(utilisateur, e.id, { speculationCode: "poulet_chair", taille: 500, unite: "sujet" });

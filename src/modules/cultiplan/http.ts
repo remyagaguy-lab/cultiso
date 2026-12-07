@@ -51,7 +51,7 @@ export async function lireCorps(req: Request): Promise<unknown> {
 }
 
 const STATUT_PLAN: Record<ErreurPlan["code"], number> = { invalide: 400, introuvable: 404, refuse: 403, fige: 409, base: 500 };
-const STATUT_EXPLOITATION: Record<ErreurExploitation["code"], number> = { invalide: 400, introuvable: 404, refuse: 403, base: 500 };
+const STATUT_EXPLOITATION: Record<ErreurExploitation["code"], number> = { invalide: 400, introuvable: 404, refuse: 403, quota: 409, base: 500 };
 
 export function reponseErreur(erreur: unknown): Response {
   if (erreur instanceof ErreurPlan) return json({ error: erreur.message, code: erreur.code, details: erreur.details }, STATUT_PLAN[erreur.code]);

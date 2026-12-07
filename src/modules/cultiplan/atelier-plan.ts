@@ -97,17 +97,18 @@ async function ranger(client: ClientBase, plan: Plan, nom: string, nouvelles: No
   const anciennes = plan.lignes.filter((l) => l.libelle.startsWith(prefixe(nom)));
   const ordre = plan.lignes.reduce((max, l) => Math.max(max, l.ordre), -1) + 1;
   if (nouvelles.length > 0) {
-    const ins = await client.from("plan_lignes").insert(
-      nouvelles.map((l, i) => depuisSaisie(plan.id, l, "utilisateur", ordre + i)),
+    const ins = await client.schema("plan").from("lignes").insert(
+      nouvelles.map((l, i) => depuisSaisie({ entrepriseId: plan.exploitationId, versionId: plan.id }, l, "utilisateur", ordre + i)),
       { defaultToNull: false }, // des lignes de charge et de revenu dans le même envoi : les colonnes absentes gardent leur valeur par défaut
     );
     if (ins.error) throw erreurBase(ins.error);
   }
   if (anciennes.length > 0) {
     const sup = await client
-      .from("plan_lignes")
+      .schema("plan")
+      .from("lignes")
       .delete()
-      .eq("plan_id", plan.id)
+      .eq("version_id", plan.id)
       .in("id", anciennes.map((l) => l.id));
     if (sup.error) throw erreurBase(sup.error);
   }

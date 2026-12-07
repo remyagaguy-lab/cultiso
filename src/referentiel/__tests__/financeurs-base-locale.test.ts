@@ -26,7 +26,7 @@ decrire("base locale : ref.regles_financeurs", () => {
   let userId: string;
 
   beforeAll(async () => {
-    const statut = JSON.parse(execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) as {
+    const statut = JSON.parse(execSync(`npx supabase status -o json${process.env.SUPABASE_WORKDIR ? ` --workdir "${process.env.SUPABASE_WORKDIR}"` : ""}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) as {
       API_URL: string;
       ANON_KEY: string;
       SERVICE_ROLE_KEY: string;

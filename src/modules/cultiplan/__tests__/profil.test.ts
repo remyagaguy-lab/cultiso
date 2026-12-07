@@ -77,7 +77,7 @@ describe("lecture et écriture du profil", () => {
     const { client, tables } = fauxClientProfil();
     await expect(ecrireProfil(client, EXPLOITATION, { menagePersonnes: 3, menageBouches: 5 })).rejects.toBeInstanceOf(ErreurPlan);
     await expect(ecrireProfil(client, EXPLOITATION, { terreExtensionPossible: false, terreExtensionHa: 2 })).rejects.toThrow(/extension/);
-    expect(tables.profil_porteur).toHaveLength(0);
+    expect(tables.profils_porteur).toHaveLength(0);
   });
 
   it("vérifie la cohérence avec ce qui est déjà enregistré", async () => {
@@ -93,10 +93,10 @@ describe("lecture et écriture du profil", () => {
 
   it("traduit une erreur de la base, et reste tolérant à une base non migrée seulement si on le demande", async () => {
     const absente = { code: "42P01", message: "relation absente" };
-    const { client } = fauxClientProfil({}, { profil_porteur: absente });
+    const { client } = fauxClientProfil({}, { profils_porteur: absente });
     await expect(lireProfil(client, EXPLOITATION)).rejects.toMatchObject({ code: "base" });
     expect((await lireProfil(client, EXPLOITATION, { tolerant: true })).existe).toBe(false);
-    const refus = fauxClientProfil({}, { profil_porteur: { code: "42501", message: "rls" } });
+    const refus = fauxClientProfil({}, { profils_porteur: { code: "42501", message: "rls" } });
     await expect(lireProfil(refus.client, EXPLOITATION, { tolerant: true })).rejects.toMatchObject({ code: "refuse" });
   });
 });

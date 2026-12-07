@@ -252,6 +252,10 @@ CREATE POLICY "Le conseiller lit le plan joint" ON plan.versions FOR SELECT
   USING (conseil.piece_ouverte(entreprise_id, 'plan', id));
 CREATE POLICY "Le conseiller lit les lignes du plan joint" ON plan.lignes FOR SELECT
   USING (conseil.plan_de_ligne_ouvert(version_id));
+CREATE POLICY "Le conseiller lit les hypothèses du plan joint" ON plan.hypotheses FOR SELECT
+  USING (conseil.plan_de_ligne_ouvert(version_id));
+CREATE POLICY "Le conseiller lit les activités du plan joint" ON plan.activites FOR SELECT
+  USING (conseil.plan_de_ligne_ouvert(version_id));
 CREATE POLICY "Le conseiller lit l'activité jointe" ON exploitation.activites FOR SELECT
   USING (conseil.piece_ouverte(entreprise_id, 'activite', id));
 CREATE POLICY "Le conseiller lit le cycle joint" ON exploitation.cycles FOR SELECT

@@ -118,9 +118,9 @@ export interface ProfilPorteur {
 /** Valeur typée d'un champ du profil (pour le code qui en a besoin). */
 export const valeur = <T = unknown>(p: ProfilPorteur, champ: ChampProfil): T | null => (p.valeurs[champ] as T | null) ?? null;
 
-type RangeeProfil = Database["public"]["Tables"]["profil_porteur"]["Row"];
-type RangeeExistant = Database["public"]["Tables"]["profil_existant"]["Row"];
-type RangeeCredit = Database["public"]["Tables"]["profil_credits"]["Row"];
+type RangeeProfil = Database["plan"]["Tables"]["profils_porteur"]["Row"];
+type RangeeExistant = Database["plan"]["Tables"]["existant"]["Row"];
+type RangeeCredit = Database["plan"]["Tables"]["credits_en_cours"]["Row"];
 
 function vide(): ProfilPorteur {
   return {
@@ -178,9 +178,9 @@ const tableAbsente = (e: { code?: string }) => e.code === "42P01" || e.code === 
  */
 export async function lireProfil(client: ClientBase, exploitationId: string, { tolerant = false } = {}): Promise<ProfilPorteur> {
   const [profil, existant, credits] = await Promise.all([
-    client.from("profil_porteur").select("*").eq("cultiso_id", exploitationId).maybeSingle(),
-    client.from("profil_existant").select("*").eq("cultiso_id", exploitationId).order("created_at"),
-    client.from("profil_credits").select("*").eq("cultiso_id", exploitationId).order("created_at"),
+    client.schema("plan").from("profils_porteur").select("*").eq("entreprise_id", exploitationId).maybeSingle(),
+    client.schema("plan").from("existant").select("*").eq("entreprise_id", exploitationId).order("cree_le"),
+    client.schema("plan").from("credits_en_cours").select("*").eq("entreprise_id", exploitationId).order("cree_le"),
   ]);
   for (const r of [profil, existant, credits]) {
     if (r.error) {
@@ -234,17 +234,18 @@ export async function ecrireProfil(client: ClientBase, exploitationId: string, m
   }
 
   const { error } = await client
-    .from("profil_porteur")
-    .upsert({ cultiso_id: exploitationId, ...colonnes, sans_existant: sansExistant, sans_credit: sansCredit, inconnus }, { onConflict: "cultiso_id" });
+    .schema("plan")
+    .from("profils_porteur")
+    .upsert({ entreprise_id: exploitationId, ...colonnes, sans_existant: sansExistant, sans_credit: sansCredit, inconnus }, { onConflict: "entreprise_id" });
   if (error) throw erreurBase(error);
 
   if (m.existant !== undefined) {
-    const eff = await client.from("profil_existant").delete().eq("cultiso_id", exploitationId);
+    const eff = await client.schema("plan").from("existant").delete().eq("entreprise_id", exploitationId);
     if (eff.error) throw erreurBase(eff.error);
     if (m.existant && m.existant.length > 0) {
-      const ins = await client.from("profil_existant").insert(
+      const ins = await client.schema("plan").from("existant").insert(
         m.existant.map((e) => ({
-          cultiso_id: exploitationId,
+          entreprise_id: exploitationId,
           categorie: e.categorie,
           libelle: e.libelle,
           quantite: e.quantite ?? null,
@@ -257,12 +258,12 @@ export async function ecrireProfil(client: ClientBase, exploitationId: string, m
     }
   }
   if (m.credits !== undefined) {
-    const eff = await client.from("profil_credits").delete().eq("cultiso_id", exploitationId);
+    const eff = await client.schema("plan").from("credits_en_cours").delete().eq("entreprise_id", exploitationId);
     if (eff.error) throw erreurBase(eff.error);
     if (m.credits && m.credits.length > 0) {
-      const ins = await client.from("profil_credits").insert(
+      const ins = await client.schema("plan").from("credits_en_cours").insert(
         m.credits.map((c) => ({
-          cultiso_id: exploitationId,
+          entreprise_id: exploitationId,
           creancier: c.creancier ?? null,
           capital_restant_fcfa: c.capitalRestantFcfa ?? null,
           mensualite_fcfa: c.mensualiteFcfa,

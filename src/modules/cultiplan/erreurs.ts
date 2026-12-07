@@ -12,6 +12,7 @@ export class ErreurPlan extends Error {
 }
 
 export function erreurBase(error: { code?: string; message: string }): ErreurPlan {
+  if (error.message.includes("VERSION_FIGEE")) return new ErreurPlan("Ce plan est figé. Duplique-le pour tester une variante.", "fige");
   if (error.code === "42501") return new ErreurPlan("Tu n'as pas le droit de modifier ce plan.", "refuse");
   if (error.code === "PGRST116") return new ErreurPlan("Plan introuvable.", "introuvable");
   if (error.code === "23514" || error.code === "22P02") return new ErreurPlan(`Donnée refusée par la base : ${error.message}`, "invalide");

@@ -4,7 +4,7 @@
 // Les résultats sont TOUJOURS ceux du moteur (src/moteurs/), recalculés après chaque changement, jamais saisis.
 import { z } from "zod";
 import { lireExploitation, type ClientBase } from "@/core/exploitation";
-import { schema } from "@/core/schema-core";
+import { nouvelleVersion, versionDeTravail } from "@/core/exploitation/dossier";
 import { ErreurMoteur, genererBudget, VERSION_MOTEURS, type EntreeBudget, type ResultatFinance } from "@/moteurs";
 import { calculerAvecFinancement, type ResultatPlan } from "./calcul-plan";
 import { schemaFinancementDetaille } from "./financement-demande";
@@ -15,6 +15,7 @@ import { HORIZON_PAR_DEFAUT, schemaEcartsScenarios, schemaFinance, TAUX_ACTUALIS
 import { preparerBudget } from "@/referentiel";
 import type { Database, Json } from "@/types/supabase";
 import { erreurBase, ErreurPlan } from "./erreurs";
+import { CHAMPS_HYPOTHESES, depuisRangees, ecrireHypotheses } from "./hypotheses-base";
 import {
   appliquerCorrection,
   depuisBudget,
@@ -24,6 +25,7 @@ import {
   versLigne,
   versMoteur,
   type Auteur,
+  type CibleLigne,
   type CorrectionLigne,
   type LignePlan,
   type NouvelleLigne,
@@ -152,37 +154,58 @@ export interface OptionsService {
   aujourdhui?: Date;
 }
 
-type RangeePlan = Database["public"]["Tables"]["plans"]["Row"];
+// Un « plan » de l'API est une version du dossier de simulation (plan.versions) dont le budget a été généré.
+type RangeePlan = Database["plan"]["Tables"]["versions"]["Row"];
 
 const majeure = (version: string) => Number.parseInt(version.split(".")[0], 10);
 /** Un plan est obsolète si sa version majeure des moteurs est plus ancienne que l'actuelle ; sans version enregistrée, il n'a jamais été calculé. */
 export const moteurObsolete = (version: string | null): boolean => version !== null && majeure(version) < majeure(VERSION_MOTEURS);
 
-const COLONNES_RESUME = "id, cultiso_id, titre, version, variante_de, statut, version_moteur, calcule_le, updated_at";
+const COLONNES_RESUME = "id, entreprise_id, projet_id, revision, variante_de, libelle, statut, version_moteur, calcule_le, maj_le";
 
-const versResume = (p: Pick<RangeePlan, "id" | "cultiso_id" | "titre" | "version" | "variante_de" | "statut" | "version_moteur" | "calcule_le" | "updated_at">): ResumePlan => ({
+type RangeeResume = Pick<RangeePlan, "id" | "entreprise_id" | "revision" | "variante_de" | "libelle" | "statut" | "version_moteur" | "calcule_le" | "maj_le">;
+
+const versResume = (p: RangeeResume): ResumePlan => ({
   id: p.id,
-  exploitationId: p.cultiso_id,
-  titre: p.titre,
-  version: p.version,
+  exploitationId: p.entreprise_id,
+  titre: p.libelle ?? "Plan sans titre",
+  version: p.revision,
   varianteDe: p.variante_de,
   statut: p.statut as StatutPlan,
   versionMoteur: p.version_moteur,
   moteurObsolete: moteurObsolete(p.version_moteur),
   calculeLe: p.calcule_le,
-  majLe: p.updated_at,
+  majLe: p.maj_le,
 });
 
-function versPlan(p: RangeePlan, lignes: LignePlan[]): Plan {
+function versPlan(p: RangeePlan, hypotheses: Hypotheses, lignes: LignePlan[]): Plan {
   const generation = (p.generation ?? {}) as Partial<InfosGeneration>;
   return {
     ...versResume(p),
-    hypotheses: schemaHypotheses.parse(p.hypotheses ?? {}),
+    hypotheses,
     financement: schemaFinancement.parse(p.financement ?? {}),
     resultats: (p.resultats ?? null) as unknown as ResultatPlan | null,
     generation: { ateliersSansModele: generation.ateliersSansModele ?? [], prixMarche: generation.prixMarche ?? [], origineProfil: generation.origineProfil ?? [], calendrier: generation.calendrier ?? { notes: [], aChoisir: [] } },
     lignes,
   };
+}
+
+const cibleDe = (plan: Pick<ResumePlan, "id" | "exploitationId">): CibleLigne => ({ entrepriseId: plan.exploitationId, versionId: plan.id });
+
+/** Efface le budget d'une version sans toucher à ses activités : elle redevient un dossier en cours. */
+async function viderVersion(client: ClientBase, versionId: string): Promise<boolean> {
+  const plan = client.schema("plan");
+  for (const table of ["lignes", "hypotheses"] as const) {
+    const sup = await plan.from(table).delete().eq("version_id", versionId);
+    if (sup.error) throw erreurBase(sup.error);
+  }
+  const { data, error } = await plan
+    .from("versions")
+    .update({ generation: null, resultats: null, version_moteur: null, calcule_le: null, statut: "brouillon", libelle: null, variante_de: null, financement: {}, revision: 1 })
+    .eq("id", versionId)
+    .select("id");
+  if (error) throw erreurBase(error);
+  return data.length > 0;
 }
 
 /**
@@ -205,7 +228,10 @@ function exigerBrouillon(plan: Pick<ResumePlan, "statut">): void {
   }
 }
 
-/** Génère un plan depuis les ateliers et le contexte terrain d'une exploitation, l'enregistre et le calcule. */
+/**
+ * Génère un plan depuis les ateliers et le contexte terrain d'une exploitation, l'enregistre et le calcule.
+ * La version de travail est remplie ; si elle l'est déjà, une nouvelle version du même projet est ouverte.
+ */
 export async function genererPlan(
   client: ClientBase,
   exploitationId: string,
@@ -213,61 +239,79 @@ export async function genererPlan(
   options: OptionsService = {},
 ): Promise<Plan> {
   const g = verifier(schemaGeneration, entree);
+  let version = await versionDeTravail(client, exploitationId);
+  let ouverte = false;
+  if (version && (version.genere || version.figee || version.statut !== "brouillon")) {
+    version = (await nouvelleVersion(client, version)).version;
+    ouverte = true;
+  }
   const exploitation = await lireExploitation(client, exploitationId);
-  if (exploitation.ateliers.length === 0) {
+  if (!version || exploitation.ateliers.length === 0) {
     throw new ErreurPlan("Ajoute au moins un atelier avant de générer le plan.", "invalide");
   }
-  const entreeBudget = await preparerEntreeBudget(client, exploitation, options);
-  const budget = genererBudget(entreeBudget);
-  // R1, R4, M2 : profil mensuel du cycle, déclaration de la période improductive et montée en production du référentiel (variantes absentes : rien d'appliqué).
-  const refCalendaire = await lireCalendrierReferentiel(client, exploitation.ateliers.map((a) => a.speculationCode));
-  const calendrier = appliquerCalendrier(
-    budget.charges,
-    budget.revenus,
-    exploitation.ateliers.map((a) => ({ atelierId: a.id, speculationCode: a.speculationCode })),
-    refCalendaire,
-  );
-  // INTRANTS_ECART_ITINERAIRE : quantité attendue d'après la fiche technique, seulement pour les modèles liés à un intrant (aucun lien aujourd'hui).
-  calendrier.notes.push(...(await lierIntrantsAuxItineraires(client, budget.charges, exploitation.ateliers.map((a) => ({ atelierId: a.id, speculationCode: a.speculationCode, taille: a.taille })))));
-  // Profil du porteur (R9) : coût de vie, revenus extérieurs et apport déclarés alimentent M3, M4 et R11.
-  // Ce que la demande précise elle-même l'emporte sur le profil.
-  const deduit = deduireDuProfil(await lireProfil(client, exploitationId, { tolerant: true }));
+  const cible: CibleLigne = { entrepriseId: exploitationId, versionId: version.id };
+  try {
+    const entreeBudget = await preparerEntreeBudget(client, exploitation, options);
+    const budget = genererBudget(entreeBudget);
+    // R1, R4, M2 : profil mensuel du cycle, déclaration de la période improductive et montée en production du référentiel (variantes absentes : rien d'appliqué).
+    const refCalendaire = await lireCalendrierReferentiel(client, exploitation.ateliers.map((a) => a.speculationCode));
+    const calendrier = appliquerCalendrier(
+      budget.charges,
+      budget.revenus,
+      exploitation.ateliers.map((a) => ({ atelierId: a.id, speculationCode: a.speculationCode })),
+      refCalendaire,
+    );
+    // INTRANTS_ECART_ITINERAIRE : quantité attendue d'après la fiche technique, seulement pour les modèles liés à un intrant (aucun lien aujourd'hui).
+    calendrier.notes.push(...(await lierIntrantsAuxItineraires(client, budget.charges, exploitation.ateliers.map((a) => ({ atelierId: a.id, speculationCode: a.speculationCode, taille: a.taille })))));
+    // Profil du porteur (R9) : coût de vie, revenus extérieurs et apport déclarés alimentent M3, M4 et R11.
+    // Ce que la demande précise elle-même l'emporte sur le profil.
+    const deduit = deduireDuProfil(await lireProfil(client, exploitationId, { tolerant: true }));
 
-  const { data: plan, error } = await client
-    .from("plans")
-    .insert({
-      cultiso_id: exploitationId,
-      titre: g.titre ?? `Plan de ${exploitation.nom}`,
-      hypotheses: versJson(schemaHypotheses.parse({ ...deduit.hypotheses, montee: calendrier.montee, ...g.hypotheses })),
-      financement: versJson(schemaFinancement.parse({ ...deduit.financement, ...g.financement })),
-      generation: versJson({
-        ateliersSansModele: budget.ateliersSansModele,
-        origineProfil: deduit.origines,
-        calendrier: { notes: calendrier.notes, aChoisir: calendrier.aChoisir },
-        prixMarche: (entreeBudget.prix ?? []).map((p) => ({ produit: p.produitId.split("|")[0], prix: p.prix, source: p.source, date: p.date })),
-      } satisfies InfosGeneration),
-    })
-    .select("id")
-    .single();
-  if (error) throw erreurBase(error);
+    const hypotheses = schemaHypotheses.parse({ ...deduit.hypotheses, montee: calendrier.montee, ...g.hypotheses });
+    await ecrireHypotheses(client, cible, hypotheses, CHAMPS_HYPOTHESES, new Set([...Object.keys(deduit.hypotheses), ...Object.keys(g.hypotheses ?? {})]));
 
-  const lignes = [...budget.charges, ...budget.revenus].map((l, i) => depuisBudget(plan.id, l, budget.journal, i));
-  if (lignes.length > 0) {
-    const insertion = await client.from("plan_lignes").insert(lignes, { defaultToNull: false });
-    if (insertion.error) {
-      await client.from("plans").delete().eq("id", plan.id);
-      throw erreurBase(insertion.error);
+    const lignes = [...budget.charges, ...budget.revenus].map((l, i) => depuisBudget(cible, l, budget.journal, i));
+    if (lignes.length > 0) {
+      const insertion = await client.schema("plan").from("lignes").insert(lignes, { defaultToNull: false });
+      if (insertion.error) throw erreurBase(insertion.error);
     }
+
+    const titre = g.titre ?? `Plan de ${exploitation.nom}`;
+    const ecriture = await client
+      .schema("plan")
+      .from("versions")
+      .update({
+        libelle: titre,
+        financement: versJson(schemaFinancement.parse({ ...deduit.financement, ...g.financement })),
+        generation: versJson({
+          ateliersSansModele: budget.ateliersSansModele,
+          origineProfil: deduit.origines,
+          calendrier: { notes: calendrier.notes, aChoisir: calendrier.aChoisir },
+          prixMarche: (entreeBudget.prix ?? []).map((p) => ({ produit: p.produitId.split("|")[0], prix: p.prix, source: p.source, date: p.date })),
+        } satisfies InfosGeneration),
+      })
+      .eq("id", version.id)
+      .select("id");
+    if (ecriture.error) throw erreurBase(ecriture.error);
+    if (ecriture.data.length === 0) throw new ErreurPlan("Tu n'as pas le droit de modifier ce plan.", "refuse");
+  } catch (erreur) {
+    // Rien à moitié : une version ouverte ici disparaît, la version de travail redevient un dossier en cours.
+    if (ouverte) await client.schema("plan").from("versions").delete().eq("id", version.id);
+    else await viderVersion(client, version.id);
+    throw erreur;
   }
-  return recalculer(client, plan.id, { premierCalcul: true });
+  await client.schema("plan").from("projets").update({ statut: "calcule" }).eq("id", version.projetId).eq("statut", "brouillon");
+  return recalculer(client, version.id, { premierCalcul: true });
 }
 
 export async function listerPlans(client: ClientBase, exploitationId: string): Promise<ResumePlan[]> {
   const { data, error } = await client
-    .from("plans")
+    .schema("plan")
+    .from("versions")
     .select(COLONNES_RESUME)
-    .eq("cultiso_id", exploitationId)
-    .order("created_at", { ascending: false });
+    .eq("entreprise_id", exploitationId)
+    .not("generation", "is", null)
+    .order("cree_le", { ascending: false });
   if (error) throw erreurBase(error);
   return data.map(versResume);
 }
@@ -279,27 +323,32 @@ export interface PlanDeLaListe extends ResumePlan {
 
 /** Tous les plans que l'utilisateur peut voir (les siens et ceux d'une exploitation partagée), du plus récent au plus ancien. */
 export async function listerMesPlans(client: ClientBase): Promise<PlanDeLaListe[]> {
-  const { data, error } = await client.from("plans").select(COLONNES_RESUME).order("updated_at", { ascending: false });
+  const { data, error } = await client.schema("plan").from("versions").select(COLONNES_RESUME).not("generation", "is", null).order("maj_le", { ascending: false });
   if (error) throw erreurBase(error);
-  const ids = [...new Set(data.map((p) => p.cultiso_id))];
+  const ids = [...new Set(data.map((p) => p.entreprise_id))];
   const noms = new Map<string, string>();
   if (ids.length > 0) {
-    const lecture = await schema(client, "core").from("entreprises").select("id, nom").in("id", ids).returns<{ id: string; nom: string }[]>();
+    const lecture = await client.schema("org").from("entreprises").select("id, nom").in("id", ids);
     if (lecture.error) throw erreurBase(lecture.error);
     for (const c of lecture.data) noms.set(c.id, c.nom);
   }
-  return data.map((p) => ({ ...versResume(p), exploitationNom: noms.get(p.cultiso_id) ?? null }));
+  return data.map((p) => ({ ...versResume(p), exploitationNom: noms.get(p.entreprise_id) ?? null }));
 }
 
+const lireRangeesLignes = (client: ClientBase, planId: string) =>
+  client.schema("plan").from("lignes").select("*").eq("version_id", planId).order("ordre").order("cree_le");
+
 export async function lirePlan(client: ClientBase, planId: string): Promise<Plan> {
-  const [plan, lignes] = await Promise.all([
-    client.from("plans").select("*").eq("id", planId).maybeSingle(),
-    client.from("plan_lignes").select("*").eq("plan_id", planId).order("ordre").order("created_at"),
+  const [plan, hypotheses, lignes] = await Promise.all([
+    client.schema("plan").from("versions").select("*").eq("id", planId).not("generation", "is", null).maybeSingle(),
+    client.schema("plan").from("hypotheses").select("cle, valeur").eq("version_id", planId),
+    lireRangeesLignes(client, planId),
   ]);
   if (plan.error) throw erreurBase(plan.error);
   if (!plan.data) throw new ErreurPlan("Plan introuvable.", "introuvable");
+  if (hypotheses.error) throw erreurBase(hypotheses.error);
   if (lignes.error) throw erreurBase(lignes.error);
-  return versPlan(plan.data, lignes.data.map(versLigne));
+  return versPlan(plan.data, schemaHypotheses.parse(depuisRangees(hypotheses.data)), lignes.data.map(versLigne));
 }
 
 /** Entrée du moteur financier pour un plan (lignes, hypothèses, financement). */
@@ -344,21 +393,21 @@ export async function recalculer(client: ClientBase, planId: string, { premierCa
     if (erreur instanceof ErreurMoteur) throw new ErreurPlan(`Calcul impossible : ${erreur.message}`, "invalide", erreur.details);
     throw erreur;
   }
-  const version = premierCalcul ? plan.version : plan.version + 1;
   const { data, error } = await client
-    .from("plans")
+    .schema("plan")
+    .from("versions")
     .update({
       resultats: resultats as unknown as Json,
       version_moteur: resultats.versionMoteur ?? VERSION_MOTEURS,
       calcule_le: new Date().toISOString(),
-      version,
+      revision: premierCalcul ? plan.version : plan.version + 1,
     })
     .eq("id", planId)
     .select("*")
     .maybeSingle();
   if (error) throw erreurBase(error);
   if (!data) throw new ErreurPlan("Tu n'as pas le droit de modifier ce plan.", "refuse");
-  return versPlan(data, plan.lignes);
+  return versPlan(data, plan.hypotheses, plan.lignes);
 }
 
 /** Change le titre, le statut, les hypothèses ou le financement ; recalcule si le plan reste en brouillon. */
@@ -368,20 +417,27 @@ export async function modifierPlan(client: ClientBase, planId: string, modificat
   const touchesCalcul = m.hypotheses !== undefined || m.financement !== undefined;
   if (touchesCalcul) exigerBrouillon(plan);
 
-  const maj: Database["public"]["Tables"]["plans"]["Update"] = {};
-  if (m.titre !== undefined) maj.titre = m.titre;
+  const maj: Database["plan"]["Tables"]["versions"]["Update"] = {};
+  if (m.titre !== undefined) maj.libelle = m.titre;
   if (m.statut !== undefined) maj.statut = m.statut;
-  if (m.hypotheses !== undefined) maj.hypotheses = versJson(schemaHypotheses.parse({ ...plan.hypotheses, ...m.hypotheses }));
   if (m.financement !== undefined) {
     const financement = verifier(schemaFinancement, { ...plan.financement, ...m.financement });
     // Le plafond d'un crédit de campagne lu dans un barème de `ref` est (re)résolu à chaque enregistrement.
     if (financement.detaille) financement.detaille = await resoudreBaremes(client, financement.detaille);
     maj.financement = versJson(financement);
   }
-  const { data, error } = await client.from("plans").update(maj).eq("id", planId).select("id, statut").maybeSingle();
-  if (error) throw erreurBase(error);
-  if (!data) throw new ErreurPlan("Tu n'as pas le droit de modifier ce plan.", "refuse");
-  return touchesCalcul && data.statut === "brouillon" ? recalculer(client, planId) : lirePlan(client, planId);
+  if (m.hypotheses !== undefined) {
+    const champs = Object.keys(m.hypotheses);
+    await ecrireHypotheses(client, cibleDe(plan), schemaHypotheses.parse({ ...plan.hypotheses, ...m.hypotheses }), champs, new Set(champs));
+  }
+  let statut: string = plan.statut;
+  if (Object.keys(maj).length > 0) {
+    const { data, error } = await client.schema("plan").from("versions").update(maj).eq("id", planId).select("id, statut").maybeSingle();
+    if (error) throw erreurBase(error);
+    if (!data) throw new ErreurPlan("Tu n'as pas le droit de modifier ce plan.", "refuse");
+    statut = data.statut;
+  }
+  return touchesCalcul && statut === "brouillon" ? recalculer(client, planId) : lirePlan(client, planId);
 }
 
 /** Ajoute une ligne (saisie de l'utilisateur ou proposition de Cultisia confirmée), puis recalcule. */
@@ -389,7 +445,7 @@ export async function ajouterLigne(client: ClientBase, planId: string, entree: N
   const plan = await lirePlan(client, planId);
   exigerBrouillon(plan);
   const ordre = plan.lignes.reduce((max, l) => Math.max(max, l.ordre), -1) + 1;
-  const { error } = await client.from("plan_lignes").insert(depuisSaisie(planId, entree, auteur, ordre));
+  const { error } = await client.schema("plan").from("lignes").insert(depuisSaisie(cibleDe(plan), entree, auteur, ordre));
   if (error) throw erreurBase(error);
   return recalculer(client, planId);
 }
@@ -407,7 +463,8 @@ export async function corrigerLigne(
   const ligne = plan.lignes.find((l) => l.id === ligneId);
   if (!ligne) throw new ErreurPlan("Ligne introuvable dans ce plan.", "introuvable");
   const { data, error } = await client
-    .from("plan_lignes")
+    .schema("plan")
+    .from("lignes")
     .update(appliquerCorrection(ligne, correction, auteur))
     .eq("id", ligneId)
     .select("id");
@@ -419,52 +476,75 @@ export async function corrigerLigne(
 export async function supprimerLigne(client: ClientBase, planId: string, ligneId: string): Promise<Plan> {
   const plan = await lirePlan(client, planId);
   exigerBrouillon(plan);
-  const { data, error } = await client.from("plan_lignes").delete().eq("id", ligneId).eq("plan_id", planId).select("id");
+  const { data, error } = await client.schema("plan").from("lignes").delete().eq("id", ligneId).eq("version_id", planId).select("id");
   if (error) throw erreurBase(error);
   if (data.length === 0) throw new ErreurPlan("Ligne introuvable ou non modifiable.", "introuvable");
   return recalculer(client, planId);
 }
 
-/** « Et si ? » : copie un plan (même lancé) en une variante en brouillon, avec ses lignes, puis la calcule. */
+/**
+ * « Et si ? » : copie un plan (même lancé) en une variante en brouillon, avec ses lignes, puis la calcule.
+ * La variante est une version du même projet : elle ne compte pas dans le quota de simulations.
+ */
 export async function dupliquerPlan(client: ClientBase, planId: string, titre?: string): Promise<Plan> {
   const source = await lirePlan(client, planId);
   const t = verifier(z.string().trim().min(2).max(120).optional(), titre);
-  const { data: copie, error } = await client
-    .from("plans")
-    .insert({
-      cultiso_id: source.exploitationId,
-      titre: t ?? `Et si ? ${source.titre}`.slice(0, 120),
-      variante_de: source.id,
-      hypotheses: versJson(source.hypotheses),
-      financement: versJson(source.financement),
-      generation: versJson(source.generation),
-    })
-    .select("id")
-    .single();
-  if (error) throw erreurBase(error);
-
-  if (source.lignes.length > 0) {
-    const { data: rangees, error: lecture } = await client.from("plan_lignes").select("*").eq("plan_id", planId);
-    if (lecture) throw erreurBase(lecture);
-    const copies = rangees.map(({ id: _id, created_at: _c, updated_at: _u, ...reste }) => {
-      void _id;
-      void _c;
-      void _u;
-      return { ...reste, plan_id: copie.id };
-    });
-    const insertion = await client.from("plan_lignes").insert(copies, { defaultToNull: false });
-    if (insertion.error) {
-      await client.from("plans").delete().eq("id", copie.id);
-      throw erreurBase(insertion.error);
+  const plan = client.schema("plan");
+  const origine = await plan.from("versions").select("projet_id").eq("id", planId).single();
+  if (origine.error) throw erreurBase(origine.error);
+  const { version, correspondance } = await nouvelleVersion(
+    client,
+    { id: planId, projetId: origine.data.projet_id, entrepriseId: source.exploitationId },
+    { variante_de: source.id, libelle: t ?? `Et si ? ${source.titre}`.slice(0, 120) },
+  );
+  try {
+    const ecriture = await plan
+      .from("versions")
+      .update({ financement: versJson(source.financement), generation: versJson(source.generation) })
+      .eq("id", version.id)
+      .select("id");
+    if (ecriture.error) throw erreurBase(ecriture.error);
+    // La montée en production vise les ateliers : elle suit leurs copies.
+    const montee = source.hypotheses.montee.map((m) => ({ ...m, atelierId: correspondance.get(m.atelierId) ?? m.atelierId }));
+    await ecrireHypotheses(client, { entrepriseId: source.exploitationId, versionId: version.id }, { ...source.hypotheses, montee }, CHAMPS_HYPOTHESES, new Set());
+    const lecture = await lireRangeesLignes(client, planId);
+    if (lecture.error) throw erreurBase(lecture.error);
+    if (lecture.data.length > 0) {
+      const copies = lecture.data.map(({ id: _id, cree_le: _c, maj_le: _m, ...reste }) => {
+        void _id;
+        void _c;
+        void _m;
+        return { ...reste, version_id: version.id, activite_id: reste.activite_id ? (correspondance.get(reste.activite_id) ?? null) : null };
+      });
+      const insertion = await plan.from("lignes").insert(copies, { defaultToNull: false });
+      if (insertion.error) throw erreurBase(insertion.error);
     }
+  } catch (erreur) {
+    await plan.from("versions").delete().eq("id", version.id);
+    throw erreur;
   }
-  return recalculer(client, copie.id, { premierCalcul: true });
+  return recalculer(client, version.id, { premierCalcul: true });
 }
 
+/**
+ * Supprime un plan. La dernière version d'un projet n'est pas effacée : son budget l'est, et le dossier
+ * (activités saisies) reste, pour ne pas faire perdre la simulation du compte.
+ */
 export async function supprimerPlan(client: ClientBase, planId: string): Promise<void> {
-  const { data, error } = await client.from("plans").delete().eq("id", planId).select("id");
+  const introuvable = () => new ErreurPlan("Plan introuvable, ou tu n'as pas le droit de le supprimer.", "introuvable");
+  const plan = client.schema("plan");
+  const cible = await plan.from("versions").select("projet_id").eq("id", planId).not("generation", "is", null).maybeSingle();
+  if (cible.error) throw erreurBase(cible.error);
+  if (!cible.data) throw introuvable();
+  const autres = await plan.from("versions").select("id").eq("projet_id", cible.data.projet_id).neq("id", planId).limit(1);
+  if (autres.error) throw erreurBase(autres.error);
+  if (autres.data.length === 0) {
+    if (!(await viderVersion(client, planId))) throw introuvable();
+    return;
+  }
+  const { data, error } = await plan.from("versions").delete().eq("id", planId).select("id");
   if (error) throw erreurBase(error);
-  if (data.length === 0) throw new ErreurPlan("Plan introuvable, ou seul le propriétaire peut le supprimer.", "introuvable");
+  if (data.length === 0) throw introuvable();
 }
 
 export interface BilanPlansObsoletes {

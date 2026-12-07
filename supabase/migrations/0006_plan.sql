@@ -75,6 +75,9 @@ CREATE TABLE plan.versions (
   numero INT NOT NULL CHECK (numero > 0),
   variante_de UUID REFERENCES plan.versions(id) ON DELETE SET NULL,
   libelle TEXT,
+  statut TEXT NOT NULL DEFAULT 'brouillon' CHECK (statut IN ('brouillon', 'lance', 'archive')),
+  revision INT NOT NULL DEFAULT 1 CHECK (revision > 0),  -- augmente à chaque recalcul
+  generation JSONB,  -- ce que la génération a appliqué ; NULL tant que le budget n'est pas généré
   financement JSONB NOT NULL DEFAULT '{}',
   resultats JSONB,
   version_moteur TEXT,
@@ -121,7 +124,8 @@ CREATE TABLE plan.profils_porteur (
   famille_actifs INT, famille_heures_semaine NUMERIC,
   competence_technique TEXT, competence_gestion TEXT, competence_vente TEXT,
   menage_personnes INT, menage_bouches INT, menage_cout_vie_annuel_fcfa NUMERIC, menage_revenus_exterieurs_annuels_fcfa NUMERIC,
-  finalites TEXT[], avancement TEXT, sans_existant BOOLEAN, sans_credit BOOLEAN, inconnus TEXT[],
+  finalites TEXT[], avancement TEXT,
+  sans_existant BOOLEAN NOT NULL DEFAULT false, sans_credit BOOLEAN NOT NULL DEFAULT false, inconnus TEXT[] NOT NULL DEFAULT '{}',
   cree_le TIMESTAMPTZ NOT NULL DEFAULT now(),
   maj_le TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -135,6 +139,19 @@ CREATE TABLE plan.existant (
   maj_le TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE plan.credits_en_cours (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  entreprise_id UUID NOT NULL REFERENCES org.entreprises(id) ON DELETE CASCADE,
+  creancier TEXT CHECK (length(creancier) <= 120),
+  capital_restant_fcfa NUMERIC CHECK (capital_restant_fcfa >= 0),
+  mensualite_fcfa NUMERIC NOT NULL CHECK (mensualite_fcfa >= 0),
+  mois_restants INT CHECK (mois_restants >= 0),
+  cree_le TIMESTAMPTZ NOT NULL DEFAULT now(),
+  maj_le TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_existant_entreprise ON plan.existant (entreprise_id);
+CREATE INDEX idx_credits_en_cours_entreprise ON plan.credits_en_cours (entreprise_id);
+
 -- 5. Les activités simulées (une ou plusieurs par version), ex-« ateliers » côté projet.
 CREATE TABLE plan.activites (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -146,7 +163,7 @@ CREATE TABLE plan.activites (
   libelle TEXT NOT NULL,
   libre BOOLEAN NOT NULL DEFAULT false,
   taille NUMERIC CHECK (taille IS NULL OR taille > 0),
-  unite TEXT REFERENCES ref.unites(code),
+  unite TEXT CHECK (unite IS NULL OR length(unite) BETWEEN 1 AND 30),  -- unité d'échelle de la spéculation (ha, sujet...)
   date_demarrage DATE,
   site_id UUID REFERENCES exploitation.sites(id) ON DELETE SET NULL,
   activite_reelle_id UUID REFERENCES exploitation.activites(id) ON DELETE SET NULL,
@@ -177,7 +194,7 @@ CREATE TABLE plan.lignes (
   duree_vie_ans NUMERIC,
   mois INT[],
   pertes NUMERIC,
-  origine TEXT NOT NULL DEFAULT 'reference' CHECK (origine IN ('reference', 'estimation', 'terrain', 'atlas', 'saisie', 'cultisia')),
+  origine TEXT NOT NULL DEFAULT 'reference' CHECK (origine IN ('reference', 'estimation', 'terrain', 'atlas', 'saisie', 'cultisia', 'prix_marche')),
   modele_id UUID,
   ajustements JSONB,
   source_prix JSONB,
@@ -186,7 +203,8 @@ CREATE TABLE plan.lignes (
   cree_le TIMESTAMPTZ NOT NULL DEFAULT now(),
   maj_le TIMESTAMPTZ NOT NULL DEFAULT now(),
   FOREIGN KEY (entreprise_id, version_id) REFERENCES plan.versions(entreprise_id, id) ON DELETE CASCADE,
-  FOREIGN KEY (entreprise_id, activite_id) REFERENCES plan.activites(entreprise_id, id) ON DELETE CASCADE,
+  -- Retirer une activité garde les lignes déjà générées.
+  FOREIGN KEY (entreprise_id, activite_id) REFERENCES plan.activites(entreprise_id, id) ON DELETE SET NULL (activite_id),
   UNIQUE (entreprise_id, id)
 );
 CREATE INDEX idx_lignes_version ON plan.lignes (version_id);
@@ -301,6 +319,18 @@ CREATE TRIGGER refuser_ajout_si_figee BEFORE INSERT ON plan.hypotheses FOR EACH 
 CREATE TRIGGER refuser_ajout_si_figee BEFORE INSERT ON plan.activites FOR EACH ROW EXECUTE FUNCTION plan.refuser_ajout_si_figee();
 CREATE TRIGGER refuser_ajout_si_figee BEFORE INSERT ON plan.lignes FOR EACH ROW EXECUTE FUNCTION plan.refuser_ajout_si_figee();
 CREATE TRIGGER refuser_ajout_si_figee BEFORE INSERT ON plan.flux_internes FOR EACH ROW EXECUTE FUNCTION plan.refuser_ajout_si_figee();
+-- Une version lancée ou archivée garde son budget et ses hypothèses : on en ouvre une autre (« Et si ? »).
+CREATE FUNCTION plan.refuser_si_lancee()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = plan AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM plan.versions WHERE id = (to_jsonb(COALESCE(NEW, OLD)) ->> 'version_id')::UUID AND statut <> 'brouillon') THEN
+    RAISE EXCEPTION 'VERSION_FIGEE: ce plan est lancé ou archivé, duplique-le pour tester une variante.';
+  END IF;
+  RETURN COALESCE(NEW, OLD);
+END;
+$$;
+CREATE TRIGGER refuser_si_lancee BEFORE INSERT OR UPDATE OR DELETE ON plan.hypotheses FOR EACH ROW EXECUTE FUNCTION plan.refuser_si_lancee();
+CREATE TRIGGER refuser_si_lancee BEFORE INSERT OR UPDATE OR DELETE ON plan.lignes FOR EACH ROW EXECUTE FUNCTION plan.refuser_si_lancee();
 CREATE TRIGGER auditer AFTER INSERT OR UPDATE OR DELETE ON plan.references FOR EACH ROW EXECUTE FUNCTION socle.auditer();
 
 -- 10. Sécurité : le plan relève de la direction (propriétaire, gérant, comptable en lecture, conseiller en lecture).
@@ -314,7 +344,7 @@ GRANT EXECUTE ON FUNCTION plan.peut_lire(UUID) TO authenticated, service_role;
 DO $$
 DECLARE t TEXT;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['projets', 'versions', 'hypotheses', 'profils_porteur', 'existant', 'activites', 'lignes',
+  FOREACH t IN ARRAY ARRAY['projets', 'versions', 'hypotheses', 'profils_porteur', 'existant', 'credits_en_cours', 'activites', 'lignes',
     'flux_internes', 'exports', 'references', 'previsions'] LOOP
     EXECUTE format('ALTER TABLE plan.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('CREATE POLICY lecture ON plan.%I FOR SELECT TO authenticated USING (plan.peut_lire(entreprise_id))', t);

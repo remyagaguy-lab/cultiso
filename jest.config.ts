@@ -16,6 +16,7 @@ const dossiersHorsApplication = [
   '<rootDir>/Cloud/',
   '<rootDir>/terraform/',
   '<rootDir>/scripts/',
+  '<rootDir>/supabase/99_archives/',
   '<rootDir>/test.js',
 ]
 

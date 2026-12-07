@@ -53,7 +53,7 @@ decrire("base locale : migration cultisia_noyau et accès aux données", () => {
   }
 
   beforeAll(async () => {
-    statut = JSON.parse(execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+    statut = JSON.parse(execSync(`npx supabase status -o json${process.env.SUPABASE_WORKDIR ? ` --workdir "${process.env.SUPABASE_WORKDIR}"` : ""}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
     if (!statut.API_URL.includes("127.0.0.1") && !statut.API_URL.includes("localhost")) {
       throw new Error("Ce test ne tourne que sur la base locale.");
     }

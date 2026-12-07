@@ -20,8 +20,8 @@ const bandes = simulerBandes({
 /** Passe par le chemin du service : ligne de plan → rangée de base → ligne de plan → ligne du moteur. */
 function entreePlan(l: ReturnType<typeof lignesDePlan>) {
   const lignes: LignePlan[] = l.map((n, i) => {
-    const r = depuisSaisie("p1", n, "utilisateur", i);
-    return versLigne({ ...r, id: `l${i}`, created_at: "", updated_at: "" } as Parameters<typeof versLigne>[0]);
+    const r = depuisSaisie({ entrepriseId: "e1", versionId: "p1" }, n, "utilisateur", i);
+    return versLigne({ ...r, id: `l${i}`, cree_le: "", maj_le: "" } as Parameters<typeof versLigne>[0]);
   });
   const hyp = { horizonAnnees: 3, horizonMois: 12, horizonCycles: null, montee: [], tauxActualisation: 0.12, hausseCharges: 0, haussePrix: 0, prelevementsAnnuels: null, revenusExterieursAnnuels: 0, salairesAnnuels: 0, impotsAnnuels: 0, ecartsScenarios: {}, baissePrixBas: null };
   return entreeFinance({ lignes, hypotheses: hyp as never, financement: { apport: 0, credit: null, moisTirageCredit: 0, regleFinanceur: null } });
@@ -62,8 +62,8 @@ describe("atelier animal raccordé au plan", () => {
 
   it("une ligne de plan revient au moteur avec la même série (aller-retour de la base)", () => {
     const l = lignesDePlan(lignesDepuisBandes(bandes, { prefixe: "P", dureeVieAns: 10 }), "A");
-    const rangee = depuisSaisie("p1", l[0], "utilisateur", 0);
-    const m = versMoteur(versLigne({ ...rangee, id: "x", created_at: "", updated_at: "" } as Parameters<typeof versLigne>[0]));
+    const rangee = depuisSaisie({ entrepriseId: "e1", versionId: "p1" }, l[0], "utilisateur", 0);
+    const m = versMoteur(versLigne({ ...rangee, id: "x", cree_le: "", maj_le: "" } as Parameters<typeof versLigne>[0]));
     expect("charge" in m ? m.charge.serieMensuelle?.montants.length : 0).toBeGreaterThan(0);
   });
 

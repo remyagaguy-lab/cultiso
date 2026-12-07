@@ -65,18 +65,20 @@ describe("prix du marché injectés dans le budget", () => {
   });
 });
 
+const CIBLE = { entrepriseId: "e1", versionId: "p1" };
+
 function rangee(insertion: ReturnType<typeof depuisBudget>, id: string): RangeeLigne {
   return {
     id,
-    created_at: "2026-11-27T00:00:00Z",
-    updated_at: "2026-11-27T00:00:00Z",
+    cree_le: "2026-11-27T00:00:00Z",
+    maj_le: "2026-11-27T00:00:00Z",
     ...insertion,
   } as RangeeLigne;
 }
 
 describe("conversions des lignes", () => {
   const budget = genererBudget(entree);
-  const lignes: LignePlan[] = [...budget.charges, ...budget.revenus].map((l, i) => versLigne(rangee(depuisBudget("p1", l, budget.journal, i), `l${i}`)));
+  const lignes: LignePlan[] = [...budget.charges, ...budget.revenus].map((l, i) => versLigne(rangee(depuisBudget(CIBLE, l, budget.journal, i), `l${i}`)));
 
   it("garde l'origine, la trace du modèle et les ajustements du terrain", () => {
     const vente = lignes.find((l) => l.sens === "revenu")!;
@@ -103,7 +105,7 @@ describe("conversions des lignes", () => {
 
   it("une correction passe la ligne à l'origine de son auteur et efface la source du prix", () => {
     const engrais = lignes[0];
-    expect(appliquerCorrection(engrais, { prixUnitaire: 20000 }, "utilisateur")).toEqual({ origine: "utilisateur", prix_unitaire: 20000, source_prix: null });
+    expect(appliquerCorrection(engrais, { prixUnitaire: 20000 }, "utilisateur")).toEqual({ origine: "saisie", prix_unitaire: 20000, source_prix: null });
     expect(appliquerCorrection(engrais, { quantite: 10 }, "cultisia")).toEqual({ origine: "cultisia", quantite: 10 });
   });
 
@@ -117,10 +119,10 @@ describe("conversions des lignes", () => {
   });
 
   it("valide une ligne saisie et lui donne l'origine de son auteur", () => {
-    const r = depuisSaisie("p1", { sens: "revenu", type: "coproduit", libelle: "Plants vendus", unite: "plant", quantites: { pessimiste: 100, realiste: 200, optimiste: 300 }, prixUnitaire: 50 }, "utilisateur", 9);
-    expect(r).toMatchObject({ sens: "revenu", origine: "utilisateur", quantite_realiste: 200, pertes: 0, ordre: 9, modele_id: null });
-    expect(() => depuisSaisie("p1", { sens: "charge", type: "infrastructures", libelle: "Serre", unite: "unité", quantite: 1, prixUnitaire: 1e6, nature: "fixe", classe: "investissement" }, "utilisateur", 0)).toThrow(/durée de vie/);
-    expect(() => depuisSaisie("p1", { sens: "charge", type: "principal", libelle: "X", unite: "u", quantite: 1, prixUnitaire: 1, nature: "fixe", classe: "exploitation" } as never, "utilisateur", 0)).toThrow(ErreurPlan);
+    const r = depuisSaisie(CIBLE, { sens: "revenu", type: "coproduit", libelle: "Plants vendus", unite: "plant", quantites: { pessimiste: 100, realiste: 200, optimiste: 300 }, prixUnitaire: 50 }, "utilisateur", 9);
+    expect(r).toMatchObject({ sens: "revenu", origine: "saisie", quantite_realiste: 200, pertes: 0, ordre: 9, modele_id: null });
+    expect(() => depuisSaisie(CIBLE, { sens: "charge", type: "infrastructures", libelle: "Serre", unite: "unité", quantite: 1, prixUnitaire: 1e6, nature: "fixe", classe: "investissement" }, "utilisateur", 0)).toThrow(/durée de vie/);
+    expect(() => depuisSaisie(CIBLE, { sens: "charge", type: "principal", libelle: "X", unite: "u", quantite: 1, prixUnitaire: 1, nature: "fixe", classe: "exploitation" } as never, "utilisateur", 0)).toThrow(ErreurPlan);
   });
 
   it("hypothèses et financement prennent les valeurs validées par défaut", () => {

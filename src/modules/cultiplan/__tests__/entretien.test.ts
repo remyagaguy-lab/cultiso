@@ -244,7 +244,7 @@ describe("réponses", () => {
   });
 
   it("enregistre en une fois dans le profil et le contexte, puis renvoie l'état à jour", async () => {
-    const { client, tables } = fauxClientProfil({ entreprises: [{ id: "exp-1", nom: "Ferme", statut: "projet", lieu: null, proprietaire_id: "u1" }], activites: [], contexte_terrain: [] });
+    const { client, tables } = fauxClientProfil({ entreprises: [{ id: "exp-1", nom: "Ferme", statut: "en_projet", ville: null, cree_par: "u1" }], activites: [], contexte_terrain: [] });
     const apres = await enregistrerReponses(client, "exp-1", entretien, {
       reponses: [
         { question: "eau_source", valeur: "forage" },
@@ -268,11 +268,11 @@ describe("réponses", () => {
   });
 
   it("n'écrit rien si une seule réponse est invalide, ou si la question est inconnue", async () => {
-    const { client, tables } = fauxClientProfil({ entreprises: [{ id: "exp-1", nom: "Ferme", statut: "projet", lieu: null, proprietaire_id: "u1" }], activites: [], contexte_terrain: [] });
+    const { client, tables } = fauxClientProfil({ entreprises: [{ id: "exp-1", nom: "Ferme", statut: "en_projet", ville: null, cree_par: "u1" }], activites: [], contexte_terrain: [] });
     await expect(enregistrerReponses(client, "exp-1", entretien, { reponses: [{ question: "epargne", valeur: 5 }, { question: "marche_acheteur", valeur: "n'importe quoi" }] })).rejects.toBeInstanceOf(ErreurPlan);
     await expect(enregistrerReponses(client, "exp-1", entretien, { reponses: [{ question: "inexistante", valeur: 1 }] })).rejects.toThrow(/Question inconnue/);
     await expect(enregistrerReponses(client, "exp-1", entretien, { reponses: [] })).rejects.toBeInstanceOf(ErreurPlan);
-    expect(tables.profil_porteur).toHaveLength(0);
+    expect(tables.profils_porteur).toHaveLength(0);
     expect(tables.contexte_terrain).toHaveLength(0);
     expect((await lireProfil(client, "exp-1")).existe).toBe(false);
   });

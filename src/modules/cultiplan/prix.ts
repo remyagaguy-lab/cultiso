@@ -1,5 +1,5 @@
 // Prix du marché injectés dans l'entrée du générateur de budget.
-// Un modèle du référentiel désigne un produit de la base de prix (`produitPrix` = nom du produit dans `products`).
+// Un modèle du référentiel désigne un produit de la base de prix (`produitPrix` = nom du produit dans `ref.produits`).
 // Un prix ne remplace la référence que s'il est récent (moins d'un an par défaut) ET dans la même unité que la ligne :
 // un prix au sac ne remplace jamais un prix au kilo.
 import type { ClientBase } from "@/core/exploitation";
@@ -65,7 +65,7 @@ export function produitsDesignes(entree: EntreeBudget): string[] {
 export async function lireRelevesRecents(client: ClientBase, produits: string[], aujourdhui: Date): Promise<ReleveRecent[]> {
   if (produits.length === 0) return [];
   const depuis = new Date(aujourdhui.getTime() - ANCIENNETE_MAX_PRIX_JOURS * 86_400_000).toISOString().slice(0, 10);
-  const { data, error } = await client.rpc("derniers_prix_produits", { p_produits: produits, p_depuis: depuis });
+  const { data, error } = await client.schema("prix").rpc("derniers_par_nom", { p_produits: produits, p_depuis: depuis });
   if (error) throw new ErreurPlan(`Lecture des prix du marché impossible : ${error.message}`, "base");
   return (data ?? []).map((r) => ({
     produit: r.produit,

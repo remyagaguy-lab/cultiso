@@ -3,18 +3,18 @@
 import type { ClientBase } from "@/core/exploitation";
 import { listerMesPlans } from "..";
 
-const ligne = (id: string, cultiso_id: string) => ({
-  id, cultiso_id, titre: `Plan ${id}`, version: 1, variante_de: null, statut: "brouillon", version_moteur: "1.7.0", calcule_le: null, updated_at: "2026-11-27T10:00:00Z",
+const ligne = (id: string, entreprise_id: string) => ({
+  id, entreprise_id, projet_id: `proj-${id}`, libelle: `Plan ${id}`, revision: 1, variante_de: null, statut: "brouillon", version_moteur: "1.7.0", calcule_le: null, maj_le: "2026-11-27T10:00:00Z",
 });
 
-function client(plans: unknown[], cultisos: unknown[], erreur?: string): ClientBase {
+function client(plans: unknown[], entreprises: unknown[], erreur?: string): ClientBase {
   const requete = (data: unknown[]) => {
     const r: Record<string, unknown> = {};
-    for (const m of ["select", "order", "in", "returns"]) r[m] = () => r;
+    for (const m of ["select", "order", "in", "not"]) r[m] = () => r;
     r.then = (ok: (v: unknown) => unknown) => ok(erreur ? { data: null, error: { message: erreur } } : { data, error: null });
     return r;
   };
-  const from = (t: string) => requete(t === "plans" ? plans : cultisos);
+  const from = (t: string) => requete(t === "versions" ? plans : entreprises);
   return { from, schema: () => ({ from }) } as unknown as ClientBase;
 }
 
