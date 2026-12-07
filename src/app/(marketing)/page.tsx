@@ -70,7 +70,7 @@ export default function Home() {
                   <ArrowRightIcon className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
                 <span className="text-[11.5px] text-white/70 font-medium pl-2">
-                  Accès libre · Sans inscription
+                  Compte gratuit · Une simulation offerte
                 </span>
               </div>
 
