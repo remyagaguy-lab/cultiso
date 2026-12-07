@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "postinstall": "node scripts/copier-carte.mjs",
     "dev:local": "node scripts/dev-local.mjs",
     "build": "next build",
     "start": "next start",
@@ -29,6 +30,7 @@
     "clsx": "^2.1.1",
     "dotenv": "^17.4.2",
     "lucide-react": "^1.42.0",
+    "maplibre-gl": "^6.21.0",
     "next": "16.3.3",
     "openai": "^7.8.0",
     "pdfkit": "^0.16.0",
@@ -39,6 +41,8 @@
     "recharts": "^3.10.1",
     "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.6.0",
+    "terra-draw": "^1.40.0",
+    "terra-draw-maplibre-gl-adapter": "^1.5.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

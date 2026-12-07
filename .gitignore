@@ -57,3 +57,6 @@ tree.txt
 /Agripilot/
 /Cultiso Brouillon/
 /.next-*/
+
+# Travailleur MapLibre copié par scripts/copier-carte.mjs (postinstall)
+/public/vendor/

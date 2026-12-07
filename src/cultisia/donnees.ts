@@ -77,7 +77,50 @@ export interface AtelierSimule {
   taille: number;
 }
 
+/** Parcelle ou site d'une exploitation, avec le résumé de sa fiche sol, climat et vigueur s'il a été calculé. */
+export interface ParcelleResumee {
+  id: string;
+  nom: string;
+  type: string;
+  surfaceHa: number | null;
+  dessinee: boolean;
+  resume: string | null;
+  calculeeLe: string | null;
+}
+
+/** Conseil ou alerte formulé simplement, avec la valeur qui le fonde. */
+export interface ConstatTerrain {
+  titre: string;
+  phrase: string;
+  valeur?: string;
+}
+
+export interface AlerteTerrain {
+  titre: string;
+  message: string;
+  conseil: string | null;
+  gravite: "info" | "attention" | "urgent";
+  site: string | null;
+  date: string;
+}
+
+/** Terrain : parcelles, météo, alertes, effet de l'eau sur le rendement. Lu avec les droits de l'utilisateur. */
+export interface AccesTerrain {
+  listerParcelles(exploitationId: string): Promise<ParcelleResumee[]>;
+  meteo(siteId: string): Promise<{ jours: Array<{ date: string; pluieMm: number | null; tmaxC: number | null; tminC: number | null }>; conseils: ConstatTerrain[]; source: string }>;
+  alertes(exploitationId: string): Promise<AlerteTerrain[]>;
+  rendement(
+    siteId: string,
+    culture: string,
+    moisSemis: number,
+    irrigue: boolean,
+  ): Promise<{ attenduKgHa: { p10: number; p50: number; p90: number } | null; constats: ConstatTerrain[]; sources: string[] }>;
+}
+
 export interface AccesDonnees {
+  /** Terrain (sites dessinés, météo, alertes, rendement selon l'eau). Facultatif. */
+  terrain?: AccesTerrain;
+
   /** Spéculations du référentiel (catalogue court). */
   listerSpeculations(): Promise<SpeculationRef[]>;
   /** Entrée du générateur de budget (référentiel + prix du marché récents) pour des ateliers et un contexte terrain. */

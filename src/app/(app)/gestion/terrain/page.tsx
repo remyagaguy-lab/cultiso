@@ -27,6 +27,17 @@ export default function PageTerrain() {
         return (
           <PageEspace large>
             <EnTeteEcran titre="Terrain" etat="Les mesures de tes sites : météo, sol, bâtiments." />
+            <Link
+              href="/gestion/terrain/carte"
+              className="cul-focus dash-carte p-4 no-underline flex items-center justify-between gap-3 hover:bg-sunken transition-colors"
+            >
+              <span className="min-w-0">
+                <span className="block text-[15px] font-semibold text-foreground">Carte et fiches des parcelles</span>
+                <span className="block text-[13px] text-muted">Contours, sol, climat, vigueur vue du satellite, météo et rendement selon la pluie.</span>
+              </span>
+              <span className="shrink-0 text-[13px] font-semibold text-t-brand">Ouvrir</span>
+            </Link>
+
             <Bandeau>Les valeurs de capteurs de la démo sont fictives. Cultiso ne montre ici que des mesures dont il connaît la source.</Bandeau>
             <section aria-labelledby="titre-mesures" className="space-y-3">
               <TitreSection titre="Mesures par site" id="titre-mesures" />

@@ -13,6 +13,7 @@ import { rattacherSession, schemaMessageClient, type StockageSessions } from "./
 import { MODULES, type Module } from "./modules";
 import { lancerCultisia, type DependancesCultisia } from "./orchestrateur";
 import { registreParDefaut } from "./outils";
+import { TerrainSupabase } from "./supabase/terrain";
 import { CreditsSupabase } from "./supabase/credits";
 import { DonneesSupabase } from "./supabase/donnees";
 import { EmbeddeurHuggingFace } from "./supabase/embeddings";
@@ -133,7 +134,9 @@ export function fabriqueSupabase(): FabriqueCultisia {
         nomModele,
         registre: registreParDefaut(),
         credits: new CreditsSupabase(clientAdmin()),
-        donnees: new DonneesSupabase(clientUtilisateur(jeton), new EmbeddeurHuggingFace(process.env.HUGGINGFACE_API_KEY)),
+        donnees: Object.assign(new DonneesSupabase(clientUtilisateur(jeton), new EmbeddeurHuggingFace(process.env.HUGGINGFACE_API_KEY)), {
+          terrain: process.env.PERCEPTION_URL ? new TerrainSupabase(clientUtilisateur(jeton)) : undefined,
+        }),
       };
     },
     sessions(jeton) {

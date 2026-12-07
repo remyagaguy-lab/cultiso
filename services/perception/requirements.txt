@@ -1,0 +1,16 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27
+numpy>=2.0
+pandas>=2.2
+rasterio>=1.4
+fsspec>=2024.6
+aiohttp>=3.9
+shapely>=2.0
+pyproj>=3.6
+pystac-client>=0.8
+planetary-computer>=1.0
+pillow>=10.0
+aquacrop>=3.0
+python-multipart>=0.0.9
+pytest>=8.0

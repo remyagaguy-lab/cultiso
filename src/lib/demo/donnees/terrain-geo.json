@@ -1,0 +1,67 @@
+{
+  "note": "Contours fictifs de la démo (Domaine de Kloto, près de Kpalimé). Aucune parcelle réelle n'est représentée.",
+  "parcelles": [
+    {
+      "site_id": "s-p1",
+      "nom": "Parcelle P1",
+      "geometrie": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.6545221,
+              6.8745318
+            ],
+            [
+              0.6556284,
+              6.8747653
+            ],
+            [
+              0.6554779,
+              6.8754682
+            ],
+            [
+              0.6543716,
+              6.8752347
+            ],
+            [
+              0.6545221,
+              6.8745318
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "site_id": "s-p2",
+      "nom": "Parcelle P2",
+      "geometrie": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.6574934,
+              6.8731112
+            ],
+            [
+              0.6586838,
+              6.872681
+            ],
+            [
+              0.6589066,
+              6.8732888
+            ],
+            [
+              0.6577162,
+              6.873719
+            ],
+            [
+              0.6574934,
+              6.8731112
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
