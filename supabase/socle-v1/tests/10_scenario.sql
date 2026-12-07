@@ -7,6 +7,10 @@
 \set D '''dddddddd-0000-0000-0000-000000000004'''
 
 -- 0. Données du référentiel et de la démo (clé de service : pas de rôle authenticated).
+INSERT INTO auth.users (id, email) VALUES (:A, 'a@test.local'), (:B, 'b@test.local'), (:O, 'o@test.local'), (:D, 'demo@test.local');
+INSERT INTO ref.speculations (code, nom, secteur, unite_echelle) VALUES
+  ('mais', 'Maïs', 'vegetal', 'ha'), ('poule_pondeuse', 'Poules pondeuses', 'animal', 'poule')
+ON CONFLICT (code) DO NOTHING;
 INSERT INTO ref.produits (code, nom, categorie, unite_defaut) VALUES
   ('mais_grain', 'Maïs grain', 'produit_vegetal', 'kg'),
   ('oeuf', 'Œuf', 'produit_animal', 'unite'),

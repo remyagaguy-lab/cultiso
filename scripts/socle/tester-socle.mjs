@@ -33,6 +33,9 @@ for (const f of fichiers) {
   if (!ok) break;
   ok = psql(BASE, readFileSync(path.join(DOSSIER, f), "utf8"), f);
 }
-if (ok) ok = psql(BASE, readFileSync(path.join(DOSSIER, "tests", "10_scenario.sql"), "utf8"), "scénario");
+for (const f of readdirSync(path.join(DOSSIER, "tests")).filter((f) => /^[1-9]\d_.+\.sql$/.test(f)).sort()) {
+  if (!ok) break;
+  ok = psql(BASE, readFileSync(path.join(DOSSIER, "tests", f), "utf8"), f);
+}
 psql("postgres", `DROP DATABASE IF EXISTS ${BASE};`, `base ${BASE} supprimée`);
 process.exit(ok ? 0 : 1);

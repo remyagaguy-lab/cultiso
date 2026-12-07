@@ -52,6 +52,39 @@ LEFT JOIN prix.marches m ON m.id = r.marche_id
 WHERE r.statut = 'valide'
 ORDER BY r.produit_id, r.marche_id, r.circuit, r.date_releve DESC;
 
+-- Lectures par nom, sans tenir compte des accents ni des majuscules (Cultisia, générateur de budget).
+CREATE FUNCTION prix.cle(p_texte TEXT)
+RETURNS TEXT LANGUAGE sql IMMUTABLE AS $$
+  SELECT translate(lower(p_texte), 'àâäéèêëîïôöùûüç', 'aaaeeeeiioouuuc');
+$$;
+
+CREATE FUNCTION prix.chercher(p_terme TEXT)
+RETURNS TABLE (produit TEXT, prix NUMERIC, devise TEXT, unite TEXT, lieu TEXT, date_releve DATE, source TEXT)
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path = prix, ref AS $$
+  SELECT p.nom, r.prix, r.devise::TEXT, r.unite, m.nom, r.date_releve, s.nom
+  FROM ref.produits p
+  JOIN prix.releves r ON r.produit_id = p.id AND r.statut = 'valide'
+  LEFT JOIN prix.marches m ON m.id = r.marche_id
+  LEFT JOIN ref.sources s ON s.id = r.source_id
+  WHERE prix.cle(p.nom) LIKE '%' || prix.cle(p_terme) || '%'
+  ORDER BY r.date_releve DESC, p.nom
+  LIMIT 20;
+$$;
+
+-- Dernier relevé validé de chaque produit demandé, par unité, depuis une date.
+CREATE FUNCTION prix.derniers_par_nom(p_produits TEXT[], p_depuis DATE)
+RETURNS TABLE (produit TEXT, prix NUMERIC, unite TEXT, lieu TEXT, date_releve DATE, source TEXT)
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path = prix, ref AS $$
+  SELECT DISTINCT ON (prix.cle(p.nom), r.unite) d.demande, r.prix, r.unite, m.nom, r.date_releve, s.nom
+  FROM unnest(p_produits) AS d(demande)
+  JOIN ref.produits p ON prix.cle(p.nom) = prix.cle(d.demande)
+  JOIN prix.releves r ON r.produit_id = p.id AND r.statut = 'valide' AND r.date_releve >= p_depuis
+  LEFT JOIN prix.marches m ON m.id = r.marche_id
+  LEFT JOIN ref.sources s ON s.id = r.source_id
+  ORDER BY prix.cle(p.nom), r.unite, r.date_releve DESC, r.cree_le DESC;
+$$;
+GRANT EXECUTE ON FUNCTION prix.cle(TEXT), prix.chercher(TEXT), prix.derniers_par_nom(TEXT[], DATE) TO anon, authenticated, service_role;
+
 -- 4. Sécurité : les prix validés sont publics ; un compte propose et relit ses propositions ; le Studio valide.
 ALTER TABLE prix.marches ENABLE ROW LEVEL SECURITY;
 CREATE POLICY lecture ON prix.marches FOR SELECT TO anon, authenticated USING (true);

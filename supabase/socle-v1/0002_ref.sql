@@ -38,6 +38,8 @@ INSERT INTO ref.unites (code, libelle, grandeur, facteur_base, unite_base) VALUE
   ('unite', 'unité', 'effectif', 1, 'unite'),
   ('plateau_30', 'plateau de 30 œufs', 'effectif', 30, 'unite'),
   ('sac_50kg', 'sac de 50 kg', 'masse', 50, 'kg'),
+  ('bol', 'bol', 'bol', 1, 'bol'),
+  ('panier', 'panier', 'panier', 1, 'panier'),
   ('jour_homme', 'journée de travail', 'travail', 1, 'jour_homme'),
   ('heure', 'heure', 'duree', 1, 'heure'),
   ('xof', 'franc CFA', 'monnaie', 1, 'xof');
