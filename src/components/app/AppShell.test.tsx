@@ -202,7 +202,7 @@ describe("AppShell : cinq espaces fixes", () => {
       <AppWorkspaceProvider>
         <DemoProvider>
           <AppShell>
-            <SiDemo>{() => <p>Données de l'entreprise</p>}</SiDemo>
+            <SiDemo>{() => <p>Données de l&apos;entreprise</p>}</SiDemo>
           </AppShell>
         </DemoProvider>
       </AppWorkspaceProvider>,
