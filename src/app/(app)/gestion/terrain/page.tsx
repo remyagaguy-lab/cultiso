@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { SiDemo } from "@/components/espaces/SiDemo";
 import { Bandeau, Carte, EnTeteEcran, PageEspace, TitreSection } from "@/components/espaces/Structure";
 import { OrigineBadge } from "@/components/espaces/Pastilles";
