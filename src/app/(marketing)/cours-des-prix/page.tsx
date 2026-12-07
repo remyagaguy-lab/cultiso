@@ -1,7 +1,9 @@
 import { Suspense } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import Link from 'next/link';
 import PriceDashboard from '@/components/cours-des-prix/PriceDashboard';
 import MarketTicker from '@/components/cours-des-prix/MarketTicker';
+import { COMMUNAUTES_WHATSAPP_DEFAUT } from '@/lib/marche/whatsapp-kit';
 import { Product, PriceRecord } from '@/types/prices';
 
 // Configuration serveur Supabase
@@ -66,19 +68,43 @@ export default async function CoursDesPrixPage() {
   }
 
   return (
-    <div className="flex-grow flex flex-col bg-gray-50 min-h-[calc(100vh-80px)]">
+    <div className="flex-grow flex flex-col bg-background text-foreground min-h-[calc(100vh-80px)]">
       <MarketTicker data={initialData} />
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
         <div className="mb-10 text-center">
-          <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight font-unbounded">
+          <h1 className="text-4xl lg:text-5xl font-bold text-foreground tracking-tight font-title">
             Cours des prix agricoles
           </h1>
-          <p className="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">
+          <p className="mt-4 text-lg text-muted max-w-3xl mx-auto">
             Consultez les derniers relevés de prix sur les marchés pour mieux piloter la rentabilité de votre exploitation.
           </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/place-du-marche"
+              className="cul-focus cul-btn-secondary cul-btn-pill no-underline"
+            >
+              Explorer la Place du Marché
+            </Link>
+            <a
+              href={COMMUNAUTES_WHATSAPP_DEFAUT.cultisoCommunaute.lienInvitation}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cul-focus cul-btn-primary cul-btn-pill no-underline"
+            >
+              Rejoindre l&apos;espace Marché Agricole (WhatsApp)
+            </a>
+            <a
+              href={COMMUNAUTES_WHATSAPP_DEFAUT.chaineOfficielle.lienInvitation}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cul-focus cul-btn-secondary cul-btn-pill no-underline"
+            >
+              Suivre les alertes prix sur la Chaîne Cultiso
+            </a>
+          </div>
         </div>
 
-        <Suspense fallback={<div className="h-64 flex items-center justify-center text-gray-500">Chargement des données du marché...</div>}>
+        <Suspense fallback={<div className="h-64 flex items-center justify-center text-muted">Chargement des données du marché...</div>}>
           <PriceDashboard 
             initialProducts={products}
             initialLocations={locations}

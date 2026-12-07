@@ -1,32 +1,57 @@
-import { render, screen } from '@testing-library/react';
-import { Header } from './Header';
+import { fireEvent, render, screen } from "@testing-library/react";
+import { Header } from "./Header";
 
-// Mock du composant next/link pour éviter les erreurs de test liées au routage
-jest.mock('next/link', () => {
-  return function MockLink({ children, href }: { children: React.ReactNode; href: string }) {
-    return <a href={href}>{children}</a>;
+jest.mock("next/link", () => {
+  return function MockLink({
+    children,
+    href,
+    ...rest
+  }: {
+    children: React.ReactNode;
+    href: string;
+    [key: string]: unknown;
+  }) {
+    return (
+      <a href={href} {...rest}>
+        {children}
+      </a>
+    );
   };
 });
 
-describe('Composant Header', () => {
-  it('se rend correctement dans le DOM et affiche le logo CULTISO', () => {
+jest.mock("next/navigation", () => ({
+  usePathname: () => "/",
+}));
+
+describe("Composant Header", () => {
+  it("affiche le logo Cultiso et les liens principaux", () => {
     render(<Header />);
-    // Le logo CULTISO est présent
-    expect(screen.getByText('CULTISO')).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /cultiso, accueil/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Produits$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Solutions$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Ressources$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /cours des prix/i })).toHaveAttribute("href", "/cours-des-prix");
+    expect(screen.getByRole("link", { name: /place du marché/i })).toHaveAttribute("href", "/place-du-marche");
   });
 
-  it('affiche le bouton principal "Simuler mon business"', () => {
+  it("affiche les CTA Se connecter et Rejoindre la bêta", () => {
     render(<Header />);
-    // Recherche du bouton par son rôle et son texte approximatif
-    const simulateButton = screen.getByRole('button', { name: /simuler mon business/i });
-    expect(simulateButton).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /se connecter/i })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: /rejoindre la bêta/i })).toHaveAttribute("href", "/register");
   });
 
-  it('affiche les liens de navigation Produits, Solutions et Blog', () => {
+  it("épingle et referme le méga-menu Produits au clic", () => {
     render(<Header />);
-    // Les menus principaux (utiliser getAllByText ou getByRole car il peut y avoir plusieurs occurrences)
-    expect(screen.getByRole('button', { name: /Produits/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Solutions/i })).toBeInTheDocument();
-    expect(screen.getByText(/Blog/i)).toBeInTheDocument();
+    const btnProduits = screen.getByRole("button", { name: /^Produits$/i });
+    expect(btnProduits).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(btnProduits);
+    expect(btnProduits).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("region", { name: /menu produits/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /cultiplan/i })[0]).toHaveAttribute("href", "/cultiplan");
+
+    fireEvent.click(btnProduits);
+    expect(btnProduits).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region", { name: /menu produits/i })).not.toBeInTheDocument();
   });
 });

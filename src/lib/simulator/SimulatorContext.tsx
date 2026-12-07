@@ -55,7 +55,7 @@ export function SimulatorProvider({ children }: { children: ReactNode }) {
     setState(INITIAL_SIMULATOR_STATE);
   };
 
-  if (!isLoaded) return <div className="min-h-screen bg-[#061510]"></div>;
+  if (!isLoaded) return <div className="min-h-screen bg-[var(--ork-ref-primary-12)]"></div>;
 
   return (
     <SimulatorContext.Provider value={{ state, updateProject, updateCapex, updateOpex, updateSales, updateAgronomicParams, resetState }}>

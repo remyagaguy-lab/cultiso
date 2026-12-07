@@ -42,7 +42,7 @@ export async function lancerCultisia(
   requete: RequeteCultisia,
   dependances: DependancesCultisia,
 ): Promise<AsyncGenerator<EvenementCultisia>> {
-  await verifierSolde(dependances.credits, requete.utilisateurId);
+  await verifierSolde(dependances.credits, requete.utilisateurId, requete.exploitation?.id);
   return executerCultisia(requete, dependances);
 }
 
@@ -150,7 +150,7 @@ async function* executerCultisia(
   let solde: number | undefined;
   if (jetons > 0) {
     try {
-      solde = await credits.debiter(requete.utilisateurId, jetons);
+      solde = await credits.debiter(requete.utilisateurId, jetons, requete.exploitation?.id);
     } catch (cause) {
       console.error("[cultisia] débit des crédits impossible", cause);
     }

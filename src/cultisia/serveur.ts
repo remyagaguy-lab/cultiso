@@ -16,7 +16,7 @@ import { registreParDefaut } from "./outils";
 import { TerrainSupabase } from "./supabase/terrain";
 import { CreditsSupabase } from "./supabase/credits";
 import { DonneesSupabase } from "./supabase/donnees";
-import { EmbeddeurHuggingFace } from "./supabase/embeddings";
+import { creerEmbeddeur } from "./supabase/embeddings";
 
 export const schemaCorpsCultisia = z.object({
   module: z.enum(MODULES),
@@ -134,7 +134,7 @@ export function fabriqueSupabase(): FabriqueCultisia {
         nomModele,
         registre: registreParDefaut(),
         credits: new CreditsSupabase(clientAdmin()),
-        donnees: Object.assign(new DonneesSupabase(clientUtilisateur(jeton), new EmbeddeurHuggingFace(process.env.HUGGINGFACE_API_KEY)), {
+        donnees: Object.assign(new DonneesSupabase(clientUtilisateur(jeton), creerEmbeddeur()), {
           terrain: process.env.PERCEPTION_URL ? new TerrainSupabase(clientUtilisateur(jeton)) : undefined,
         }),
       };

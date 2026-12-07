@@ -3,19 +3,19 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRightIcon } from "@solar-icons/react/linear";
-import { Button } from "antd";
+import "@/components/espaces/dashboard/dashboard.css";
 
 /* ---------- Conteneur de page ---------- */
 
 export function PageEspace({ children, large = false }: { children: React.ReactNode; large?: boolean }) {
   return (
-    <div className={`mx-auto w-full ${large ? "max-w-[1280px]" : "max-w-[1120px]"} px-4 sm:px-6 py-5 sm:py-8 space-y-6`}>
+    <div className={`mx-auto w-full ${large ? "max-w-[1440px]" : "max-w-[1160px]"} px-4 sm:px-6 lg:px-7 py-4 sm:py-6 space-y-5`}>
       {children}
     </div>
   );
 }
 
-/* ---------- En-tête d'écran : titre, une phrase d'état, une action principale (DESIGN-FRONT.md §5.2) ---------- */
+/* ---------- En-tête d'écran : titre compact, statut factuel condensé, action calibrée 32px ---------- */
 
 export interface ActionPrincipale {
   libelle: string;
@@ -35,25 +35,23 @@ export function EnTeteEcran({
   signature?: string;
 }) {
   return (
-    <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+    <header className="flex flex-col @2xl:flex-row @2xl:items-center @2xl:justify-between gap-3 pb-0.5">
       <div className="min-w-0">
         {signature && (
-          <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">{signature}</p>
+          <p className="m-0 mb-0.5 text-[11.5px] leading-4 font-medium text-[var(--cul-ink-muted)]">{signature}</p>
         )}
-        <h1 className="m-0 font-title font-bold text-foreground text-[22px] leading-7 sm:text-2xl sm:leading-8">{titre}</h1>
-        {etat && <p className="m-0 mt-1 text-[15px] leading-6 text-muted">{etat}</p>}
+        <h1 className="m-0 font-title font-bold text-[var(--cul-ink-display)] text-[20px] leading-7 sm:text-[22px] sm:leading-7 tracking-[-0.02em]">{titre}</h1>
+        {etat && <p className="m-0 mt-0.5 text-[12.5px] leading-4.5 text-[var(--cul-ink-muted)]">{etat}</p>}
       </div>
       {action &&
         (action.href ? (
-          <Link href={action.href} className="no-underline shrink-0">
-            <Button type="primary" size="large" className="w-full sm:w-auto">
-              {action.libelle}
-            </Button>
+          <Link href={action.href} className="cul-focus cul-btn-primary shrink-0 self-start @2xl:self-auto">
+            {action.libelle}
           </Link>
         ) : (
-          <Button type="primary" size="large" onClick={action.onClick} className="shrink-0 w-full sm:w-auto">
+          <button type="button" onClick={action.onClick} className="cul-focus cul-btn-primary shrink-0 self-start @2xl:self-auto">
             {action.libelle}
-          </Button>
+          </button>
         ))}
     </header>
   );
@@ -73,7 +71,7 @@ export function Carte({
 } & React.HTMLAttributes<HTMLElement>) {
   return (
     <Tag
-      className={`bg-surface border border-border rounded-[var(--ork-use-radius-card)] p-4 sm:p-5 ${className}`}
+      className={`dash-carte p-4 ${className}`}
       {...(rest as React.HTMLAttributes<HTMLElement>)}
     >
       {children}
@@ -91,14 +89,14 @@ export function TitreSection({
   id?: string;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 mb-3">
-      <h2 id={id} className="m-0 font-title font-bold text-foreground text-[18px] leading-[26px]">
+    <div className="flex items-center justify-between gap-3 mb-2.5">
+      <h2 id={id} className="m-0 font-title font-semibold text-foreground text-[14.5px] leading-5">
         {titre}
       </h2>
       {lien && (
         <Link
           href={lien.href}
-          className="cul-focus text-[14px] leading-5 font-semibold text-t-brand no-underline inline-flex items-center gap-1 shrink-0 min-h-11"
+          className="cul-focus text-[12.5px] leading-4 font-semibold text-t-brand no-underline inline-flex items-center gap-1 shrink-0 min-h-7 px-2 -mr-2 rounded-[7px] hover:bg-sunken transition-colors"
         >
           {lien.libelle}
           <ArrowRightIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -171,18 +169,20 @@ export function EtatVide({
   icone?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center text-center gap-3 py-8 px-4 border border-dashed border-border rounded-[var(--ork-use-radius-card)] bg-sunken/50">
+    <div className="flex flex-col items-center text-center gap-3.5 py-10 px-6 border border-border rounded-[var(--ork-use-radius-card)] bg-surface">
       {icone && <div className="text-t-brand" aria-hidden="true">{icone}</div>}
-      <p className="m-0 text-[16px] leading-6 text-foreground max-w-[44ch]">{pourquoi}</p>
+      <p className="m-0 text-[15px] leading-6 text-foreground max-w-[44ch]">{pourquoi}</p>
       {action.href ? (
-        <Link href={action.href} className="no-underline">
-          <Button type="primary" size="large">{action.libelle}</Button>
+        <Link href={action.href} className="cul-focus cul-btn-primary">
+          {action.libelle}
         </Link>
       ) : (
-        <Button type="primary" size="large" onClick={action.onClick}>{action.libelle}</Button>
+        <button type="button" onClick={action.onClick} className="cul-focus cul-btn-primary">
+          {action.libelle}
+        </button>
       )}
       {exemple && (
-        <Link href={exemple.href} className="cul-focus text-[14px] font-semibold text-t-brand no-underline">
+        <Link href={exemple.href} className="cul-focus text-[13.5px] font-semibold text-t-brand no-underline hover:underline">
           {exemple.libelle}
         </Link>
       )}
@@ -232,7 +232,7 @@ export function Bandeau({
   return (
     <div
       role={ton === "info" ? "note" : "alert"}
-      className={`cul-pastille cul-teinte-${teinte} !rounded-[var(--ork-use-radius-control)] !whitespace-normal !items-start w-full !px-3 !py-2 !text-[14px] !leading-5 !font-medium`}
+      className={`cul-pastille cul-teinte-${teinte} !flex h-auto !rounded-[var(--ork-use-radius-control)] !whitespace-normal !items-start w-full !px-3 !py-2.5 !text-[14px] !leading-5 !font-medium`}
     >
       {children}
     </div>

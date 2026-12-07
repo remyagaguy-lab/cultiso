@@ -10,6 +10,7 @@ const createJestConfig = nextJest({
 const dossiersHorsApplication = [
   '<rootDir>/node_modules/',
   '<rootDir>/.next/',
+  '<rootDir>/\\.next-.*/',
   '<rootDir>/ui-ux-pro-max/',
   '<rootDir>/workers/',
   '<rootDir>/Cloud/',

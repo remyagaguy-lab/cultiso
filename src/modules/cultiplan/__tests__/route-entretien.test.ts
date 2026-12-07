@@ -16,7 +16,7 @@ const requete = (corps: unknown, jeton: string | null = "jeton-valide") =>
 
 describe("route de l'entretien de cadrage", () => {
   it("refuse sans jeton (401), refuse une réponse invalide (400), enregistre puis renvoie la prochaine question et le point", async () => {
-    const { client } = fauxClientProfil({ cultisos: [{ id: "exp-1", name: "Ferme", status: "projet", location: null, user_id: "u1" }], ateliers: [], contexte_terrain: [] });
+    const { client } = fauxClientProfil({ entreprises: [{ id: "exp-1", nom: "Ferme", statut: "projet", lieu: null, proprietaire_id: "u1" }], activites: [], contexte_terrain: [] });
     (lireEntretien as jest.Mock).mockResolvedValue(entretienDeDepart());
     const precedente = remplacerFabrique(async (jeton) => (jeton === "jeton-valide" ? client : null));
     try {

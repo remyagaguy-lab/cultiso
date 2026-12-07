@@ -13,7 +13,7 @@ export interface MagasinEtat {
   rafraichir(): void;
 }
 
-export function creerMagasinEtat(magasin: MagasinCles | null): MagasinEtat {
+export function creerMagasinEtat(magasin: MagasinCles | null, cleEtat: string = CLE_ETAT): MagasinEtat {
   const ecouteurs = new Set<() => void>();
   let brut: string | null | undefined; // undefined : jamais lu
   let valeur: EtatLocal = ETAT_VIDE;
@@ -21,7 +21,7 @@ export function creerMagasinEtat(magasin: MagasinCles | null): MagasinEtat {
   const synchroniser = () => {
     let courant: string | null = null;
     try {
-      courant = magasin ? magasin.getItem(PREFIXE + CLE_ETAT) : null;
+      courant = magasin ? magasin.getItem(PREFIXE + cleEtat) : null;
     } catch {
       courant = null;
     }
@@ -31,7 +31,7 @@ export function creerMagasinEtat(magasin: MagasinCles | null): MagasinEtat {
     if (courant !== null) {
       try {
         const analyse: unknown = JSON.parse(courant);
-        if (estEtatLocal(analyse)) valeur = analyse;
+        if (estEtatLocal(analyse)) valeur = { ...analyse, equipe: analyse.equipe ?? null, mesures: analyse.mesures ?? [] };
       } catch {
         // contenu illisible : on repart de l'état vide, sans exception
       }
@@ -48,7 +48,7 @@ export function creerMagasinEtat(magasin: MagasinCles | null): MagasinEtat {
     modifier(f) {
       synchroniser();
       const suivant = f(valeur);
-      const ok = ecrireValeur(magasin, CLE_ETAT, suivant);
+      const ok = ecrireValeur(magasin, cleEtat, suivant);
       if (ok) {
         // Relit ce qui vient d'être écrit : le snapshot reflète toujours le stockage.
         synchroniser();

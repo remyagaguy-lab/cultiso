@@ -13,4 +13,6 @@ planetary-computer>=1.0
 pillow>=10.0
 aquacrop>=3.0
 python-multipart>=0.0.9
+onnxruntime>=1.20
+tokenizers>=0.21
 pytest>=8.0

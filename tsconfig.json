@@ -34,6 +34,8 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
+    ".next-dev/types/**/*.ts",
+    ".next-dev/dev/types/**/*.ts",
     "**/*.mts"
   ],
   "exclude": [
@@ -42,6 +44,8 @@
     "ui-ux-pro-max",
     "cloud",
     "Agripilot",
-    "Cultiso Brouillon"
+    "Cultiso Brouillon",
+    "cloudflare/perception",
+    "dist"
   ]
 }

@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cultiso",
+  "compatibility_date": "2026-12-07",
+  // Modules Node utilisés par l'application (node:crypto, fs pour les polices du PDF).
+  // global_fetch_strictly_public : permet d'appeler le Worker du service Python par son adresse publique.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // La recherche de Cultisia passe par le service Python. PERCEPTION_URL et les secrets se posent dans Cloudflare.
+  "vars": { "CULTISIA_EMBEDDINGS": "service", "PERCEPTION_URL": "https://cultiso-perception.remyaga-guy.workers.dev" },
+  // Conserve les variables saisies dans le tableau de bord lors des déploiements.
+  "keep_vars": true,
+  "routes": [
+    { "pattern": "www.cultiso.com", "custom_domain": true },
+    { "pattern": "cultiso.com", "custom_domain": true }
+  ],
+  // L'adresse d'essai reste ouverte à côté du domaine.
+  "workers_dev": true,
+  "main": "./cloudflare/worker.ts",
+  // Veille du terrain toutes les trois heures (cloudflare/worker.ts).
+  "triggers": { "crons": ["0 */3 * * *"] },
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "dist/client",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/*",
+      "!/_next/static/*",
+      "!/*/_next/static/*"
+    ]
+  }
+}

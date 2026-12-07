@@ -1,22 +1,29 @@
 /**
- * Crédits stockés dans `auth.users.raw_app_meta_data.tokens_balance`.
- * Lecture et débit avec la clé de service, côté serveur uniquement ; le débit passe par la fonction
- * SQL `debiter_credits`, atomique et réservée au rôle serveur.
+ * Crédits Cultisia par ENTREPRISE (schéma `compte`, v0.3) : portefeuille, mouvements en insertion seule.
+ * Lecture et débit avec la clé de service, côté serveur uniquement ; le débit passe par la fonction SQL `compte.debiter`,
+ * atomique et réservée au rôle serveur. Sans entreprise, la fonction retombe sur l'ancien solde personnel
+ * (`auth.users.raw_app_meta_data.tokens_balance`, fonction `debiter_credits`).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { soldeDepuisMetadonnees, type ServiceCredits } from "../credits";
+import { schema } from "@/core/schema-core";
+import type { ServiceCredits } from "../credits";
 
 export class CreditsSupabase implements ServiceCredits {
   constructor(private readonly admin: SupabaseClient) {}
 
-  async solde(utilisateurId: string): Promise<number> {
-    const { data, error } = await this.admin.auth.admin.getUserById(utilisateurId);
-    if (error || !data.user) throw error ?? new Error("Utilisateur introuvable");
-    return soldeDepuisMetadonnees(data.user.app_metadata);
+  async solde(utilisateurId: string, entrepriseId?: string): Promise<number> {
+    const { data, error } = await schema(this.admin, "compte").rpc("solde", { p_user: utilisateurId, p_entreprise: entrepriseId ?? null });
+    if (error) throw error;
+    return Number(data);
   }
 
-  async debiter(utilisateurId: string, jetons: number): Promise<number> {
-    const { data, error } = await this.admin.rpc("debiter_credits", { p_user_id: utilisateurId, p_montant: Math.ceil(jetons) });
+  async debiter(utilisateurId: string, jetons: number, entrepriseId?: string): Promise<number> {
+    const { data, error } = await schema(this.admin, "compte").rpc("debiter", {
+      p_user: utilisateurId,
+      p_montant: Math.ceil(jetons),
+      p_entreprise: entrepriseId ?? null,
+      p_motif: "conversation",
+    });
     if (error) throw error;
     return Number(data);
   }

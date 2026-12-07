@@ -60,3 +60,10 @@ tree.txt
 
 # Travailleur MapLibre copié par scripts/copier-carte.mjs (postinstall)
 /public/vendor/
+/dist/
+.vinext/
+.wrangler/
+
+# État local de la CLI Supabase (contient des secrets)
+supabase/.temp/
+supabase/.branches/

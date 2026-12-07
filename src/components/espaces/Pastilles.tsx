@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Popover, Tooltip } from "antd";
 import { CheckCircleIcon, DangerTriangleIcon, CloseCircleIcon } from "@solar-icons/react/linear";
 import type { Feu, NiveauAccompagnement, OrigineChiffre } from "@/lib/demo";
 
@@ -29,12 +30,12 @@ export function feuDeControle(niveau: string): Feu {
 /* ---------- Badge d'origine d'un chiffre (DESIGN-FRONT.md §6.5) ---------- */
 
 const ORIGINE: Record<OrigineChiffre, { libelle: string; aide: string }> = {
-  reference: { libelle: "Référence", aide: "Valeur du référentiel agricole de Cultiso." },
+  reference: { libelle: "Valeur Cultiso", aide: "Valeur du référentiel agricole de Cultiso." },
   estimation: { libelle: "Estimation", aide: "Estimation non validée par un expert." },
   ajustee: { libelle: "Ajustée au terrain", aide: "Référence corrigée selon tes réponses sur le terrain." },
-  saisie: { libelle: "Saisie par toi", aide: "Valeur entrée par toi ou ton équipe." },
+  saisie: { libelle: "Saisi par toi", aide: "Valeur entrée par toi ou ton équipe." },
   proposee: { libelle: "Proposée par Cultisia", aide: "Suggestion de Cultisia, pas encore confirmée." },
-  calcule: { libelle: "Calculé", aide: "Résultat calculé à partir des chiffres ci-dessus." },
+  calcule: { libelle: "D'après tes saisies", aide: "Calculé à partir de ce que tu as saisi." },
   mesure: { libelle: "Mesuré", aide: "Mesure d'un capteur, de la météo ou d'un satellite." },
 };
 
@@ -60,7 +61,7 @@ export function origineDepuis(brut: string | undefined): OrigineChiffre {
   }
 }
 
-// En mode guidé, quatre badges seulement (Référence, Estimation, Saisie par toi, Proposée par Cultisia).
+// En mode guidé, quatre badges seulement (Référence, Estimation, Saisi par toi, Proposée par Cultisia).
 const SIMPLE: Record<OrigineChiffre, OrigineChiffre> = {
   reference: "reference",
   ajustee: "reference",
@@ -76,26 +77,52 @@ export function OrigineBadge({
   simple = false,
   detail,
   className = "",
+  auteur,
+  afficherLibelle = false,
 }: {
   origine: OrigineChiffre;
   simple?: boolean;
+  /** Prénom de la personne qui a saisi, quand ce n'est pas l'utilisateur connecté. */
+  auteur?: string;
   /** Complément affiché dans l'infobulle (source, date, qui l'a saisi). */
   detail?: string;
   className?: string;
+  afficherLibelle?: boolean;
 }) {
   const cle = simple ? SIMPLE[origine] : origine;
-  const { libelle, aide } = ORIGINE[cle];
+  const { aide } = ORIGINE[cle];
+  const libelle = cle === "saisie" && auteur ? `Saisi par ${auteur}` : ORIGINE[cle].libelle;
   const titre = detail ? `${aide} ${detail}` : aide;
+  if (afficherLibelle) {
+    return (
+      <span
+        className={`cul-pastille cul-teinte-${cle} ${className}`}
+        style={{ fontSize: "0.75rem", fontWeight: 500, minHeight: "1.25rem" }}
+        title={titre}
+        aria-label={`Origine : ${libelle.toLowerCase()}. ${titre}`}
+        data-origine={cle}
+      >
+        {libelle}
+      </span>
+    );
+  }
   return (
-    <span
-      className={`cul-pastille cul-teinte-${cle} ${className}`}
-      style={{ fontSize: "0.75rem", fontWeight: 500, minHeight: "1.25rem" }}
-      title={titre}
-      aria-label={`Origine : ${libelle.toLowerCase()}. ${titre}`}
-      data-origine={cle}
-    >
-      {libelle}
-    </span>
+    <Tooltip title={`${libelle} — ${titre}`} placement="topRight" trigger={["hover", "focus", "click"]}>
+      <span
+        tabIndex={0}
+        role="note"
+        aria-label={`Origine : ${libelle.toLowerCase()}. ${titre}`}
+        data-origine={cle}
+        className={`cul-focus inline-flex items-center justify-center w-5 h-5 rounded-full cursor-help select-none hover:bg-sunken/80 transition-colors ${className}`}
+      >
+        <span
+          aria-hidden="true"
+          className={`cul-teinte-${cle} w-2 h-2 rounded-full shrink-0 opacity-75`}
+          style={{ background: "var(--cul-teinte)" }}
+        />
+        <span className="sr-only">{libelle}</span>
+      </span>
+    </Tooltip>
   );
 }
 
@@ -107,8 +134,19 @@ const NIVEAU: Record<NiveauAccompagnement, { libelle: string; aide: string }> = 
   autonome: { libelle: "Autonome", aide: "Le tableau de bord et les alertes d'écart seulement." },
 };
 
-export function NiveauPastille({ niveau, className = "" }: { niveau: NiveauAccompagnement; className?: string }) {
+export function NiveauPastille({ niveau, className = "", explique = false }: { niveau: NiveauAccompagnement; className?: string; /** Au toucher, une phrase dit ce que le niveau change. */ explique?: boolean }) {
   const { libelle, aide } = NIVEAU[niveau];
+  if (explique) {
+    return (
+      <Popover trigger={["click"]} placement="topRight" content={<span className="block max-w-[240px] text-[14px] leading-5">{aide}</span>} title={`Niveau d'aide : ${libelle}`}>
+        <button type="button" aria-label={`Niveau d'aide : ${libelle}. Toucher pour comprendre`} className="cul-focus relative z-10 min-h-11 px-1 -my-2 bg-transparent border-0 cursor-pointer">
+          <span className={`cul-pastille cul-teinte-${niveau} ${className}`} data-niveau={niveau}>
+            {libelle}
+          </span>
+        </button>
+      </Popover>
+    );
+  }
   return (
     <span className={`cul-pastille cul-teinte-${niveau} ${className}`} title={aide} data-niveau={niveau}>
       {libelle}

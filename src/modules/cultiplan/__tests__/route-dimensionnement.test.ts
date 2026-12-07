@@ -12,7 +12,7 @@ const requete = (corps: unknown, jeton: string | null = "jeton-valide") =>
 
 describe("route du dimensionnement à rebours", () => {
   it("refuse sans jeton (401) et un corps invalide (400, avant toute lecture) : la source du débouché est obligatoire", async () => {
-    const { client } = fauxClientProfil({ cultisos: [{ id: "exp-1", name: "Ferme", status: "projet", location: null, user_id: "u1" }], ateliers: [], contexte_terrain: [] });
+    const { client } = fauxClientProfil({ entreprises: [{ id: "exp-1", nom: "Ferme", statut: "projet", lieu: null, proprietaire_id: "u1" }], activites: [], contexte_terrain: [] });
     const precedente = remplacerFabrique(async (jeton) => (jeton === "jeton-valide" ? client : null));
     try {
       const params = { params: Promise.resolve({ id: "exp-1" }) };

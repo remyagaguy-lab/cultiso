@@ -76,7 +76,7 @@ export default function MarketTicker({ data }: { data: PriceRecord[] }) {
               </span>
               <span className={`flex items-center text-[12px] font-mono-numbers font-medium ml-1 ${colorClass}`}>
                 {isUp ? <ArrowUpIcon className="w-3 h-3 mr-1" /> : isDown ? <ArrowDownIcon className="w-3 h-3 mr-1" /> : <MinusIcon className="w-3 h-3 mr-1" />}
-                {pulse.diff !== 0 ? `${pulse.percent.toFixed(1)}%` : '---'}
+                {pulse.diff !== 0 ? `${pulse.percent.toFixed(1).replace('.', ',')} %` : '---'}
               </span>
             </div>
           );

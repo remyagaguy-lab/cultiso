@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Button, Checkbox, Segmented } from "antd";
-import { DangerTriangleIcon } from "@solar-icons/react/linear";
+import { Checkbox, Input } from "antd";
+import { DangerTriangleIcon, MagnifierIcon } from "@solar-icons/react/linear";
+import { OngletsProjets } from "@/components/espaces/OngletsProjets";
 import { Bandeau, Carte, EnTeteEcran, PageEspace, TitreSection } from "@/components/espaces/Structure";
 import { OrigineBadge } from "@/components/espaces/Pastilles";
-import { formatFcfa } from "@/lib/demo";
+import { formatFcfa, formatNombre } from "@/lib/demo";
 import {
   EXPLORATEUR,
   LIBELLE_RISQUE,
@@ -25,6 +26,15 @@ import {
 } from "@/lib/demo/explorateur";
 
 const DETAIL_ESTIMATION = "Calculé par le moteur Cultiplan sur des données de départ non validées (brouillon).";
+
+const LIBELLE_SOUS_SECTEUR: Record<string, string> = {
+  maraichage: "Maraîchage",
+  cultures_vivrieres: "Cultures vivrières",
+  aviculture: "Aviculture",
+  pisciculture: "Pisciculture",
+  transformation_manioc: "Transformation du manioc",
+  elevage_ruminants: "Élevage de ruminants",
+};
 
 function Estimation() {
   return <OrigineBadge origine="estimation" detail={DETAIL_ESTIMATION} />;
@@ -47,49 +57,47 @@ function AVerifier({ fiche }: { fiche: FicheFiliere }) {
   );
 }
 
-function Chiffre({ libelle, valeur }: { libelle: string; valeur: string }) {
+function Chiffre({ libelle, valeur, accent = false }: { libelle: string; valeur: string; accent?: boolean }) {
   return (
     <div className="space-y-0.5">
-      <dt className="text-[13px] leading-4 text-muted">{libelle}</dt>
-      <dd className="m-0 font-mono-numbers font-semibold text-foreground text-[15px] leading-6 break-words">{valeur}</dd>
+      <dt className="text-[11.5px] leading-4 text-[var(--cul-ink-muted)]">{libelle}</dt>
+      <dd className={`m-0 font-semibold text-[14px] leading-5 tabular-nums break-words ${accent ? "text-[var(--cul-emerald-fg)]" : "text-[var(--cul-ink-display)]"}`}>{valeur}</dd>
     </div>
   );
 }
 
 function CarteFiliere({ f, comparee, complet, onBasculer }: { f: FicheFiliere; comparee: boolean; complet: boolean; onBasculer: () => void }) {
   return (
-    <Carte as="li" className="space-y-3 flex flex-col">
+    <Carte as="li" className="space-y-2.5 flex flex-col">
       <div>
-        <p className="m-0 text-[13px] leading-4 font-semibold text-muted">
-          {LIBELLE_SECTEUR[f.secteur]} · {f.sous_secteur.replace(/_/g, " ")}
+        <p className="m-0 text-[11.5px] leading-4 font-semibold text-[var(--cul-blue-fg)]">
+          {LIBELLE_SECTEUR[f.secteur]} · {LIBELLE_SOUS_SECTEUR[f.sous_secteur] ?? f.sous_secteur.replace(/_/g, " ")}
         </p>
-        <h3 className="m-0 text-[18px] leading-[26px] font-bold text-foreground">{f.nom}</h3>
-        <p className="m-0 text-[14px] leading-5 text-muted">
-          Taille standard : {f.taille.valeur} {f.taille.unite} · {f.cycles_par_an} cycle{f.cycles_par_an > 1 ? "s" : ""} par an
+        <h3 className="m-0 mt-0.5 font-title text-[16px] leading-5.5 font-bold text-foreground">{f.nom}</h3>
+        <p className="m-0 text-[12px] leading-4 text-[var(--cul-ink-muted)]">
+          {f.taille.valeur} {f.taille.unite} · {f.cycles_par_an} cycle{f.cycles_par_an > 1 ? "s" : ""}/an
         </p>
       </div>
 
-      <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-3">
-        <Chiffre libelle="Capital minimum" valeur={formatFcfa(f.capital_minimum_fcfa)} />
-        <Chiffre libelle="Rentabilité réaliste" valeur={libelleRoi(f.roi_realiste)} />
-        <Chiffre libelle="Retour sur investissement" valeur={libelleDelai(f)} />
+      <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-2.5 pt-1 border-t border-border/60">
+        <Chiffre libelle="Capital min." valeur={formatFcfa(f.capital_minimum_fcfa)} />
+        <Chiffre libelle="Rentabilité" valeur={libelleRoi(f.roi_realiste)} accent />
+        <Chiffre libelle="ROI" valeur={libelleDelai(f)} />
         <Chiffre libelle="Risque" valeur={LIBELLE_RISQUE[f.risque]} />
       </dl>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5 text-[12px] leading-4 text-[var(--cul-ink-muted)]">
         <Estimation />
-        <span className="text-[13px] leading-5 text-muted">Résultat de l&apos;année 1 : {formatFcfa(f.resultat_an1.realiste)} (réaliste)</span>
+        <span>An 1 : <strong className="text-foreground tabular-nums">{formatNombre(f.resultat_an1.realiste)} FCFA</strong></span>
       </div>
 
       <AVerifier fiche={f} />
 
-      <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
-        <Checkbox className="!inline-flex !items-center !min-h-11" checked={comparee} disabled={!comparee && complet} onChange={onBasculer} aria-label={`Comparer ${f.nom}`}>
-          <span className="text-[15px]">Comparer</span>
+      <div className="mt-auto flex items-center justify-between gap-2 pt-2 border-t border-border/60">
+        <Checkbox className="!inline-flex !items-center" checked={comparee} disabled={!comparee && complet} onChange={onBasculer} aria-label={`Comparer ${f.nom}`}>
+          <span className="text-[12.5px] text-[var(--cul-ink-secondary)]">Comparer</span>
         </Checkbox>
-        <Link href={lienSimuler(f.code)} className="no-underline ml-auto">
-          <Button type="primary" size="large">
-            Simuler ce projet
-          </Button>
+        <Link href={lienSimuler(f.code)} className="cul-focus cul-btn-primary">
+          Simuler ce projet
         </Link>
       </div>
     </Carte>
@@ -111,13 +119,13 @@ function Comparaison({ fiches }: { fiches: FicheFiliere[] }) {
     <section aria-labelledby="titre-comparaison" className="space-y-3">
       <TitreSection titre="Comparaison" id="titre-comparaison" />
       <div className="overflow-x-auto border border-border rounded-[var(--ork-use-radius-card)] bg-surface" tabIndex={0} role="region" aria-label="Tableau de comparaison, défile à l'horizontale">
-        <table className="w-full border-collapse text-left">
+        <table className="cul-table-clean w-full text-left">
           <caption className="sr-only">Comparaison de {fiches.map((f) => f.nom).join(", ")}</caption>
           <thead>
             <tr>
-              <th scope="col" className="p-3 text-[13px] leading-4 text-muted font-semibold border-b border-border min-w-[150px]">Chiffre</th>
+              <th scope="col" className="min-w-[150px]">Chiffre</th>
               {fiches.map((f) => (
-                <th key={f.code} scope="col" className="p-3 text-[15px] leading-5 text-foreground font-bold border-b border-border min-w-[140px]">
+                <th key={f.code} scope="col" className="min-w-[140px]">
                   {f.nom}
                 </th>
               ))}
@@ -150,8 +158,8 @@ function Comparaison({ fiches }: { fiches: FicheFiliere[] }) {
               <th scope="row" className="p-3 align-top" />
               {fiches.map((f) => (
                 <td key={f.code} className="p-3 align-top">
-                  <Link href={lienSimuler(f.code)} className="no-underline">
-                    <Button type="primary" size="large">Simuler ce projet</Button>
+                  <Link href={lienSimuler(f.code)} className="cul-focus cul-btn-primary">
+                    Simuler ce projet
                   </Link>
                 </td>
               ))}
@@ -165,58 +173,89 @@ function Comparaison({ fiches }: { fiches: FicheFiliere[] }) {
 
 export default function PageExplorateur() {
   const [secteur, setSecteur] = useState<FiltreSecteur>("tous");
+  const [recherche, setRecherche] = useState("");
   const [selection, setSelection] = useState<string[]>([]);
 
-  const visibles = filtrerFilieres(EXPLORATEUR.fiches, secteur);
+  const q = recherche.trim().toLowerCase();
+  const visibles = filtrerFilieres(EXPLORATEUR.fiches, secteur).filter((f) => {
+    if (!q) return true;
+    return (
+      f.nom.toLowerCase().includes(q) ||
+      f.sous_secteur.replace(/_/g, " ").toLowerCase().includes(q) ||
+      LIBELLE_SECTEUR[f.secteur].toLowerCase().includes(q)
+    );
+  });
   const comparees = selection.map((c) => ficheParCode(c)).filter((f): f is FicheFiliere => Boolean(f));
 
   return (
-    <PageEspace large>
-      <EnTeteEcran
-        signature="Projets · Cultiplan"
-        titre="Explorateur de filières"
-        etat="Compare des filières avant de choisir celle que tu simules."
-      />
+    <OngletsProjets>
+      <PageEspace large>
+        <EnTeteEcran
+          signature="Cultiplan"
+          titre="Explorateur de filières"
+          etat={`${visibles.length} filières · comparez jusqu'à ${MAX_COMPARAISON}`}
+        />
 
-      <Bandeau ton="orange">
-        <span>
-          {EXPLORATEUR.meta.avertissement} Chaque chiffre porte le badge « Estimation ». Moteur {EXPLORATEUR.meta.moteur}, référentiel du {EXPLORATEUR.meta.referentiel_version}.
-        </span>
-      </Bandeau>
+        <Bandeau ton="orange">
+          <span>
+            {EXPLORATEUR.meta.avertissement} Estimation · Moteur {EXPLORATEUR.meta.moteur} ({EXPLORATEUR.meta.referentiel_version}).
+          </span>
+        </Bandeau>
 
-      <div className="space-y-3">
-        <div className="overflow-x-auto pb-1">
-          <Segmented<FiltreSecteur>
-            size="large"
-            value={secteur}
-            onChange={setSecteur}
-            aria-label="Filtrer les filières par type"
-            options={[{ label: "Toutes", value: "tous" }, ...secteursPresents(EXPLORATEUR.fiches).map((s) => ({ label: LIBELLE_SECTEUR[s], value: s }))]}
-          />
+        <div className="space-y-2.5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer les filières par type">
+              {[
+                { label: "Toutes", value: "tous" as FiltreSecteur },
+                ...secteursPresents(EXPLORATEUR.fiches).map((s) => ({ label: LIBELLE_SECTEUR[s], value: s as FiltreSecteur })),
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={secteur === opt.value}
+                  onClick={() => setSecteur(opt.value)}
+                  className="cul-focus cul-pill-tab"
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <div className="w-full md:w-[250px] shrink-0">
+              <Input
+                size="middle"
+                allowClear
+                value={recherche}
+                onChange={(e) => setRecherche(e.target.value)}
+                prefix={<MagnifierIcon className="w-3.5 h-3.5 text-[var(--cul-ink-muted)]" aria-hidden="true" />}
+                placeholder="Chercher une filière…"
+                aria-label="Chercher une filière"
+              />
+            </div>
+          </div>
+          <p className="m-0 text-[12px] leading-4 text-[var(--cul-ink-muted)]" role="status">
+            {visibles.length} filière{visibles.length > 1 ? "s" : ""}
+            {selection.length > 0 ? ` · ${selection.length} sélectionnée${selection.length > 1 ? "s" : ""}` : " · cochez-en 2 ou 3 pour comparer"}
+          </p>
         </div>
-        <p className="m-0 text-[14px] leading-5 text-muted" role="status">
-          {visibles.length} filière{visibles.length > 1 ? "s" : ""}. Coche 2 ou {MAX_COMPARAISON} filières pour les comparer côte à côte
-          {selection.length > 0 ? ` (${selection.length} cochée${selection.length > 1 ? "s" : ""}).` : "."}
-        </p>
-      </div>
 
-      <ul className="m-0 p-0 list-none grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-        {visibles.map((f) => (
-          <CarteFiliere
-            key={f.code}
-            f={f}
-            comparee={selection.includes(f.code)}
-            complet={selection.length >= MAX_COMPARAISON}
-            onBasculer={() => setSelection((s) => basculerComparaison(s, f.code))}
-          />
-        ))}
-      </ul>
+        <ul className="m-0 p-0 list-none grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+          {visibles.map((f) => (
+            <CarteFiliere
+              key={f.code}
+              f={f}
+              comparee={selection.includes(f.code)}
+              complet={selection.length >= MAX_COMPARAISON}
+              onBasculer={() => setSelection((s) => basculerComparaison(s, f.code))}
+            />
+          ))}
+        </ul>
 
-      {comparees.length >= 2 ? (
-        <Comparaison fiches={comparees} />
-      ) : (
-        selection.length === 1 && <p className="m-0 text-[15px] leading-6 text-muted">Coche une deuxième filière pour afficher la comparaison.</p>
-      )}
-    </PageEspace>
+        {comparees.length >= 2 ? (
+          <Comparaison fiches={comparees} />
+        ) : (
+          selection.length === 1 && <p className="m-0 text-[15px] leading-6 text-muted">Coche une deuxième filière pour afficher la comparaison.</p>
+        )}
+      </PageEspace>
+    </OngletsProjets>
   );
 }

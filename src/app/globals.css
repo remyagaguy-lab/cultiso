@@ -7,12 +7,13 @@
 @import "../styles/ds/ork-components-bc.css";
 @import "../styles/ds/ork-layout.css";
 @import "../styles/ds/cultiso-palette.css";
+@import "../styles/ds/cultiso-ds.css";
 @import "../styles/espaces.css";
 
-/* La police officielle de Cultiso est Plus Jakarta Sans chargée via next/font */
+/* La police de titre de Cultiso est Plus Jakarta Sans ; le corps, tableaux et chiffres utilisent Inter (lisibilité ClickUp) */
 [data-brand="cultiso"] {
   --ork-use-font-title: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
-  --ork-use-font-text: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --ork-use-font-text: var(--font-inter), "Inter", var(--font-plus-jakarta), system-ui, sans-serif;
 }
 
 @theme inline {
@@ -23,23 +24,23 @@
   --font-manrope: var(--ork-use-font-text);
   --font-plus-jakarta: var(--font-plus-jakarta);
 
-  /* Aliases sémantiques Cultiso reliés aux jetons Orkedio */
+  /* Aliases sémantiques Cultiso DS v3 (« Lin Minéral & Basalte ») */
   --color-brand-green: var(--ork-use-text-brand);
-  --color-brand-orange: var(--ork-sys-brand-accent);
-  --color-forest-ink: var(--ork-use-text-default);
-  --color-parchment-cream: var(--ork-use-surface-sunken);
+  --color-brand-orange: var(--cul-soleil-solid);
+  --color-forest-ink: var(--cul-ink-display);
+  --color-parchment-cream: var(--ork-use-surface-default);
   --color-card-linen: var(--ork-use-surface-sunken);
-  --color-sage-charcoal: var(--ork-ref-primary-17);
+  --color-sage-charcoal: var(--cul-action-solid);
   --color-muted-moss: var(--ork-use-text-subtle);
-  --color-vivid-accent: var(--ork-use-background-action-bold);
+  --color-vivid-accent: var(--cul-soleil-solid);
   --color-deep-botanical: var(--ork-use-text-brand);
 
   /* Cultima Sub-dashboard Theme Aliases */
   --color-cultima-green: var(--ork-use-text-brand);
-  --color-cultima-green-dark: var(--ork-ref-primary-17);
-  --color-cultima-green-light: var(--ork-ref-primary-50);
-  --color-cultima-orange: var(--ork-sys-brand-accent);
-  --color-cultima-orange-dark: var(--ork-use-background-action-bold);
+  --color-cultima-green-dark: var(--cul-action-solid);
+  --color-cultima-green-light: var(--cul-brand-solid);
+  --color-cultima-orange: var(--cul-soleil-solid);
+  --color-cultima-orange-dark: var(--cul-soleil-fg);
   --color-cultima-bg: var(--ork-use-surface-default);
   --color-cultima-surface: var(--ork-use-surface-raised);
   --color-cultima-border: var(--ork-use-border-default);
@@ -64,15 +65,26 @@ body {
   padding: 0;
   font-family: var(--ork-use-font-text);
   letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2 {
+  text-wrap: balance;
 }
 
 .font-mono-numbers {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: inherit;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.015em;
+  letter-spacing: 0;
 }
 
 /* Trait unifié Lucide selon les règles du design system Orkedio (1,75 sur grille 24) */
+html {
+  accent-color: var(--ork-use-icon-brand);
+  scrollbar-color: var(--ork-use-border-bold) transparent;
+}
+
 svg.lucide {
   stroke-width: 1.75;
 }
@@ -189,6 +201,15 @@ dialog::backdrop {
   background-color: var(--ork-use-surface-raised);
   color: var(--ork-use-text-default);
 }
+[data-theme="dark"] .ant-btn-primary {
+  background-color: var(--cul-action-solid) !important;
+  color: var(--cul-action-fg) !important;
+  border-color: transparent !important;
+}
+[data-theme="dark"] .ant-btn-primary:hover {
+  background-color: var(--cul-action-hover) !important;
+  color: var(--cul-action-fg) !important;
+}
 
 /* Contraste garanti pour toutes les infobulles Recharts (Clair et Nuit) */
 .recharts-default-tooltip,
@@ -198,4 +219,24 @@ dialog::backdrop {
 .recharts-tooltip-item-value,
 .recharts-tooltip-item-separator {
   color: var(--ork-use-text-default) !important;
+}
+
+/* Menus déroulants et popovers Ant Design : fond 100 % opaque pour éviter toute transparence sur le contenu dessous */
+.ant-dropdown .ant-dropdown-menu,
+.ant-popover .ant-popover-inner {
+  background-color: var(--ork-use-surface-overlay) !important;
+  border: 1px solid var(--ork-use-border-default);
+  box-shadow: var(--ork-elevation-3);
+}
+.ant-popover .ant-popover-arrow::before {
+  background-color: var(--ork-use-surface-overlay) !important;
+}
+
+/* Masquer la barre de défilement horizontale sur les rubans d'onglets compacts */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

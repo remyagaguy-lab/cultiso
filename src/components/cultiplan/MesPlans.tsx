@@ -49,7 +49,7 @@ export function MesPlans() {
             <li key={p.id}>
               <Link
                 href={`/cultiplan/plans/${p.id}`}
-                className="block rounded-[var(--ork-use-radius-card,12px)] border border-border bg-surface p-4 no-underline transition-all hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.99]"
+                className="cul-focus cul-card cul-card-interactive block p-5 no-underline active:scale-[0.99]"
               >
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <strong className="text-foreground">{p.titre}</strong>

@@ -8,7 +8,7 @@
 *   **UI / Design :** Librairie Ant Design (Couleurs de marque : Sarcelle `#007468`, Terre cuite `#D0541F` (action : `#BA4409`), Polices : *Plus Jakarta Sans*).
 *   **Backend, BDD & Auth :** Supabase (PostgreSQL & Supabase Auth).
 *   **Communication API :** REST.
-*   **Hébergement & Déploiement :** Vercel.
+*   **Hébergement & Déploiement :** Cloudflare Workers (vinext, `wrangler.jsonc`) ; service Python sur Cloudflare Containers (`cloudflare/perception/`). Vercel abandonné le 07/12/2026. Déployer : `npm run build:vinext` puis `npx wrangler deploy --config dist/server/wrangler.json`.
 *   **Infrastructure as Code (IaC) :** Terraform.
 
 ## 2. Règles strictes de développement (Contrat Agent)

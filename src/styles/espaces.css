@@ -1,85 +1,53 @@
-/* Jetons de l'espace utilisateur Cultiso (DESIGN-FRONT.md §4.3) : feux, origines des chiffres, niveaux d'accompagnement.
-   Ils ne font que nommer des rampes déjà présentes dans le design system ; en nuit, le texte prend le ton clair de la rampe. */
-:root,
-[data-theme="light"] {
-  --cul-feu-vert-fg: var(--ork-ref-success-40);
-  --cul-feu-orange-fg: var(--ork-ref-warning-40);
-  --cul-feu-rouge-fg: var(--ork-ref-error-40);
-  --cul-origine-reference-fg: var(--ork-ref-primary-40);
-  --cul-origine-estimation-fg: var(--ork-ref-neutral-40);
-  --cul-origine-ajustee-fg: var(--ork-ref-primary-30);
-  --cul-origine-saisie-fg: var(--ork-ref-neutral-10);
-  --cul-origine-proposee-fg: var(--ork-ref-tertiary-40);
-  --cul-origine-calcule-fg: var(--ork-ref-neutral-30);
-  --cul-origine-mesure-fg: var(--ork-ref-info-40);
-  --cul-niveau-guide-fg: var(--ork-ref-secondary-40);
-  --cul-niveau-assiste-fg: var(--ork-ref-primary-40);
-  --cul-niveau-autonome-fg: var(--ork-ref-neutral-40);
-}
+/* Composants transverses de l'espace utilisateur Cultiso (v3 « Lin Minéral & Basalte »).
+   Les jetons de couleur (--cul-feu-*, --cul-origine-*, --cul-niveau-*) viennent de cultiso-ds.css. */
 
-[data-theme="dark"] {
-  --cul-feu-vert-fg: var(--ork-ref-success-80);
-  --cul-feu-orange-fg: var(--ork-ref-warning-80);
-  --cul-feu-rouge-fg: var(--ork-ref-error-80);
-  --cul-origine-reference-fg: var(--ork-ref-primary-80);
-  --cul-origine-estimation-fg: var(--ork-ref-neutral-70);
-  --cul-origine-ajustee-fg: var(--ork-ref-primary-70);
-  --cul-origine-saisie-fg: var(--ork-ref-neutral-95);
-  --cul-origine-proposee-fg: var(--ork-ref-tertiary-80);
-  --cul-origine-calcule-fg: var(--ork-ref-neutral-80);
-  --cul-origine-mesure-fg: var(--ork-ref-info-80);
-  --cul-niveau-guide-fg: var(--ork-ref-secondary-80);
-  --cul-niveau-assiste-fg: var(--ork-ref-primary-80);
-  --cul-niveau-autonome-fg: var(--ork-ref-neutral-70);
-}
-
-/* Pastille : texte teinté, fond = 14 % de la teinte sur la surface (lisible en clair comme en nuit). */
+/* Pastille d'état : 6px micro-étiquette structurée (contraste avec les pilules 9999px) */
 .cul-pastille {
   --cul-teinte: var(--ork-use-text-default);
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 1.5rem;
+  gap: 0.3rem;
+  min-height: 1.375rem;
   padding: 0.125rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  border-radius: var(--ork-use-radius-badge);
+  font-size: 0.71875rem;
   line-height: 1rem;
   font-weight: 600;
   color: var(--cul-teinte);
-  background: color-mix(in srgb, var(--cul-teinte) 14%, var(--ork-use-surface-raised));
+  background: color-mix(in srgb, var(--cul-teinte) 12%, var(--ork-use-surface-raised));
   white-space: nowrap;
 }
-.cul-teinte-vert { --cul-teinte: var(--cul-feu-vert-fg); }
-.cul-teinte-orange { --cul-teinte: var(--cul-feu-orange-fg); }
-.cul-teinte-rouge { --cul-teinte: var(--cul-feu-rouge-fg); }
-.cul-teinte-reference { --cul-teinte: var(--cul-origine-reference-fg); }
-.cul-teinte-estimation { --cul-teinte: var(--cul-origine-estimation-fg); }
-.cul-teinte-ajustee { --cul-teinte: var(--cul-origine-ajustee-fg); }
-.cul-teinte-saisie { --cul-teinte: var(--cul-origine-saisie-fg); }
-.cul-teinte-proposee { --cul-teinte: var(--cul-origine-proposee-fg); }
-.cul-teinte-calcule { --cul-teinte: var(--cul-origine-calcule-fg); }
-.cul-teinte-mesure { --cul-teinte: var(--cul-origine-mesure-fg); }
+.cul-teinte-vert { --cul-teinte: var(--cul-feu-vert-fg); background: var(--cul-feu-vert-bg); }
+.cul-teinte-orange { --cul-teinte: var(--cul-feu-orange-fg); background: var(--cul-feu-orange-bg); }
+.cul-teinte-rouge { --cul-teinte: var(--cul-feu-rouge-fg); background: var(--cul-feu-rouge-bg); }
+.cul-teinte-reference { --cul-teinte: var(--cul-origine-reference-fg); background: var(--cul-origine-reference-bg); }
+.cul-teinte-estimation { --cul-teinte: var(--cul-origine-estimation-fg); background: var(--cul-origine-estimation-bg); }
+.cul-teinte-ajustee { --cul-teinte: var(--cul-origine-ajustee-fg); background: var(--cul-origine-ajustee-bg); }
+.cul-teinte-saisie { --cul-teinte: var(--cul-origine-saisie-fg); background: var(--cul-origine-saisie-bg); }
+.cul-teinte-proposee { --cul-teinte: var(--cul-origine-proposee-fg); background: var(--cul-origine-proposee-bg); }
+.cul-teinte-calcule { --cul-teinte: var(--cul-origine-calcule-fg); background: var(--cul-origine-calcule-bg); }
+.cul-teinte-mesure { --cul-teinte: var(--cul-origine-mesure-fg); background: var(--cul-origine-mesure-bg); }
 .cul-teinte-guide { --cul-teinte: var(--cul-niveau-guide-fg); }
 .cul-teinte-assiste { --cul-teinte: var(--cul-niveau-assiste-fg); }
 .cul-teinte-autonome { --cul-teinte: var(--cul-niveau-autonome-fg); }
 
-/* Barre prévu contre réel. */
+/* Barre prévu contre réel */
 .cul-barre {
   position: relative;
   height: 0.5rem;
-  border-radius: 999px;
+  border-radius: 9999px;
   background: var(--ork-use-surface-sunken);
   overflow: hidden;
 }
 .cul-barre > span {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 999px;
+  border-radius: 9999px;
   background: var(--cul-teinte, var(--cul-origine-reference-fg));
   transition: width 200ms ease-out;
 }
 
-/* Carte pressable : retour tactile discret. */
+/* Carte pressable : retour tactile discret */
 .cul-carte-lien {
   transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
 }
@@ -91,14 +59,14 @@
   .cul-carte-lien:active { transform: none; }
 }
 
-/* Anneau de focus visible commun à l'espace utilisateur. */
+/* Anneau de focus visible commun à l'espace utilisateur (Bleu Signal) */
 .cul-focus:focus-visible,
 .cul-carte-lien:focus-visible {
   outline: 2px solid var(--ork-use-border-focused);
   outline-offset: 2px;
 }
 
-/* Cibles tactiles de 44 px : choix segmentés et interrupteurs (zone de toucher agrandie sans changer le dessin). */
+/* Cibles tactiles de 44 px : choix segmentés et interrupteurs */
 .ant-segmented .ant-segmented-item-label {
   display: flex;
   align-items: center;
@@ -113,4 +81,39 @@
   content: "";
   position: absolute;
   inset: -11px -4px;
+}
+
+/* Cadres studio Marché & Atelier éditorial (Lin Minéral neutre + lueur Sarcelle subtile) */
+.cul-studio-stage {
+  background: radial-gradient(
+    circle at 50% 42%,
+    color-mix(in srgb, var(--ork-use-surface-raised) 85%, var(--ork-use-surface-sunken)) 0%,
+    var(--ork-use-surface-sunken) 100%
+  );
+  border-radius: calc(var(--ork-use-radius-card) - 2px);
+}
+
+.cul-hero-atelier {
+  background-color: var(--ork-use-surface-raised);
+  background-image:
+    radial-gradient(
+      circle at 18px 18px,
+      color-mix(in srgb, var(--ork-use-icon-brand) 6%, transparent) 1.25px,
+      transparent 1.25px
+    ),
+    linear-gradient(
+      135deg,
+      var(--ork-use-surface-raised) 0%,
+      color-mix(in srgb, var(--ork-use-background-selected) 36%, var(--ork-use-surface-raised)) 100%
+    );
+  background-size: 28px 28px, 100% 100%;
+}
+
+.cul-etoile-or {
+  color: var(--cul-star-gold);
+}
+
+.cul-bandeau-ambre {
+  background: var(--cul-amber-subtle);
+  color: var(--cul-amber-fg);
 }

@@ -102,6 +102,8 @@ export interface LigneRevenu {
   prix_unitaire: number;
   pertes?: number;
   origine: string;
+  /** Prix de référence du modèle de départ, quand il diffère du prix saisi. */
+  valeur_reference?: number;
 }
 
 export interface Operation {
@@ -114,6 +116,7 @@ export interface Operation {
   membre_id?: string;
   note?: string;
   morts?: number;
+  donnees?: Record<string, string | number | boolean>;
 }
 
 export interface Mission {
@@ -121,6 +124,8 @@ export interface Mission {
   client: string;
   surface_ha: number;
   jour: number;
+  /** Jour où le client doit avoir payé (relatif à J0). Absent : le jour de la mission. */
+  echeance_jour?: number;
   statut: "terminee" | "planifiee";
   encaisse_fcfa: number;
   note?: string;
@@ -173,6 +178,41 @@ export interface Stock {
   seuil_alerte?: number;
   a_commander?: number;
   activite_id?: string;
+  /** Ligne de charge du cycle que ce stock alimente (sert à chiffrer le besoin). */
+  ligne_cle?: string;
+  /** Tâche qui a besoin de ce stock : son début donne l'échéance. */
+  tache_liee?: string;
+}
+
+/* ---------- Postes, équipe et places (ROLES-ET-POSTES.md §4 bis, PLACES-ET-ABONNEMENT.md) ---------- */
+
+export type PosteId = "dirigeant" | "gerant" | "responsable_activite" | "operateur" | "commercial" | "stock" | "administration";
+/** « externe » : prestataire externe (comptable ou vétérinaire de cabinet), gratuit pour l'entrepreneur. */
+export type StatutTravail = "famille" | "salarie" | "saisonnier" | "externe";
+export type Delegation = "stocks" | "ventes" | "pointage";
+export type StatutAttribution = "actif" | "en_attente" | "en_pause" | "brouillon";
+
+/** Un poste tenu par une personne. Une même personne peut avoir plusieurs attributions. */
+export interface Attribution {
+  id: string;
+  poste: PosteId;
+  /** Compte de la personne ; absent tant qu'une invitation par nom et contact n'est pas acceptée. */
+  membreId: string | null;
+  nom: string;
+  contact?: string;
+  activites: string[] | "toutes";
+  statut: StatutAttribution;
+  statutTravail: StatutTravail;
+  delegations: Delegation[];
+  invitationLe?: string;
+}
+
+export interface EquipeEtat {
+  attributions: Attribution[];
+  /** Places de pilotage achetées en plus des places incluses (le prix n'existe pas encore). */
+  placesEnPlus: number;
+  /** Le gérant peut inviter des opérateurs (réglable par le propriétaire). Absent : oui. */
+  gerantInviteOperateurs?: boolean;
 }
 
 export interface Materiel {
@@ -377,6 +417,10 @@ export interface EntrepriseDemo {
   onboarding: { etapes: EtapeCreation[] };
   visite_guidee: EtapeVisite[];
   memoire_cultisia: { faits: string[] };
+  historique?: {
+    cycles_clos: { id: string; activite_id: string; nom: string; bilan: { rendement_kg: number; prix_vente_reel_fcfa_kg: number; couts_reels_fcfa: number; constats?: string[]; a_corriger?: string[] } }[];
+    fournees_gari: { jour: number; kg_produits: number; couts_reels_fcfa: number }[];
+  };
 }
 
 export interface ControleMoteur {

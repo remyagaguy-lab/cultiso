@@ -76,7 +76,7 @@ decrire("base locale : migration cultisia_noyau et accès aux données", () => {
 
   afterAll(async () => {
     for (const u of utilisateurs) await admin.auth.admin.deleteUser(u.id);
-    await admin.from("cultisia_knowledge").delete().like("file_name", "Test %");
+    await admin.from("savoir_documents").delete().like("id", "DOC-9999%");
   });
 
   it("lit les prix sans tenir compte des accents, avec la source", async () => {
@@ -123,16 +123,32 @@ decrire("base locale : migration cultisia_noyau et accès aux données", () => {
     expect(await donnees.listerZones()).toHaveLength(5);
   });
 
-  it("ne renvoie que les documents dont la licence est autorisée", async () => {
-    const insertion = await admin.from("cultisia_knowledge").insert([
-      { file_name: "Test guide autorisé", file_hash: "a", chunk_index: 0, content: "Extrait autorisé", metadata: { licence: "autorisee" }, embedding: vecteur(1) },
-      { file_name: "Test guide non trié", file_hash: "b", chunk_index: 0, content: "Extrait non trié", metadata: {}, embedding: vecteur(1) },
+  it("recherche hybride du savoir : mots-clés seuls sans vecteur, « maïs » trouvé, tables fermées en lecture directe", async () => {
+    const doc = "DOC-99990";
+    await admin.from("savoir_documents").delete().eq("id", doc);
+    expect((await admin.from("savoir_documents").insert({ id: doc, titre: "Test fiche maïs", annee: 2020, domaine: "test" })).error).toBeNull();
+    const insertion = await admin.from("savoir_morceaux").insert([
+      { doc_id: doc, rang: 0, contexte: "Fiche technique test sur la chenille légionnaire du maïs.", texte: "Test > Lutte\n\nTraitement zorglubine contre la chenille.", embedding: `[${vecteur(1).join(",")}]` },
+      { doc_id: doc, rang: 1, contexte: "Fiche technique test sur l'élevage de poulets.", texte: "Test > Élevage\n\nRations zorglubine des poussins.", embedding: `[${vecteur(-1).join(",")}]` },
     ]);
     expect(insertion.error).toBeNull();
-    const donnees = new DonneesSupabase(clientDe(utilisateurs[0].jeton), embeddeurFixe(vecteur(1)));
-    expect((await donnees.chercherSavoir("question")).map((x) => x.document)).toEqual(["Test guide autorisé"]);
-    const sansEmbeddings = new DonneesSupabase(clientDe(utilisateurs[0].jeton), embeddeurFixe(null));
-    expect(await sansEmbeddings.chercherSavoir("question")).toEqual([]);
+    try {
+      const sansVecteur = new DonneesSupabase(clientDe(utilisateurs[0].jeton), embeddeurFixe(null));
+      const extraits = await sansVecteur.chercherSavoir("Comment traiter le maïs à la zorglubine ?");
+      expect(extraits[0]?.document).toBe("Test fiche maïs (2020)");
+      expect(extraits[0]?.contenu).toContain("Traitement zorglubine contre la chenille.");
+      expect(extraits[0]?.contenu).not.toContain("Test > Lutte");
+
+      const avecVecteur = new DonneesSupabase(clientDe(utilisateurs[0].jeton), embeddeurFixe(vecteur(-1)));
+      expect((await avecVecteur.chercherSavoir("rations zorglubine"))[0]?.contenu).toContain("Rations zorglubine des poussins.");
+
+      const direct = await clientDe(utilisateurs[0].jeton).from("savoir_morceaux").select("texte");
+      expect(direct.data ?? []).toEqual([]);
+      const anonyme = await createClient(statut.API_URL, statut.ANON_KEY).rpc("chercher_savoir", { p_question: "maïs" });
+      expect(anonyme.error).not.toBeNull();
+    } finally {
+      await admin.from("savoir_documents").delete().eq("id", doc);
+    }
   });
 
   it("débite les crédits : 20 000 offerts une fois, débit atomique, pas de recharge", async () => {

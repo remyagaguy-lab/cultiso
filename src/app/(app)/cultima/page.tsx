@@ -46,6 +46,7 @@ const VIEWS: {
   id: CultimaView;
   label: string;
   desc: string;
+  accent: string;
   icon: React.ComponentType<{ className?: string }>;
   activeIcon: React.ComponentType<{ className?: string }>;
 }[] = [
@@ -53,6 +54,7 @@ const VIEWS: {
     id: "overview",
     label: "Vue globale",
     desc: "Accès rapide à tous vos ateliers agricoles",
+    accent: "text-[var(--cul-blue-fg)]",
     icon: Widget2Icon,
     activeIcon: Widget2BoldDuotoneIcon,
   },
@@ -60,6 +62,7 @@ const VIEWS: {
     id: "vegetal",
     label: "Végétal",
     desc: "Parcelles, calendrier cultural, sols & rendements",
+    accent: "text-[var(--cul-emerald-fg)]",
     icon: SproutIcon,
     activeIcon: SproutBoldDuotoneIcon,
   },
@@ -67,6 +70,7 @@ const VIEWS: {
     id: "animal",
     label: "Élevage",
     desc: "Bandes, silos provende, suivi sanitaire & aquaculture",
+    accent: "text-[var(--cul-amber-fg)]",
     icon: BoneIcon,
     activeIcon: BoneBoldDuotoneIcon,
   },
@@ -74,6 +78,7 @@ const VIEWS: {
     id: "mixte",
     label: "Mixte",
     desc: "Supervision combinée Végétal & Élevage",
+    accent: "text-t-brand",
     icon: LayersIcon,
     activeIcon: LayersBoldDuotoneIcon,
   },
@@ -81,6 +86,7 @@ const VIEWS: {
     id: "transformation",
     label: "Transformation",
     desc: "Lots de production, qualité & maintenance",
+    accent: "text-[var(--cul-blue-fg)]",
     icon: FactoryIcon,
     activeIcon: FactoryBoldDuotoneIcon,
   },
@@ -88,6 +94,7 @@ const VIEWS: {
     id: "service",
     label: "Services",
     desc: "Missions terrain, flotte & devis",
+    accent: "text-[var(--cul-violet-fg)]",
     icon: WrenchIcon,
     activeIcon: WrenchBoldDuotoneIcon,
   },
@@ -95,6 +102,7 @@ const VIEWS: {
     id: "negoce",
     label: "Négoce",
     desc: "Entrepôts, flux logistiques & marges",
+    accent: "text-[var(--cul-amber-fg)]",
     icon: ScaleIcon,
     activeIcon: ScaleBoldDuotoneIcon,
   },
@@ -102,6 +110,7 @@ const VIEWS: {
     id: "finance",
     label: "Trésorerie",
     desc: "Entrées, sorties & solde en FCFA",
+    accent: "text-[var(--cul-emerald-fg)]",
     icon: WalletMoneyIcon,
     activeIcon: WalletMoneyBoldDuotoneIcon,
   },
@@ -188,13 +197,13 @@ function CultimaContent() {
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => selectView(view.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`relative flex items-center gap-1.5 px-3 min-h-[36px] py-1.5 rounded-[var(--ork-use-radius-control)] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors outline-none ${
+                className={`relative flex items-center gap-1.5 px-2.5 h-8 min-h-8 rounded-[8px] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors outline-none cursor-pointer ${
                   selected
-                    ? "bg-selected text-t-brand ring-1 ring-inset ring-[var(--ork-use-border-selected)]"
+                    ? "bg-selected text-foreground ring-1 ring-inset ring-[var(--ork-use-border-selected)]"
                     : "text-muted hover:text-foreground hover:bg-sunken"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${view.accent}`} aria-hidden="true" />
                 <span>{view.label}</span>
               </button>
             );
@@ -205,7 +214,7 @@ function CultimaContent() {
           type="button"
           onClick={() => openCultisia("cultima")}
           aria-label="Configurer Cultima avec Cultisia"
-          className="hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-[var(--ork-use-radius-button)] bg-[var(--ork-use-background-brand-subtle)] hover:bg-selected border border-[var(--ork-use-border-selected)] text-t-brand text-xs font-semibold shrink-0 transition-colors"
+          className="hidden md:inline-flex items-center gap-1.5 h-8 min-h-8 px-2.5 rounded-[8px] bg-[var(--cul-violet-bg)] hover:opacity-90 border border-transparent text-[var(--cul-violet-fg)] text-xs font-semibold shrink-0 transition-colors cursor-pointer"
         >
           <StarsBoldDuotoneIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="xl:hidden">Copilote ERP</span>
@@ -245,17 +254,13 @@ function CultimaContent() {
                     key={view.id}
                     type="button"
                     onClick={() => selectView(view.id)}
-                    className={`group text-left bg-surface rounded-[var(--ork-use-radius-card)] border p-5 transition-colors flex flex-col justify-between gap-4 ${
-                      isFinance
-                        ? "border-[var(--ork-use-border-warning)] hover:border-[var(--ork-use-text-action)]"
-                        : "border-border hover:border-[var(--ork-use-border-selected)]"
-                    }`}
+                    className="group text-left bg-surface rounded-[var(--ork-use-radius-card)] border border-border hover:border-[var(--ork-use-border-selected)] p-5 transition-colors flex flex-col justify-between gap-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <span
-                        className={`w-10 h-10 rounded-[var(--ork-use-radius-control)] flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 transition-colors ${
                           isFinance
-                            ? "bg-[var(--ork-use-background-action-subtle)] text-t-action group-hover:bg-action group-hover:text-on-action"
+                            ? "bg-[var(--cul-soleil-subtle)] text-[var(--cul-soleil-fg)] group-hover:bg-[var(--cul-soleil-solid)] group-hover:text-white"
                             : "bg-[var(--ork-use-background-brand-subtle)] text-t-brand group-hover:bg-brand group-hover:text-on-brand"
                         }`}
                       >

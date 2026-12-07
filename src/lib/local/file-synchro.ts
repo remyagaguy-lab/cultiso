@@ -1,7 +1,7 @@
 // File de synchronisation : les saisies faites hors connexion partent à l'ordre d'arrivée, une fois, au retour du réseau.
 // Code pur et testé. Dans la démo, l'envoi est simulé (aucune base) ; la même file servira à l'envoi réel.
 
-export type TypeElement = "journal" | "tache" | "prix" | "lancement" | "niveau";
+export type TypeElement = "journal" | "tache" | "prix" | "lancement" | "niveau" | "mesure";
 
 export interface ElementFile {
   /** Identifiant unique : un élément déjà envoyé n'est jamais renvoyé. */

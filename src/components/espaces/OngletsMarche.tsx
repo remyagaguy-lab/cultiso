@@ -1,13 +1,23 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useDemo } from "@/components/app/DemoContext";
+import { boutiqueEffective, marketplaceEffective } from "@/lib/local/etat";
+import { COMMANDES_SUIVI_DEMO } from "@/lib/demo/marche-catalogue";
+import { commandesLocalesEnBoutique, statutEffectifCommande } from "@/lib/demo/marche";
 
 export const ONGLETS_MARCHE = [
-  { href: "/marche/prix", libelle: "Prix", prefixes: ["/marche/prix", "/marches"] },
+  { href: "/marche/catalogue", libelle: "Place de marché", prefixes: ["/marche/catalogue"] },
+  {
+    href: "/marche/demandes",
+    libelle: "Demandes & WhatsApp",
+    prefixes: ["/marche/demandes", "/marche/demandes-b2b"],
+  },
+  { href: "/marche/commandes", libelle: "Suivi & livraisons", prefixes: ["/marche/commandes"] },
   { href: "/marche/boutique", libelle: "Ma boutique", prefixes: ["/marche/boutique"] },
+  { href: "/marche/prix", libelle: "Cours des prix", prefixes: ["/marche/prix", "/marches"] },
   { href: "/marche/annuaire", libelle: "Annuaire", prefixes: ["/marche/annuaire"] },
 ] as const;
 
@@ -17,45 +27,91 @@ export function ongletActif(chemin: string | null | undefined): string | undefin
 }
 
 /**
- * Onglets du Marché. La boutique et l'annuaire n'existent que dans la démo : hors démo, la navigation ne montre pas
- * ce qui ne marche pas encore, et l'écran des prix reste seul.
+ * Onglets du Marché. La Place de marché, le suivi, la boutique et l'annuaire sont disponibles dès que l'exploitation
+ * est active avec le module boutique/marché ; sinon seul l'écran des prix reste accessible.
  */
 export function OngletsMarche({ children }: { children: React.ReactNode }) {
-  const { estDemo } = useDemo();
+  const { estExploitationPrete, optionsEntreprise, entrepriseCourante, etatLocal } = useDemo();
   const chemin = usePathname();
-  if (!estDemo) return <>{children}</>;
+
+  const { commandesATraiter, livraisonsEnCours, articlesPanier, nbAnnuaire } = useMemo(() => {
+    const bLocale = boutiqueEffective(etatLocal);
+    const mLocale = marketplaceEffective(etatLocal);
+    const livrees = new Set(etatLocal.livraisons.map((l) => l.commandeId));
+    const confirmations = new Set(bLocale.confirmations);
+    const notees = new Set(etatLocal.livraisons.filter((l) => l.recetteNotee).map((l) => l.commandeId));
+    const toutesCmds = [...commandesLocalesEnBoutique(bLocale.bonsCommande), ...entrepriseCourante.marche.boutique.commandes];
+    const enAttente = toutesCmds.filter((c) => statutEffectifCommande(c, livrees, confirmations, notees).statut !== "livree").length;
+
+    const suivisActifsDemo = COMMANDES_SUIVI_DEMO.filter((c) => {
+      const statutEff = mLocale.statutsCommandes[c.id] ?? c.statut;
+      return statutEff !== "livree";
+    }).length;
+    const suivisActifsLocaux = mLocale.commandesAcheteur.filter((c) => c.statut !== "livree").length;
+
+    return {
+      commandesATraiter: enAttente,
+      livraisonsEnCours: suivisActifsDemo + suivisActifsLocaux,
+      articlesPanier: mLocale.panier.reduce((s, x) => s + x.quantite, 0),
+      nbAnnuaire: entrepriseCourante.marche.annuaire.length,
+    };
+  }, [entrepriseCourante, etatLocal]);
+
+  if (!estExploitationPrete) return <>{children}</>;
   const actif = ongletActif(chemin);
+  const ongletsVisibles = optionsEntreprise.modules.marcheBoutique
+    ? ONGLETS_MARCHE
+    : ONGLETS_MARCHE.filter((o) => o.href === "/marche/prix");
 
   return (
     <>
-      <nav aria-label="Marché" className="bg-surface border-b border-border">
-        <ul className="m-0 p-0 list-none flex gap-1 px-3 sm:px-6 max-w-[1360px] mx-auto overflow-x-auto">
-          {ONGLETS_MARCHE.map((o) => {
-            const courant = actif === o.href;
-            return (
-              <li key={o.href}>
-                <Link
-                  href={o.href}
-                  aria-current={courant ? "page" : undefined}
-                  className={`cul-focus inline-flex items-center min-h-11 px-3 text-[15px] no-underline whitespace-nowrap border-b-2 ${
-                    courant ? "border-[var(--ork-use-background-brand-bold)] text-t-brand font-semibold" : "border-transparent text-muted hover:text-foreground font-medium"
-                  }`}
-                >
-                  {o.libelle}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-      {actif === "/marche/prix" && chemin !== "/marche/prix/proposer" && (
-        <p className="m-0 px-4 sm:px-6 max-w-[1360px] mx-auto pt-2 text-[14px] leading-5 text-muted">
-          Tu as relevé un prix différent sur le terrain ?{" "}
-          <Link href="/marche/prix/proposer" className="cul-focus inline-flex items-center min-h-11 font-semibold text-t-brand">
-            Proposer mon prix
-          </Link>
-        </p>
-      )}
+      <div className="lg:hidden bg-surface border-b border-border sticky top-0 z-20">
+        <div className="max-w-[1440px] mx-auto px-4 flex items-center gap-2 py-2">
+          <nav aria-label="Navigation du Marché" className="min-w-0 w-full overflow-x-auto no-scrollbar">
+            <ul className="m-0 p-0 list-none flex items-center gap-1.5">
+              {ongletsVisibles.map((o) => {
+                const courant = actif === o.href;
+                const badge =
+                  o.href === "/marche/catalogue" && articlesPanier > 0
+                    ? articlesPanier
+                    : o.href === "/marche/commandes" && livraisonsEnCours > 0
+                      ? livraisonsEnCours
+                      : o.href === "/marche/boutique" && commandesATraiter > 0
+                        ? commandesATraiter
+                        : o.href === "/marche/annuaire" && nbAnnuaire > 0
+                          ? nbAnnuaire
+                          : null;
+                return (
+                  <li key={o.href} className="shrink-0">
+                    <Link
+                      href={o.href}
+                      aria-current={courant ? "page" : undefined}
+                      className={`cul-focus relative shrink-0 inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 rounded-full border text-[13px] no-underline whitespace-nowrap transition-colors ${
+                        courant
+                          ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
+                          : "border-transparent bg-sunken/70 text-muted hover:text-foreground hover:bg-sunken font-medium"
+                      }`}
+                    >
+                      <span>{o.libelle}</span>
+                      {badge !== null && (
+                        <span
+                          className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums ${
+                            courant
+                              ? "bg-[var(--cul-brand-solid)] text-[var(--ork-use-text-on-brand-bold)]"
+                              : "bg-surface text-muted border border-border"
+                          }`}
+                        >
+                          {badge}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </div>
+      </div>
       {children}
     </>
   );

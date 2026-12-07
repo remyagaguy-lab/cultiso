@@ -66,7 +66,7 @@ function FormulaireQuestion({
       </div>
       <ChampReponse question={question} valeur={brouillon} onChange={setBrouillon} idAide={question.aide ? idAide : undefined} desactive={enCours} />
       {controle && (
-        <p role="alert" className="m-0 text-sm font-medium text-[#b42318]">
+        <p role="alert" className="m-0 text-sm font-medium text-[var(--cul-danger-fg)]">
           {controle}
         </p>
       )}
@@ -393,7 +393,7 @@ export function ConsultationPorteur({ exploitationId, api = appelerParDefaut }: 
             {aModifier.aide && <p className="m-0 text-sm text-muted">{aModifier.aide}</p>}
             <ChampReponse question={aModifier} valeur={brouillonModif} onChange={setBrouillonModif} desactive={enCours} />
             {controleModif && (
-              <p role="alert" className="m-0 text-sm font-medium text-[#b42318]">
+              <p role="alert" className="m-0 text-sm font-medium text-[var(--cul-danger-fg)]">
                 {controleModif}
               </p>
             )}

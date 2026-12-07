@@ -1,0 +1,123 @@
+/* Styles dédiés à l'espace Marché (Cultiso DS v3 · Lin Minéral & Sarcelle) */
+
+.marche-shell-bar {
+  background: var(--ork-use-surface-raised);
+  border: 1px solid var(--ork-use-border-default);
+  border-radius: var(--ork-use-radius-card);
+  box-shadow: var(--ork-use-shadow-card);
+}
+
+.marche-search-join {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--ork-use-border-input);
+  border-radius: var(--ork-use-radius-control);
+  background: var(--ork-use-surface-default);
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.marche-search-join:focus-within {
+  border-color: var(--cul-brand-solid);
+  box-shadow: 0 0 0 2px var(--cul-focus-ring);
+}
+
+.marche-search-select .ant-select-selector {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.marche-search-input.ant-input-affix-wrapper {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.marche-filter-group + .marche-filter-group {
+  border-top: 1px solid var(--ork-use-border-default);
+  padding-top: 16px;
+}
+
+.marche-product-card {
+  background: var(--ork-use-surface-raised);
+  border: 1px solid var(--ork-use-border-default);
+  border-radius: 16px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.marche-product-card:hover {
+  border-color: var(--cul-pill-active-border);
+  box-shadow: var(--ork-use-shadow-hover);
+}
+
+.marche-product-stage {
+  background: var(--ork-use-surface-sunken);
+  border-radius: 12px;
+}
+
+.marche-bandeau-recap {
+  background: var(--cul-amber-subtle);
+  color: var(--cul-amber-fg);
+  border: 1px solid var(--ork-use-border-default);
+}
+
+.marche-table-head {
+  background: var(--cul-amber-subtle);
+  color: var(--cul-amber-fg);
+  border-bottom: 1px solid var(--ork-use-border-default);
+}
+
+.marche-account-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ork-use-border-default);
+  background: var(--ork-use-surface-raised);
+  color: var(--cul-ink-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.marche-account-item:hover {
+  background: var(--ork-use-surface-sunken);
+  color: var(--ork-use-text-primary);
+}
+
+.marche-account-item[aria-current="page"],
+.marche-account-item[aria-selected="true"] {
+  background: var(--cul-pill-active-bg);
+  border-color: var(--cul-pill-active-border);
+  color: var(--cul-pill-active-fg);
+  font-weight: 600;
+}
+
+.marche-pill-filtre {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--cul-pill-active-bg);
+  border: 1px solid var(--cul-pill-active-border);
+  color: var(--cul-pill-active-fg);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.marche-pill-filtre:hover {
+  opacity: 0.85;
+}

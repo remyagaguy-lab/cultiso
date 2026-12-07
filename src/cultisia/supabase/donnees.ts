@@ -3,6 +3,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ErreurExploitation, lireExploitation, type ClientBase } from "@/core/exploitation";
+import { schema, type LigneEntreprise, type LigneOperation } from "@/core/schema-core";
 import type { EntreeBudget } from "@/moteurs";
 import { chargerEtat, type EtatEntretien } from "@/modules/cultiplan/entretien";
 import { lireVariantesElevage, type VarianteElevage } from "@/referentiel/elevage";
@@ -12,7 +13,26 @@ import { lireEntretien, lireReglesFinanceurs as lireReglesFinanceursRef, lireSpe
 import type { AccesDonnees, AtelierSimule, Culture, ExtraitSavoir, LignePrix, ResumeExploitation, Sol, SpeculationRef, Zone } from "../donnees";
 import type { Embeddeur } from "./embeddings";
 
-const SEUIL_SIMILARITE = 0.75;
+/** 5 extraits au plus, coupés à ~1 200 caractères : reste sous la limite par minute de Groq gratuit (RAG-CULTISIA.md §6). */
+const NOMBRE_EXTRAITS = 5;
+const LONGUEUR_EXTRAIT = 1200;
+
+interface LigneSavoir {
+  doc_id: string;
+  titre: string;
+  annee: number | null;
+  section: string | null;
+  contexte: string;
+  texte: string;
+  score: number;
+}
+
+/** Contexte (situe le morceau) + texte sans l'en-tête « Titre > Section » répété, coupé proprement. */
+function extrait(contexte: string, texte: string): string {
+  const corps = texte.replace(/^[^\n]*>[^\n]*\n+/, "").trim();
+  const coupe = corps.length > LONGUEUR_EXTRAIT ? `${corps.slice(0, LONGUEUR_EXTRAIT).replace(/\s+\S*$/, "")} […]` : corps;
+  return `${contexte}\n${coupe}`;
+}
 
 interface LignePrixBase {
   product_name: string;
@@ -120,41 +140,43 @@ export class DonneesSupabase implements AccesDonnees {
   }
 
   async lireExploitation(id: string): Promise<ResumeExploitation | null> {
-    const { data: e, error } = await this.client
-      .from("cultisos")
-      .select("id, name, domain, status, surface_area, surface_unit, location")
+    const { data: e, error } = await schema(this.client, "core")
+      .from("entreprises")
+      .select("id, nom, domaine, statut, surface, surface_unite, lieu")
       .eq("id", id)
-      .maybeSingle();
+      .maybeSingle<LigneEntreprise>();
     if (error) throw error;
     if (!e) return null;
 
     const [plans, operations] = await Promise.all([
       this.client.from("business_plans").select("title, updated_at").eq("cultiso_id", id).order("updated_at", { ascending: false }).limit(5),
-      this.client
-        .from("transactions")
-        .select("date, type, category, amount, description")
-        .eq("cultiso_id", id)
-        .order("date", { ascending: false })
-        .limit(10),
+      schema(this.client, "ops")
+        .from("operations")
+        .select("date_operation, type, libelle, montant, note, donnees")
+        .eq("entreprise_id", id)
+        .in("type", ["depense", "recette"])
+        .order("date_operation", { ascending: false })
+        .limit(10)
+        .returns<LigneOperation[]>(),
     ]);
     if (plans.error) throw plans.error;
     if (operations.error) throw operations.error;
 
     return {
-      id: e.id as string,
-      nom: e.name as string,
-      domaine: (e.domain as string | null) ?? null,
-      statut: (e.status as string | null) ?? null,
-      surface: nombreOuNull(e.surface_area),
-      uniteSurface: (e.surface_unit as string | null) ?? null,
-      localisation: (e.location as string | null) ?? null,
+      id: e.id,
+      nom: e.nom,
+      domaine: e.domaine ?? null,
+      statut: e.statut ?? null,
+      surface: nombreOuNull(e.surface),
+      uniteSurface: e.surface_unite ?? null,
+      localisation: e.lieu ?? null,
       plans: (plans.data ?? []).map((p) => ({ titre: p.title as string, misAJour: String(p.updated_at).slice(0, 10) })),
       operations: (operations.data ?? []).map((o) => ({
-        date: String(o.date),
-        type: o.type as "income" | "expense",
-        categorie: o.category as string,
-        montant: Number(o.amount),
-        description: (o.description as string | null) ?? null,
+        date: String(o.date_operation),
+        type: o.type === "recette" ? ("income" as const) : ("expense" as const),
+        categorie: typeof o.donnees?.categorie === "string" ? o.donnees.categorie : o.libelle,
+        montant: Number(o.montant ?? 0),
+        description: o.note ?? null,
       })),
     };
   }
@@ -206,19 +228,22 @@ export class DonneesSupabase implements AccesDonnees {
     }));
   }
 
+  /**
+   * Recherche hybride dans le corpus (fonction `chercher_savoir`) : mots-clés en français + vecteurs.
+   * Sans vecteur (service indisponible), les mots-clés seuls répondent : Cultisia garde des sources.
+   */
   async chercherSavoir(question: string): Promise<ExtraitSavoir[]> {
     const vecteur = await this.embeddeur.requete(question);
-    if (!vecteur) return [];
-    const { data, error } = await this.client.rpc("chercher_savoir_autorise", {
-      p_embedding: vecteur,
-      p_seuil: SEUIL_SIMILARITE,
-      p_nombre: 3,
+    const { data, error } = await this.client.rpc("chercher_savoir", {
+      p_question: question,
+      p_embedding: vecteur ? `[${vecteur.join(",")}]` : null,
+      p_nombre: NOMBRE_EXTRAITS,
     });
     if (error) throw error;
-    return ((data ?? []) as { file_name: string; content: string; similarity: number }[]).map((d) => ({
-      document: d.file_name,
-      contenu: d.content,
-      similarite: d.similarity,
+    return ((data ?? []) as LigneSavoir[]).map((d) => ({
+      document: `${d.titre} (${d.annee ?? "année inconnue"})`,
+      contenu: extrait(d.contexte, d.texte),
+      similarite: d.score,
     }));
   }
 }

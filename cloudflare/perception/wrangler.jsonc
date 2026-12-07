@@ -1,0 +1,17 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "cultiso-perception",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-07",
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "Perception",
+      // Choix définitif à la création de l'application. La taille et la veille se règlent dans index.ts.
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "../../services/perception/Dockerfile" } }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "PERCEPTION", "class_name": "Perception" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Perception"] }]
+}

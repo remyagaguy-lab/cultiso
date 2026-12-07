@@ -5,10 +5,10 @@ import type { PointFaisabilite as Point } from "@/modules/cultiplan";
 import { FEU } from "./reponse";
 
 const FOND: Record<keyof typeof FEU, string> = {
-  vert: "bg-[#e8f5ec] text-[#14532d]",
-  orange: "bg-[#fdf1e1] text-[#7c3d06]",
-  rouge: "bg-[#fdeceb] text-[#7a1b14]",
-  gris: "bg-[#eef0f2] text-[#374151]",
+  vert: "bg-[var(--cul-feu-vert-bg)] text-[var(--cul-feu-vert-fg)]",
+  orange: "bg-[var(--cul-feu-orange-bg)] text-[var(--cul-feu-orange-fg)]",
+  rouge: "bg-[var(--cul-feu-rouge-bg)] text-[var(--cul-feu-rouge-fg)]",
+  gris: "bg-sunken text-muted",
 };
 
 /** Le point de faisabilité : un feu par dimension, avec le mot, un symbole et une phrase (la couleur ne porte jamais seule le sens). */

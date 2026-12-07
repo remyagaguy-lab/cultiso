@@ -293,6 +293,8 @@ interface SharedChatProps {
   isEmbedded?: boolean;
   hideSidebar?: boolean;
   headingLevel?: "h1" | "h2";
+  contextualGreeting?: string;
+  contextualSuggestions?: string[];
   onSimulationComplete?: (data: any) => void;
   onConfigComplete?: (data: any) => void;
   onTransactionDraft?: (data: any) => void;
@@ -300,8 +302,8 @@ interface SharedChatProps {
   triggerNewSession?: number;
 }
 
-export function SharedChat({ toolContext, title = "Cultisia", subtitle = "Votre agronome virtuel, propulsé par l'IA", icon,  isEmbedded = false,
-  hideSidebar = false, headingLevel = "h1", onSimulationComplete, onConfigComplete, onTransactionDraft, onNewDiscussion, triggerNewSession
+export function SharedChat({ toolContext, title = "Cultisia", subtitle = "Expert agricole, agroalimentaire & copilote Cultiso", icon,  isEmbedded = false,
+  hideSidebar = false, headingLevel = "h1", contextualGreeting, contextualSuggestions, onSimulationComplete, onConfigComplete, onTransactionDraft, onNewDiscussion, triggerNewSession
 }: SharedChatProps) {
   const [activeMode, setActiveMode] = useState<"cultisia" | "cultiplan" | "cultiseil" | "cultima">(toolContext);
   
@@ -349,6 +351,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [isRecording, setIsRecording] = useState(false);
@@ -536,6 +539,18 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
       startNewDiscussion();
     }
   }, [triggerNewSession]);
+
+  useEffect(() => {
+    const onPrefill = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (typeof detail === "string" && detail.trim()) {
+        setInput(detail);
+        requestAnimationFrame(() => textareaRef.current?.focus());
+      }
+    };
+    window.addEventListener("cultisia:prefill", onPrefill);
+    return () => window.removeEventListener("cultisia:prefill", onPrefill);
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -929,58 +944,144 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
     </div>
   );
 
+  const FULLSCREEN_STARTERS = [
+    {
+      label: "Agronomie & diagnostic",
+      prompt: "Mes plants de tomates ont des taches brunes sur les feuilles, que faire ?",
+      badge: "Terrain",
+      tone: "text-[var(--cul-emerald-fg)] bg-[var(--cul-emerald-bg)]",
+    },
+    {
+      label: "Business plan agricole",
+      prompt: "Aide-moi à chiffrer un projet de 1 000 poulets de chair sur 45 jours au Togo.",
+      badge: "Cultiplan",
+      tone: "text-[var(--cul-amber-fg)] bg-[var(--cul-amber-bg)]",
+    },
+    {
+      label: "Analyse financière",
+      prompt: "Comment réduire mes coûts d'alimentation et améliorer la marge de mon cycle ?",
+      badge: "Finances",
+      tone: "text-[var(--cul-blue-fg)] bg-[var(--cul-blue-bg)]",
+    },
+    {
+      label: "Organisation & tâches",
+      prompt: "Fais-moi une checklist hebdomadaire pour suivre mes parcelles et stocks.",
+      badge: "Gestion",
+      tone: "text-[var(--cul-violet-fg)] bg-[var(--cul-violet-bg)]",
+    },
+  ];
+
+  const CHAT_MODES: { id: "cultisia" | "cultiseil" | "cultiplan" | "cultima"; label: string }[] = [
+    { id: "cultisia", label: "Copilote" },
+    { id: "cultiseil", label: "Agronome" },
+    { id: "cultiplan", label: "Business" },
+    { id: "cultima", label: "ERP" },
+  ];
+
+  const renderSidebarBody = () => (
+    <>
+      <div className="p-3 border-b border-border/70 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-6 h-6 rounded-[7px] bg-[var(--cul-violet-bg)] flex items-center justify-center shrink-0">
+            <span className="inline-flex [[data-theme=dark]_&]:hidden">
+              <Logo variant="symbol" size="xs" tone="on-light" decorative className="w-3.5" />
+            </span>
+            <span className="hidden [[data-theme=dark]_&]:inline-flex">
+              <Logo variant="symbol" size="xs" tone="on-dark" decorative className="w-3.5" />
+            </span>
+          </div>
+          <span className="font-title font-bold text-[13.5px] text-foreground truncate">Cultisia</span>
+          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-[5px] bg-[var(--cul-violet-bg)] text-[var(--cul-violet-fg)]">IA</span>
+        </div>
+        {!isEmbedded && (
+          <button
+            type="button"
+            onClick={() => setDesktopSidebarOpen(false)}
+            aria-label="Masquer l'historique"
+            title="Masquer la barre latérale"
+            className="hidden md:inline-flex w-7 h-7 items-center justify-center rounded-[7px] text-muted hover:text-foreground hover:bg-sunken transition-colors cursor-pointer"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="15 15 12 12 15 9"/></svg>
+          </button>
+        )}
+      </div>
+
+      <div className="px-3 pt-3 pb-2 shrink-0">
+        <button
+          type="button"
+          onClick={startNewDiscussion}
+          className="w-full h-8 px-3 rounded-[8px] bg-surface hover:bg-selected/50 border border-border text-[12.5px] font-semibold text-foreground flex items-center justify-between gap-2 transition-colors cursor-pointer"
+        >
+          <span>Nouvelle discussion</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-2 py-2 space-y-4 custom-scrollbar">
+        {pinnedSessions.length > 0 && (
+          <div className="space-y-0.5">
+            <h3 className="text-[11px] font-semibold text-muted uppercase tracking-[0.06em] mb-1.5 px-2 flex items-center gap-1.5">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              Épinglées
+            </h3>
+            {pinnedSessions.map((s) => renderSessionItem(s))}
+          </div>
+        )}
+
+        <div className="space-y-0.5">
+          <h3 className="text-[11px] font-semibold text-muted uppercase tracking-[0.06em] mb-1.5 px-2">Récentes</h3>
+          {recentSessions.length === 0 ? (
+            <p className="text-[12.5px] text-muted px-2 py-1 leading-relaxed">
+              Tes discussions apparaîtront ici dès ton premier message.
+            </p>
+          ) : (
+            recentSessions.map((s) => renderSessionItem(s))
+          )}
+        </div>
+      </div>
+
+      <div className="p-2.5 border-t border-border/70 shrink-0">
+        <button
+          type="button"
+          onClick={() => setIsArchiveModalOpen(true)}
+          className="w-full h-8 px-2.5 rounded-[8px] text-[12px] font-medium text-muted hover:text-foreground hover:bg-sunken flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          <span>Archives ({archivedSessions.length})</span>
+        </button>
+      </div>
+    </>
+  );
+
   return (
     <div className="w-full h-full flex bg-surface text-foreground relative">
-      {/* â•â•â•â•â•â•â• SIDEBAR â•â•â•â•â•â•â• */}
+      {/* ══ SIDEBAR ══ */}
+      {/* ═══════ SIDEBAR (Desktop split-view style ChatGPT / Claude / Gemini en plein écran ; Drawer mobile ou mode intégré) ═══════ */}
+      {!hideSidebar && !isEmbedded && desktopSidebarOpen && (
+        <aside
+          aria-label="Historique des discussions Cultisia"
+          className="hidden md:flex flex-col w-[260px] shrink-0 h-full border-r border-border bg-[var(--cul-surface-canvas)]"
+        >
+          {renderSidebarBody()}
+        </aside>
+      )}
+
       {!hideSidebar && (
         <Drawer
-          title={<span className="font-title font-bold text-foreground text-base tracking-tight">Historique</span>}
-          placement="right"
+          title={<span className="font-title font-bold text-foreground text-[15px] tracking-tight">Discussions</span>}
+          placement={isEmbedded ? "right" : "left"}
           closable={true}
           onClose={() => setSidebarOpen(false)}
           open={sidebarOpen}
-          size={340}
-          getContainer={false}
-          rootStyle={{ position: 'absolute' }}
+          size={isEmbedded ? 320 : 280}
+          getContainer={isEmbedded ? false : undefined}
+          rootStyle={isEmbedded ? { position: 'absolute' } : undefined}
           styles={{
-            body: { padding: '0', display: 'flex', flexDirection: 'column' },
-            header: { padding: '16px 20px' }
+            body: { padding: '0', display: 'flex', flexDirection: 'column', height: '100%' },
+            header: { padding: '12px 16px' }
           }}
         >
-          <div className="px-6 py-6 border-b border-border">
-            <button 
-              onClick={startNewDiscussion} 
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-3.5 bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] rounded-[var(--ork-use-radius-button)] font-bold text-on-brand transition-all shadow-raised active:scale-[0.98]"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Nouvelle discussion
-            </button>
-          </div>
-          
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 custom-scrollbar">
-            {pinnedSessions.length > 0 && (
-              <div className="space-y-1">
-                <h3 className="text-[11px] font-bold text-muted uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
-                  Épinglées
-                </h3>
-                {pinnedSessions.map(s => renderSessionItem(s))}
-              </div>
-            )}
-            
-            <div className="space-y-1">
-              <h3 className="text-[11px] font-bold text-muted uppercase tracking-widest mb-2 px-2 mt-4">Récentes</h3>
-              {recentSessions.length === 0 && <p className="text-[13px] text-muted px-2 font-medium">Aucune discussion récente.</p>}
-              {recentSessions.map(s => renderSessionItem(s))}
-            </div>
-          </div>
-          
-          <div className="p-4 border-t border-border">
-             <button onClick={() => setIsArchiveModalOpen(true)} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-sunken hover:bg-selected/50 rounded-[var(--ork-use-radius-button)] text-[13px] font-bold text-foreground transition-colors border border-border">
-               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
-               Voir les archives ({archivedSessions.length})
-             </button>
-          </div>
+          {renderSidebarBody()}
         </Drawer>
       )}
 
@@ -988,69 +1089,156 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
       <section aria-label="Zone de discussion Cultisia" className="flex-1 flex flex-col h-full min-w-0 bg-surface overflow-hidden relative">
 
         {!hideSidebar && (
-          <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-2.5 border-b border-border bg-surface/95 backdrop-blur-md z-10 shrink-0">
+          <div className="flex items-center justify-between gap-2 px-3 sm:px-5 h-11 border-b border-border/70 bg-surface/95 backdrop-blur-md z-10 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="font-semibold text-foreground text-[13.5px] shrink-0">
-                {activeMode.charAt(0).toUpperCase() + activeMode.slice(1)}
-              </span>
-              <span className="text-muted shrink-0">/</span>
-              <span className="text-[13px] text-muted truncate">
-                {sessions.find(s => s.id === sessionId)?.title || "Nouvelle discussion"}
-              </span>
-            </div>
-            
-            <div className="flex items-center gap-2 shrink-0">
-              <button 
+              {!isEmbedded && !desktopSidebarOpen && (
+                <button
+                  type="button"
+                  onClick={() => setDesktopSidebarOpen(true)}
+                  aria-label="Afficher l'historique des discussions"
+                  title="Afficher la barre latérale"
+                  className="hidden md:inline-flex w-7 h-7 items-center justify-center rounded-[7px] border border-border bg-surface hover:bg-sunken text-muted hover:text-foreground transition-colors cursor-pointer shrink-0"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+                </button>
+              )}
+              <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-foreground bg-sunken hover:bg-selected/60 rounded-[var(--ork-use-radius-button)] transition-colors border border-border"
-                title="Historique"
                 aria-label="Ouvrir l'historique des discussions"
+                className={`${isEmbedded ? "inline-flex" : "inline-flex md:hidden"} items-center gap-1.5 h-7 px-2.5 text-foreground bg-sunken hover:bg-selected/60 rounded-[8px] border border-border text-[12px] font-semibold transition-colors cursor-pointer shrink-0`}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span className="text-[12.5px] font-semibold">Historique</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Historique</span>
               </button>
+
+              {!isEmbedded ? (
+                <div className="hidden sm:flex items-center gap-0.5 p-0.5 rounded-full bg-sunken border border-border" role="group" aria-label="Mode Cultisia">
+                  {CHAT_MODES.map((m) => {
+                    const actif = activeMode === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setActiveMode(m.id)}
+                        className={`px-2.5 h-6 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer border-0 ${
+                          actif
+                            ? "bg-surface text-foreground font-semibold shadow-xs"
+                            : "text-muted hover:text-foreground bg-transparent"
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="font-semibold text-foreground text-[13px] shrink-0">
+                    {activeMode.charAt(0).toUpperCase() + activeMode.slice(1)}
+                  </span>
+                  <span className="text-muted shrink-0">/</span>
+                  <span className="text-[12.5px] text-muted truncate">
+                    {sessions.find(s => s.id === sessionId)?.title || "Nouvelle discussion"}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 min-w-0 shrink-0">
+              {!isEmbedded && (
+                <span className="hidden lg:inline text-[12.5px] text-muted truncate max-w-[240px]">
+                  {sessions.find(s => s.id === sessionId)?.title || "Nouvelle discussion"}
+                </span>
+              )}
+              {messages.length > 0 && (
+                <button
+                  type="button"
+                  onClick={startNewDiscussion}
+                  className="h-7 px-2.5 rounded-[8px] border border-border bg-surface hover:bg-sunken text-[12px] font-semibold text-foreground inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span className="hidden sm:inline">Nouveau chat</span>
+                </button>
+              )}
             </div>
           </div>
         )}
 
         {messages.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pb-[10vh]">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="ork-avatar ork-avatar--ai w-9 h-9 flex items-center justify-center" aria-hidden="true">
-                <span className="inline-flex [[data-theme=dark]_&]:hidden">
-                  <Logo variant="symbol" size="xs" tone="on-light" decorative className="w-5" />
-                </span>
-                <span className="hidden [[data-theme=dark]_&]:inline-flex">
-                  <Logo variant="symbol" size="xs" tone="on-dark" decorative className="w-5" />
-                </span>
+          <div className={`flex-1 flex flex-col items-center justify-start overflow-y-auto custom-scrollbar ${isEmbedded ? "px-4 py-5" : "px-4 sm:px-8 py-6 sm:py-8"}`}>
+            <div className="w-full flex flex-col items-center my-auto">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-9 h-9 rounded-[10px] bg-[var(--cul-violet-bg)] flex items-center justify-center" aria-hidden="true">
+                  <span className="inline-flex [[data-theme=dark]_&]:hidden">
+                    <Logo variant="symbol" size="xs" tone="on-light" decorative className="w-5" />
+                  </span>
+                  <span className="hidden [[data-theme=dark]_&]:inline-flex">
+                    <Logo variant="symbol" size="xs" tone="on-dark" decorative className="w-5" />
+                  </span>
+                </div>
+                <span className="text-sm font-title font-bold text-foreground">Cultisia</span>
+                <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded-[5px] bg-[var(--cul-violet-bg)] text-[var(--cul-violet-fg)]">IA</span>
               </div>
-              <span className="text-sm font-title font-bold text-foreground">Cultisia</span>
-              <span className="ork-avatar-ai-label">IA</span>
+              {headingLevel === "h2" ? (
+                <h2 className="text-[17px] sm:text-[19px] font-title text-foreground mb-1.5 text-center font-bold tracking-tight leading-snug max-w-xl px-2 text-balance">
+                  {contextualGreeting ?? (activeMode === "cultiplan" ? "Prêt à bâtir votre business plan agricole ?" : "Comment puis-je t'aider ?")}
+                </h2>
+              ) : (
+                <h1 className="text-2xl sm:text-[30px] font-title text-[var(--cul-ink-display)] mb-2 text-center font-bold tracking-tight leading-snug max-w-xl px-4 text-balance">
+                  {contextualGreeting ?? (activeMode === "cultiplan" ? "Prêt à bâtir votre business plan agricole ?" : "Comment puis-je vous aider aujourd'hui ?")}
+                </h1>
+              )}
+              {subtitle && (isEmbedded || subtitle !== "Expert agricole, agroalimentaire & copilote Cultiso") && (
+                <p className="text-[12.5px] text-muted text-center mb-4 max-w-md px-2">
+                  {subtitle}
+                </p>
+              )}
+              <div className={`w-full ${isEmbedded ? "max-w-[780px] mt-2" : "max-w-[740px] mt-4"}`}>
+                {renderInputBar(`Posez votre question ou décrivez votre besoin à ${title}...`, !isEmbedded)}
+              </div>
+              {contextualSuggestions && contextualSuggestions.length > 0 ? (
+                <div className="w-full max-w-[740px] mt-4 flex flex-col gap-1.5">
+                  {contextualSuggestions.slice(0, 4).map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => handleSuggestion(suggestion)}
+                      className="w-full text-left px-3 py-2 rounded-[8px] bg-sunken hover:bg-selected/60 border border-border text-[12.5px] leading-snug font-medium text-foreground transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <span className="whitespace-normal">{suggestion}</span>
+                      <span className="text-t-brand text-xs shrink-0">→</span>
+                    </button>
+                  ))}
+                </div>
+              ) : !isEmbedded ? (
+                <div className="w-full max-w-[740px] mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {FULLSCREEN_STARTERS.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => handleSuggestion(item.prompt)}
+                      className="group text-left p-3.5 rounded-[12px] bg-sunken/70 hover:bg-surface border border-border hover:border-[var(--ork-use-border-brand)] transition-all flex flex-col gap-1.5 cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[13px] font-semibold text-foreground">{item.label}</span>
+                        <span className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-[6px] ${item.tone}`}>
+                          {item.badge}
+                        </span>
+                      </div>
+                      <p className="m-0 text-[12.5px] leading-snug text-muted">
+                        {item.prompt}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
-            {headingLevel === "h2" ? (
-              <h2 className="text-xl sm:text-2xl font-title text-foreground mb-6 text-center font-bold tracking-tight leading-snug max-w-xl">
-                {activeMode === "cultiplan" ? (
-                  <>Prêt à bâtir votre business plan agricole ?</>
-                ) : (
-                  <>Bonjour, comment puis-je vous aider ?</>
-                )}
-              </h2>
-            ) : (
-              <h1 className="text-2xl sm:text-[32px] font-title text-foreground mb-6 text-center font-bold tracking-tight leading-snug max-w-xl">
-                {activeMode === "cultiplan" ? (
-                  <>Prêt à bâtir votre business plan agricole ?</>
-                ) : (
-                  <>Bonjour, comment puis-je vous aider ?</>
-                )}
-              </h1>
-            )}
-            <div className="w-full max-w-[780px]">{renderInputBar(`Posez votre question à ${title}...`, true)}</div>
           </div>
         ) : (
             <>
-              <div className="flex-1 overflow-y-auto scroll-smooth min-h-0 pt-6">
-                <div className="max-w-[880px] mx-auto px-6 py-12 space-y-7">
+              <div className="flex-1 overflow-y-auto scroll-smooth min-h-0 pt-4">
+                <div className={`mx-auto ${isEmbedded ? "px-3.5 py-4 space-y-4" : "max-w-[740px] px-4 sm:px-6 py-8 space-y-6"}`}>
                 {messages.map((msg, idx) => {
                   let displayContent = msg.content;
                   let questionnaireData: QuestionnaireData | null = null;
@@ -1134,7 +1322,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
                           </span>
                         </div>
                       )}
-                      <div className={`flex flex-col gap-1.5 ${msg.role === "user" ? "items-end max-w-[75%]" : "items-start w-full"}`}>
+                      <div className={`flex flex-col gap-1.5 ${msg.role === "user" ? `items-end ${isEmbedded ? "max-w-[88%]" : "max-w-[75%]"}` : "items-start w-full min-w-0"}`}>
                         {msg.role === "assistant" && (
                           <div className="flex items-center gap-1.5">
                             <span className="text-xs font-title font-bold text-foreground">Cultisia</span>
@@ -1193,10 +1381,10 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
                 <div ref={messagesEndRef} />
               </div>
             </div>
-            <div className="flex-shrink-0 px-6 pb-6 pt-2 bg-surface border-t border-border/60">
-              <div className="max-w-[860px] mx-auto">
+            <div className={`flex-shrink-0 bg-surface border-t border-border/60 ${isEmbedded ? "px-3.5 pb-3.5 pt-2" : "px-6 pb-6 pt-2"}`}>
+              <div className="max-w-[740px] mx-auto">
                 {renderInputBar("Répondre à Cultisia...")}
-                <p className="text-center mt-3 text-[11.5px] font-medium text-muted">Cultisia peut faire des erreurs. Vérifiez les informations agronomiques avant toute action.</p>
+                <p className="text-center mt-2 text-[11px] font-medium text-muted">Cultisia peut faire des erreurs. Vérifiez les données agronomiques et financières avant action.</p>
               </div>
             </div>
           </>

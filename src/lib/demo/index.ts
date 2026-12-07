@@ -1,60 +1,87 @@
 // Accès typé à l'entreprise de démonstration et calculs de lecture (aucun calcul financier du moteur ici :
 // les résultats viennent d'entreprise-demo.calculs.json, produit par le vrai moteur Cultiplan).
-import entreprise from "./donnees/entreprise-demo.json";
+import { DEMO, entrepriseActive } from "./courante";
 import calculs from "./donnees/entreprise-demo.calculs.json";
+import { membresEffectifs } from "./equipe";
 import type {
   Activite,
-  Alerte,
   BilanCycle,
   CalculsDemo,
   Cycle,
-  EntrepriseDemo,
   Feu,
   Membre,
   NiveauAccompagnement,
-  OrigineChiffre,
+  Site,
   Stock,
   Tache,
   TypeActivite,
 } from "./types";
 
 export type * from "./types";
+export { DEMO, definirEntrepriseActive, entrepriseActive } from "./courante";
+export { alertesPour } from "./alertes";
 
-export const DEMO = entreprise as unknown as EntrepriseDemo;
 export const CALCULS = calculs as unknown as CalculsDemo;
 
 export const ID_ENTREPRISE_DEMO = "ent-kloto";
 
-/* ---------- Données effectives : la démo + les saisies locales de l'appareil ---------- */
+/* ---------- Données effectives : entreprise active + saisies locales de l'appareil ---------- */
 
 export interface DonneesEffectives {
   activites: Activite[];
   cycles: Cycle[];
+  sites?: Site[];
 }
 
-let effectives: DonneesEffectives = { activites: DEMO.activites, cycles: DEMO.cycles };
+let effectives: DonneesEffectives = { activites: DEMO.activites, cycles: DEMO.cycles, sites: DEMO.sites };
 
 /**
- * Remplace les activités et cycles lus par les fonctions ci-dessous (niveau modifié, tâche faite, saisie du journal, lancement).
- * Appelée au rendu par DemoProvider avec une valeur dérivée du stockage local ; sans appel, c'est la démo d'origine.
+ * Remplace les activités, cycles et sites lus par les fonctions ci-dessous (niveau modifié, tâche faite, saisie du journal, lancement, changement d'entreprise).
+ * Appelée au rendu par DemoProvider avec une valeur dérivée de l'entreprise active et du stockage local.
  */
 export function definirDonneesEffectives(d: DonneesEffectives | null): void {
-  effectives = d ?? { activites: DEMO.activites, cycles: DEMO.cycles };
+  const courant = entrepriseActive();
+  effectives = d ?? { activites: courant.activites, cycles: courant.cycles, sites: courant.sites };
 }
 
+export const sitesActuels = (): Site[] => effectives.sites ?? entrepriseActive().sites;
 export const activitesActuelles = (): Activite[] => effectives.activites;
 export const cyclesActuels = (): Cycle[] => effectives.cycles;
 
 /* ---------- Formats ---------- */
 
-const NBSP = " ";
+const NBSP = "\u00A0";
 
 export function formatNombre(n: number): string {
-  return new Intl.NumberFormat("fr-FR").format(Math.round(n)).replace(/[  ]/g, NBSP);
+  return new Intl.NumberFormat("fr-FR").format(Math.round(n)).replace(/[\u202F\u00A0 ]/g, NBSP);
 }
 
 export function formatFcfa(n: number): string {
   return `${formatNombre(n)}${NBSP}FCFA`;
+}
+
+/** Corrige à l'affichage les fautes des messages du moteur (accents, œ) sans toucher à ses données. */
+export function lisible(texte: string): string {
+  return texte.replace(/deficitaire/g, "déficitaire").replace(/Deficitaire/g, "Déficitaire").replace(/main d'oeuvre/g, "main-d'œuvre").replace(/main d’oeuvre/g, "main-d’œuvre");
+}
+
+/** Un projet lancé tourne déjà : le contrôle sur le coût de vie de la famille ne le concerne plus. */
+export function controleConcerne(message: string, lance: boolean): boolean {
+  return !(lance && /coût de vie/i.test(message));
+}
+
+/** Où en est un projet lancé : dépensé, encaissé et prévu sur ses cycles en cours. */
+export function ouEnEstLeProjet(cycleIds: string[]): { depense: number; encaisse: number; prevuCharges: number } | undefined {
+  const cs = cycleIds.map((id) => effectives.cycles.find((c) => c.id === id)).filter((c): c is Cycle => c !== undefined);
+  if (cs.length === 0) return undefined;
+  return { depense: cs.reduce((t, c) => t + depenseReelle(c), 0), encaisse: cs.reduce((t, c) => t + recetteReelle(c), 0), prevuCharges: cs.reduce((t, c) => t + budgetPrevu(c), 0) };
+}
+
+/** « 4 sacs de 50 kg », « 18 litres », « 15 kg » : la quantité avec son unité accordée. */
+export function quantiteAvecUnite(n: number, unite: string): string {
+  const [mot, ...reste] = unite.split(" ");
+  const pluriel = n > 1 && !["kg", "g", "ha"].includes(mot) && !/s$/.test(mot);
+  return `${formatNombre(n)}${NBSP}${pluriel ? `${mot}s` : mot}${reste.length ? ` ${reste.join(" ")}` : ""}`;
 }
 
 /** « aujourd'hui », « dans 5 jours », « il y a 2 jours » à partir d'un jour relatif à J0. */
@@ -101,7 +128,7 @@ export const LIBELLE_TYPE: Record<TypeActivite, string> = {
 /* ---------- Recherche ---------- */
 
 export function membre(id: string): Membre | undefined {
-  return DEMO.membres.find((m) => m.id === id);
+  return membresEffectifs().find((m) => m.id === id);
 }
 
 export function activite(id: string): Activite | undefined {
@@ -124,9 +151,9 @@ export function tacheParId(id: string): { tache: Tache; cycle: Cycle } | undefin
   return undefined;
 }
 
-/** L'état d'une tâche dans la démo d'origine (hors saisies de l'appareil). Une tâche née d'un lancement local n'y est pas : elle part « à faire ». */
+/** L'état d'une tâche dans l'entreprise d'origine (hors saisies de l'appareil). Une tâche née d'un lancement local n'y est pas : elle part « à faire ». */
 export function etatTacheDemo(id: string): Tache["etat"] {
-  for (const c of DEMO.cycles) {
+  for (const c of entrepriseActive().cycles) {
     const t = c.taches?.find((x) => x.id === id);
     if (t) return t.etat;
   }
@@ -134,12 +161,13 @@ export function etatTacheDemo(id: string): Tache["etat"] {
 }
 
 export function sitePath(siteId: string): string[] {
+  const sites = sitesActuels();
   const chemin: string[] = [];
-  let courant = DEMO.sites.find((s) => s.id === siteId);
+  let courant = sites.find((s) => s.id === siteId);
   while (courant) {
     chemin.unshift(courant.nom);
     const parentId: string | null = courant.parent_id;
-    courant = parentId ? DEMO.sites.find((s) => s.id === parentId) : undefined;
+    courant = parentId ? sites.find((s) => s.id === parentId) : undefined;
   }
   return chemin;
 }
@@ -269,14 +297,8 @@ export function feuCycle(c: Cycle, jour = 0): { feu: Feu; raison: string } {
 
 /* ---------- Alertes et stocks ---------- */
 
-export function alertesPour(m: Membre): Alerte[] {
-  return DEMO.alertes
-    .filter((a) => a.destinataires.includes(m.id))
-    .sort((a, b) => Number(b.niveau === "important") - Number(a.niveau === "important"));
-}
-
 export function stocksSousSeuil(): Stock[] {
-  return DEMO.ressources.stocks.filter(
+  return entrepriseActive().ressources.stocks.filter(
     (s) => (s.seuil_alerte !== undefined && s.quantite <= s.seuil_alerte) || (s.a_commander ?? 0) > 0,
   );
 }
@@ -294,18 +316,60 @@ export interface ElementAujourdhui {
   message: string;
 }
 
-/** Construit les éléments d'« Aujourd'hui » pour un membre à J0, selon le niveau de chaque activité. */
+/** Une créance : ce qu'un client doit encore sur une mission terminée (dû = hectares faits × prix de la prestation). */
+export interface Creance {
+  mission: string;
+  client: string;
+  du: number;
+  encaisse: number;
+  reste: number;
+  /** Jours écoulés depuis l'échéance de paiement (négatif : l'échéance n'est pas encore venue). */
+  depuisJours: number;
+  /** Vrai quand l'échéance est passée : seules les créances échues déclenchent une alerte. */
+  echue: boolean;
+  cycleId: string;
+  activiteId: string;
+}
+
+export const nomSansFictif = (n: string): string => n.replace(/\s*\((fictif|fictive)\)/, "");
+
+/** « La Coopérative des maraîchers » : un nom de client prêt à commencer une phrase. */
+export const clientEnPhrase = (n: string): string => (/^coopérative/i.test(n) ? `La ${n}` : n);
+
+export function creancesDuCycle(c: Cycle, jour = 0): Creance[] {
+  const prix = c.lignes_revenus?.find((l) => l.unite === "ha")?.prix_unitaire ?? 0;
+  return (c.missions ?? [])
+    .filter((m) => m.statut === "terminee")
+    .map((m) => {
+      const du = m.surface_ha * prix;
+      return { mission: m.id, client: clientEnPhrase(nomSansFictif(m.client)), du, encaisse: m.encaisse_fcfa, reste: du - m.encaisse_fcfa, depuisJours: jour - (m.echeance_jour ?? m.jour), echue: jour >= (m.echeance_jour ?? m.jour), cycleId: c.id, activiteId: c.activite_id };
+    })
+    .filter((x) => x.reste > 0);
+}
+
+const pluriel = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+/**
+ * Construit les éléments d'« Aujourd'hui » pour un membre à J0, selon le niveau de chaque activité.
+ * Ne compte que ce dont le moment est venu ; un retard et une créance échue restent visibles à tous les niveaux.
+ * L'ouvrier ne voit que ses tâches.
+ */
 export function aujourdhuiPour(m: Membre, jour = 0): ElementAujourdhui[] {
   const elements: ElementAujourdhui[] = [];
   for (const act of activitesVisibles(m)) {
     const c = effectives.cycles.find((x) => x.activite_id === act.id && x.statut === "en_cours");
     if (!c) continue;
-    const restantes = (c.taches ?? []).filter((t) => t.etat !== "terminee");
+    const restantes = (c.taches ?? []).filter((t) => t.etat !== "terminee" && (m.role !== "ouvrier" || t.assigne_a === m.id));
 
     if (act.niveau_accompagnement === "autonome") {
-      const alerte = DEMO.alertes.find((a) => a.source === "finances" && a.cible && c.id.includes("labour") && a.message.includes("coopérative"));
-      if (alerte) {
-        elements.push({ cle: `${act.id}-${alerte.id}`, activite: act, cycle: c, affichage: "alerte_seule", message: alerte.message });
+      for (const t of restantes.filter((x) => retardJours(x, jour) > 0)) {
+        const retard = retardJours(t, jour);
+        elements.push({ cle: `${act.id}-${t.id}`, activite: act, cycle: c, tache: t, affichage: "alerte_retard", message: `${t.titre} : en retard de ${pluriel(retard, "jour")}.` });
+      }
+      if (m.finances !== "aucun") {
+        for (const cr of creancesDuCycle(c, jour).filter((x) => x.echue)) {
+          elements.push({ cle: `${act.id}-${cr.mission}`, activite: act, cycle: c, affichage: "alerte_seule", message: `${cr.client} te doit ${formatFcfa(cr.reste)} depuis ${pluriel(cr.depuisJours, "jour")}.` });
+        }
       }
       continue;
     }
@@ -314,25 +378,11 @@ export function aujourdhuiPour(m: Membre, jour = 0): ElementAujourdhui[] {
     if (act.niveau_accompagnement === "guide") {
       const premiere = restantes.find((t) => t.etat === "en_cours") ?? enCours[0];
       if (premiere) {
-        elements.push({
-          cle: `${act.id}-${premiere.id}`,
-          activite: act,
-          cycle: c,
-          tache: premiere,
-          affichage: "complet",
-          message: premiere.titre,
-        });
+        elements.push({ cle: `${act.id}-${premiere.id}`, activite: act, cycle: c, tache: premiere, affichage: "complet", message: premiere.titre });
       }
       const suivante = restantes.filter((t) => t.id !== premiere?.id && t.debut_jour > jour).sort((a, b) => a.debut_jour - b.debut_jour)[0];
       if (suivante) {
-        elements.push({
-          cle: `${act.id}-${suivante.id}`,
-          activite: act,
-          cycle: c,
-          tache: suivante,
-          affichage: "annonce",
-          message: `${suivante.titre} ${jourRelatif(suivante.debut_jour)}.`,
-        });
+        elements.push({ cle: `${act.id}-${suivante.id}`, activite: act, cycle: c, tache: suivante, affichage: "annonce", message: `${suivante.titre} ${jourRelatif(suivante.debut_jour)}.` });
       }
     } else {
       for (const t of enCours.slice(0, 2)) {
@@ -343,7 +393,7 @@ export function aujourdhuiPour(m: Membre, jour = 0): ElementAujourdhui[] {
           cycle: c,
           tache: t,
           affichage: retard > 0 ? "alerte_retard" : "rappel",
-          message: retard > 0 ? `${t.titre} : en retard de ${retard} jour${retard > 1 ? "s" : ""}.` : `${t.titre} : ${t.etat === "en_cours" ? "en cours" : jourRelatif(t.debut_jour)}.`,
+          message: retard > 0 ? `${t.titre} : en retard de ${pluriel(retard, "jour")}.` : `${t.titre} : ${t.etat === "en_cours" ? "en cours" : jourRelatif(t.debut_jour)}.`,
         });
       }
     }
@@ -351,10 +401,15 @@ export function aujourdhuiPour(m: Membre, jour = 0): ElementAujourdhui[] {
   return elements;
 }
 
+/** Combien de choses sont à faire aujourd'hui (OPE-01) : les tâches dont le moment est venu, sans annonce ni alerte d'argent. */
+export function nbAFaireAujourdhui(m: Membre, jour = 0): number {
+  return aujourdhuiPour(m, jour).filter((e) => e.tache && e.affichage !== "annonce").length;
+}
+
 /* ---------- Trésorerie et marges (accueil du propriétaire) ---------- */
 
 export function tresorerieTotale(): number {
-  return DEMO.finances.comptes.reduce((s, c) => s + c.solde_fcfa, 0);
+  return entrepriseActive().finances.comptes.reduce((s, c) => s + c.solde_fcfa, 0);
 }
 
 /** Marge prévue d'un cycle en cours : revenus prévus moins charges prévues. */
@@ -366,67 +421,11 @@ export function margesPrevuesCyclesEnCours(): number {
   return cyclesEnCours().reduce((s, c) => s + margePrevue(c), 0);
 }
 
-/* ---------- Indicateurs par type d'activité (ENTREPRISE-DEMO.md §11) ---------- */
-
-export interface Indicateur {
-  libelle: string;
-  valeur: string;
-  detail?: string;
-  origine: OrigineChiffre;
-}
+/* ---------- Mortalité ---------- */
 
 export function mortalitePct(c: Cycle): number | undefined {
-  const lot = DEMO.ressources.animaux.find((l) => l.cycle_id === c.id);
+  const lot = entrepriseActive().ressources.animaux.find((l) => l.cycle_id === c.id);
   return lot ? (lot.morts_cumulees / lot.effectif_mis_en_place) * 100 : undefined;
-}
-
-export function indicateursActivite(a: Activite): Indicateur[] {
-  const c = effectives.cycles.find((x) => x.activite_id === a.id && x.statut === "en_cours");
-  if (!c) return [];
-  const budget: Indicateur = {
-    libelle: "Budget consommé",
-    valeur: `${Math.round(consommePct(c))} %`,
-    detail: `${formatFcfa(depenseReelle(c))} sur ${formatFcfa(budgetPrevu(c))}`,
-    origine: "calcule",
-  };
-  switch (a.type_activite) {
-    case "vegetal": {
-      const rev = c.lignes_revenus?.[0];
-      return [
-        budget,
-        { libelle: "Rendement attendu", valeur: rev ? `${formatNombre(rev.quantite)} ${rev.unite}` : "à calculer", origine: "reference" },
-      ];
-    }
-    case "animal": {
-      const m = mortalitePct(c);
-      return [
-        budget,
-        { libelle: "Mortalité cumulée", valeur: m === undefined ? "non saisie" : `${m.toFixed(1).replace(".", ",")} %`, detail: "12 morts sur 500 sujets", origine: "saisie" },
-        { libelle: "Poids contre courbe", valeur: "pesée dans 8 jours", detail: "La courbe cible est un brouillon à valider.", origine: "estimation" },
-      ];
-    }
-    case "transformation": {
-      const produit = c.lignes_revenus?.[0]?.quantite ?? 0;
-      const matiere = c.lignes_charges?.find((l) => l.cle === "manioc")?.quantite ?? 0;
-      return [
-        { libelle: "Rendement du produit fini", valeur: matiere ? `${Math.round((produit / matiere) * 100)} %` : "à calculer", detail: `${produit} kg de gari pour ${matiere} kg de manioc`, origine: "calcule" },
-        { libelle: "Marge prévue de la fournée", valeur: formatFcfa(margePrevue(c)), origine: "calcule" },
-      ];
-    }
-    case "services": {
-      const missions = c.missions ?? [];
-      const faits = missions.filter((m) => m.statut === "terminee").reduce((s, m) => s + m.surface_ha, 0);
-      const total = missions.reduce((s, m) => s + m.surface_ha, 0) || (c.taille?.valeur ?? 0);
-      const du = 350_000;
-      const encaisse = missions.reduce((s, m) => s + m.encaisse_fcfa, 0);
-      return [
-        { libelle: "Hectares réalisés", valeur: `${faits} sur ${total}`, origine: "saisie" },
-        { libelle: "Taux d'encaissement", valeur: `${Math.round((encaisse / du) * 100)} %`, detail: `${formatFcfa(encaisse)} encaissés sur ${formatFcfa(du)} dus`, origine: "saisie" },
-      ];
-    }
-    default:
-      return [budget];
-  }
 }
 
 /* ---------- Bilan d'un cycle clos ---------- */

@@ -6,7 +6,9 @@ import { synchroniser } from "./file-synchro";
 import { creerMagasinEtat, type MagasinEtat } from "./magasin";
 import { PREFIXE, type MagasinCles } from "./stockage";
 
-let singleton: MagasinEtat | null = null;
+const magasins = new Map<string, MagasinEtat>();
+const ecouteursGlobaux = new Set<() => void>();
+let cleActive = "etat";
 
 function magasinNavigateur(): MagasinCles | null {
   try {
@@ -16,21 +18,56 @@ function magasinNavigateur(): MagasinCles | null {
   }
 }
 
-function magasin(): MagasinEtat {
-  if (!singleton) {
-    singleton = creerMagasinEtat(magasinNavigateur());
-    if (typeof window !== "undefined") {
-      const m = singleton;
-      window.addEventListener("storage", (e) => {
-        if (e.key === null || e.key.startsWith(PREFIXE)) m.rafraichir();
-      });
-    }
+function obtenirMagasin(cle: string = cleActive): MagasinEtat {
+  let existant = magasins.get(cle);
+  if (!existant) {
+    existant = creerMagasinEtat(magasinNavigateur(), cle);
+    existant.abonner(() => {
+      if (cle === cleActive) {
+        ecouteursGlobaux.forEach((cb) => cb());
+      }
+    });
+    magasins.set(cle, existant);
   }
-  return singleton;
+  return existant;
 }
 
-const abonner = (rappel: () => void) => magasin().abonner(rappel);
-const lire = () => magasin().lire();
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key === null || e.key.startsWith(PREFIXE)) {
+      obtenirMagasin(cleActive).rafraichir();
+      ecouteursGlobaux.forEach((cb) => cb());
+    }
+  });
+}
+
+/** Met à jour la clé active pendant le rendu sans notifier synchronement d'autres composants. */
+export function synchroniserCleEtatActive(nouvelleCle: string): boolean {
+  if (cleActive === nouvelleCle) return false;
+  cleActive = nouvelleCle;
+  obtenirMagasin(nouvelleCle);
+  return true;
+}
+
+/** Notifie les abonnés React d'un changement de clé active (à appeler dans un effet après commit). */
+export function notifierChangementCleEtat(): void {
+  ecouteursGlobaux.forEach((cb) => cb());
+}
+
+/** Change l'espace de stockage local actif et notifie les abonnés (hors rendu). */
+export function definirCleEtatActive(nouvelleCle: string): void {
+  if (!synchroniserCleEtatActive(nouvelleCle)) return;
+  notifierChangementCleEtat();
+}
+
+const abonner = (rappel: () => void) => {
+  ecouteursGlobaux.add(rappel);
+  obtenirMagasin(cleActive);
+  return () => {
+    ecouteursGlobaux.delete(rappel);
+  };
+};
+const lire = () => obtenirMagasin(cleActive).lire();
 const lireServeur = () => ETAT_VIDE;
 
 /** L'état local de l'appareil. Côté serveur et au premier rendu : l'état vide (pas d'écart à l'hydratation). */
@@ -50,7 +87,7 @@ export function useEtatPret(): boolean {
 
 /** Modifie l'état local. Retourne faux si le stockage est plein ou indisponible (l'écran doit alors le dire). */
 export function useModifierEtat(): (f: (e: EtatLocal) => EtatLocal) => boolean {
-  return useCallback((f) => magasin().modifier(f), []);
+  return useCallback((f) => obtenirMagasin().modifier(f), []);
 }
 
 function abonnerReseau(rappel: () => void): () => void {
@@ -96,12 +133,13 @@ export function useSynchronisation(actif: boolean): EtatSynchro {
     if (!actif || !enLigne || nb === 0 || verrou.current) return;
     verrou.current = true;
     setEnCours(true);
-    void synchroniser(magasin().lire().file, envoyerSimule)
+    const magasinCible = obtenirMagasin();
+    void synchroniser(magasinCible.lire().file, envoyerSimule)
       .then(({ envoyes }) => {
         if (envoyes.length > 0) {
-          magasin().modifier((e) => retirerEnvoyes(e, envoyes, new Date().toISOString()));
+          magasinCible.modifier((e) => retirerEnvoyes(e, envoyes, new Date().toISOString()));
           // Une saisie arrivée pendant l'envoi attend le tour suivant.
-          if (magasin().lire().file.length > 0) setRelance((n) => n + 1);
+          if (magasinCible.lire().file.length > 0) setRelance((n) => n + 1);
         }
       })
       .finally(() => {

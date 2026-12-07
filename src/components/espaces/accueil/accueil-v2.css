@@ -1,0 +1,89 @@
+/*
+ * Carnet de cycle — Aligné sur Cultiso DS v3 (« Lin Minéral & Basalte »).
+ * Toutes les variables héritent désormais des jetons racines de cultiso-ds.css
+ * pour garantir l'unité chromatique et typographique (Plus Jakarta Sans + Inter)
+ * entre Accueil et tous les autres espaces Cultiso, en clair comme en nuit.
+ */
+.cul-accueil-v2 {
+  min-height: 100dvh;
+  background: var(--ork-use-surface-default);
+  color: var(--ork-use-text-default);
+
+  /* Pont sémantique pour les composants historiques de l'Accueil */
+  --cul-color-surface-canvas: var(--ork-use-surface-default);
+  --cul-color-surface-raised: var(--ork-use-surface-raised);
+  --cul-color-surface-sunken: var(--ork-use-surface-sunken);
+  --cul-color-surface-overlay: var(--ork-use-surface-overlay);
+  --cul-color-surface-brand-soft: var(--ork-use-background-selected);
+
+  --cul-color-text-primary: var(--cul-ink-display);
+  --cul-color-text-secondary: var(--ork-use-text-subtle);
+  --cul-color-text-muted: var(--cul-ink-muted);
+  --cul-color-text-disabled: var(--ork-use-text-disabled);
+  --cul-color-border-subtle: var(--ork-use-border-default);
+  --cul-color-border-control: var(--ork-use-border-input);
+
+  --cul-color-brand: var(--cul-brand-solid);
+  --cul-color-brand-hover: var(--ork-use-background-brand-bold-hover);
+  --cul-color-brand-pressed: var(--ork-use-background-brand-bold-pressed);
+  --cul-color-brand-on: var(--ork-use-text-on-brand-bold);
+  --cul-color-brand-link: var(--ork-use-text-brand);
+
+  --cul-color-accent-editorial: var(--cul-soleil-solid);
+  --cul-color-accent-editorial-text: var(--cul-soleil-fg);
+  --cul-color-accent-editorial-surface: var(--cul-soleil-subtle);
+  --cul-color-focus: var(--ork-use-border-focused);
+
+  --cul-color-status-success: var(--cul-emerald-fg);
+  --cul-color-status-success-surface: var(--cul-emerald-subtle);
+  --cul-color-status-warning: var(--cul-amber-fg);
+  --cul-color-status-warning-surface: var(--cul-amber-subtle);
+  --cul-color-status-danger: var(--cul-danger-fg);
+  --cul-color-status-danger-surface: var(--cul-danger-subtle);
+  --cul-color-status-info: var(--cul-blue-fg);
+  --cul-color-status-info-surface: var(--cul-blue-subtle);
+
+  /* Origines bancables des données */
+  --cul-color-source-reference: var(--cul-origine-reference-fg);
+  --cul-color-source-reference-surface: var(--cul-origine-reference-bg);
+  --cul-color-source-estimate: var(--cul-origine-estimation-fg);
+  --cul-color-source-estimate-surface: var(--cul-origine-estimation-bg);
+  --cul-color-source-field-adjusted: var(--cul-origine-ajustee-fg);
+  --cul-color-source-field-adjusted-surface: var(--cul-origine-ajustee-bg);
+  --cul-color-source-user: var(--cul-origine-saisie-fg);
+  --cul-color-source-user-surface: var(--cul-origine-saisie-bg);
+  --cul-color-source-cultisia: var(--cul-origine-proposee-fg);
+  --cul-color-source-cultisia-surface: var(--cul-origine-proposee-bg);
+
+  /* Séries graphiques daltonisme-sûres (Orkedio data.1..6) */
+  --cul-color-chart-plan: var(--ork-use-data-3-mark);
+  --cul-color-chart-actual: var(--cul-brand-solid);
+  --cul-color-chart-projection: var(--ork-use-data-6-mark);
+  --cul-color-chart-comparison: var(--ork-use-data-5-mark);
+  --cul-color-chart-adverse: var(--cul-danger-solid);
+  --cul-color-chart-grid: var(--ork-use-border-default);
+
+  /* Polices strictes A3 : Inter (UI + tabular-nums) & Plus Jakarta Sans */
+  --cul-font-ui: var(--ork-use-font-text);
+  --cul-font-data: var(--ork-use-font-text);
+  --cul-radius-sm: 0.375rem;
+  --cul-radius-control: var(--ork-use-radius-control);
+  --cul-radius-table: 0.75rem;
+  --cul-radius-panel: var(--ork-use-radius-card);
+  --cul-radius-overlay: var(--ork-use-radius-dialog);
+  --cul-radius-pill: 9999px;
+  --cul-shadow-menu: var(--ork-use-elevation-overlay);
+  --cul-shadow-drawer: var(--ork-use-elevation-overlay);
+
+  --cul-palette-harvest-50: var(--cul-amber-subtle);
+  --cul-palette-harvest-600: var(--cul-amber-fg);
+}
+
+.cul-accueil-v2 .dash-carte {
+  border-color: var(--ork-use-border-default);
+}
+
+.cul-accueil-v2 .tabular-nums {
+  font-family: var(--ork-use-font-text);
+  font-variant-numeric: tabular-nums;
+}

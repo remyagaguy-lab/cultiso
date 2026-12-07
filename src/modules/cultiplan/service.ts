@@ -4,6 +4,7 @@
 // Les résultats sont TOUJOURS ceux du moteur (src/moteurs/), recalculés après chaque changement, jamais saisis.
 import { z } from "zod";
 import { lireExploitation, type ClientBase } from "@/core/exploitation";
+import { schema } from "@/core/schema-core";
 import { ErreurMoteur, genererBudget, VERSION_MOTEURS, type EntreeBudget, type ResultatFinance } from "@/moteurs";
 import { calculerAvecFinancement, type ResultatPlan } from "./calcul-plan";
 import { schemaFinancementDetaille } from "./financement-demande";
@@ -283,9 +284,9 @@ export async function listerMesPlans(client: ClientBase): Promise<PlanDeLaListe[
   const ids = [...new Set(data.map((p) => p.cultiso_id))];
   const noms = new Map<string, string>();
   if (ids.length > 0) {
-    const lecture = await client.from("cultisos").select("id, name").in("id", ids);
+    const lecture = await schema(client, "core").from("entreprises").select("id, nom").in("id", ids).returns<{ id: string; nom: string }[]>();
     if (lecture.error) throw erreurBase(lecture.error);
-    for (const c of lecture.data) noms.set(c.id, c.name);
+    for (const c of lecture.data) noms.set(c.id, c.nom);
   }
   return data.map((p) => ({ ...versResume(p), exploitationNom: noms.get(p.cultiso_id) ?? null }));
 }

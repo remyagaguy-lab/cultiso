@@ -12,15 +12,15 @@ export function NumberInput({ label, description, unit, className = '', ...props
       <label className="text-white text-sm font-semibold tracking-wide">
         {label}
       </label>
-      {description && <span className="text-[#6B857E] text-xs">{description}</span>}
+      {description && <span className="text-[var(--ork-ref-ink-80)] text-xs">{description}</span>}
       <div className="relative">
         <input
           type="number"
           {...props}
-          className={`w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white font-unbounded text-lg placeholder-white/40 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]/50 transition-all hover:bg-white/10 ${unit ? 'pr-16' : ''}`}
+          className={`w-full min-h-[44px] bg-white/5 border border-white/15 rounded-lg px-4 py-3 text-white font-title font-mono-numbers text-lg placeholder-white/45 focus:outline-none focus:border-[var(--ork-ref-primary-70)] transition-all hover:bg-white/10 ${unit ? 'pr-16' : ''}`}
         />
         {unit && (
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 font-medium uppercase tracking-widest text-xs">
+          <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ork-ref-ink-80)] font-medium uppercase tracking-widest text-xs">
             {unit}
           </div>
         )}

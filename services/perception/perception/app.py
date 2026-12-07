@@ -16,7 +16,7 @@ from . import VERSION
 from .cache import Cache
 from .config import lire_reglages
 from .geo import GeometrieInvalide, centre, en_geojson, lire_geometrie, surface_ha, zone_analyse
-from .modeles import contours, drone, rendement
+from .modeles import contours, drone, embedding, rendement
 from .sources import climat, meteo, sentinel1, sentinel2, sol
 
 REGLAGES = lire_reglages()
@@ -109,6 +109,18 @@ def _echec_source(nom: str, erreur: Exception) -> HTTPException:
 def sante() -> dict[str, Any]:
     return {"ok": True, "version": VERSION, "cle_configuree": REGLAGES.cle_service is not None,
             "meteo_commerciale": REGLAGES.open_meteo_cle is not None}
+
+
+class DemandeEmbedding(BaseModel):
+    texte: str = Field(min_length=1, max_length=8000)
+
+
+@app.post("/embedding", dependencies=[Depends(verifier_cle)])
+async def route_embedding(d: DemandeEmbedding) -> dict[str, Any]:
+    try:
+        return {"vecteur": await _en_fond(embedding.vecteur_question, d.texte)}
+    except embedding.ModeleAbsent as e:
+        raise HTTPException(503, str(e)) from e
 
 
 @app.post("/sol", dependencies=[Depends(verifier_cle)])

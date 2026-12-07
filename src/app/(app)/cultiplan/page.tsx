@@ -1,17 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { AppstoreOutlined, CalculatorOutlined, CheckCircleFilled } from "@ant-design/icons";
+import { useState } from "react";
 import { SharedChat } from "@/components/cultisia/SharedChat";
 import { CultiPlanCanvas } from "@/components/cultisia/CultiPlanCanvas";
 
 export default function CultiPlanPage() {
-  const [simulationData, setSimulationData] = useState<any>(null);
+  const [simulationData, setSimulationData] = useState<Record<string, unknown> | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [triggerNewSession, setTriggerNewSession] = useState(0);
 
-  const handleSimulationComplete = (data: any) => {
+  const handleSimulationComplete = (data: Record<string, unknown> | null) => {
     setIsGenerating(true);
     // Simulate a slight delay for better UX
     setTimeout(() => {
@@ -34,27 +32,28 @@ export default function CultiPlanPage() {
   };
   
   return (
-    <div className="flex-1 flex h-full flex-col md:flex-row bg-white font-manrope relative">
+    <div className="flex-1 flex h-full flex-col md:flex-row bg-background relative">
       
       {isGenerating && (
-        <div className="absolute inset-0 z-50 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center animate-in fade-in duration-300">
-          <div className="w-16 h-16 border-4 border-[#22c55e]/20 border-t-[#22c55e] rounded-full animate-spin mb-6"></div>
-          <h2 className="text-2xl font-bold font-unbounded text-brand-green mb-2">Génération en cours...</h2>
-          <p className="text-gray-600 font-medium text-center max-w-md">Nous structurons vos données pour créer un Business Plan professionnel et adapté à la réalité du terrain.</p>
+        <div className="absolute inset-0 z-50 bg-surface/85 backdrop-blur-sm flex flex-col items-center justify-center animate-in fade-in duration-300">
+          <div className="w-12 h-12 border-[3px] border-[var(--ork-use-border-brand)]/25 border-t-[var(--ork-use-border-brand)] rounded-full animate-spin mb-5"></div>
+          <h2 className="text-xl font-title font-bold text-foreground mb-2">Génération en cours...</h2>
+          <p className="text-sm text-muted font-medium text-center max-w-md">Nous structurons vos données pour créer un Business Plan professionnel et adapté à la réalité du terrain.</p>
         </div>
       )}
 
       {/* 1. CANVAS AREA (Only visible when Business Plan is ready) */}
       {simulationData && (
-        <main className="flex-1 h-full overflow-y-auto bg-[#FAFAFA] relative z-10 flex flex-col border-r border-gray-200">
-          <header className="h-[72px] shrink-0 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-10">
-            <div>
-              <h1 className="font-unbounded font-bold text-2xl text-gray-900 tracking-tight">Business Plan</h1>
-              <p className="text-[13px] text-gray-500 font-medium">Résultat de la simulation</p>
+        <main className="flex-1 h-full overflow-y-auto bg-background relative z-10 flex flex-col border-r border-border">
+          <header className="h-[52px] shrink-0 bg-surface border-b border-border flex items-center justify-between px-6 sticky top-0 z-10">
+            <div className="flex items-center gap-3">
+              <h1 className="font-title font-bold text-base text-foreground tracking-tight m-0">Business Plan</h1>
+              <span className="text-xs text-muted font-medium">Résultat de la simulation</span>
             </div>
             <button 
+              type="button"
               onClick={startNewSimulation}
-              className="px-4 py-2 bg-white border border-gray-200 text-gray-700 text-[14px] font-semibold rounded-xl hover:bg-gray-50 transition-colors shadow-sm"
+              className="px-3.5 py-1.5 bg-surface border border-border text-foreground text-xs font-semibold rounded-[var(--ork-use-radius-button)] hover:bg-sunken transition-colors"
             >
               Nouvelle simulation
             </button>
@@ -67,13 +66,19 @@ export default function CultiPlanPage() {
       )}
 
       {/* 2. CHAT AREA (Fullscreen when empty, Sidebar when Canvas is open) */}
-      <aside className={`${simulationData ? 'w-full md:w-[450px]' : 'flex-1'} h-full bg-white flex flex-col flex-shrink-0 z-20 relative transition-all duration-500`}>
+      <aside className={`${simulationData ? 'w-full md:w-[450px]' : 'flex-1'} h-full bg-surface flex flex-col flex-shrink-0 z-20 relative transition-all duration-500`}>
+        {!simulationData && (
+          <h1 className="sr-only">
+            Cultiplan — Modélisation de business plan agricole
+          </h1>
+        )}
         <SharedChat 
           toolContext="cultiplan" 
           title="Modélisation de business agricole" 
           subtitle="(Étude de marché, technique, financière...)"
           isEmbedded={true}
           hideSidebar={!!simulationData}
+          headingLevel="h2"
           onSimulationComplete={handleSimulationComplete}
           onNewDiscussion={startNewSimulation}
           triggerNewSession={triggerNewSession}

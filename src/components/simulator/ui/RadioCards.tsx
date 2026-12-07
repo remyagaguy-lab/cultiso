@@ -30,32 +30,38 @@ export function RadioCards({ label, options, value, onChange, className = '' }: 
               type="button"
               onClick={() => onChange(option.id)}
               className={`text-left p-4 rounded-xl border transition-all duration-200 flex items-start gap-4 ${
-                isSelected 
-                  ? 'bg-[#22c55e]/10 border-[#22c55e] shadow-[0_0_15px_rgba(34,197,94,0.15)]' 
-                  : 'bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10'
+                isSelected
+                  ? 'bg-white/12 border-[var(--ork-ref-primary-70)] ring-1 ring-inset ring-[var(--ork-ref-primary-70)]'
+                  : 'bg-white/5 border-white/12 hover:border-white/30 hover:bg-white/10'
               }`}
             >
               {option.icon && (
-                <div className={`mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center border ${
-                  isSelected ? 'border-[#22c55e]/30 text-[#22c55e] bg-[#22c55e]/10' : 'border-white/10 text-white/40 bg-white/5'
-                }`}>
+                <div
+                  className={`mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center border ${
+                    isSelected
+                      ? 'border-[var(--ork-ref-primary-70)] text-[var(--ork-ref-primary-80)] bg-white/10'
+                      : 'border-white/15 text-white/60 bg-white/5'
+                  }`}
+                >
                   {option.icon}
                 </div>
               )}
               <div className="flex-1">
-                <div className={`font-semibold ${isSelected ? 'text-white' : 'text-white/80'}`}>
+                <div className={`font-semibold ${isSelected ? 'text-white' : 'text-white/85'}`}>
                   {option.label}
                 </div>
                 {option.description && (
-                  <div className="text-white/50 text-xs mt-1 leading-relaxed">
+                  <div className="text-[var(--ork-ref-ink-80)] text-xs mt-1 leading-relaxed">
                     {option.description}
                   </div>
                 )}
               </div>
-              <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
-                isSelected ? 'border-[#22c55e]' : 'border-white/20'
-              }`}>
-                {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[#22c55e]"></div>}
+              <div
+                className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                  isSelected ? 'border-[var(--ork-ref-primary-70)]' : 'border-white/25'
+                }`}
+              >
+                {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[var(--ork-ref-primary-70)]"></div>}
               </div>
             </button>
           );

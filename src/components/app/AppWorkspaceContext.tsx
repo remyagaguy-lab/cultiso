@@ -10,6 +10,20 @@ import React, {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { ETAT_VIDE, definirOptionsEntreprise } from "@/lib/local/etat";
+import { creerMagasinEtat } from "@/lib/local/magasin";
+import {
+  construireEntrepriseDepuisModele,
+  type EntrepriseEnregistree,
+  type ParametresCreationEntreprise,
+} from "@/lib/entreprise/modeles";
+import {
+  ajouterEntrepriseLocale,
+  cleEtatPourEntreprise,
+  lireEntreprisesLocales,
+  magasinNavigateurSecurise,
+  sauverEntreprisesLocales,
+} from "@/lib/entreprise/registre";
 
 export interface CultisoWorkspace {
   id: string;
@@ -50,8 +64,11 @@ interface AppWorkspaceContextValue {
   userRole: string;
   tokensBalance: number;
   workspaces: CultisoWorkspace[];
+  localEnterprises: EntrepriseEnregistree[];
   activeWorkspace: CultisoWorkspace;
   setActiveWorkspaceId: (id: string) => void;
+  createWorkspace: (params: ParametresCreationEntreprise) => Promise<CultisoWorkspace>;
+  deleteLocalWorkspace: (id: string) => void;
   businessPlans: BusinessPlanSummary[];
   transactions: TransactionSummary[];
   loadingData: boolean;
@@ -77,6 +94,41 @@ const DEMO_WORKSPACE: CultisoWorkspace = {
   isDemo: true,
 };
 
+function mapEntrepriseLocaleVersWorkspace(e: EntrepriseEnregistree): CultisoWorkspace {
+  return {
+    id: e.id,
+    name: e.nom,
+    domain: e.snapshot.entreprise.profil,
+    status: "active",
+    surface_area: e.snapshot.sites[0]?.surface_ha ?? 1,
+    surface_unit: "ha",
+    location: `${e.ville}${e.region ? `, ${e.region}` : ""}`,
+    isDemo: false,
+  };
+}
+
+function fusionnerWorkspaces(
+  distants: CultisoWorkspace[],
+  locales: EntrepriseEnregistree[],
+): CultisoWorkspace[] {
+  const vus = new Set<string>();
+  const liste: CultisoWorkspace[] = [];
+  for (const w of distants) {
+    if (vus.has(w.id)) continue;
+    vus.add(w.id);
+    liste.push(w);
+  }
+  for (const e of locales) {
+    if (vus.has(e.id)) continue;
+    vus.add(e.id);
+    liste.push(mapEntrepriseLocaleVersWorkspace(e));
+  }
+  if (!vus.has(DEMO_WORKSPACE.id)) {
+    liste.push(DEMO_WORKSPACE);
+  }
+  return liste;
+}
+
 const ACTIVE_WS_STORAGE_KEY = "cultiso_active_workspace_id";
 
 const AppWorkspaceContext = createContext<AppWorkspaceContextValue | null>(null);
@@ -88,6 +140,7 @@ export function AppWorkspaceProvider({
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [user, setUser] = useState<User | null>(null);
+  const [localEnterprises, setLocalEnterprises] = useState<EntrepriseEnregistree[]>([]);
   const [workspaces, setWorkspaces] = useState<CultisoWorkspace[]>([
     DEMO_WORKSPACE,
   ]);
@@ -105,75 +158,106 @@ export function AppWorkspaceProvider({
   >("cultisia");
 
   const fetchWorkspaceSnapshot = useCallback(async () => {
+    const locales = lireEntreprisesLocales(magasinNavigateurSecurise());
+    const savedId =
+      typeof window !== "undefined"
+        ? localStorage.getItem(ACTIVE_WS_STORAGE_KEY)
+        : null;
+
     const {
       data: { user: authUser },
     } = await supabase.auth.getUser();
 
     if (!authUser) {
+      const fetchedWorkspaces = fusionnerWorkspaces([], locales);
+      const validSaved = fetchedWorkspaces.find((w) => w.id === savedId);
+      const nextActiveId = validSaved
+        ? validSaved.id
+        : locales[0]?.id ?? DEMO_WORKSPACE.id;
       return {
         authUser: null,
-        fetchedWorkspaces: [DEMO_WORKSPACE] as CultisoWorkspace[],
-        nextActiveId: DEMO_WORKSPACE.id,
+        locales,
+        fetchedWorkspaces,
+        nextActiveId,
         plans: [] as BusinessPlanSummary[],
         txs: [] as TransactionSummary[],
       };
     }
 
-    // Query user's farms/projects (cultisos) and business plans in parallel.
-    // Note: cultisos & transactions are not typed in src/types/supabase.ts yet.
+    // Requête multi-rôles : charge les entreprises possédées et partagées (RLS + cultiso_members).
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const untypedClient = supabase as any;
 
-    const [cultisosRes, plansRes] = await Promise.all([
-      untypedClient
-        .from("cultisos")
-        .select(
-          "id, name, domain, status, surface_area, surface_unit, location"
-        )
-        .eq("user_id", authUser.id)
-        .order("updated_at", { ascending: false }),
-      supabase
-        .from("business_plans")
-        .select(
-          "id, title, cultiso_id, market_data, technical_data, financial_data, created_at, updated_at"
-        )
-        .eq("user_id", authUser.id)
-        .order("updated_at", { ascending: false }),
-    ]);
+    let remoteRows: CultisoWorkspace[] = [];
+    let plans: BusinessPlanSummary[] = [];
 
-    const fetchedWorkspaces: CultisoWorkspace[] =
-      Array.isArray(cultisosRes.data) && cultisosRes.data.length > 0
+    try {
+      const [cultisosRes, membersRes, plansRes] = await Promise.all([
+        untypedClient
+          .from("cultisos")
+          .select(
+            "id, name, domain, status, surface_area, surface_unit, location"
+          )
+          .order("updated_at", { ascending: false }),
+        untypedClient
+          .from("cultiso_members")
+          .select(
+            "cultiso_id, cultisos(id, name, domain, status, surface_area, surface_unit, location)"
+          )
+          .eq("user_id", authUser.id),
+        supabase
+          .from("business_plans")
+          .select(
+            "id, title, cultiso_id, market_data, technical_data, financial_data, created_at, updated_at"
+          )
+          .eq("user_id", authUser.id)
+          .order("updated_at", { ascending: false }),
+      ]);
+
+      const viaCultisos = Array.isArray(cultisosRes?.data)
         ? (cultisosRes.data as CultisoWorkspace[])
-        : [DEMO_WORKSPACE];
+        : [];
+      const viaMembers = Array.isArray(membersRes?.data)
+        ? (membersRes.data as { cultisos?: CultisoWorkspace | null }[])
+            .map((m) => m.cultisos)
+            .filter((c): c is CultisoWorkspace => Boolean(c && c.id))
+        : [];
+      remoteRows = fusionnerWorkspaces([...viaCultisos, ...viaMembers], []).filter(
+        (w) => !w.isDemo
+      );
+      plans = Array.isArray(plansRes.data)
+        ? (plansRes.data as BusinessPlanSummary[])
+        : [];
+    } catch {
+      remoteRows = [];
+    }
 
-    const savedId =
-      typeof window !== "undefined"
-        ? localStorage.getItem(ACTIVE_WS_STORAGE_KEY)
-        : null;
+    const fetchedWorkspaces = fusionnerWorkspaces(remoteRows, locales);
     const validSaved = fetchedWorkspaces.find((w) => w.id === savedId);
     const nextActiveId = validSaved ? validSaved.id : fetchedWorkspaces[0].id;
 
-    const plans = Array.isArray(plansRes.data)
-      ? (plansRes.data as BusinessPlanSummary[])
-      : [];
-
     let txs: TransactionSummary[] = [];
-    if (!nextActiveId.startsWith("demo-")) {
-      const txRes = await untypedClient
-        .from("transactions")
-        .select("id, cultiso_id, amount, type, category, date, description")
-        .eq("cultiso_id", nextActiveId)
-        .order("date", { ascending: false })
-        .limit(30);
-      txs = Array.isArray(txRes.data) ? (txRes.data as TransactionSummary[]) : [];
+    if (!nextActiveId.startsWith("demo-") && !nextActiveId.startsWith("ent-")) {
+      try {
+        const txRes = await untypedClient
+          .from("transactions")
+          .select("id, cultiso_id, amount, type, category, date, description")
+          .eq("cultiso_id", nextActiveId)
+          .order("date", { ascending: false })
+          .limit(30);
+        txs = Array.isArray(txRes.data) ? (txRes.data as TransactionSummary[]) : [];
+      } catch {
+        txs = [];
+      }
     }
 
-    return { authUser, fetchedWorkspaces, nextActiveId, plans, txs };
+    return { authUser, locales, fetchedWorkspaces, nextActiveId, plans, txs };
   }, [supabase]);
 
   const applySnapshot = useCallback(
     (snapshot: Awaited<ReturnType<typeof fetchWorkspaceSnapshot>>) => {
       setUser(snapshot.authUser);
+      setLocalEnterprises(snapshot.locales);
       setWorkspaces(snapshot.fetchedWorkspaces);
       setActiveWorkspaceIdState(snapshot.nextActiveId);
       setBusinessPlans(snapshot.plans);
@@ -233,29 +317,27 @@ export function AppWorkspaceProvider({
       if (typeof window !== "undefined") {
         localStorage.setItem(ACTIVE_WS_STORAGE_KEY, id);
       }
-      if (!id.startsWith("demo-") && user) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const untypedClient = supabase as any;
-        const txRes = await untypedClient
-          .from("transactions")
-          .select("id, cultiso_id, amount, type, category, date, description")
-          .eq("cultiso_id", id)
-          .order("date", { ascending: false })
-          .limit(30);
-        setTransactions(
-          Array.isArray(txRes.data) ? (txRes.data as TransactionSummary[]) : []
-        );
+      if (!id.startsWith("demo-") && !id.startsWith("ent-") && user) {
+        try {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const untypedClient = supabase as any;
+          const txRes = await untypedClient
+            .from("transactions")
+            .select("id, cultiso_id, amount, type, category, date, description")
+            .eq("cultiso_id", id)
+            .order("date", { ascending: false })
+            .limit(30);
+          setTransactions(
+            Array.isArray(txRes.data) ? (txRes.data as TransactionSummary[]) : []
+          );
+        } catch {
+          setTransactions([]);
+        }
       } else {
         setTransactions([]);
       }
     },
     [supabase, user]
-  );
-
-  const activeWorkspace = useMemo(
-    () =>
-      workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0] ?? DEMO_WORKSPACE,
-    [workspaces, activeWorkspaceId]
   );
 
   const userDisplayName = useMemo(() => {
@@ -272,6 +354,94 @@ export function AppWorkspaceProvider({
     }
     return "Agripreneur";
   }, [user]);
+
+  const createWorkspace = useCallback(
+    async (params: ParametresCreationEntreprise): Promise<CultisoWorkspace> => {
+      let idServeur: string | undefined;
+      if (user) {
+        try {
+          const lieu = params.ville
+            ? `${params.ville}${params.region ? `, ${params.region}` : ""}`
+            : undefined;
+          const res = await fetch("/api/cultiplan/exploitations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nom: params.nom.trim(), lieu }),
+          });
+          if (res.ok) {
+            const payload = (await res.json()) as { id?: string };
+            if (typeof payload.id === "string" && payload.id) {
+              idServeur = payload.id;
+            }
+          }
+        } catch {
+          // Repli local garanti si hors-ligne ou table non encore migrée.
+        }
+      }
+
+      const creee = construireEntrepriseDepuisModele(
+        {
+          ...params,
+          dirigeantNom: params.dirigeantNom ?? (user ? userDisplayName : "Akouvi Mensah"),
+        },
+        idServeur
+      );
+
+      const magasin = magasinNavigateurSecurise();
+      const nouvellesLocales = ajouterEntrepriseLocale(magasin, creee);
+      const magasinEtat = creerMagasinEtat(magasin, cleEtatPourEntreprise(creee.id));
+      magasinEtat.modifier((e) =>
+        definirOptionsEntreprise({ ...ETAT_VIDE, ...e }, creee.optionsInitiales, creee.creeLe)
+      );
+
+      setLocalEnterprises(nouvellesLocales);
+      const fusion = fusionnerWorkspaces(
+        workspaces.filter((w) => !w.isDemo && !nouvellesLocales.some((l) => l.id === w.id)),
+        nouvellesLocales
+      );
+      setWorkspaces(fusion);
+      setActiveWorkspaceIdState(creee.id);
+      if (typeof window !== "undefined") {
+        localStorage.setItem(ACTIVE_WS_STORAGE_KEY, creee.id);
+        window.dispatchEvent(new CustomEvent("cultiso-local-storage"));
+      }
+
+      return mapEntrepriseLocaleVersWorkspace(creee);
+    },
+    [user, userDisplayName, workspaces]
+  );
+
+  const deleteLocalWorkspace = useCallback(
+    (id: string) => {
+      if (id === DEMO_WORKSPACE.id) return;
+      const magasin = magasinNavigateurSecurise();
+      const restantes = lireEntreprisesLocales(magasin).filter((e) => e.id !== id);
+      sauverEntreprisesLocales(magasin, restantes);
+      setLocalEnterprises(restantes);
+      const fusion = fusionnerWorkspaces(
+        workspaces.filter((w) => !w.isDemo && w.id !== id && !restantes.some((l) => l.id === w.id)),
+        restantes
+      );
+      setWorkspaces(fusion);
+      if (activeWorkspaceId === id) {
+        const suivantId = fusion[0]?.id ?? DEMO_WORKSPACE.id;
+        setActiveWorkspaceIdState(suivantId);
+        if (typeof window !== "undefined") {
+          localStorage.setItem(ACTIVE_WS_STORAGE_KEY, suivantId);
+        }
+      }
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("cultiso-local-storage"));
+      }
+    },
+    [activeWorkspaceId, workspaces]
+  );
+
+  const activeWorkspace = useMemo(
+    () =>
+      workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0] ?? DEMO_WORKSPACE,
+    [workspaces, activeWorkspaceId]
+  );
 
   const userInitials = useMemo(() => {
     const parts = userDisplayName.trim().split(/\s+/);
@@ -320,8 +490,11 @@ export function AppWorkspaceProvider({
     userRole,
     tokensBalance,
     workspaces,
+    localEnterprises,
     activeWorkspace,
     setActiveWorkspaceId,
+    createWorkspace,
+    deleteLocalWorkspace,
     businessPlans,
     transactions,
     loadingData,
@@ -351,4 +524,9 @@ export function useAppWorkspace() {
     );
   }
   return ctx;
+}
+
+/** Comme `useAppWorkspace`, mais sans erreur hors du fournisseur (écrans rendus seuls, tests) : renvoie null. */
+export function useAppWorkspaceOptionnel() {
+  return useContext(AppWorkspaceContext);
 }

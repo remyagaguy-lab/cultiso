@@ -452,7 +452,7 @@ export default function DashboardPage() {
 
           <Link
             href="/cultiplan"
-            className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-[var(--ork-use-radius-button)] bg-action hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action text-xs font-semibold no-underline transition-colors shadow-raised"
+            className="inline-flex items-center gap-1.5 h-8 min-h-8 px-3 rounded-[8px] bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-brand text-xs font-semibold no-underline transition-colors"
           >
             <AddCircleIcon className="w-3.5 h-3.5" aria-hidden="true" />
             Nouveau Business Plan
@@ -597,8 +597,8 @@ export default function DashboardPage() {
                       <span className="w-2.5 h-2.5 rounded-full bg-brand" />
                       Réel Cultima
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-t-action">
-                      <span className="w-2.5 h-2.5 rounded-full bg-action" />
+                    <span className="inline-flex items-center gap-1.5 text-[var(--cul-soleil-fg)]">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[var(--cul-soleil-solid)]" />
                       Prévisionnel
                     </span>
                   </div>
@@ -612,8 +612,8 @@ export default function DashboardPage() {
                     >
                       <defs>
                         <linearGradient id="dashReelGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#007468" stopOpacity={0.28} />
-                          <stop offset="95%" stopColor="#007468" stopOpacity={0} />
+                          <stop offset="5%" stopColor="var(--cul-brand-solid)" stopOpacity={0.28} />
+                          <stop offset="95%" stopColor="var(--cul-brand-solid)" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--ork-use-border-default)" vertical={false} />
@@ -631,7 +631,7 @@ export default function DashboardPage() {
                         type="monotone"
                         dataKey="previsionFcfa"
                         name="Prévisionnel"
-                        stroke="#D0541F"
+                        stroke="var(--cul-soleil-solid)"
                         strokeWidth={2}
                         strokeDasharray="4 4"
                         fill="none"
@@ -640,7 +640,7 @@ export default function DashboardPage() {
                         type="monotone"
                         dataKey="reelFcfa"
                         name="Réel Cultima"
-                        stroke="#007468"
+                        stroke="var(--cul-brand-solid)"
                         strokeWidth={2.5}
                         fill="url(#dashReelGrad)"
                       />

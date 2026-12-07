@@ -120,7 +120,7 @@
             "action": "Traiter la parcelle à titre préventif. Produit, dose, moment et délai avant récolte : en attente de validation par un expert.",
             "interet": "Les maladies fongiques sont fréquentes en période humide (risque signalé dans le référentiel).",
             "erreurs": "Utiliser un produit ou une dose non validés. Traiter sans protection. Ne pas respecter le délai avant récolte.",
-            "indicateur": "Traitement fait selon la fiche validée et noté dans le journal.",
+            "indicateur": "Traitement fait selon la fiche, une fois validée par un expert, et noté dans le journal.",
             "materiel": "Équipements de protection complets, pulvérisateur propre."
           }
         },
@@ -305,8 +305,8 @@
         { "cle": "prestations", "libelle": "Prestations de labour", "type_revenu": "service", "unite": "ha", "quantite": 14, "pertes": 0, "prix_unitaire": 35000, "origine": "saisie_utilisateur", "scenario": "realiste" }
       ],
       "missions": [
-        { "id": "mi-1", "client": "M. Adjovi (fictif)", "surface_ha": 4, "jour": -12, "statut": "terminee", "encaisse_fcfa": 140000 },
-        { "id": "mi-2", "client": "Coopérative des maraîchers de la colline (fictive)", "surface_ha": 6, "jour": -5, "statut": "terminee", "encaisse_fcfa": 105000, "note": "Acompte de la moitié, solde à relancer." },
+        { "id": "mi-1", "client": "M. Adjovi (fictif)", "surface_ha": 4, "jour": -12, "echeance_jour": -12, "statut": "terminee", "encaisse_fcfa": 140000 },
+        { "id": "mi-2", "client": "Coopérative des maraîchers de la colline (fictive)", "surface_ha": 6, "jour": -5, "echeance_jour": -5, "statut": "terminee", "encaisse_fcfa": 105000, "note": "Acompte de la moitié, solde à relancer." },
         { "id": "mi-3", "client": "M. Gbadamassi (fictif)", "surface_ha": 4, "jour": 4, "statut": "planifiee", "encaisse_fcfa": 0 }
       ],
       "taches": [
@@ -417,8 +417,8 @@
   "ressources": {
     "stocks": [
       { "id": "st-npk", "libelle": "Engrais NPK", "categorie": "intrants", "site_id": "s-magasin", "quantite": 15, "unite": "kg", "seuil_alerte": 20, "activite_id": "act-tomate" },
-      { "id": "st-alim-cro", "libelle": "Aliment de croissance", "categorie": "intrants", "site_id": "s-poulailler", "quantite": 4, "unite": "sac de 50 kg", "seuil_alerte": 3, "activite_id": "act-poulet", "note": "8 sacs reçus sur 15 prévus pour la phase : 7 sacs restent à acheter." },
-      { "id": "st-alim-fin", "libelle": "Aliment de finition", "categorie": "intrants", "site_id": "s-poulailler", "quantite": 0, "unite": "sac de 50 kg", "seuil_alerte": 1, "activite_id": "act-poulet", "note": "15 sacs prévus, à commander avant le passage à la finition." },
+      { "id": "st-alim-cro", "libelle": "Aliment de croissance", "categorie": "intrants", "site_id": "s-poulailler", "quantite": 4, "unite": "sac de 50 kg", "seuil_alerte": 3, "activite_id": "act-poulet", "ligne_cle": "aliment_croissance", "a_commander": 7, "note": "8 sacs reçus sur 15 prévus pour la phase : 7 sacs restent à acheter." },
+      { "id": "st-alim-fin", "libelle": "Aliment de finition", "categorie": "intrants", "site_id": "s-poulailler", "quantite": 0, "unite": "sac de 50 kg", "seuil_alerte": 1, "activite_id": "act-poulet", "ligne_cle": "aliment_finition", "a_commander": 15, "tache_liee": "pou-08", "note": "15 sacs prévus, à commander avant le passage à la finition." },
       { "id": "st-carburant", "libelle": "Carburant du motoculteur", "categorie": "intrants", "site_id": "s-magasin", "quantite": 18, "unite": "litre", "seuil_alerte": 20, "activite_id": "act-labour" },
       { "id": "st-sacs", "libelle": "Sacs de conditionnement de 25 kg", "categorie": "emballage", "site_id": "s-gari", "quantite": 90, "unite": "sac", "seuil_alerte": 30, "activite_id": "act-gari" },
       { "id": "st-gari", "libelle": "Gari prêt à vendre", "categorie": "produit_fini", "site_id": "s-boutique", "quantite": 120, "unite": "kg", "seuil_alerte": 40, "activite_id": "act-gari" }
@@ -639,7 +639,7 @@
         "id": "sc-initiative-guide",
         "declencheur": "La pluie est prévue dans 3 jours (12 mm) et le traitement de la tomate est prévu dans 5 jours.",
         "comportement_attendu": [
-          "Elle envoie une notification : « Pluie prévue dans 3 jours. Ton traitement préventif est prévu dans 5 jours : regarde la fiche validée pour le délai après la pluie. »",
+          "Elle envoie une notification : « Pluie prévue dans 3 jours. Ton traitement préventif est prévu dans 5 jours : la fiche attend la validation d'un expert : ne traite pas avant sa réponse. »",
           "Elle ne décale rien toute seule : elle propose de déplacer la tâche et attend la confirmation de Koffi."
         ]
       }

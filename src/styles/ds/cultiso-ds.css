@@ -1,0 +1,825 @@
+/* ============================================================================
+ * Cultiso Design System v3 — « Lin Minéral & Basalte » (Gleap × Micro × ClickUp)
+ * Architecture 92 / 5 / 3 · Zéro noir pur · Zéro filet unilatéral · Zéro halo
+ *
+ * 1. Surfaces Minérales chaudes-douces :
+ *    - Clair : Canvas #F5F4EF · Surface Carte #FFFFFF · Creux #ECEAE3 · Bordures #E2DFD5 / #8C887B
+ *    - Nuit  : Canvas #131514 · Creux #0D0F0E · Surface Carte #1A1D1B · Overlay #222624
+ * 2. Hiérarchie d'encre 4 niveaux (WCAG AA/AAA vérifiée) :
+ *    - Display (#151816 / #F2F1EC) -> Corps (#232724 / #DCE0DD)
+ *    - Secondaire (#525853 / #A3ABA6) -> Méta (#636964 / #8E9691 >= 5.0:1)
+ * 3. Rôles chromatiques strictement séparés (zéro collision) :
+ *    - Action Principale (CTA) : Encre Basalte (#151816 clair / #EEEDE8 nuit)
+ *    - Marque & Sélection      : Sarcelle Cultiso (#007468 picto, #00665B texte, #E6F4F1 sélection)
+ *    - Soleil / Terre cuite    : Signature logo & jalons (#C8501C clair / #F28B5E nuit, #F0B43A hero dark)
+ *    - Liens & Focus           : Bleu Signal (#1463CC clair / #64A8FF nuit)
+ *    - Cultisia IA             : Indigo (#5B42DF clair / #A291FF nuit)
+ *    - Feux & Statuts          : Vert (#137A3C) · Ambre (#9A5504) · Rouge (#C42026)
+ * 4. Géométrie Orkedio × ClickUp :
+ *    - Boutons, filtres, badges & avatars en pilule (9999px)
+ *    - Champs & items de rail à 10px · Micro-étiquettes à 6px · Cartes à 16px · Modales à 20px
+ * ============================================================================ */
+
+[data-brand="cultiso"],
+[data-brand="cultiso"][data-theme="light"] {
+  color-scheme: light;
+
+  /* Neutralité minérale (écrase les tons verdâtres hérités de ork-tokens.css) */
+  --ork-ref-neutral-4: #0D0F0E;
+  --ork-ref-neutral-6: #131514;
+  --ork-ref-neutral-8: #151816;
+  --ork-ref-neutral-10: #1B1F1D;
+  --ork-ref-neutral-15: #232724;
+  --ork-ref-neutral-20: #2D322E;
+  --ork-ref-neutral-30: #3E4440;
+  --ork-ref-neutral-40: #525853;
+  --ork-ref-neutral-50: #636964;
+  --ork-ref-neutral-60: #868B86;
+  --ork-ref-neutral-70: #A6ABA5;
+  --ork-ref-neutral-80: #C6C2B6;
+  --ork-ref-neutral-90: #E2DFD5;
+  --ork-ref-neutral-92: #E8E6DD;
+  --ork-ref-neutral-95: #ECEAE3;
+  --ork-ref-neutral-98: #F5F4EF;
+  --ork-ref-neutral-99: #FAF9F6;
+
+  /* Surfaces Lin Minéral */
+  --ork-sys-background: #F5F4EF;
+  --ork-sys-surface: #F5F4EF;
+  --ork-sys-surface-container-lowest: #FFFFFF;
+  --ork-sys-surface-container-low: #EFECE5;
+  --ork-sys-surface-container: #ECEAE3;
+  --ork-sys-surface-container-high: #E5E2D9;
+  --ork-sys-surface-container-highest: #DDD9CE;
+  --ork-sys-outline: #8C887B;
+  --ork-sys-outline-variant: #E2DFD5;
+  --ork-sys-on-background: #232724;
+  --ork-sys-on-surface: #232724;
+  --ork-sys-on-surface-variant: #525853;
+  --ork-sys-scrim: #151816;
+  --ork-sys-shadow: #151816;
+
+  --ork-use-surface-default: #F5F4EF;
+  --ork-use-surface-sunken: #ECEAE3;
+  --ork-use-surface-raised: #FFFFFF;
+  --ork-use-surface-overlay: #FFFFFF;
+  --cul-surface-canvas: #F5F4EF;
+
+  --ork-use-border-default: #E2DFD5;
+  --ork-use-border-input: #8C887B;
+  --ork-use-border-bold: #636964;
+
+  /* Hiérarchie d'encre 4 niveaux (zéro noir pur #000000, tout >= 5:1) */
+  --cul-ink-display: #151816;
+  --ork-use-text-default: #232724;
+  --ork-use-text-subtle: #525853;
+  --cul-ink-secondary: #525853;
+  --cul-ink-muted: #636964;
+  --ork-use-text-inverse: #F5F4EF;
+  --ork-use-text-disabled: #8B918C;
+
+  --ork-use-background-neutral-subtle: #EFECE5;
+  --ork-use-background-neutral-subtle-hover: #E5E2D9;
+  --ork-use-background-neutral-subtle-pressed: #DDD9CE;
+  --ork-use-background-neutral-default: #ECEAE3;
+  --ork-use-background-neutral-default-hover: #E2DFD5;
+  --ork-use-background-neutral-default-pressed: #D8D4C8;
+  --ork-use-background-neutral-bold: #DDD9CE;
+  --ork-use-background-input: #FFFFFF;
+  --ork-use-background-input-hover: #FAF9F6;
+
+  /* Action Principale (CTA Sarcelle Cultiso — façon intérieur ClickUp, zéro noir sur les boutons) */
+  --cul-action-solid: #007468;
+  --cul-action-hover: #006157;
+  --cul-action-pressed: #005048;
+  --cul-action-fg: #FFFFFF;
+  --ork-use-background-action-subtle: #E6F4F1;
+  --ork-use-text-on-action-subtle: #005E54;
+  --ork-use-background-action-default: #D5ECE6;
+  --ork-use-text-on-action-default: #00473F;
+  --ork-use-background-action-bold: #007468;
+  --ork-use-background-action-bold-hover: #006157;
+  --ork-use-background-action-bold-pressed: #005048;
+  --ork-use-text-on-action-bold: #FFFFFF;
+  --ork-use-text-action: #00665B;
+  --ork-use-icon-action: #007468;
+  --ork-use-border-action: #007468;
+
+  /* Pilules d'onglets et filtres actifs (teinte douce + liseré net, zéro bloc noir) */
+  --cul-pill-active-bg: #E6F4F1;
+  --cul-pill-active-border: #8CCAC1;
+  --cul-pill-active-fg: #005E54;
+
+  /* Marque & Sélection — Sarcelle Cultiso (#007468 conservé au logo) */
+  --cul-brand-solid: #007468;
+  --cul-brand-fg: #00665B;
+  --cul-brand-subtle: #E6F4F1;
+  --ork-sys-primary: #007468;
+  --ork-sys-on-primary: #FFFFFF;
+  --ork-sys-primary-container: #E6F4F1;
+  --ork-sys-on-primary-container: #00473F;
+  --ork-use-text-brand: #00665B;
+  --ork-use-icon-brand: #007468;
+  --ork-use-border-brand: #007468;
+  --ork-use-background-brand-subtle: #E6F4F1;
+  --ork-use-text-on-brand-subtle: #005E54;
+  --ork-use-background-brand-default: #D5ECE6;
+  --ork-use-text-on-brand-default: #00473F;
+  --ork-use-background-brand-bold: #007468;
+  --ork-use-background-brand-bold-hover: #006157;
+  --ork-use-background-brand-bold-pressed: #005048;
+  --ork-use-text-on-brand-bold: #FFFFFF;
+  --ork-use-background-selected: #E6F4F1;
+  --ork-use-background-selected-hover: #D5ECE6;
+  --ork-use-background-selected-pressed: #C7E5DD;
+  --ork-use-text-selected: #005E54;
+  --ork-use-icon-selected: #00665B;
+  --ork-use-border-selected: #007468;
+
+  /* Soleil / Terre cuite (#D0541F du logo — strictement éditorial & jalons clé) */
+  --cul-soleil-solid: #C8501C;
+  --cul-soleil-hover: #B24414;
+  --cul-soleil-fg: #9F390F;
+  --cul-soleil-subtle: #FCEEE8;
+  --cul-hero-sun: #F0B43A;
+  --cul-hero-sun-hover: #E2A428;
+  --cul-hero-sun-fg: #151816;
+  --ork-sys-secondary: #C8501C;
+  --ork-sys-brand-accent: #D0541F;
+  --ork-sys-brand-accent-fill: #C8501C;
+  --ork-use-text-accent: #9F390F;
+  --ork-use-icon-accent: #C8501C;
+  --ork-use-background-accent-subtle: #FCEEE8;
+  --ork-use-text-on-accent-subtle: #9F390F;
+
+  /* Bleu Signal — Liens interactifs, Focus & Filtres */
+  --cul-blue-mark: #1D72E8;
+  --cul-blue-fg: #1463CC;
+  --cul-blue-subtle: #EAF2FD;
+  --cul-blue-bg: var(--cul-blue-subtle);
+  --ork-sys-info: #1463CC;
+  --ork-use-link-default: #1463CC;
+  --ork-use-link-hover: #0F4FA6;
+  --ork-use-link-pressed: #0C408A;
+  --ork-use-text-info: #1154B0;
+  --ork-use-icon-info: #1463CC;
+  --ork-use-border-focused: #1463CC;
+  --ork-use-background-info-subtle: #EAF2FD;
+  --ork-use-text-on-info-subtle: #1154B0;
+  --ork-use-background-info-bold: #1463CC;
+
+  /* Cultisia IA — Signature Indigo exclusive */
+  --cul-violet-solid: #5B42DF;
+  --cul-violet-fg: #4E37C8;
+  --cul-violet-subtle: #EFEFFD;
+  --cul-violet-bg: var(--cul-violet-subtle);
+
+  /* Vert Succès (distinct du Sarcelle marque) */
+  --cul-emerald-solid: #137A3C;
+  --cul-emerald-dot: #19A858;
+  --cul-emerald-fg: #0F6A34;
+  --cul-emerald-subtle: #E9F7EE;
+  --cul-emerald-bg: var(--cul-emerald-subtle);
+  --ork-sys-success: #137A3C;
+  --ork-use-text-success: #0F6A34;
+  --ork-use-icon-success: #137A3C;
+  --ork-use-background-success-subtle: #E9F7EE;
+  --ork-use-text-on-success-subtle: #0F6A34;
+  --ork-use-background-success-bold: #137A3C;
+
+  /* Ambre Attention (récolte & vigilance — fini le jaune fluo 1.64:1) */
+  --cul-amber-solid: #E09112;
+  --cul-amber-solid-hover: #C97D08;
+  --cul-amber-on-solid: #151816;
+  --cul-amber-fg: #8A4B00;
+  --cul-amber-subtle: #FDF3DF;
+  --cul-amber-bg: var(--cul-amber-subtle);
+  --cul-star-gold: #D4910A;
+  --ork-sys-warning: #9A5504;
+  --ork-use-text-warning: #8A4B00;
+  --ork-use-icon-warning: #9A5504;
+  --ork-use-background-warning-subtle: #FDF3DF;
+  --ork-use-text-on-warning-subtle: #8A4B00;
+  --ork-use-background-warning-bold: #9A5504;
+
+  /* Critique & Danger (séparé en teinte du Soleil Terre cuite) */
+  --cul-critical-bg: #C42026;
+  --cul-critical-bg-hover: #A4191F;
+  --cul-critical-fg: #FFFFFF;
+  --cul-critical-text: #B11C22;
+  --cul-danger-solid: #C42026;
+  --cul-danger-fg: #B11C22;
+  --cul-danger-subtle: #FDECEC;
+  --cul-danger-bg: var(--cul-danger-subtle);
+  --ork-sys-error: #C42026;
+  --ork-use-text-danger: #B11C22;
+  --ork-use-icon-danger: #C42026;
+  --ork-use-background-danger-subtle: #FDECEC;
+  --ork-use-text-on-danger-subtle: #B11C22;
+  --ork-use-background-danger-bold: #C42026;
+  --ork-use-background-danger-bold-hover: #A4191F;
+
+  /* Feux tricolores de pilotage */
+  --cul-feu-vert-bg: #E9F7EE;
+  --cul-feu-vert-fg: #0F6A34;
+  --cul-feu-orange-bg: #FDF3DF;
+  --cul-feu-orange-fg: #8A4B00;
+  --cul-feu-rouge-bg: #FDECEC;
+  --cul-feu-rouge-fg: #B11C22;
+
+  /* Origines bancables des chiffres (Cultiplan / Gestion) */
+  --cul-origine-reference-fg: #005E54;
+  --cul-origine-reference-bg: #E6F4F1;
+  --cul-origine-ajustee-fg: #0F6A34;
+  --cul-origine-ajustee-bg: #E9F7EE;
+  --cul-origine-mesure-fg: #1154B0;
+  --cul-origine-mesure-bg: #EAF2FD;
+  --cul-origine-estimation-fg: #8A4B00;
+  --cul-origine-estimation-bg: #FDF3DF;
+  --cul-origine-proposee-fg: #4E37C8;
+  --cul-origine-proposee-bg: #EFEFFD;
+  --cul-origine-saisie-fg: #232724;
+  --cul-origine-saisie-bg: #ECEAE3;
+  --cul-origine-calcule-fg: #525853;
+  --cul-origine-calcule-bg: #ECEAE3;
+
+  /* Niveaux d'accompagnement */
+  --cul-niveau-guide-fg: #9F390F;
+  --cul-niveau-assiste-fg: #005E54;
+  --cul-niveau-autonome-fg: #525853;
+
+  /* 6 Types d'activité (cartographiés sur les accents Orkedio daltonisme-sûrs) */
+  --cul-domain-vegetal-mark: var(--ork-use-data-4-mark);
+  --cul-domain-vegetal-fg: var(--ork-use-data-4-text);
+  --cul-domain-vegetal-bg: var(--ork-use-data-4-subtle);
+  --cul-domain-animal-mark: var(--ork-use-data-6-mark);
+  --cul-domain-animal-fg: var(--ork-use-data-6-text);
+  --cul-domain-animal-bg: var(--ork-use-data-6-subtle);
+  --cul-domain-halieutique-mark: var(--ork-use-data-3-mark);
+  --cul-domain-halieutique-fg: var(--ork-use-data-3-text);
+  --cul-domain-halieutique-bg: var(--ork-use-data-3-subtle);
+  --cul-domain-transformation-mark: var(--ork-use-data-2-mark);
+  --cul-domain-transformation-fg: var(--ork-use-data-2-text);
+  --cul-domain-transformation-bg: var(--ork-use-data-2-subtle);
+  --cul-domain-services-mark: var(--ork-use-data-5-mark);
+  --cul-domain-services-fg: var(--ork-use-data-5-text);
+  --cul-domain-services-bg: var(--ork-use-data-5-subtle);
+  --cul-domain-negoce-mark: var(--ork-use-data-1-mark);
+  --cul-domain-negoce-fg: var(--ork-use-data-1-text);
+  --cul-domain-negoce-bg: var(--ork-use-data-1-subtle);
+
+  /* Élévation tonale plate au repos, nette en superposition */
+  --ork-use-elevation-raised: none;
+  --ork-use-elevation-overlay: 0 14px 36px rgba(21, 24, 22, 0.09), 0 2px 8px rgba(21, 24, 22, 0.05);
+
+  /* Géométrie validée A3 : boutons & puces pilules 9999px */
+  --ork-use-radius-button: 9999px;
+  --ork-use-radius-chip: 9999px;
+  --ork-use-radius-tag: 9999px;
+  --ork-use-radius-avatar: 9999px;
+  --ork-use-radius-badge: 6px;
+  --ork-use-radius-control: 10px;
+  --ork-use-radius-menu: 12px;
+  --ork-use-radius-card: 16px;
+  --ork-use-radius-dialog: 20px;
+  --ork-comp-button-base-container-radius: 9999px;
+  --ork-comp-chip-base-container-radius: 9999px;
+}
+
+[data-brand="cultiso"][data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Neutralité minérale nuit (zéro noir pur, zéro boue verdâtre) */
+  --ork-ref-neutral-4: #0A0C0B;
+  --ork-ref-neutral-6: #0D0F0E;
+  --ork-ref-neutral-8: #131514;
+  --ork-ref-neutral-10: #1A1D1B;
+  --ork-ref-neutral-15: #222624;
+  --ork-ref-neutral-20: #2B302D;
+  --ork-ref-neutral-30: #3D4440;
+  --ork-ref-neutral-40: #646C67;
+  --ork-ref-neutral-50: #8E9691;
+  --ork-ref-neutral-60: #A3ABA6;
+  --ork-ref-neutral-70: #BAC1BC;
+  --ork-ref-neutral-80: #D2D7D4;
+  --ork-ref-neutral-90: #DCE0DD;
+  --ork-ref-neutral-92: #E4E7E4;
+  --ork-ref-neutral-95: #EEEDE8;
+  --ork-ref-neutral-98: #F2F1EC;
+  --ork-ref-neutral-99: #F8F7F3;
+
+  --ork-sys-background: #131514;
+  --ork-sys-surface: #131514;
+  --ork-sys-surface-container-lowest: #0D0F0E;
+  --ork-sys-surface-container-low: #171A18;
+  --ork-sys-surface-container: #1A1D1B;
+  --ork-sys-surface-container-high: #1E2220;
+  --ork-sys-surface-container-highest: #252A27;
+  --ork-sys-outline: #646C67;
+  --ork-sys-outline-variant: #2B302D;
+  --ork-sys-on-background: #DCE0DD;
+  --ork-sys-on-surface: #DCE0DD;
+  --ork-sys-on-surface-variant: #A3ABA6;
+  --ork-sys-scrim: #0A0C0B;
+  --ork-sys-shadow: #0A0C0B;
+
+  --ork-use-surface-default: #131514;
+  --ork-use-surface-sunken: #0D0F0E;
+  --ork-use-surface-raised: #1A1D1B;
+  --ork-use-surface-overlay: #222624;
+  --cul-surface-canvas: #131514;
+
+  --ork-use-border-default: #2B302D;
+  --ork-use-border-input: #646C67;
+  --ork-use-border-bold: #78817B;
+
+  --cul-ink-display: #F2F1EC;
+  --ork-use-text-default: #DCE0DD;
+  --ork-use-text-subtle: #A3ABA6;
+  --cul-ink-secondary: #A3ABA6;
+  --cul-ink-muted: #8E9691;
+  --ork-use-text-inverse: #151816;
+  --ork-use-text-disabled: #5E6560;
+
+  --ork-use-background-neutral-subtle: #171A18;
+  --ork-use-background-neutral-subtle-hover: #212523;
+  --ork-use-background-neutral-subtle-pressed: #262B28;
+  --ork-use-background-neutral-default: #1E2220;
+  --ork-use-background-neutral-default-hover: #272C29;
+  --ork-use-background-neutral-default-pressed: #2C322E;
+  --ork-use-background-neutral-bold: #252A27;
+  --ork-use-background-input: #171A18;
+  --ork-use-background-input-hover: #1E2220;
+
+  /* CTA Sarcelle Nuit (lumineux et lisible, zéro noir) */
+  --cul-action-solid: #2EB8A6;
+  --cul-action-hover: #44C8B7;
+  --cul-action-pressed: #239B8B;
+  --cul-action-fg: #071F1B;
+  --ork-use-background-action-subtle: #122E2A;
+  --ork-use-text-on-action-subtle: #7AE0D1;
+  --ork-use-background-action-default: #163B35;
+  --ork-use-text-on-action-default: #97EAE0;
+  --ork-use-background-action-bold: #2EB8A6;
+  --ork-use-background-action-bold-hover: #44C8B7;
+  --ork-use-background-action-bold-pressed: #239B8B;
+  --ork-use-text-on-action-bold: #071F1B;
+  --ork-use-text-action: #7AE0D1;
+  --ork-use-icon-action: #3EC4B2;
+  --ork-use-border-action: #2EB8A6;
+
+  /* Pilules d'onglets et filtres actifs en Nuit */
+  --cul-pill-active-bg: #122E2A;
+  --cul-pill-active-border: #2A6E64;
+  --cul-pill-active-fg: #7AE0D1;
+
+  /* Sarcelle Marque Nuit */
+  --cul-brand-solid: #3EC4B2;
+  --cul-brand-fg: #7AE0D1;
+  --cul-brand-subtle: #122E2A;
+  --ork-sys-primary: #3EC4B2;
+  --ork-sys-on-primary: #0B1D1A;
+  --ork-sys-primary-container: #122E2A;
+  --ork-sys-on-primary-container: #7AE0D1;
+  --ork-use-text-brand: #3EC4B2;
+  --ork-use-icon-brand: #3EC4B2;
+  --ork-use-border-brand: #3EC4B2;
+  --ork-use-background-brand-subtle: #122E2A;
+  --ork-use-text-on-brand-subtle: #7AE0D1;
+  --ork-use-background-brand-default: #163B35;
+  --ork-use-text-on-brand-default: #97EAE0;
+  --ork-use-background-brand-bold: #3EC4B2;
+  --ork-use-background-brand-bold-hover: #57D2C1;
+  --ork-use-background-brand-bold-pressed: #2FB09E;
+  --ork-use-text-on-brand-bold: #0B1D1A;
+  --ork-use-background-selected: #122E2A;
+  --ork-use-background-selected-hover: #183B36;
+  --ork-use-background-selected-pressed: #1E4640;
+  --ork-use-text-selected: #7AE0D1;
+  --ork-use-icon-selected: #3EC4B2;
+  --ork-use-border-selected: #3EC4B2;
+
+  /* Soleil / Terre cuite Nuit */
+  --cul-soleil-solid: #F28B5E;
+  --cul-soleil-hover: #F59D76;
+  --cul-soleil-fg: #F6A37E;
+  --cul-soleil-subtle: #331D13;
+  --cul-hero-sun: #F0B43A;
+  --cul-hero-sun-hover: #F5C35A;
+  --cul-hero-sun-fg: #151816;
+  --ork-sys-secondary: #F28B5E;
+  --ork-sys-brand-accent: #F28B5E;
+  --ork-sys-brand-accent-fill: #D0541F;
+  --ork-use-text-accent: #F6A37E;
+  --ork-use-icon-accent: #F28B5E;
+  --ork-use-background-accent-subtle: #331D13;
+  --ork-use-text-on-accent-subtle: #F6A37E;
+
+  /* Bleu Signal Nuit */
+  --cul-blue-mark: #64A8FF;
+  --cul-blue-fg: #86BCFF;
+  --cul-blue-subtle: #132740;
+  --cul-blue-bg: var(--cul-blue-subtle);
+  --ork-sys-info: #64A8FF;
+  --ork-use-link-default: #64A8FF;
+  --ork-use-link-hover: #86BCFF;
+  --ork-use-link-pressed: #A4CDFF;
+  --ork-use-text-info: #86BCFF;
+  --ork-use-icon-info: #64A8FF;
+  --ork-use-border-focused: #64A8FF;
+  --ork-use-background-info-subtle: #132740;
+  --ork-use-text-on-info-subtle: #86BCFF;
+  --ork-use-background-info-bold: #64A8FF;
+
+  /* Cultisia IA Nuit */
+  --cul-violet-solid: #7C65F0;
+  --cul-violet-fg: #BEB2FF;
+  --cul-violet-subtle: #221C3F;
+  --cul-violet-bg: var(--cul-violet-subtle);
+
+  /* Vert Succès Nuit */
+  --cul-emerald-solid: #1F9E55;
+  --cul-emerald-dot: #44C77A;
+  --cul-emerald-fg: #72DC9C;
+  --cul-emerald-subtle: #122E1E;
+  --cul-emerald-bg: var(--cul-emerald-subtle);
+  --ork-sys-success: #44C77A;
+  --ork-use-text-success: #72DC9C;
+  --ork-use-icon-success: #44C77A;
+  --ork-use-background-success-subtle: #122E1E;
+  --ork-use-text-on-success-subtle: #72DC9C;
+  --ork-use-background-success-bold: #44C77A;
+
+  /* Ambre Attention Nuit */
+  --cul-amber-solid: #F2AA3A;
+  --cul-amber-solid-hover: #F5B856;
+  --cul-amber-on-solid: #151816;
+  --cul-amber-fg: #F7C266;
+  --cul-amber-subtle: #33250F;
+  --cul-amber-bg: var(--cul-amber-subtle);
+  --cul-star-gold: #F2B938;
+  --ork-sys-warning: #F2AA3A;
+  --ork-use-text-warning: #F7C266;
+  --ork-use-icon-warning: #F2AA3A;
+  --ork-use-background-warning-subtle: #33250F;
+  --ork-use-text-on-warning-subtle: #F7C266;
+  --ork-use-background-warning-bold: #F2AA3A;
+
+  /* Danger Nuit */
+  --cul-critical-bg: #D9383E;
+  --cul-critical-bg-hover: #C4292F;
+  --cul-critical-fg: #FFFFFF;
+  --cul-critical-text: #FF9894;
+  --cul-danger-solid: #E04448;
+  --cul-danger-fg: #FF9894;
+  --cul-danger-subtle: #381718;
+  --cul-danger-bg: var(--cul-danger-subtle);
+  --ork-sys-error: #FF7670;
+  --ork-use-text-danger: #FF9894;
+  --ork-use-icon-danger: #FF7670;
+  --ork-use-background-danger-subtle: #381718;
+  --ork-use-text-on-danger-subtle: #FF9894;
+  --ork-use-background-danger-bold: #D9383E;
+  --ork-use-background-danger-bold-hover: #C4292F;
+
+  --cul-feu-vert-bg: #122E1E;
+  --cul-feu-vert-fg: #72DC9C;
+  --cul-feu-orange-bg: #33250F;
+  --cul-feu-orange-fg: #F7C266;
+  --cul-feu-rouge-bg: #381718;
+  --cul-feu-rouge-fg: #FF9894;
+
+  /* Origines bancables Nuit */
+  --cul-origine-reference-fg: #7AE0D1;
+  --cul-origine-reference-bg: #122E2A;
+  --cul-origine-ajustee-fg: #72DC9C;
+  --cul-origine-ajustee-bg: #122E1E;
+  --cul-origine-mesure-fg: #86BCFF;
+  --cul-origine-mesure-bg: #132740;
+  --cul-origine-estimation-fg: #F7C266;
+  --cul-origine-estimation-bg: #33250F;
+  --cul-origine-proposee-fg: #BEB2FF;
+  --cul-origine-proposee-bg: #221C3F;
+  --cul-origine-saisie-fg: #DCE0DD;
+  --cul-origine-saisie-bg: #222624;
+  --cul-origine-calcule-fg: #A3ABA6;
+  --cul-origine-calcule-bg: #1E2220;
+
+  --cul-niveau-guide-fg: #F6A37E;
+  --cul-niveau-assiste-fg: #7AE0D1;
+  --cul-niveau-autonome-fg: #A3ABA6;
+
+  --ork-use-elevation-raised: none;
+  --ork-use-elevation-overlay: 0 18px 44px rgba(10, 12, 11, 0.56), 0 4px 12px rgba(10, 12, 11, 0.34);
+}
+
+@layer components {
+/* Utilitaires de hiérarchie typographique & chromatique */
+.cul-text-display { color: var(--cul-ink-display); }
+.cul-text-meta { color: var(--cul-ink-muted); }
+.cul-text-brand { color: var(--ork-use-text-brand); }
+.cul-text-soleil { color: var(--cul-soleil-fg); }
+.cul-text-danger { color: var(--cul-danger-fg); }
+.cul-text-violet { color: var(--cul-violet-fg); }
+.cul-text-blue { color: var(--cul-blue-fg); }
+.cul-text-emerald { color: var(--cul-emerald-fg); }
+.cul-text-amber { color: var(--cul-amber-fg); }
+
+/* Badges de statut (6px micro-étiquette structurée vs pilules 9999px pour boutons/filtres) */
+.cul-badge-statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--ork-use-radius-badge);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cul-badge-statut--emerald { background: var(--cul-emerald-subtle); color: var(--cul-emerald-fg); }
+.cul-badge-statut--violet { background: var(--cul-violet-subtle); color: var(--cul-violet-fg); }
+.cul-badge-statut--amber { background: var(--cul-amber-subtle); color: var(--cul-amber-fg); }
+.cul-badge-statut--danger { background: var(--cul-danger-subtle); color: var(--cul-danger-fg); }
+.cul-badge-statut--brand { background: var(--cul-brand-subtle); color: var(--ork-use-text-selected); }
+.cul-badge-statut--soleil { background: var(--cul-soleil-subtle); color: var(--cul-soleil-fg); }
+.cul-badge-statut--blue { background: var(--cul-blue-subtle); color: var(--cul-blue-fg); }
+.cul-badge-statut--neutral { background: var(--ork-use-surface-sunken); color: var(--ork-use-text-subtle); }
+.cul-badge-statut--solid-emerald { background: var(--cul-emerald-solid); color: #FFFFFF; }
+.cul-badge-statut--solid-violet { background: var(--cul-violet-solid); color: #FFFFFF; }
+
+/* Cartes architecturales (liseré 1px net, zéro ombre décorative) */
+.cul-card {
+  background: var(--ork-use-surface-raised);
+  border: 1px solid var(--ork-use-border-default);
+  border-radius: var(--ork-use-radius-card);
+  min-width: 0;
+}
+
+.cul-card-interactive {
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+.cul-card-interactive:hover {
+  border-color: var(--ork-use-border-input);
+}
+
+/* Boutons d'action en pilule 9999px (Décision A3) + Encre Basalte (Décision A2) */
+.cul-btn-primary,
+.cul-btn-secondary,
+.cul-btn-critical,
+.cul-btn-ai {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.375rem;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  font-family: var(--ork-use-font-title);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 140ms ease-out;
+}
+
+@media (min-width: 768px) {
+  .cul-btn-primary,
+  .cul-btn-secondary,
+  .cul-btn-critical,
+  .cul-btn-ai {
+    min-height: 2.125rem;
+    padding: 0 0.9375rem;
+    font-size: 0.8125rem;
+  }
+}
+
+.cul-btn-lg {
+  min-height: 2.75rem !important;
+  padding: 0 1.375rem !important;
+  font-size: 0.875rem !important;
+}
+.cul-btn-pill {
+  border-radius: 9999px !important;
+}
+
+.cul-btn-primary {
+  border: 1px solid transparent;
+  background: var(--cul-action-solid);
+  color: var(--cul-action-fg);
+}
+.cul-btn-primary:hover {
+  background: var(--cul-action-hover);
+}
+.cul-btn-primary:active {
+  transform: scale(0.97);
+}
+
+.cul-btn-secondary {
+  border: 1px solid var(--ork-use-border-default);
+  background: var(--ork-use-surface-raised);
+  color: var(--ork-use-text-default);
+}
+.cul-btn-secondary:hover {
+  background: var(--ork-use-surface-sunken);
+  border-color: var(--ork-use-border-input);
+}
+.cul-btn-secondary:active {
+  transform: scale(0.97);
+}
+
+.cul-btn-ai {
+  border: 1px solid color-mix(in srgb, var(--cul-violet-solid) 26%, transparent);
+  background: var(--cul-violet-subtle);
+  color: var(--cul-violet-fg);
+}
+.cul-btn-ai:hover {
+  background: color-mix(in srgb, var(--cul-violet-solid) 15%, var(--cul-violet-subtle));
+  border-color: color-mix(in srgb, var(--cul-violet-solid) 44%, transparent);
+}
+.cul-btn-ai:active {
+  transform: scale(0.97);
+}
+
+.cul-btn-critical {
+  border: 1px solid transparent;
+  background: var(--cul-critical-bg);
+  color: var(--cul-critical-fg);
+}
+.cul-btn-critical:hover {
+  background: var(--cul-critical-bg-hover);
+}
+.cul-btn-critical:active {
+  transform: scale(0.97);
+}
+
+/* Item de menu latéral contextuel : sélection Sarcelle douce (zéro jaune criard) */
+.cul-rail-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.125rem;
+  padding: 0.375rem 0.6875rem;
+  border-radius: var(--ork-use-radius-control);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+}
+.cul-rail-item[aria-current="page"] {
+  background: var(--ork-use-background-selected);
+  border-color: color-mix(in srgb, var(--ork-use-border-selected) 30%, transparent);
+  color: var(--ork-use-text-selected);
+  font-weight: 600;
+}
+.cul-rail-item:not([aria-current="page"]) {
+  color: var(--ork-use-text-subtle);
+  font-weight: 500;
+}
+.cul-rail-item:not([aria-current="page"]):hover {
+  background: var(--ork-use-surface-sunken);
+  color: var(--ork-use-text-default);
+}
+
+/* Table architecturale Pierre douce (zéro bandeau jaune criard) */
+.cul-table-clean {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+.cul-table-clean thead tr {
+  background: var(--ork-use-surface-sunken);
+}
+.cul-table-clean thead th {
+  padding: 0.5625rem 0.875rem;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ork-use-text-subtle);
+  border-bottom: 1px solid var(--ork-use-border-default);
+  white-space: nowrap;
+}
+.cul-table-clean thead th:first-child {
+  border-top-left-radius: 10px;
+}
+.cul-table-clean thead th:last-child {
+  border-top-right-radius: 10px;
+}
+.cul-table-clean tbody th,
+.cul-table-clean tbody td {
+  padding: 0.6875rem 0.875rem;
+  border-bottom: 1px solid var(--ork-use-border-default);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  vertical-align: middle;
+}
+.cul-table-clean tbody tr:last-child th,
+.cul-table-clean tbody tr:last-child td {
+  border-bottom: 0;
+}
+.cul-table-clean tbody tr:hover th,
+.cul-table-clean tbody tr:hover td {
+  background: color-mix(in srgb, var(--ork-use-surface-sunken) 65%, transparent);
+}
+
+/* Pilules de filtre / vues segmentées : repos neutre -> actif teinté Sarcelle doux (façon intérieur ClickUp) */
+.cul-pill-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: 9999px;
+  font-size: 0.78125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid var(--ork-use-border-default);
+  background: var(--ork-use-surface-raised);
+  color: var(--ork-use-text-subtle);
+  transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+}
+@media (min-width: 768px) {
+  .cul-pill-tab {
+    min-height: 1.875rem;
+    padding: 0 0.75rem;
+  }
+}
+.cul-pill-tab:hover {
+  color: var(--ork-use-text-default);
+  background: var(--ork-use-surface-sunken);
+}
+.cul-pill-tab[aria-pressed="true"],
+.cul-pill-tab[aria-selected="true"],
+.cul-pill-tab[aria-current="page"] {
+  background: var(--cul-pill-active-bg);
+  border-color: var(--cul-pill-active-border);
+  color: var(--cul-pill-active-fg);
+  font-weight: 600;
+}
+
+.cul-pill-tab--blue[aria-pressed="true"],
+.cul-pill-tab--blue[aria-selected="true"] {
+  background: var(--cul-blue-subtle);
+  border-color: color-mix(in srgb, var(--cul-blue-mark) 35%, transparent);
+  color: var(--cul-blue-fg);
+}
+
+/* Table Ant Design alignée sur le style éditorial Pierre douce */
+[data-brand="cultiso"] .cul-antd-table-amber .ant-table-thead > tr > th {
+  background: var(--ork-use-surface-sunken) !important;
+  color: var(--ork-use-text-subtle) !important;
+  font-size: 0.6875rem !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  font-weight: 700 !important;
+  border-bottom: 1px solid var(--ork-use-border-default) !important;
+}
+[data-brand="cultiso"] .cul-antd-table-amber .ant-table-thead > tr > th:first-child {
+  border-top-left-radius: 10px !important;
+}
+[data-brand="cultiso"] .cul-antd-table-amber .ant-table-thead > tr > th:last-child {
+  border-top-right-radius: 10px !important;
+}
+
+/* Boutons Orkedio alignés sur Cultiso (pilules 9999px + CTA Basalte) */
+[data-brand="cultiso"] .ork-btn {
+  border-radius: 9999px;
+}
+[data-brand="cultiso"] .ork-btn--filled {
+  --_bg: var(--cul-action-solid);
+  --_bg-h: var(--cul-action-hover);
+  --_bg-p: var(--cul-action-pressed);
+  --_fg: var(--cul-action-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cul-card-interactive,
+  .cul-btn-primary,
+  .cul-btn-secondary,
+  .cul-btn-critical,
+  .cul-btn-ai,
+  .cul-rail-item,
+  .cul-pill-tab {
+    transition: none;
+  }
+  .cul-btn-primary:active,
+  .cul-btn-secondary:active,
+  .cul-btn-critical:active,
+  .cul-btn-ai:active {
+    transform: none;
+  }
+}
+}

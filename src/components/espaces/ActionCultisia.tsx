@@ -54,7 +54,6 @@ export function ActionCultisia({ action, onConfirmer }: { action: ActionProposee
           <div className="flex flex-wrap gap-2">
             <Button
               type="primary"
-              size="large"
               onClick={() => {
                 setEtat("confirmee");
                 onConfirmer?.();
@@ -62,7 +61,7 @@ export function ActionCultisia({ action, onConfirmer }: { action: ActionProposee
             >
               Confirmer
             </Button>
-            <Button size="large" onClick={() => setEtat("refusee")}>
+            <Button onClick={() => setEtat("refusee")}>
               Refuser
             </Button>
           </div>

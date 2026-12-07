@@ -39,7 +39,7 @@ function Technique({ c }: { c: ControleExplique }) {
 export function CarteControle({ c }: { c: ControleExplique }) {
   const n = NIVEAUX[c.niveau];
   return (
-    <div className="rounded-card border border-border bg-surface p-4 transition-shadow hover:shadow-sm">
+    <div className="rounded-[var(--ork-use-radius-card,16px)] border border-border bg-surface p-5 transition-colors hover:border-[var(--ork-use-border-input)]">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <Tag color={n.couleur} className="m-0">
           {n.libelle}

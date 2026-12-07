@@ -10,7 +10,7 @@ Le présent dépôt (MVP - V1) se concentre **exclusivement sur Cultiplan** : un
 * **Frontend :** Next.js (App Router) & TypeScript
 * **Design System :** Ant Design (Mobile-First)
 * **Backend & Auth :** Supabase (PostgreSQL)
-* **Déploiement :** Vercel
+* **Déploiement :** Cloudflare Workers (`npm run build:vinext`, puis `npx wrangler deploy --config dist/server/wrangler.json`)
 * **Infrastructure :** Terraform
 
 ## 📚 Documentation du projet

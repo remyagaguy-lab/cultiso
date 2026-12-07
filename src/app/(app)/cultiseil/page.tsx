@@ -227,7 +227,7 @@ export default function CultiseilPage() {
                     Object.keys(formAnswers).length <
                     activeQuestionnaire.questions.length
                   }
-                  className="px-6 py-3 min-h-[44px] bg-action hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action rounded-lg font-bold text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-4 h-9 bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-brand rounded-[8px] font-semibold text-[13px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border-0"
                 >
                   Valider les relevés
                 </button>
@@ -235,7 +235,7 @@ export default function CultiseilPage() {
             </div>
           ) : (
             <div className="max-w-3xl mx-auto w-full min-h-full flex flex-col justify-start md:justify-center items-center text-center py-4 md:py-0">
-              <div className="flex items-center gap-4 mb-8 md:mb-14 w-full max-w-lg mx-auto opacity-80">
+              <div className="flex items-center gap-4 mb-8 md:mb-12 w-full max-w-lg mx-auto opacity-85">
                 <div className="flex flex-col items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-brand"></div>
                   <span className="text-[10px] font-bold text-t-brand uppercase tracking-widest">
@@ -258,41 +258,41 @@ export default function CultiseilPage() {
                 </div>
               </div>
 
-              <div className="w-16 h-16 rounded-2xl bg-surface border border-border flex items-center justify-center mb-6 shadow-sm relative">
+              <div className="w-14 h-14 rounded-xl bg-[var(--cul-emerald-bg)] border border-[var(--cul-emerald-bg)] flex items-center justify-center mb-5 relative">
                 <TestTubeIcon
-                  className="w-7 h-7 text-t-brand relative z-10"
+                  className="w-7 h-7 text-[var(--cul-emerald-fg)] relative z-10"
                 />
               </div>
 
-              <h2 className="font-title text-2xl font-bold text-foreground mb-4">
+              <h2 className="font-title text-2xl font-bold text-[var(--cul-ink-display)] mb-3">
                 En attente d&apos;analyse
               </h2>
 
-              <p className="text-muted text-sm max-w-md leading-relaxed mb-12">
-                Décrivez les symptômes de votre culture ou votre type de sol à Cultisia dans le panneau de droite. Les agents de télémétrie s&apos;activeront ici pour établir un diagnostic.
+              <p className="text-muted text-sm max-w-md leading-relaxed mb-10">
+                Décrivez vos symptômes de culture ou votre sol dans Cultisia pour lancer le diagnostic.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-lg">
-                <div className="bg-surface border border-border rounded-xl p-5 text-left shadow-sm">
-                  <div className="w-8 h-8 rounded-lg bg-sunken flex items-center justify-center mb-3 text-t-brand">
+                <div className="bg-surface border border-border rounded-xl p-5 text-left">
+                  <div className="w-8 h-8 rounded-[8px] bg-[var(--cul-blue-bg)] flex items-center justify-center mb-3 text-[var(--cul-blue-fg)]">
                     <CloudIcon className="w-4 h-4" />
                   </div>
                   <h3 className="font-bold text-foreground text-sm mb-1">
                     Climat &amp; Sol
                   </h3>
                   <p className="text-xs text-muted m-0">
-                    Intégration des données environnementales.
+                    Données environnementales.
                   </p>
                 </div>
-                <div className="bg-surface border border-border rounded-xl p-5 text-left shadow-sm">
-                  <div className="w-8 h-8 rounded-lg bg-sunken flex items-center justify-center mb-3 text-t-action">
+                <div className="bg-surface border border-border rounded-xl p-5 text-left">
+                  <div className="w-8 h-8 rounded-[8px] bg-[var(--cul-amber-bg)] flex items-center justify-center mb-3 text-[var(--cul-amber-fg)]">
                     <BugIcon className="w-4 h-4" />
                   </div>
                   <h3 className="font-bold text-foreground text-sm mb-1">
                     Pathologies
                   </h3>
                   <p className="text-xs text-muted m-0">
-                    Identification des maladies et carences.
+                    Maladies et carences.
                   </p>
                 </div>
               </div>
@@ -399,7 +399,7 @@ export default function CultiseilPage() {
               type="submit"
               aria-label="Envoyer le message"
               disabled={!input.trim() || isThinking || !!activeQuestionnaire}
-              className="absolute right-2 w-8 h-8 rounded-lg bg-action flex items-center justify-center text-on-action hover:bg-[var(--ork-use-background-action-bold-hover)] transition-colors disabled:opacity-50"
+              className="absolute right-2 w-8 h-8 rounded-full bg-brand flex items-center justify-center text-on-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors disabled:opacity-50"
             >
               {isThinking ? (
                 <RefreshIcon className="w-3.5 h-3.5 animate-spin" />

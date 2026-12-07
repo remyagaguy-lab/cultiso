@@ -22,6 +22,48 @@ const COLORS = [
   'var(--ork-use-data-other-mark)',
 ];
 
+interface TooltipPayloadEntry {
+  color?: string;
+  name?: string;
+  value?: number;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: TooltipPayloadEntry[];
+  label?: string;
+}
+
+function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-surface p-4 border border-border rounded-[9px] shadow-lg min-w-[200px] z-50">
+        <p className="font-medium text-foreground mb-3 pb-2 border-b border-border">{label}</p>
+        <div className="flex flex-col gap-2">
+          {payload.map((entry, index) => (
+            <div key={`item-${index}`} className="flex justify-between items-center text-[14px] font-mono-numbers gap-4">
+              <span className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }}></span>
+                <span className="text-muted font-sans">{entry.name}</span>
+              </span>
+              <span className="font-bold text-foreground">
+                {typeof entry.value === 'number' ? entry.value.toLocaleString('fr-FR') : '—'} F
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return null;
+}
+
+interface ChartDatum {
+  date: string;
+  fullDate: Date;
+  [location: string]: string | Date | number;
+}
+
 export default function TrendChart({ data }: { data: PriceRecord[] }) {
   const [activeTimeRange, setActiveTimeRange] = useState('ALL');
 
@@ -50,18 +92,19 @@ export default function TrendChart({ data }: { data: PriceRecord[] }) {
     const sortedData = [...filteredData].sort((a, b) => new Date(a.record_date).getTime() - new Date(b.record_date).getTime());
 
     // 3. Pivoter les données pour Recharts : { date: 'Jan', Lomé: 500, Mango: 350 }
-    const dateMap = new Map<string, any>();
+    const dateMap = new Map<string, ChartDatum>();
     const locs = new Set<string>();
 
     sortedData.forEach(record => {
       const d = new Date(record.record_date);
       const dateKey = d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' });
       
-      if (!dateMap.has(dateKey)) {
-        dateMap.set(dateKey, { date: dateKey, fullDate: d });
+      let entry = dateMap.get(dateKey);
+      if (!entry) {
+        entry = { date: dateKey, fullDate: d };
+        dateMap.set(dateKey, entry);
       }
       
-      const entry = dateMap.get(dateKey);
       const loc = record.location || 'Inconnu';
       locs.add(loc);
       
@@ -78,39 +121,15 @@ export default function TrendChart({ data }: { data: PriceRecord[] }) {
     };
   }, [data, activeTimeRange]);
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-surface p-4 border border-border rounded-[9px] shadow-lg min-w-[200px] z-50">
-          <p className="font-medium text-foreground mb-3 pb-2 border-b border-border">{label}</p>
-          <div className="flex flex-col gap-2">
-            {payload.map((entry: any, index: number) => (
-              <div key={`item-${index}`} className="flex justify-between items-center text-[14px] font-mono-numbers gap-4">
-                <span className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }}></span>
-                  <span className="text-muted font-sans">{entry.name}</span>
-                </span>
-                <span className="font-bold text-foreground">
-                  {entry.value.toLocaleString('fr-FR')} F
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
-
   if (chartData.length === 0) {
     return (
-      <div className="w-full bg-surface p-6 rounded-[9px] border border-border shadow-sm flex flex-col items-center justify-center" style={{ height: 400 }}>
-        <h3 className="font-title font-medium text-lg text-foreground mb-2 opacity-80">Évolution des prix</h3>
-        <p className="text-muted text-[15px]">Aucune donnée disponible pour la période sélectionnée.</p>
+      <div className="w-full bg-surface p-6 rounded-[var(--ork-use-radius-card)] border border-border flex flex-col items-center justify-center" style={{ height: 400 }}>
+        <h3 className="font-title font-semibold text-base text-foreground mb-2">Évolution des prix</h3>
+        <p className="text-muted text-[14.5px]">Aucune donnée disponible pour la période sélectionnée.</p>
         <button 
           type="button"
           onClick={() => setActiveTimeRange('ALL')} 
-          className="mt-4 px-4 py-2 min-h-[44px] text-sm bg-sunken text-foreground rounded-lg border border-border hover:bg-selected transition"
+          className="mt-4 px-5 py-2 min-h-[44px] text-sm bg-sunken text-foreground rounded-full border border-border hover:bg-selected font-semibold transition"
         >
           Voir tout l&apos;historique
         </button>
@@ -128,11 +147,11 @@ export default function TrendChart({ data }: { data: PriceRecord[] }) {
   ];
 
   return (
-    <div className="w-full bg-surface p-6 rounded-[9px] border border-border shadow-sm flex flex-col gap-6">
+    <div className="w-full bg-surface p-6 rounded-[var(--ork-use-radius-card)] border border-border flex flex-col gap-6">
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div>
-          <h3 className="text-muted font-medium text-sm mb-1 uppercase tracking-wider flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-brand-orange inline-block animate-pulse"></span>
+          <h3 className="text-muted font-semibold text-xs mb-1 uppercase tracking-wider flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-brand inline-block"></span>
             Évolution {productName}
           </h3>
           <div className="flex items-baseline gap-2">
@@ -149,10 +168,10 @@ export default function TrendChart({ data }: { data: PriceRecord[] }) {
               key={range.value}
               type="button"
               onClick={() => setActiveTimeRange(range.value)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-full border transition-colors whitespace-nowrap ${
                 activeTimeRange === range.value 
-                  ? 'bg-selected text-t-brand ring-1 ring-inset ring-[var(--ork-use-border-selected)]' 
-                  : 'text-muted hover:text-foreground hover:bg-surface'
+                  ? 'bg-[var(--cul-pill-active-bg)] text-[var(--cul-pill-active-fg)] border-[var(--cul-pill-active-border)]' 
+                  : 'border-transparent text-muted hover:text-foreground hover:bg-surface'
               }`}
             >
               {range.label}

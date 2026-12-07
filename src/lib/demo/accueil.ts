@@ -225,7 +225,8 @@ export function kpiTaches(m: Membre): KpiTaches {
     { faites: 0, total: 0 },
   );
   return {
-    aujourdhui: elements.filter((e) => e.tache || e.affichage === "alerte_seule").length,
+    // OPE-01 : seulement ce dont le moment est venu (ni annonce, ni alerte d'argent).
+    aujourdhui: elements.filter((e) => e.tache && e.affichage !== "annonce").length,
     enRetard: elements.filter((e) => e.affichage === "alerte_retard").length,
     faites,
     total,
@@ -253,6 +254,8 @@ export interface LigneOperation {
   cycle: string;
   type: "depense" | "recette";
   montant: number;
+  /** Qui a saisi l'opération. */
+  membreId?: string;
 }
 
 export function dernieresOperations(limite = 6): LigneOperation[] {
@@ -260,7 +263,7 @@ export function dernieresOperations(limite = 6): LigneOperation[] {
     .flatMap((c) =>
       (c.operations ?? [])
         .filter((o) => (o.type === "depense" || o.type === "recette") && o.montant !== undefined)
-        .map((o) => ({ id: o.id, jour: o.jour, libelle: o.libelle, cycle: c.nom, type: o.type as "depense" | "recette", montant: o.montant ?? 0 })),
+        .map((o) => ({ id: o.id, jour: o.jour, libelle: o.libelle, cycle: c.nom, type: o.type as "depense" | "recette", montant: o.montant ?? 0, membreId: o.membre_id })),
     )
     .sort((a, b) => b.jour - a.jour)
     .slice(0, limite);

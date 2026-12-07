@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button, Table } from "antd";
 import { Bandeau, Carte } from "./Structure";
 import { FeuPastille, OrigineBadge, feuDeControle, origineDepuis } from "./Pastilles";
-import { activitesActuelles, DEMO, formatFcfa, formatNombre, LIBELLE_TYPE, type Membre, type PlanCalcule, type PlanDemo } from "@/lib/demo";
+import { activitesActuelles, sitesActuels, formatFcfa, formatNombre, lisible, LIBELLE_TYPE, type Membre, type PlanCalcule, type PlanDemo } from "@/lib/demo";
 import { construireLancement, TITRE_BLOC_CALENDRIER, verifierLancement } from "@/lib/demo/lancement";
 import { ajouterLancement } from "@/lib/local/etat";
 import { nouvelId } from "@/lib/local/file-synchro";
@@ -37,7 +37,7 @@ export function AssistantLancer({
 
   const verification = useMemo(() => verifierLancement(plan, calc), [plan, calc]);
   const apercu = useMemo(
-    () => (calc ? construireLancement({ plan, calc, activites: activitesActuelles(), sites: DEMO.sites, membreId: membre.id }) : null),
+    () => (calc ? construireLancement({ plan, calc, activites: activitesActuelles(), sites: sitesActuels(), membreId: membre.id }) : null),
     [plan, calc, membre.id],
   );
 
@@ -73,7 +73,7 @@ export function AssistantLancer({
           </h2>
         </div>
         {etape !== 3 && (
-          <Button size="large" onClick={onFermer}>
+          <Button onClick={onFermer}>
             Annuler
           </Button>
         )}
@@ -90,7 +90,7 @@ export function AssistantLancer({
                 <li key={c.code} className="flex items-start gap-3">
                   <FeuPastille feu={feuDeControle(c.niveau)} libelle={c.niveau === "bloquant" ? "Bloquant" : c.niveau === "alerte" ? "À surveiller" : "À savoir"} className="mt-0.5 shrink-0" />
                   <div className="min-w-0 space-y-1">
-                    <p className="m-0 text-[16px] leading-6 text-foreground">{c.message}</p>
+                    <p className="m-0 text-[16px] leading-6 text-foreground">{lisible(c.message)}</p>
                     {c.correctif && (
                       <p className="m-0 text-[15px] leading-6 text-muted">
                         <span className="font-semibold text-foreground">Pour corriger : </span>
@@ -111,7 +111,7 @@ export function AssistantLancer({
             </Bandeau>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button type="primary" size="large" disabled={!verification.peutLancer} aria-describedby={verification.peutLancer ? undefined : "raison-blocage"} onClick={() => setEtape(2)}>
+            <Button type="primary" disabled={!verification.peutLancer} aria-describedby={verification.peutLancer ? undefined : "raison-blocage"} onClick={() => setEtape(2)}>
               Continuer
             </Button>
           </div>

@@ -3,7 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { DangerTriangleIcon, ClockCircleIcon, ArrowRightIcon } from "@solar-icons/react/linear";
-import { aujourdhuiPour, type ElementAujourdhui, type Membre } from "@/lib/demo";
+import { aujourdhuiPour, cyclesEnCours, type ElementAujourdhui, type Membre } from "@/lib/demo";
+import { toutesLesAlertes } from "@/lib/demo/alertes";
 import { Bandeau, Carte } from "./Structure";
 import { NiveauPastille } from "./Pastilles";
 import { FicheTache } from "./FicheTache";
@@ -32,7 +33,7 @@ function Element({ e, compact }: { e: ElementAujourdhui; compact: boolean }) {
     <li className="list-none">
       <Link
         href={lien}
-        className="cul-focus cul-carte-lien flex items-start gap-3 p-3 min-h-14 rounded-[var(--ork-use-radius-control)] border border-border bg-surface no-underline text-foreground"
+        className="cul-focus cul-carte-lien flex items-start gap-3 p-3 min-h-14 rounded-[var(--ork-use-radius-card)] border border-border bg-surface no-underline text-foreground"
       >
         <Icone
           className={`w-5 h-5 mt-0.5 shrink-0 ${alerte ? "text-[var(--cul-feu-orange-fg)]" : "text-t-brand"}`}
@@ -77,13 +78,22 @@ export function AujourdhuiListe({ membre, compact = false }: { membre: Membre; c
 
 /** Bandeau de l'initiative du guide (météo et calendrier), sans rien décaler seule. */
 export function InitiativeGuide() {
+  // Calculé : la prévision de pluie et la première tâche sanitaire à venir. L'état de la fiche décide de ce que l'on dit.
+  const pluie = toutesLesAlertes().find((a) => a.id === "meteo-pluie");
+  if (!pluie) return null;
+  const tache = cyclesEnCours()
+    .flatMap((c) => c.taches ?? [])
+    .find((t) => t.categorie === "sanitaire" && t.etat !== "terminee" && t.debut_jour > 0);
+  const fiche = tache?.fiche?.statut_contenu === "validee" ? "Regarde la fiche avant de décider." : "La fiche attend la validation d'un expert : ne traite pas avant sa réponse.";
   return (
     <Bandeau ton="info">
       <span>
-        Pluie prévue dans 3 jours (12 mm), et ton traitement préventif de la tomate est prévu dans 5 jours. Regarde la fiche validée avant de décider. Je ne décale rien sans ton accord.{" "}
-        <Link href="/gestion/taches/tom-08" className="font-semibold text-inherit underline">
-          Voir la tâche
-        </Link>
+        {pluie.message} {tache ? fiche : ""} Je ne décale rien sans ton accord.{" "}
+        {tache && (
+          <Link href={`/gestion/taches/${tache.id}`} className="font-semibold text-inherit underline">
+            Voir la tâche
+          </Link>
+        )}
       </span>
     </Bandeau>
   );

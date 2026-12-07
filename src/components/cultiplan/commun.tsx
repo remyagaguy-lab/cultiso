@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 
-/** Carte du design system : fond relevé, bordure neutre (jamais de bordure colorée latérale ou supérieure). */
+/** Carte du design system : surface calme plate 1px, sans ombre ni bordure colorée. */
 export function Carte({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-card border border-border bg-surface p-4 ${className}`}>{children}</div>;
+  return <div className={`rounded-[var(--ork-use-radius-card,16px)] border border-border bg-surface p-5 ${className}`}>{children}</div>;
 }
 
 export type Teinte = "vert" | "orange" | "rouge" | "gris";

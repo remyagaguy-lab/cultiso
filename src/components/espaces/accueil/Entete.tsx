@@ -2,67 +2,66 @@
 
 import React from "react";
 import Link from "next/link";
-import { Button } from "antd";
-import { ArrowRightIcon, CloudRainIcon } from "@solar-icons/react/linear";
-import { StarsIcon } from "@solar-icons/react/linear";
-import { DEMO, LIBELLE_ROLE, dateDuJour, type Membre } from "@/lib/demo";
-import { kpiAlertes } from "@/lib/demo/accueil";
+import { CalendarMarkIcon, PenNewSquareIcon, StarsIcon } from "@solar-icons/react/linear";
+import { dateDuJour, entrepriseActive, type Membre } from "@/lib/demo";
+import { useAppWorkspaceOptionnel } from "@/components/app/AppWorkspaceContext";
+import { AvatarMembre } from "@/components/espaces/dashboard/Avatar";
 import "./accueil.css";
+import "@/components/espaces/dashboard/dashboard.css";
 
-/** En-tête : bonjour, une ligne d'état courte, une seule action principale (Terre cuite). */
-export function Entete({ membre, action = true }: { membre: Membre; action?: boolean }) {
-  const prenom = membre.nom.split(" ")[0];
-  const { importantes } = kpiAlertes(membre);
-  const brute = dateDuJour(0);
-  const date = brute.charAt(0).toUpperCase() + brute.slice(1);
-  return (
-    <header className="flex items-end justify-between gap-4">
-      <div className="min-w-0">
-        <p className="m-0 text-[13px] leading-5 font-semibold text-muted">
-          {LIBELLE_ROLE[membre.role]} · {DEMO.entreprise.nom}
-        </p>
-        <h1 className="m-0 mt-0.5 font-title font-bold text-foreground text-[24px] leading-8 sm:text-[30px] sm:leading-10 tracking-[-0.02em]">Bonjour {prenom}</h1>
-        <p className="m-0 mt-1 text-[15px] leading-6 text-muted">
-          <span suppressHydrationWarning>{date}</span>
-          {importantes > 0 && (
-            <>
-              {" · "}
-              <span className="font-semibold text-foreground">
-                {importantes} alerte{importantes > 1 ? "s" : ""} à traiter
-              </span>
-            </>
-          )}
-        </p>
-      </div>
-      {action && (
-        <Link href="/accueil/aujourdhui" className="no-underline shrink-0">
-          <Button type="primary" size="large">
-            Aujourd&apos;hui
-            <ArrowRightIcon className="hidden sm:inline w-4 h-4" aria-hidden="true" />
-          </Button>
-        </Link>
-      )}
-    </header>
-  );
+function salutation(): string {
+  const h = new Date().getHours();
+  return h >= 18 || h < 4 ? "Bonsoir" : "Bonjour";
 }
 
-/** Une ligne de Cultisia : l'initiative du guide, sans paragraphe. Elle ne décale jamais rien seule. */
-export function BandeauGuide() {
+/**
+ * En-tête de l'Accueil : ligne d'identité sobre, H1 bicolore, phrase système, 1 CTA primaire + 1 secondaire.
+ */
+export function Entete({ membre, poste, phrase, rapides = false }: { membre: Membre; poste: string; phrase: string; rapides?: boolean }) {
+  const prenom = membre.nom.split(" ")[0];
+  const brute = dateDuJour(0);
+  const date = brute.charAt(0).toUpperCase() + brute.slice(1);
+  const espace = useAppWorkspaceOptionnel();
   return (
-    <Link
-      href="/gestion/taches/tom-08"
-      className="acc-entree cul-focus flex items-center gap-3 min-h-11 px-4 py-2 rounded-[var(--ork-use-radius-card)] border border-border bg-sunken no-underline text-foreground hover:border-[var(--ork-use-border-input)] transition-colors"
-    >
-      <span className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-brand text-on-brand" aria-hidden="true">
-        <StarsIcon className="w-3.5 h-3.5" />
-      </span>
-      <span className="min-w-0 flex-1 text-[14px] leading-5 line-clamp-2">
-        <span className="font-semibold">Cultisia</span>
-        <span className="text-muted"> · </span>
-        <CloudRainIcon className="inline w-4 h-4 -mt-0.5 mr-1 text-muted" aria-hidden="true" />
-        Pluie dans 3 jours, traitement tomate dans 5 j
-      </span>
-      <span className="shrink-0 text-[13px] font-semibold text-t-brand">Voir</span>
-    </Link>
+    <header className="flex flex-col gap-3 @4xl:flex-row @4xl:items-center @4xl:justify-between pb-0.5">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-4 font-medium text-[var(--cul-ink-muted)]">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-foreground/85">
+            <AvatarMembre membreId={membre.id} taille={20} />
+            <span>
+              {poste} · {entrepriseActive().entreprise.nom}
+            </span>
+          </span>
+          <span aria-hidden="true" className="hidden sm:inline text-border">·</span>
+          <span className="inline-flex items-center gap-1">
+            <CalendarMarkIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span suppressHydrationWarning>{date}</span>
+          </span>
+        </div>
+        <h1 className="m-0 mt-1.5 font-title font-bold text-[var(--cul-ink-display)] text-[20px] leading-7 sm:text-[22px] sm:leading-7 tracking-[-0.02em]">
+          <span suppressHydrationWarning>{salutation()}</span>{" "}
+          <span className="text-t-brand">{prenom}</span>
+        </h1>
+        <p className="m-0 mt-0.5 text-[12.5px] leading-4.5 text-[var(--cul-ink-muted)]">{phrase}</p>
+      </div>
+      {rapides && (
+        <nav aria-label="Actions rapides" className="flex flex-wrap items-center gap-2 shrink-0">
+          <Link href="/gestion/journal" className="cul-focus cul-btn-primary">
+            <PenNewSquareIcon className="w-3.5 h-3.5" aria-hidden="true" />
+            Saisir
+          </Link>
+          {espace ? (
+            <button type="button" onClick={() => espace.toggleCultisia("cultisia")} className="cul-focus cul-btn-ai">
+              <StarsIcon className="w-3.5 h-3.5" aria-hidden="true" />
+              Cultisia IA
+            </button>
+          ) : (
+            <Link href="/accueil/aujourdhui" className="cul-focus cul-btn-secondary">
+              Aujourd&apos;hui
+            </Link>
+          )}
+        </nav>
+      )}
+    </header>
   );
 }

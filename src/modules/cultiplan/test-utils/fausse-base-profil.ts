@@ -15,7 +15,8 @@ export function fauxClientProfil(initial: Record<string, Rangee[]> = {}, erreurs
   const from = (nom: string) => {
     const erreur = erreurs[nom] ?? null;
     const lignes = () => tables[nom];
-    const lecture = (filtres: [string, unknown][]) => lignes().filter((l) => filtres.every(([c, v]) => l[c] === v));
+    const lecture = (filtres: [string, unknown][]) =>
+      lignes().filter((l) => filtres.every(([c, v]) => (v === "__non_nul__" ? l[c] !== null && l[c] !== undefined : l[c] === v)));
     const select = () => {
       const filtres: [string, unknown][] = [];
       const resultat = () => ({ data: erreur ? null : lecture(filtres), error: erreur });
@@ -25,6 +26,11 @@ export function fauxClientProfil(initial: Record<string, Rangee[]> = {}, erreurs
           return chaine;
         },
         order: () => chaine,
+        returns: () => chaine,
+        not(c: string, op: string, v: unknown) {
+          if (op === "is" && v === null) filtres.push([c, "__non_nul__"]);
+          return chaine;
+        },
         single: async () => {
           const l = lecture(filtres)[0];
           return { data: erreur ? null : (l ?? null), error: erreur ?? (l ? null : { code: "PGRST116", message: "aucune ligne" }) };
@@ -58,5 +64,7 @@ export function fauxClientProfil(initial: Record<string, Rangee[]> = {}, erreurs
       }),
     };
   };
-  return { client: { from } as unknown as ClientBase, tables };
+  // Les schémas de la v0.3 (core, ops...) répondent avec les mêmes tables simulées.
+  const schema = () => ({ from });
+  return { client: { from, schema } as unknown as ClientBase, tables };
 }

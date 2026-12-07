@@ -13,6 +13,7 @@ import {
   type PartCharge,
 } from "@/lib/demo/accueil";
 import "./accueil.css";
+import "@/components/espaces/dashboard/dashboard.css";
 
 const MOT_FEU: Record<Feu, string> = { vert: "Dans les temps", orange: "À surveiller", rouge: "Dépassé" };
 const ICONE_FEU = { vert: CheckCircleIcon, orange: DangerTriangleIcon, rouge: CloseCircleIcon } as const;
@@ -36,7 +37,7 @@ export function PrevuReel({ lignes }: { lignes: LigneCycleBudget[] }) {
           <li key={l.id}>
             <div className="flex items-baseline justify-between gap-3">
               <p className="m-0 min-w-0 text-[14px] leading-5 font-semibold text-foreground truncate">
-                <Link href={`/gestion/cycles/${l.id}/budget`} className="cul-focus text-foreground no-underline hover:underline">
+                <Link href={`/gestion/cycles/${l.id}/budget`} className="cul-focus inline-flex items-center min-h-11 -my-3 text-foreground no-underline hover:underline">
                   {l.activite}
                 </Link>
               </p>
@@ -134,38 +135,38 @@ export function Marges({ marges }: { marges: MargeCycle[] }) {
  * un trait vertical repère aujourd'hui. Une liste cachée donne les mêmes dates aux lecteurs d'écran.
  */
 export function Frise({ frise }: { frise: DonneesFrise }) {
-  const etendue = frise.fin - frise.debut;
-  const pct = (j: number) => ((j - frise.debut) / etendue) * 100;
+  const etendue = Math.max(1, frise.fin - frise.debut);
+  const pct = (j: number) => Math.max(0, Math.min(100, ((j - frise.debut) / etendue) * 100));
   const graduations = [-30, -15, 0, 15, 30].filter((j) => j > frise.debut + 3 && j < frise.fin - 3);
 
   return (
     <div>
       <div className="relative">
-        {/* Graduations et repère d'aujourd'hui */}
-        <div aria-hidden="true" className="absolute inset-y-0 left-0 right-0 sm:left-[152px]">
+        {/* Graduations et repère d'aujourd'hui (alignés sur la colonne des barres dès sm) */}
+        <div aria-hidden="true" className="hidden sm:block absolute inset-y-0 right-0 left-[152px]">
           {graduations.map((j) => (
             <span key={j} className="absolute top-0 bottom-6" style={{ left: `${pct(j)}%`, borderLeft: `${j === 0 ? 2 : 1}px solid ${j === 0 ? "var(--ork-use-text-brand)" : "var(--ork-use-border-default)"}` }} />
           ))}
         </div>
 
-        <ul className="relative m-0 p-0 list-none space-y-3 pb-7">
+        <ul className="relative m-0 p-0 list-none flex flex-col gap-3 pb-7">
           {frise.barres.map((b) => {
             const ecoule = Math.min(b.fin, 0);
             const teinteStatut = b.feu === "vert" ? "var(--ork-use-text-brand)" : `var(--cul-feu-${b.feu}-fg)`;
             return (
               <li key={b.id} className="grid sm:grid-cols-[140px_minmax(0,1fr)] gap-x-3 gap-y-1 items-center">
                 <p className="m-0 text-[13px] leading-5 font-semibold text-foreground truncate">
-                  <Link href={`/gestion/cycles/${b.id}`} className="cul-focus text-foreground no-underline hover:underline">
+                  <Link href={`/gestion/cycles/${b.id}`} className="cul-focus inline-flex items-center py-1 text-foreground no-underline hover:underline">
                     {b.activite}
                   </Link>
                 </p>
                 <div className="relative h-5" role="img" aria-label={`${b.activite} : du ${jourRelatif(b.debut)} au ${jourRelatif(b.fin)}`}>
                   <span
-                    className="absolute top-1/2 -translate-y-1/2 h-3 rounded-full"
-                    style={{ left: `${pct(b.debut)}%`, width: `${pct(b.fin) - pct(b.debut)}%`, background: `color-mix(in srgb, ${teinteStatut} 16%, var(--ork-use-surface-raised))` }}
+                    className="absolute top-1/2 -translate-y-1/2 h-4 rounded-full dash-hachure"
+                    style={{ left: `${pct(b.debut)}%`, width: `${pct(b.fin) - pct(b.debut)}%`, ["--dash-hachure" as string]: teinteStatut }}
                   />
                   <span
-                    className="absolute top-1/2 -translate-y-1/2 h-3 rounded-full"
+                    className="absolute top-1/2 -translate-y-1/2 h-4 rounded-full"
                     style={{ left: `${pct(b.debut)}%`, width: `${Math.max(0, pct(ecoule) - pct(b.debut))}%`, background: teinteStatut }}
                   />
                 </div>

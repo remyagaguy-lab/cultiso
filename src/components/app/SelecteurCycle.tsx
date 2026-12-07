@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { aUnAcces } from "@/lib/demo/equipe";
 import { usePathname, useRouter } from "next/navigation";
 import { activite, activitesVisibles, cyclesEnCours, type Cycle, type Membre } from "@/lib/demo";
 import { useDemo } from "./DemoContext";
@@ -28,6 +29,8 @@ export function SelecteurCycle() {
   const chemin = usePathname();
   const router = useRouter();
   if (!estDemo) return null;
+  // Pas d'accès (pause, invitation en attente, poste non activé) : aucun cycle à proposer.
+  if (membreActif.role !== "conseiller" && !aUnAcces(membreActif.id, etatLocal.equipe ?? undefined)) return null;
 
   // etatLocal : les cycles lancés sur l'appareil apparaissent aussitôt.
   void etatLocal;
@@ -37,8 +40,8 @@ export function SelecteurCycle() {
   const connu = options.some((o) => o.id === valeur);
 
   return (
-    <div className="md:hidden sticky top-0 z-10 bg-surface border-b border-border px-3 py-2">
-      <label htmlFor="selecteur-cycle" className="block text-[13px] leading-4 font-semibold text-muted mb-1">
+    <div className="md:hidden bg-surface border-b border-border px-3 py-2">
+      <label htmlFor="selecteur-cycle" className="block text-[12px] leading-4 font-semibold text-muted mb-1">
         Cycle en cours
       </label>
       <select

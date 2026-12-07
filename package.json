@@ -18,11 +18,16 @@
     "test:refonte": "jest src/lib/demo src/lib/local src/lib/projets src/components/app src/components/espaces src/cultisia src/moteurs src/core src/referentiel src/modules",
     "test:base-locale": "node scripts/test-base-locale.mjs",
     "test:modele-reel": "node scripts/test-modele-reel.mjs",
-    "referentiel:importer": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/importer-referentiel.mjs"
+    "referentiel:importer": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/importer-referentiel.mjs",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "wrangler dev --config dist/server/wrangler.json",
+    "deploy:vinext": "vinext-cloudflare deploy --config dist/server/wrangler.json"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.2",
     "@ant-design/nextjs-registry": "^1.3.0",
+    "@huggingface/transformers": "^3.8.1",
     "@solar-icons/react": "^2.7.0",
     "@supabase/supabase-js": "^2.112.4",
     "@types/pdfkit": "^0.17.7",
@@ -35,8 +40,8 @@
     "openai": "^7.8.0",
     "pdfkit": "^0.16.0",
     "playwright": "^1.62.1",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "recharts": "^3.10.1",
     "remark-gfm": "^4.0.1",
@@ -46,6 +51,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^7.0.1",
@@ -54,12 +60,20 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vinext/cloudflare": "^1.5.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
     "eslint": "^9",
     "eslint-config-next": "16.3.3",
     "jest": "^30.5.0",
     "jest-environment-jsdom": "^30.5.0",
+    "react-server-dom-webpack": "^19.3.1",
     "supabase": "^3.4.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "vinext": "^1.4.7",
+    "vite": "^8.4.1",
+    "wrangler": "^4.171.0"
+  },
+  "type": "module"
 }

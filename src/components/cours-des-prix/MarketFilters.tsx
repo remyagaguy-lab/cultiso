@@ -108,20 +108,20 @@ export default function MarketFilters({
   return (
     <>
       {/* Version Desktop (Sidebar) */}
-      <div className="hidden lg:block bg-surface p-6 rounded-[var(--ork-use-radius-card)] shadow-raised border border-border">
-        <h3 className="font-title font-medium text-lg text-foreground mb-5">Filtres</h3>
+      <div className="hidden lg:block bg-surface p-6 rounded-[var(--ork-use-radius-card)] border border-border">
+        <h3 className="font-title font-semibold text-base text-foreground mb-5">Filtres</h3>
         {filterContent}
       </div>
 
       {/* Version Mobile & Tablette (Bouton + Drawer) */}
-      <div className="lg:hidden mb-4">
-        <Button 
-          type="primary" 
-          icon={<FilterIcon className="w-4 h-4" />} 
+      <div className="lg:hidden mb-2">
+        <Button
+          size="large"
+          icon={<FilterIcon className="w-4 h-4" />}
           onClick={() => setMobileDrawerOpen(true)}
-          className="w-full bg-action hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action border-none rounded-[var(--ork-use-radius-button)] shadow-none"
+          className="w-full min-h-11 font-semibold"
         >
-          Filtrer les prix
+          Filtrer les relevés
         </Button>
       </div>
 
