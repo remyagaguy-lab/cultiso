@@ -16,7 +16,9 @@
 ✅ **TU DOIS (MUST) :**
 *   **Architecture Applicative :** Suivre une architecture "Monolithe Modulaire". Isoler le code du module `Cultiplan` pour permettre l'ajout futur des modules `Cultishop`, `Cultisia`, etc.
 *   **Approche Mobile-First :** L'interface DOIT être 100% responsive en utilisant le système de grille d'Ant Design.
-*   **Mode Invité (Product-Led Growth) :** L'utilisateur doit pouvoir utiliser le simulateur (Tunnel) sans s'inscrire. Les données sont sauvegardées dans le `LocalStorage`. L'inscription n'est exigée qu'à la fin pour voir les résultats et exporter le PDF (migration du LocalStorage vers Supabase à la création du compte).
+*   **Compte obligatoire :** toute simulation demande un compte ; il n'y a pas de mode invité. Une seule simulation gratuite par compte (`socle.parametres.quota_projets_gratuits`, appliquée par la base). Un seul parcours guidé, où seule l'écriture libre à Cultisia consomme des crédits.
+*   **Espace vide et démo :** un nouvel inscrit arrive sur un espace vide, sans donnée d'exemple. La démo « Domaine de Kloto » n'est visible que de son compte propriétaire, distinct de l'administrateur. « Demander une démo » enregistre la demande en base, sans aucun envoi.
+*   **Base de données :** suivre `ARCHITECTURE-SOCLE.md` et `SCHEMA-SOCLE.md` (`2_Pilotage/03_Produit-et-technologie/`, dossier du projet). Schéma dans `supabase/migrations/` (pas encore appliqué en ligne) ; l'ancien est dans `supabase/99_archives/`, à ne pas modifier.
 *   **Sécurité :** Garantir un Mode Privé strict en V1 (Row Level Security sur Supabase). Les rôles avancés (Cultiseil) sont repoussés à la V2.
 *   **Navigation Globale :** Implémenter la navigation avec des Mega Menus pour "Produits" et "Solutions" (structure spécifique : 2 colonnes de texte + 1 Cadre visuel d'appel à l'action sur la droite), et un lien simple "Blog".
 
