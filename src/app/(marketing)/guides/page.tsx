@@ -44,8 +44,8 @@ const GUIDES = [
       "Suivre les tâches critiques du jour et comparer le budget prévu au réel.",
       "Clôturer chaque cycle par un bilan qui améliore la campagne suivante.",
     ],
-    ctaLabel: "Voir la démo Domaine de Kloto",
-    ctaHref: "/accueil",
+    ctaLabel: "Demander une démo",
+    ctaHref: "/demander-une-demo",
     icone: "book",
   },
   {

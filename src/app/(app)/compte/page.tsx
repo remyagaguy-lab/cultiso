@@ -3,7 +3,7 @@
 import React, { Suspense, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Modal, Switch } from "antd";
+import { Switch } from "antd";
 import {
   UserIcon,
   SunIcon,
@@ -19,8 +19,7 @@ import {
 import { setCultisoTheme, type CultisoThemeMode } from "@/components/ui/DsThemeProvider";
 import { createClient } from "@/lib/supabase/client";
 import { DEMO, LIBELLE_ROLE } from "@/lib/demo";
-import { ETAT_VIDE } from "@/lib/local/etat";
-import { useEnLigne, useEtatLocal, useModifierEtat } from "@/lib/local/hooks";
+import { useEnLigne, useEtatLocal } from "@/lib/local/hooks";
 import { useAppWorkspace } from "@/components/app/AppWorkspaceContext";
 import { useDemo } from "@/components/app/DemoContext";
 import { viderPagesGardees } from "@/components/app/HorsLigne";
@@ -90,11 +89,9 @@ function CompteContenu() {
   const { estDemo, membreActif } = useDemo();
   const enLigne = useEnLigne();
   const etatLocal = useEtatLocal();
-  const modifierEtat = useModifierEtat();
 
   const onglet = parserOnglet(searchParams.get("onglet"));
   const themePref = useSyncExternalStore(abonnerTheme, lireThemePref, () => "light");
-  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [feedbackAppareil, setFeedbackAppareil] = useState<string | null>(null);
 
   const barreEpinglee = useSyncExternalStore(
@@ -244,24 +241,14 @@ function CompteContenu() {
                 </div>
               </dl>
 
-              {estDemo && (
-                <div className="p-4 rounded-[var(--ork-use-radius-control)] bg-[var(--ork-use-background-brand-subtle)] border border-[var(--ork-use-border-selected)] flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">Changer de profil en démo</div>
-                    <p className="text-xs text-muted m-0 mt-0.5">
-                      Ouvre le menu de ton avatar en haut à droite pour tester la vue Propriétaire, Gérant, Ouvrier ou Conseiller.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => lancerVisite()}
-                    className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] bg-surface border border-border hover:bg-sunken text-xs font-semibold text-foreground transition-colors"
-                  >
-                    <EyeIcon className="w-4 h-4 text-t-brand" aria-hidden="true" />
-                    Refaire la visite guidée
-                  </button>
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={() => lancerVisite()}
+                className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] bg-surface border border-border hover:bg-sunken text-xs font-semibold text-foreground transition-colors"
+              >
+                <EyeIcon className="w-4 h-4 text-t-brand" aria-hidden="true" />
+                Refaire la visite guidée
+              </button>
 
               <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-muted m-0">
@@ -555,33 +542,7 @@ function CompteContenu() {
                 >
                   Vider le cache des pages
                 </button>
-                {estDemo && (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmResetOpen(true)}
-                    className="cul-focus px-4 h-10 rounded-[var(--ork-use-radius-button)] border border-[var(--ork-use-border-action)] text-t-action hover:bg-sunken text-xs font-semibold transition-colors"
-                  >
-                    Réinitialiser mes essais démo
-                  </button>
-                )}
               </div>
-
-              <Modal
-                open={confirmResetOpen}
-                onCancel={() => setConfirmResetOpen(false)}
-                onOk={() => {
-                  modifierEtat(() => ETAT_VIDE);
-                  setConfirmResetOpen(false);
-                  setFeedbackAppareil("Les données de démonstration locales ont été remises à zéro.");
-                }}
-                okText="Oui, réinitialiser"
-                cancelText="Annuler"
-                title="Réinitialiser les saisies de démonstration ?"
-              >
-                <p className="text-sm text-foreground m-0">
-                  Tes tâches cochées, dépenses saisies, observations et modifications locales seront remises à l&apos;état initial du Domaine de Kloto.
-                </p>
-              </Modal>
             </div>
           )}
         </section>

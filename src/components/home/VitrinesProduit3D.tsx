@@ -443,10 +443,10 @@ export function VitrinesProduit3D() {
                   <span>Gérer mon business</span>
                 </Link>
                 <Link
-                  href="/accueil"
+                  href="/demander-une-demo"
                   className="cul-focus cul-btn-secondary cul-btn-lg cul-btn-pill no-underline"
                 >
-                  Voir la démo Kloto
+                  Demander une démo
                 </Link>
               </div>
             </div>

@@ -6,6 +6,16 @@ import { AppShell } from "./AppShell";
 import { SiDemo } from "@/components/espaces/SiDemo";
 import { ETAT_VIDE } from "@/lib/local/etat";
 import { etatKloto } from "@/lib/demo/equipe";
+import { DEMO } from "@/lib/demo";
+
+/** Une entreprise remplie, comme celle d'un compte qui a tout saisi ; `membre` est la personne connectée. */
+function chargerEntreprise(membre = "m-akouvi") {
+  const membres = [...DEMO.membres].sort((a, b) => Number(b.id === membre) - Number(a.id === membre));
+  localStorage.setItem(
+    "cultiso:v1:entreprises",
+    JSON.stringify([{ id: "demo-domaine-kloto", nom: "Ferme remplie", ville: "Kpalimé", region: "Plateaux", modeleId: "mod-vierge", source: "vierge", creeLe: "2026-11-01", snapshot: { ...DEMO, membres }, optionsInitiales: {} }]),
+  );
+}
 
 let mockPathname = "/accueil";
 const mockPush = jest.fn();
@@ -84,7 +94,8 @@ describe("AppShell : cinq espaces fixes", () => {
   beforeEach(() => {
     localStorage.clear();
     // Visite guidée déjà vue : elle ne doit pas gêner les vérifications.
-    localStorage.setItem("cultiso_visite_guidee", "fermee");
+    localStorage.setItem("cultiso_visite_espace", "fermee");
+    chargerEntreprise();
     mockPathname = "/accueil";
   });
 
@@ -106,7 +117,7 @@ describe("AppShell : cinq espaces fixes", () => {
   });
 
   it("un compte sans poste actif n'a que l'accueil (accès coupé)", async () => {
-    localStorage.setItem("cultiso_demo_membre", "m-mawuli");
+    chargerEntreprise("m-mawuli");
     monter();
     const nav = await screen.findByRole("navigation", { name: "Les espaces de Cultiso" });
     await waitFor(() => expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Accueil"]));
@@ -114,13 +125,13 @@ describe("AppShell : cinq espaces fixes", () => {
 
   it("n'affiche à l'ouvrier que l'accueil et la gestion (Projets, Marché et Experts n'existent pas)", async () => {
     localStorage.setItem("cultiso:v1:etat", JSON.stringify({ ...ETAT_VIDE, equipe: etatKloto("complet") }));
-    localStorage.setItem("cultiso_demo_membre", "m-mawuli");
+    chargerEntreprise("m-mawuli");
     monter();
     const nav = await screen.findByRole("navigation", { name: "Les espaces de Cultiso" });
     await waitFor(() => expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Accueil", "Gestion"]));
   });
 
-  it("montre l'arbre Site > Activité > Cycle dans Gestion pour la démo", async () => {
+  it("montre l'arbre Site > Activité > Cycle dans Gestion", async () => {
     mockPathname = "/gestion";
     monter();
     const arbre = await screen.findByRole("navigation", { name: "Sites, activités et cycles" });
@@ -135,7 +146,7 @@ describe("AppShell : cinq espaces fixes", () => {
     expect(screen.getByTestId("mock-shared-chat")).toBeInTheDocument();
   });
 
-  it("ouvre la palette de commandes et trouve une tâche de la démo", async () => {
+  it("ouvre la palette de commandes et trouve une tâche de l'entreprise", async () => {
     monter();
     fireEvent.click(await screen.findByRole("button", { name: /Rechercher ou exécuter une commande/i }));
     const champ = screen.getByLabelText("Rechercher dans Cultiso");
@@ -185,7 +196,25 @@ describe("AppShell : cinq espaces fixes", () => {
     expect(within(rail).getByRole("link", { name: "Gestion" })).not.toHaveAttribute("aria-current");
   });
 
+  it("un compte neuf n'a aucune démonstration : l'espace est vide et dit quoi faire", async () => {
+    localStorage.removeItem("cultiso:v1:entreprises");
+    render(
+      <AppWorkspaceProvider>
+        <DemoProvider>
+          <AppShell>
+            <SiDemo>{() => <p>Données de l'entreprise</p>}</SiDemo>
+          </AppShell>
+        </DemoProvider>
+      </AppWorkspaceProvider>,
+    );
+    expect(await screen.findByText(/Ton espace est vide/)).toBeInTheDocument();
+    for (const lien of screen.getAllByRole("link", { name: /Créer mon entreprise/ })) expect(lien).toHaveAttribute("href", "/accueil/creation");
+    expect(screen.queryByText("Données de l'entreprise")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Kloto|démo/i)).not.toBeInTheDocument();
+  });
+
   it("crée une entreprise et bascule dessus sans Poste non activé ni erreur BandeauHorsLigne", async () => {
+    localStorage.removeItem("cultiso:v1:entreprises");
     const spyErr = jest.spyOn(console, "error").mockImplementation(() => {});
     function BoutonCreerTest() {
       const { createWorkspace, activeWorkspace } = useAppWorkspace();
@@ -214,12 +243,10 @@ describe("AppShell : cinq espaces fixes", () => {
             <AppShell>
               <SiDemo>
                 {(membre) => (
-                  <div>
-                    <span data-testid="membre-ok">{membre.nom}</span>
-                    <BoutonCreerTest />
-                  </div>
+                  <span data-testid="membre-ok">{membre.nom}</span>
                 )}
               </SiDemo>
+              <BoutonCreerTest />
             </AppShell>
           </DemoProvider>
         </AppWorkspaceProvider>,

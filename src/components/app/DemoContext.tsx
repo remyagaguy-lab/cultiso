@@ -2,7 +2,6 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
-  DEMO,
   definirDonneesEffectives,
   definirEntrepriseActive,
   membre as trouverMembre,
@@ -12,6 +11,7 @@ import {
 import { definirEquipe, membresEffectifs } from "@/lib/demo/equipe";
 import { definirMesuresSaisies } from "@/lib/demo/metriques";
 import { cleEtatPourEntreprise } from "@/lib/entreprise/registre";
+import { ENTREPRISE_VIDE } from "@/lib/entreprise/vide";
 import type { OptionsEntreprise } from "@/lib/entreprise/options";
 import {
   appliquerEtat,
@@ -26,11 +26,11 @@ const CLE_MEMBRE = "cultiso_demo_membre";
 const MEMBRE_PAR_DEFAUT = "m-akouvi";
 
 interface DemoContextValue {
-  /** Vrai uniquement quand l'entreprise active est la démo « Domaine de Kloto ». */
+  /** Toujours faux : plus de démonstration dans l'application (elle vit dans son propre compte). */
   estDemo: boolean;
-  /** Vrai quand l'entreprise active dispose d'une exploitation chargée (démo ou entreprise créée localement). */
+  /** Vrai quand l'entreprise active dispose d'une exploitation chargée. */
   estExploitationPrete: boolean;
-  /** Jeu de données complet de l'entreprise active (Domaine de Kloto ou entreprise créée). */
+  /** Jeu de données de l'entreprise active (vide tant que rien n'est saisi). */
   entrepriseCourante: EntrepriseDemo;
   /** Options modulaires (Option B) effectives pour l'entreprise active. */
   optionsEntreprise: OptionsEntreprise;
@@ -52,7 +52,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     [localEnterprises, activeWorkspace.id],
   );
   const estExploitationPrete = estDemo || Boolean(entrepriseLocale);
-  const entrepriseCourante = entrepriseLocale?.snapshot ?? DEMO;
+  const entrepriseCourante = entrepriseLocale?.snapshot ?? ENTREPRISE_VIDE;
 
   const cleCible = cleEtatPourEntreprise(activeWorkspace.id);
 
@@ -73,7 +73,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
 
   // Synchronise entreprise -> équipe -> mesures -> données à chaque bascule ou saisie locale.
   useMemo(() => {
-    definirEntrepriseActive(estExploitationPrete ? entrepriseCourante : DEMO);
+    definirEntrepriseActive(entrepriseCourante);
     definirEquipe(estExploitationPrete ? etatLocal.equipe : null);
     definirMesuresSaisies(estExploitationPrete ? etatLocal.mesures : null);
     definirDonneesEffectives(

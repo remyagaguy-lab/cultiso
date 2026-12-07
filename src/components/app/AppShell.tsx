@@ -516,16 +516,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             label: "Créer mon entreprise",
             onClick: () => router.push("/accueil/creation"),
           },
-          ...(estDemo
-            ? [
-                {
-                  key: "plus-visite",
-                  icon: <EyeIcon className="w-4 h-4 text-muted" />,
-                  label: "Revoir la visite guidée",
-                  onClick: () => lancerVisite(),
-                },
-              ]
-            : []),
+          {
+            key: "plus-visite",
+            icon: <EyeIcon className="w-4 h-4 text-muted" />,
+            label: "Revoir la visite guidée",
+            onClick: () => lancerVisite(),
+          },
         ],
       },
     ],
@@ -711,7 +707,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ]
         : []),
       ...voirCommeItems,
-      ...(estDemo ? [{ key: "visite", label: "Refaire la visite guidée", icon: <EyeIcon className="w-4 h-4" />, onClick: () => lancerVisite() }] : []),
+      { key: "visite", label: "Refaire la visite guidée", icon: <EyeIcon className="w-4 h-4" />, onClick: () => lancerVisite() },
       { type: "divider" as const },
       { key: "logout", label: "Se déconnecter", icon: <Logout2Icon className="w-4 h-4" />, onClick: handleLogout, danger: true },
     ],

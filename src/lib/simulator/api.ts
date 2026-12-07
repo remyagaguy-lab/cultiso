@@ -25,7 +25,7 @@ export interface SoilProfile {
 }
 
 export async function fetchCrops(): Promise<CropProfile[]> {
-  const { data, error } = await supabase.from('cultiplan_crops').select('*').order('name');
+  const { data, error } = await supabase.schema('ref').from('cultiplan_crops').select('*').order('name');
   if (error) {
     console.error('Error fetching crops:', error);
     return [];
@@ -34,7 +34,7 @@ export async function fetchCrops(): Promise<CropProfile[]> {
 }
 
 export async function fetchSoils(): Promise<SoilProfile[]> {
-  const { data, error } = await supabase.from('cultiplan_soils').select('*').order('name');
+  const { data, error } = await supabase.schema('ref').from('cultiplan_soils').select('*').order('name');
   if (error) {
     console.error('Error fetching soils:', error);
     return [];

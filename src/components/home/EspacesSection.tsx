@@ -19,7 +19,7 @@ const PILIERS_BENTO = [
     description:
       "Votre tour de contrôle : actions prioritaires « Aujourd'hui », alertes critiques et suivi rapide.",
     href: "/accueil",
-    cta: "Voir la démo",
+    cta: "Ouvrir mon espace",
     teinte: "bg-[var(--cul-pill-active-bg)]/60",
     icone: "accueil",
   },

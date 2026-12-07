@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { DocumentTextIcon } from "@solar-icons/react/linear";
 import { useDemo } from "@/components/app/DemoContext";
-import { useAppWorkspace } from "@/components/app/AppWorkspaceContext";
 import type { Membre } from "@/lib/demo";
 import { useEtatPret } from "@/lib/local/hooks";
 import { aUnAcces } from "@/lib/demo/equipe";
@@ -11,12 +11,11 @@ import { AccesCoupe } from "./AccesCoupe";
 import { EtatVide, PageEspace } from "./Structure";
 
 /**
- * Affiche l'écran sur l'entreprise active (Domaine de Kloto en démo ou entreprise créée).
- * Si une entreprise distante est encore vierge et sans modèle local, propose de l'initialiser proprement.
+ * Affiche l'écran sur l'entreprise active. Tant qu'elle n'a rien (ou que le compte n'a pas d'entreprise),
+ * dit quoi faire : créer l'entreprise, ou simuler un projet.
  */
 export function SiDemo({ children }: { children: (membre: Membre) => React.ReactNode }) {
   const { estExploitationPrete, membreActif } = useDemo();
-  const { workspaces, setActiveWorkspaceId } = useAppWorkspace();
   const pret = useEtatPret();
 
   if (estExploitationPrete) {
@@ -40,25 +39,18 @@ export function SiDemo({ children }: { children: (membre: Membre) => React.React
     return <>{children(membreActif)}</>;
   }
 
-  const demo = workspaces.find((w) => w.isDemo);
   return (
     <PageEspace>
       <EtatVide
         icone={<DocumentTextIcon className="w-8 h-8" />}
-        pourquoi="Cet écran se remplit dès que tu initialises cette entreprise depuis un modèle clé en main ou avec Cultisia."
-        action={{ libelle: "Initialiser mon entreprise", href: "/accueil/creation" }}
+        pourquoi="Ton espace est vide pour le moment. Cet écran se remplit dès que tu crées ton entreprise et ses activités."
+        action={{ libelle: "Créer mon entreprise", href: "/accueil/creation" }}
       />
-      {demo && (
-        <p className="m-0 text-center">
-          <button
-            type="button"
-            onClick={() => setActiveWorkspaceId(demo.id)}
-            className="cul-focus bg-transparent border-0 cursor-pointer text-[14px] font-semibold text-t-brand underline min-h-11"
-          >
-            Voir la démo « {demo.name} »
-          </button>
-        </p>
-      )}
+      <p className="m-0 text-center">
+        <Link href="/cultiplan" className="cul-focus inline-flex items-center min-h-11 text-[14px] font-semibold text-t-brand underline">
+          Tu n'as encore qu'une idée ? Simule ton projet
+        </Link>
+      </p>
     </PageEspace>
   );
 }

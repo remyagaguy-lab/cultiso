@@ -76,14 +76,14 @@ export default function Home() {
 
               <div className="flex flex-col items-center sm:items-start gap-1.5">
                 <Link
-                  href="/accueil"
+                  href="/demander-une-demo"
                   className="w-full sm:w-auto px-6 h-[52px] text-[15.5px] font-semibold border border-white/30 bg-white/10 hover:bg-white/15 text-white rounded-full transition-all duration-200 flex items-center justify-center gap-2 no-underline whitespace-nowrap backdrop-blur-sm"
                 >
                   <EyeIcon className="w-5 h-5 shrink-0 text-[var(--cul-hero-sun)]" />
-                  <span>Voir une démo</span>
+                  <span>Demander une démo</span>
                 </Link>
                 <span className="text-[11.5px] text-white/70 font-medium pl-2">
-                  Exploitation fictive Domaine de Kloto
+                  Présentation en réunion, à ta demande
                 </span>
               </div>
             </div>
@@ -146,10 +146,10 @@ export default function Home() {
               <ArrowRightIcon className="w-4.5 h-4.5 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
             <Link
-              href="/accueil"
+              href="/demander-une-demo"
               className="cul-focus cul-btn-secondary cul-btn-lg cul-btn-pill !px-7 w-full sm:w-auto no-underline"
             >
-              Voir une démo
+              Demander une démo
             </Link>
             <Link
               href="/register"
