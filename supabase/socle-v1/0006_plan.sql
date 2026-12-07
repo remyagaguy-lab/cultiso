@@ -32,16 +32,18 @@ $$;
 CREATE FUNCTION plan.projets_comptes(p_user UUID)
 RETURNS INT LANGUAGE sql STABLE SECURITY DEFINER SET search_path = plan, org AS $$
   SELECT count(*)::INT FROM plan.projets p JOIN org.entreprises e ON e.id = p.entreprise_id
-  WHERE p.cree_par = p_user AND e.statut NOT IN ('demo', 'demo_clone');
+  WHERE p.cree_par = p_user AND e.statut <> 'demo';
 $$;
 
 CREATE FUNCTION plan.verifier_quota()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = plan, org AS $$
 BEGIN
   IF auth.uid() IS NULL THEN RETURN NEW; END IF;  -- clé de service (démo, Studio)
-  IF EXISTS (SELECT 1 FROM org.entreprises WHERE id = NEW.entreprise_id AND statut IN ('demo', 'demo_clone')) THEN
+  NEW.cree_par := auth.uid();  -- le compte ne choisit pas à qui la simulation est comptée
+  IF EXISTS (SELECT 1 FROM org.entreprises WHERE id = NEW.entreprise_id AND statut = 'demo') THEN
     RETURN NEW;
   END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('quota_projets:' || auth.uid()::TEXT, 0));  -- deux créations simultanées
   IF plan.projets_comptes(auth.uid()) >= plan.quota_projets(auth.uid()) THEN
     RAISE EXCEPTION 'QUOTA_SIMULATIONS: limite de % simulation(s) atteinte pour ce compte.', plan.quota_projets(auth.uid())
       USING ERRCODE = 'P0001';
@@ -50,6 +52,20 @@ BEGIN
 END;
 $$;
 CREATE TRIGGER verifier_quota BEFORE INSERT ON plan.projets FOR EACH ROW EXECUTE FUNCTION plan.verifier_quota();
+
+-- Le créateur d'une simulation ne se change pas depuis un compte, et elle ne quitte pas son entreprise.
+CREATE FUNCTION plan.figer_rattachement()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+  IF auth.uid() IS NOT NULL THEN
+    NEW.cree_par := OLD.cree_par;
+    NEW.entreprise_id := OLD.entreprise_id;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER figer_rattachement BEFORE UPDATE OF cree_par, entreprise_id ON plan.projets
+  FOR EACH ROW EXECUTE FUNCTION plan.figer_rattachement();
 
 -- 2. Les versions (et variantes) d'un projet : chaque calcul est attaché à une version.
 CREATE TABLE plan.versions (
@@ -287,7 +303,7 @@ CREATE TRIGGER refuser_ajout_si_figee BEFORE INSERT ON plan.lignes FOR EACH ROW 
 CREATE TRIGGER refuser_ajout_si_figee BEFORE INSERT ON plan.flux_internes FOR EACH ROW EXECUTE FUNCTION plan.refuser_ajout_si_figee();
 CREATE TRIGGER auditer AFTER INSERT OR UPDATE OR DELETE ON plan.references FOR EACH ROW EXECUTE FUNCTION socle.auditer();
 
--- 10. Sécurité : le plan relève de la direction (propriétaire, gérant, comptable en lecture, conseiller en lecture) ; démo lisible.
+-- 10. Sécurité : le plan relève de la direction (propriétaire, gérant, comptable en lecture, conseiller en lecture).
 CREATE FUNCTION plan.peut_lire(p_entreprise UUID)
 RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = org AS $$
   SELECT org.peut_voir_gestion(p_entreprise) OR org.role_effectif(p_entreprise) = 'conseiller';

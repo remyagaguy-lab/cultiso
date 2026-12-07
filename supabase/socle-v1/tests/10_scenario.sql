@@ -1,9 +1,10 @@
 -- Scénario de test du schéma socle v1. Chaque bloc échoue (RAISE) si une règle n'est pas tenue.
--- Acteurs : A (porteur de projet), B (autre compte), O (ouvrier invité par A). La démo est écrite sans compte.
+-- Acteurs : A (porteur de projet), B (autre compte), O (ouvrier invité par A), D (compte démo, propriétaire de la démo).
 \set ON_ERROR_STOP on
 \set A '''aaaaaaaa-0000-0000-0000-000000000001'''
 \set B '''bbbbbbbb-0000-0000-0000-000000000002'''
 \set O '''cccccccc-0000-0000-0000-000000000003'''
+\set D '''dddddddd-0000-0000-0000-000000000004'''
 
 -- 0. Données du référentiel et de la démo (clé de service : pas de rôle authenticated).
 INSERT INTO ref.produits (code, nom, categorie, unite_defaut) VALUES
@@ -22,14 +23,9 @@ INSERT INTO prix.releves (produit_id, marche_id, prix, unite, date_releve, statu
 SELECT p.id, m.id, 2500, 'plateau_30', current_date, 'valide', NULL FROM ref.produits p, prix.marches m WHERE p.code = 'oeuf';
 
 INSERT INTO org.entreprises (id, nom, statut) VALUES ('dddddddd-0000-0000-0000-00000000000d', 'Domaine de Kloto', 'demo');
+INSERT INTO org.membres (entreprise_id, user_id, role) VALUES ('dddddddd-0000-0000-0000-00000000000d', :D, 'proprietaire');
 INSERT INTO exploitation.activites (entreprise_id, type_activite, speculation_code, libelle)
 VALUES ('dddddddd-0000-0000-0000-00000000000d', 'animal', 'poule_pondeuse', 'Pondeuses');
-
-DO $$ BEGIN
-  IF EXISTS (SELECT 1 FROM org.membres WHERE entreprise_id = 'dddddddd-0000-0000-0000-00000000000d') THEN
-    RAISE EXCEPTION 'ÉCHEC 0 : la démo ne doit avoir aucun membre réel';
-  END IF;
-END $$;
 
 -- 1. A crée son entreprise et en devient propriétaire.
 SET role authenticated;
@@ -46,6 +42,15 @@ DO $$ BEGIN
   BEGIN
     INSERT INTO org.entreprises (nom, statut) VALUES ('Fausse démo', 'demo');
     RAISE EXCEPTION 'ÉCHEC 2 : un compte a pu créer une démo';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+
+-- 2b. A ne peut pas transformer son entreprise en démo (elle échapperait au quota).
+DO $$ BEGIN
+  BEGIN
+    UPDATE org.entreprises SET statut = 'demo' WHERE id = 'eeeeeeee-0000-0000-0000-00000000000a';
+    RAISE EXCEPTION 'ÉCHEC 2b : un compte a transformé son entreprise en démo';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 END $$;
@@ -84,6 +89,14 @@ DO $$ BEGIN
   BEGIN
     INSERT INTO plan.projets (entreprise_id, titre) VALUES ('eeeeeeee-0000-0000-0000-00000000000a', 'Deuxième');
     RAISE EXCEPTION 'ÉCHEC 5 : le quota d''une simulation gratuite n''a pas joué';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE 'QUOTA_SIMULATIONS%' THEN RAISE; END IF;
+  END;
+  -- 5b. Ni en la déclarant sans créateur, ni en effaçant le créateur de la première.
+  UPDATE plan.projets SET cree_par = NULL WHERE id = 'b1000000-0000-0000-0000-000000000001';
+  BEGIN
+    INSERT INTO plan.projets (entreprise_id, titre, cree_par) VALUES ('eeeeeeee-0000-0000-0000-00000000000a', 'Deuxième', NULL);
+    RAISE EXCEPTION 'ÉCHEC 5b : le quota se contourne par le champ créateur';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM NOT LIKE 'QUOTA_SIMULATIONS%' THEN RAISE; END IF;
   END;
@@ -178,7 +191,7 @@ INSERT INTO org.membres (entreprise_id, user_id, role) VALUES ('eeeeeeee-0000-00
 INSERT INTO org.acces_activites (entreprise_id, user_id, activite_id) VALUES
   ('eeeeeeee-0000-0000-0000-00000000000a', :O, 'a1000000-0000-0000-0000-000000000001');
 
--- 10. B ne voit rien de A, mais lit la démo et les prix ; il ne peut pas écrire dans la démo.
+-- 10. B ne voit rien de A ni de la démo, mais lit les prix ; il ne peut pas écrire dans la démo.
 SELECT set_config('request.jwt.claim.sub', :B, false);
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM org.entreprises WHERE id = 'eeeeeeee-0000-0000-0000-00000000000a') THEN
@@ -187,11 +200,11 @@ DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM ops.operations) OR EXISTS (SELECT 1 FROM plan.projets) OR EXISTS (SELECT 1 FROM exploitation.sites) THEN
     RAISE EXCEPTION 'ÉCHEC 10b : B voit des données d''une autre entreprise';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM org.entreprises WHERE statut = 'demo') THEN
-    RAISE EXCEPTION 'ÉCHEC 10c : B ne voit pas la démo';
+  IF EXISTS (SELECT 1 FROM org.entreprises WHERE statut = 'demo') THEN
+    RAISE EXCEPTION 'ÉCHEC 10c : B voit la démo';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM exploitation.activites WHERE entreprise_id = 'dddddddd-0000-0000-0000-00000000000d') THEN
-    RAISE EXCEPTION 'ÉCHEC 10d : B ne voit pas les activités de la démo';
+  IF EXISTS (SELECT 1 FROM exploitation.activites WHERE entreprise_id = 'dddddddd-0000-0000-0000-00000000000d') THEN
+    RAISE EXCEPTION 'ÉCHEC 10d : B voit les activités de la démo';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM prix.derniers WHERE produit_code = 'oeuf') THEN
     RAISE EXCEPTION 'ÉCHEC 10e : B ne voit pas le prix validé';
@@ -202,10 +215,32 @@ DO $$ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   UPDATE org.entreprises SET nom = 'Piratée' WHERE id = 'dddddddd-0000-0000-0000-00000000000d';
+END $$;
+RESET role;
+DO $$ BEGIN
   IF (SELECT nom FROM org.entreprises WHERE id = 'dddddddd-0000-0000-0000-00000000000d') <> 'Domaine de Kloto' THEN
     RAISE EXCEPTION 'ÉCHEC 10g : B a renommé la démo';
   END IF;
 END $$;
+SET role authenticated;
+
+-- 10 bis. D, propriétaire de la démo, la voit, la modifie, y simule sans quota, mais n'en change pas le statut.
+SELECT set_config('request.jwt.claim.sub', :D, false);
+UPDATE org.entreprises SET ville = 'Kpalimé' WHERE id = 'dddddddd-0000-0000-0000-00000000000d';
+INSERT INTO plan.projets (entreprise_id, titre) VALUES
+  ('dddddddd-0000-0000-0000-00000000000d', 'Gari'), ('dddddddd-0000-0000-0000-00000000000d', 'Provende');
+DO $$ BEGIN
+  IF (SELECT ville FROM org.entreprises WHERE id = 'dddddddd-0000-0000-0000-00000000000d') IS DISTINCT FROM 'Kpalimé' THEN
+    RAISE EXCEPTION 'ÉCHEC 10h : le propriétaire de la démo ne peut pas la modifier';
+  END IF;
+  IF (SELECT count(*) FROM plan.projets) <> 2 THEN RAISE EXCEPTION 'ÉCHEC 10i : D ne voit pas (que) ses simulations'; END IF;
+  BEGIN
+    UPDATE org.entreprises SET statut = 'active' WHERE id = 'dddddddd-0000-0000-0000-00000000000d';
+    RAISE EXCEPTION 'ÉCHEC 10j : le statut démo a été changé depuis un compte';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+SELECT set_config('request.jwt.claim.sub', :B, false);
 
 -- 11. B a droit à sa propre simulation gratuite (le quota est par compte).
 INSERT INTO org.entreprises (id, nom) VALUES ('eeeeeeee-0000-0000-0000-00000000000b', 'Projet de B');

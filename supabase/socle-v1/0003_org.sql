@@ -5,11 +5,12 @@
 CREATE SCHEMA org;
 GRANT USAGE ON SCHEMA org TO authenticated, service_role;
 
--- 1. L'entreprise. « demo » : lisible par tout compte, écrite seulement par la clé de service ; aucun compte réel derrière.
+-- 1. L'entreprise. « demo » : une entreprise comme les autres, vue et modifiée par ses seuls membres (compte démo à part).
+--    Le statut ne sert qu'à l'exempter du quota de simulations et à autoriser sa remise à zéro par script (décision du 07/12).
 CREATE TABLE org.entreprises (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   nom TEXT NOT NULL CHECK (length(nom) BETWEEN 1 AND 160),
-  statut TEXT NOT NULL DEFAULT 'en_projet' CHECK (statut IN ('en_projet', 'active', 'demo', 'demo_clone', 'archivee')),
+  statut TEXT NOT NULL DEFAULT 'en_projet' CHECK (statut IN ('en_projet', 'active', 'demo', 'archivee')),
   forme TEXT,
   pays CHAR(2) NOT NULL DEFAULT 'TG' REFERENCES ref.pays(code),
   region TEXT,
@@ -18,7 +19,6 @@ CREATE TABLE org.entreprises (
   date_creation DATE,
   effectif_permanents INT CHECK (effectif_permanents IS NULL OR effectif_permanents >= 0),
   effectif_saisonniers INT CHECK (effectif_saisonniers IS NULL OR effectif_saisonniers >= 0),
-  source_demo UUID REFERENCES org.entreprises(id) ON DELETE SET NULL,
   cree_par UUID DEFAULT auth.uid(),
   cree_le TIMESTAMPTZ NOT NULL DEFAULT now(),
   maj_le TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -58,11 +58,6 @@ RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = org AS $$
   SELECT EXISTS (SELECT 1 FROM org.membres WHERE entreprise_id = p_entreprise AND user_id = auth.uid());
 $$;
 
-CREATE FUNCTION org.est_demo(p_entreprise UUID)
-RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = org AS $$
-  SELECT EXISTS (SELECT 1 FROM org.entreprises WHERE id = p_entreprise AND statut = 'demo');
-$$;
-
 CREATE FUNCTION org.peut_gerer(p_entreprise UUID)
 RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = org AS $$
   SELECT COALESCE(org.role_effectif(p_entreprise) IN ('proprietaire', 'gerant'), false);
@@ -70,8 +65,7 @@ $$;
 
 CREATE FUNCTION org.peut_voir_gestion(p_entreprise UUID)
 RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = org AS $$
-  SELECT COALESCE(org.role_effectif(p_entreprise) IN ('proprietaire', 'gerant', 'comptable'), false)
-      OR org.est_demo(p_entreprise);
+  SELECT COALESCE(org.role_effectif(p_entreprise) IN ('proprietaire', 'gerant', 'comptable'), false);
 $$;
 
 CREATE FUNCTION org.voit_activite(p_entreprise UUID, p_activite UUID)
@@ -88,16 +82,16 @@ RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = org AS $$
       OR (org.role_effectif(p_entreprise) = 'chef_equipe' AND org.voit_activite(p_entreprise, p_activite));
 $$;
 
--- Lecture large de l'entreprise (fiche, lieux, activités) : membres, y compris conseiller, et démo.
+-- Lecture large de l'entreprise (fiche, lieux, activités) : membres, y compris conseiller.
 CREATE FUNCTION org.peut_lire(p_entreprise UUID)
 RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = org AS $$
-  SELECT org.est_membre(p_entreprise) OR org.est_demo(p_entreprise);
+  SELECT org.est_membre(p_entreprise);
 $$;
 
 DO $$
 DECLARE f TEXT;
 BEGIN
-  FOREACH f IN ARRAY ARRAY['org.role_effectif(uuid)', 'org.est_membre(uuid)', 'org.est_demo(uuid)', 'org.peut_gerer(uuid)',
+  FOREACH f IN ARRAY ARRAY['org.role_effectif(uuid)', 'org.est_membre(uuid)', 'org.peut_gerer(uuid)',
     'org.peut_voir_gestion(uuid)', 'org.voit_activite(uuid, uuid)', 'org.peut_saisir(uuid, uuid)', 'org.peut_lire(uuid)'] LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon', f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', f);
@@ -116,6 +110,19 @@ BEGIN
 END;
 $$;
 CREATE TRIGGER apres_creation AFTER INSERT ON org.entreprises FOR EACH ROW EXECUTE FUNCTION org.apres_creation_entreprise();
+
+-- Un compte ne transforme pas une entreprise en démo (elle échapperait au quota), ni l'inverse : clé de service seulement.
+CREATE FUNCTION org.proteger_statut_demo()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+  IF auth.uid() IS NOT NULL AND OLD.statut IS DISTINCT FROM NEW.statut AND 'demo' IN (OLD.statut, NEW.statut) THEN
+    RAISE EXCEPTION 'STATUT_DEMO: ce statut ne se change pas depuis un compte.' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER proteger_statut_demo BEFORE UPDATE OF statut ON org.entreprises
+  FOR EACH ROW EXECUTE FUNCTION org.proteger_statut_demo();
 
 -- Une entreprise garde toujours au moins un propriétaire (sauf suppression de l'entreprise elle-même).
 CREATE FUNCTION org.garder_un_proprietaire()
@@ -142,7 +149,7 @@ CREATE POLICY lecture ON org.entreprises FOR SELECT TO authenticated USING (org.
 CREATE POLICY creation ON org.entreprises FOR INSERT TO authenticated
   WITH CHECK (statut IN ('en_projet', 'active') AND cree_par = auth.uid());
 CREATE POLICY modification ON org.entreprises FOR UPDATE TO authenticated
-  USING (org.peut_gerer(id)) WITH CHECK (org.peut_gerer(id) AND statut IN ('en_projet', 'active', 'demo_clone', 'archivee'));
+  USING (org.peut_gerer(id)) WITH CHECK (org.peut_gerer(id) AND statut IN ('en_projet', 'active', 'demo', 'archivee'));
 CREATE POLICY suppression ON org.entreprises FOR DELETE TO authenticated
   USING (org.role_effectif(id) = 'proprietaire');
 
