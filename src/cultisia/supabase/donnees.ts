@@ -12,7 +12,26 @@ import { lireEntretien, lireReglesFinanceurs as lireReglesFinanceursRef, lireSpe
 import type { AccesDonnees, AtelierSimule, Culture, ExtraitSavoir, LignePrix, ResumeExploitation, Sol, SpeculationRef, Zone } from "../donnees";
 import type { Embeddeur } from "./embeddings";
 
-const SEUIL_SIMILARITE = 0.75;
+/** 5 extraits au plus, coupés à ~1 200 caractères : reste sous la limite par minute de Groq gratuit (RAG-CULTISIA.md §6). */
+const NOMBRE_EXTRAITS = 5;
+const LONGUEUR_EXTRAIT = 1200;
+
+interface LigneSavoir {
+  doc_id: string;
+  titre: string;
+  annee: number | null;
+  section: string | null;
+  contexte: string;
+  texte: string;
+  score: number;
+}
+
+/** Contexte (situe le morceau) + texte sans l'en-tête « Titre > Section » répété, coupé proprement. */
+function extrait(contexte: string, texte: string): string {
+  const corps = texte.replace(/^[^\n]*>[^\n]*\n+/, "").trim();
+  const coupe = corps.length > LONGUEUR_EXTRAIT ? `${corps.slice(0, LONGUEUR_EXTRAIT).replace(/\s+\S*$/, "")} […]` : corps;
+  return `${contexte}\n${coupe}`;
+}
 
 interface LignePrixBase {
   product_name: string;
@@ -206,19 +225,22 @@ export class DonneesSupabase implements AccesDonnees {
     }));
   }
 
+  /**
+   * Recherche hybride dans le corpus (fonction `chercher_savoir`) : mots-clés en français + vecteurs.
+   * Sans vecteur (service indisponible), les mots-clés seuls répondent : Cultisia garde des sources.
+   */
   async chercherSavoir(question: string): Promise<ExtraitSavoir[]> {
     const vecteur = await this.embeddeur.requete(question);
-    if (!vecteur) return [];
-    const { data, error } = await this.client.rpc("chercher_savoir_autorise", {
-      p_embedding: vecteur,
-      p_seuil: SEUIL_SIMILARITE,
-      p_nombre: 3,
+    const { data, error } = await this.client.rpc("chercher_savoir", {
+      p_question: question,
+      p_embedding: vecteur ? `[${vecteur.join(",")}]` : null,
+      p_nombre: NOMBRE_EXTRAITS,
     });
     if (error) throw error;
-    return ((data ?? []) as { file_name: string; content: string; similarity: number }[]).map((d) => ({
-      document: d.file_name,
-      contenu: d.content,
-      similarite: d.similarity,
+    return ((data ?? []) as LigneSavoir[]).map((d) => ({
+      document: `${d.titre} (${d.annee ?? "année inconnue"})`,
+      contenu: extrait(d.contexte, d.texte),
+      similarite: d.score,
     }));
   }
 }

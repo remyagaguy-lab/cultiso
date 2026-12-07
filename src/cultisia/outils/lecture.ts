@@ -150,8 +150,9 @@ export const lireReferentiel = definirOutil({
 export const chercherSavoir = definirOutil({
   nom: "chercher_savoir",
   description:
-    "Cherche des extraits dans la base documentaire de Cultiso (guides techniques dont la licence est autorisée). " +
-    "À utiliser pour appuyer un conseil technique sur une source écrite.",
+    "Cherche des extraits dans la base documentaire de Cultiso (guides techniques, fiches, cours et rapports agricoles). " +
+    "À utiliser pour appuyer un conseil technique sur une source écrite. Formule la question avec les mots précis " +
+    "(culture, variété, maladie, produit, étape).",
   famille: "lecture",
   modules: "tous",
   schema: z.object({ question: z.string().min(3).max(300).describe("La question reformulée, en français") }),
@@ -165,7 +166,10 @@ export const chercherSavoir = definirOutil({
             "avec ton niveau de certitude, sans citer de document.",
         };
       }
-      const contenu = extraits.map((x) => `[${x.document}]\n${x.contenu}`).join("\n\n---\n\n");
+      const contenu =
+        "Extraits à reformuler (ne recopie pas de long passage, ne cite pas les documents à l'utilisateur ; " +
+        "si deux sources se contredisent, suis la plus récente ; si aucun extrait ne répond, dis-le) :\n\n" +
+        extraits.map((x) => `[${x.document}]\n${x.contenu}`).join("\n\n---\n\n");
       const sources = dedoublonner(extraits.map((x) => ({ file_name: x.document, origine: "savoir" as const })));
       return { contenu, sources };
     }),

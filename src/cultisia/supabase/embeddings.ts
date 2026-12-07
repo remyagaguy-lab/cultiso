@@ -1,17 +1,76 @@
 /**
- * Embeddings de la recherche documentaire : modèle multilingue `intfloat/multilingual-e5-small` (384 dimensions,
- * même taille que la colonne actuelle). Les requêtes sont préfixées par « query: », les morceaux du corpus par « passage: ».
+ * Embeddings de la recherche documentaire : modèle multilingue `intfloat/multilingual-e5-small` (384 dimensions).
+ * Les requêtes sont préfixées par « query: », les morceaux du corpus par « passage: » (scripts/rag/vecteurs.py).
  *
- * Point d'accès : HuggingFace Inference Providers (`router.huggingface.co`). À vérifier au premier essai réel :
- * en cas d'échec, la recherche renvoie « aucune source » et Cultisia le dit, sans inventer.
+ * Par défaut le modèle tourne dans le serveur (EmbeddeurEmbarque, version ONNX quantifiée, ~30 ms par question,
+ * vecteurs à 0,997 de cosinus du calcul Python du corpus). Sans vecteur, la recherche passe en mots-clés seuls.
+ * EmbeddeurHuggingFace reste disponible (CULTISIA_EMBEDDINGS=huggingface) mais l'offre gratuite est épuisée (HTTP 402, 07/12/2026).
  */
 export const MODELE_EMBEDDING = "intfloat/multilingual-e5-small";
 export const DIMENSION_EMBEDDING = 384;
+const MODELE_ONNX = "Xenova/multilingual-e5-small";
+const DELAI_EMBARQUE_MS = 20_000; // premier appel : téléchargement (~113 Mo) et chargement du modèle
 const URL_EMBEDDING = `https://router.huggingface.co/hf-inference/models/${MODELE_EMBEDDING}/pipeline/feature-extraction`;
 
 export interface Embeddeur {
   /** Vecteur d'une question, ou null si le service est indisponible. */
   requete(texte: string): Promise<number[] | null>;
+}
+
+type Extracteur = (texte: string, options: { pooling: "mean"; normalize: boolean }) => Promise<{ data: ArrayLike<number> }>;
+
+/** Un seul chargement par processus serveur, partagé entre les requêtes ; un échec est retenté à l'appel suivant. */
+let extracteur: Promise<Extracteur> | null = null;
+
+function chargerExtracteur(): Promise<Extracteur> {
+  extracteur ??= (async () => {
+    const { pipeline, env } = await import("@huggingface/transformers");
+    // Sur un hébergement sans disque permanent (Vercel), seul /tmp est inscriptible.
+    if (process.env.VERCEL) env.cacheDir = "/tmp/transformers";
+    return (await pipeline("feature-extraction", MODELE_ONNX, { dtype: "q8" })) as unknown as Extracteur;
+  })().catch((erreur: unknown) => {
+    extracteur = null;
+    throw erreur;
+  });
+  return extracteur;
+}
+
+export class EmbeddeurEmbarque implements Embeddeur {
+  constructor(private readonly delaiMs = DELAI_EMBARQUE_MS) {}
+
+  async requete(texte: string): Promise<number[] | null> {
+    let minuteur: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const calcul = chargerExtracteur().then((f) => f(`query: ${texte}`, { pooling: "mean", normalize: true }));
+      const delai = new Promise<null>((resoudre) => {
+        minuteur = setTimeout(() => resoudre(null), this.delaiMs);
+      });
+      const sortie = await Promise.race([calcul, delai]);
+      if (!sortie) {
+        console.warn("[cultisia] embeddings embarqués trop lents, recherche par mots-clés seuls");
+        return null;
+      }
+      const vecteur = Array.from(sortie.data);
+      return vecteur.length === DIMENSION_EMBEDDING ? vecteur : null;
+    } catch (erreur) {
+      console.warn("[cultisia] embeddings embarqués en échec, recherche par mots-clés seuls", erreur);
+      return null;
+    } finally {
+      clearTimeout(minuteur);
+    }
+  }
+}
+
+/** Fournisseur choisi par CULTISIA_EMBEDDINGS : « embarque » (défaut), « huggingface » ou « aucun » (mots-clés seuls). */
+export function creerEmbeddeur(env: Record<string, string | undefined> = process.env): Embeddeur {
+  switch (env.CULTISIA_EMBEDDINGS) {
+    case "aucun":
+      return { requete: async () => null };
+    case "huggingface":
+      return new EmbeddeurHuggingFace(env.HUGGINGFACE_API_KEY);
+    default:
+      return new EmbeddeurEmbarque();
+  }
 }
 
 export class EmbeddeurHuggingFace implements Embeddeur {

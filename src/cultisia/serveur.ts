@@ -15,7 +15,7 @@ import { lancerCultisia, type DependancesCultisia } from "./orchestrateur";
 import { registreParDefaut } from "./outils";
 import { CreditsSupabase } from "./supabase/credits";
 import { DonneesSupabase } from "./supabase/donnees";
-import { EmbeddeurHuggingFace } from "./supabase/embeddings";
+import { creerEmbeddeur } from "./supabase/embeddings";
 
 export const schemaCorpsCultisia = z.object({
   module: z.enum(MODULES),
@@ -133,7 +133,7 @@ export function fabriqueSupabase(): FabriqueCultisia {
         nomModele,
         registre: registreParDefaut(),
         credits: new CreditsSupabase(clientAdmin()),
-        donnees: new DonneesSupabase(clientUtilisateur(jeton), new EmbeddeurHuggingFace(process.env.HUGGINGFACE_API_KEY)),
+        donnees: new DonneesSupabase(clientUtilisateur(jeton), creerEmbeddeur()),
       };
     },
     sessions(jeton) {
