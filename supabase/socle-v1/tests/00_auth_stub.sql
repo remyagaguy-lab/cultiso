@@ -1,0 +1,9 @@
+-- Doublure minimale de Supabase Auth pour tester le schéma socle v1 dans une base isolée.
+-- auth.uid() lit l'identifiant posé par le test (SET request.jwt.claim.sub), comme le fait PostgREST.
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE TABLE IF NOT EXISTS auth.users (id UUID PRIMARY KEY);
+CREATE OR REPLACE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql STABLE AS $$
+  SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::UUID;
+$$;
+GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;

@@ -1,0 +1,38 @@
+// Teste le schéma socle v1 (supabase/socle-v1) dans une base ISOLÉE du conteneur Supabase local.
+// Crée la base « socle_v1_test », applique la doublure d'Auth, les migrations dans l'ordre, puis le scénario,
+// et supprime la base à la fin. La base locale partagée (« postgres ») n'est jamais touchée.
+// Usage : npm run db:start (si besoin), puis node scripts/socle/tester-socle.mjs
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const DOSSIER = path.join(RACINE, "supabase", "socle-v1");
+const CONTENEUR = process.env.SOCLE_CONTENEUR ?? "supabase_db_cultiso.com";
+const BASE = "socle_v1_test";
+
+function psql(base, sql, titre) {
+  const r = spawnSync("docker", ["exec", "-i", CONTENEUR, "psql", "-U", "supabase_admin", "-d", base, "-v", "ON_ERROR_STOP=1", "-q"], {
+    input: sql,
+    encoding: "utf8",
+  });
+  if (r.status !== 0) {
+    console.error(`\n✗ ${titre}\n${r.stderr || r.stdout}`);
+    return false;
+  }
+  if (r.stdout.trim()) console.log(r.stdout.trim());
+  console.log(`✓ ${titre}`);
+  return true;
+}
+
+const fichiers = readdirSync(DOSSIER).filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort();
+let ok = psql("postgres", `DROP DATABASE IF EXISTS ${BASE};\nCREATE DATABASE ${BASE};`, `base ${BASE} créée`);
+ok &&= psql(BASE, readFileSync(path.join(DOSSIER, "tests", "00_auth_stub.sql"), "utf8"), "doublure d'Auth");
+for (const f of fichiers) {
+  if (!ok) break;
+  ok = psql(BASE, readFileSync(path.join(DOSSIER, f), "utf8"), f);
+}
+if (ok) ok = psql(BASE, readFileSync(path.join(DOSSIER, "tests", "10_scenario.sql"), "utf8"), "scénario");
+psql("postgres", `DROP DATABASE IF EXISTS ${BASE};`, `base ${BASE} supprimée`);
+process.exit(ok ? 0 : 1);
