@@ -4,16 +4,19 @@ import Link from "next/link";
 import { SiDemo } from "@/components/espaces/SiDemo";
 import { Carte, EnTeteEcran, PageEspace } from "@/components/espaces/Structure";
 import { FeuPastille, OrigineBadge } from "@/components/espaces/Pastilles";
-import { CALCULS, activitesVisibles } from "@/lib/demo";
+import { useDemo } from "@/components/app/DemoContext";
+import { activitesVisibles } from "@/lib/demo";
 import { Feu_ } from "@/components/espaces/accueil/Sante";
 import { phraseEtat, santesPour } from "@/lib/demo/metriques";
 
 export default function PagePoint() {
+  const { entrepriseCourante } = useDemo();
+  const profil = entrepriseCourante.profil_feux ?? { dimensions: [], feuGlobal: "vert" as const };
   return (
     <SiDemo>
       {(membre) => {
         const sante = santesPour(activitesVisibles(membre).map((a) => a.id));
-        const { dimensions, feuGlobal } = CALCULS.profil_feux;
+        const { dimensions, feuGlobal } = profil;
         const aSurveiller = dimensions.filter((d) => d.feu !== "vert");
         const solides = dimensions.filter((d) => d.feu === "vert");
         return (
@@ -22,7 +25,9 @@ export default function PagePoint() {
               signature="Accueil · Diagnostic 7 axes"
               titre="Le point avec toi"
               etat={
-                aSurveiller.length === 0
+                dimensions.length === 0
+                  ? "Pas encore de profil de départ."
+                  : aSurveiller.length === 0
                   ? "Tout est solide."
                   : `${aSurveiller.length} sujet${aSurveiller.length > 1 ? "s" : ""} à surveiller sur sept.`
               }
@@ -30,6 +35,7 @@ export default function PagePoint() {
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {dimensions.length > 0 && (
               <div className="p-4 rounded-[var(--ork-use-radius-card)] bg-surface border border-border flex items-center justify-between gap-3">
                 <div>
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Feu global</div>
@@ -37,6 +43,9 @@ export default function PagePoint() {
                 </div>
                 <FeuPastille feu={feuGlobal} />
               </div>
+              )}
+              {dimensions.length > 0 && (
+                <>
               <div className="p-4 rounded-[var(--ork-use-radius-card)] bg-surface border border-border">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Axes solides</div>
                 <div className="text-2xl font-bold text-t-brand mt-1 tabular-nums">{solides.length} / {dimensions.length}</div>
@@ -45,6 +54,8 @@ export default function PagePoint() {
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">À surveiller</div>
                 <div className="text-2xl font-bold text-t-action mt-1 tabular-nums">{aSurveiller.length}</div>
               </div>
+                </>
+              )}
               <div className="p-4 rounded-[var(--ork-use-radius-card)] bg-surface border border-border">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Activités suivies</div>
                 <div className="text-2xl font-bold text-foreground mt-1 tabular-nums">{sante.length}</div>
@@ -79,6 +90,7 @@ export default function PagePoint() {
               </ul>
             </section>
 
+            {dimensions.length > 0 && (
             <section aria-labelledby="titre-profil-depart" className="space-y-3">
               <h2 id="titre-profil-depart" className="m-0 font-title font-bold text-foreground text-[18px] leading-[26px]">
                 Tes sept repères de faisabilité
@@ -109,11 +121,15 @@ export default function PagePoint() {
                 })}
               </ul>
             </section>
+            )}
 
             <p className="m-0 flex flex-wrap items-center gap-2 text-[14px] leading-5 text-muted">
-              <OrigineBadge origine="calcule" detail="Fonction de faisabilité du moteur Cultiplan, sur le profil de l'entrepreneure." />
+              {dimensions.length > 0 && (
+                <OrigineBadge origine="calcule" detail="Fonction de faisabilité du moteur Cultiplan, sur le profil de l'entrepreneure." />
+              )}
               <span>
-                Tu veux changer une réponse ? <Link href="/accueil/creation" className="text-t-brand font-semibold">Reprends l&apos;entretien</Link>.
+                {dimensions.length > 0 ? "Tu veux changer une réponse ? " : "Réponds à l'entretien pour obtenir tes sept repères. "}
+                <Link href="/accueil/creation" className="text-t-brand font-semibold">{dimensions.length > 0 ? "Reprends l'entretien" : "Commencer l'entretien"}</Link>.
               </span>
             </p>
           </PageEspace>

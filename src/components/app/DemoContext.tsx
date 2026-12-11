@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   definirDonneesEffectives,
   definirEntrepriseActive,
@@ -19,8 +19,10 @@ import {
   type EtatLocal,
 } from "@/lib/local/etat";
 import { notifierChangementCleEtat, synchroniserCleEtatActive, useEtatLocal } from "@/lib/local/hooks";
+import { createClient } from "@/lib/supabase/client";
+import { lireEntrepriseComplete } from "@/modules/exploitation/lecture-entreprise";
 import { getLocalItem, setLocalItem, subscribeLocalStore } from "./localStore";
-import { useAppWorkspace } from "./AppWorkspaceContext";
+import { ESPACE_VIDE, useAppWorkspace } from "./AppWorkspaceContext";
 
 const CLE_MEMBRE = "cultiso_demo_membre";
 const MEMBRE_PAR_DEFAUT = "m-akouvi";
@@ -40,19 +42,52 @@ interface DemoContextValue {
   choisirMembre: (id: string) => void;
   /** Saisies de l'appareil pour l'entreprise active (niveau, tâches, journal, options, champs JSONB). */
   etatLocal: EtatLocal;
+  /** Relit l'entreprise active dans la base (après une écriture). */
+  rafraichirEntreprise: () => void;
+}
+
+/** Une entreprise lue dans la base, rattachée à l'identifiant demandé (une réponse arrivée trop tard est ignorée). */
+interface EntrepriseLue {
+  id: string;
+  donnees: EntrepriseDemo | null;
 }
 
 const DemoContext = createContext<DemoContextValue | null>(null);
 
 export function DemoProvider({ children }: { children: React.ReactNode }) {
-  const { activeWorkspace, localEnterprises } = useAppWorkspace();
+  const { activeWorkspace, localEnterprises, user, userDisplayName } = useAppWorkspace();
+  const supabase = useMemo(() => createClient(), []);
   const estDemo = Boolean(activeWorkspace.isDemo);
   const entrepriseLocale = useMemo(
     () => localEnterprises.find((e) => e.id === activeWorkspace.id),
     [localEnterprises, activeWorkspace.id],
   );
-  const estExploitationPrete = estDemo || Boolean(entrepriseLocale);
-  const entrepriseCourante = entrepriseLocale?.snapshot ?? ENTREPRISE_VIDE;
+
+  // Une entreprise qui n'est pas dans le navigateur vient de la base : la sécurité par ligne ne rend que celles du compte.
+  const idBase = !entrepriseLocale && user && activeWorkspace.id !== ESPACE_VIDE.id ? activeWorkspace.id : null;
+  const idUtilisateur = user?.id ?? null;
+  const [lue, setLue] = useState<EntrepriseLue | null>(null);
+  const [relecture, setRelecture] = useState(0);
+  useEffect(() => {
+    if (!idBase || !idUtilisateur) return;
+    let annule = false;
+    lireEntrepriseComplete(supabase, idBase, { id: idUtilisateur, nom: userDisplayName })
+      .then((donnees) => {
+        if (!annule) setLue({ id: idBase, donnees });
+      })
+      .catch((erreur: unknown) => {
+        console.error("Entreprise illisible :", erreur instanceof Error ? erreur.message : erreur);
+        if (!annule) setLue({ id: idBase, donnees: null });
+      });
+    return () => {
+      annule = true;
+    };
+  }, [supabase, idBase, idUtilisateur, userDisplayName, relecture]);
+  const rafraichirEntreprise = useCallback(() => setRelecture((n) => n + 1), []);
+
+  const entrepriseBase = idBase && lue?.id === idBase ? lue.donnees : null;
+  const estExploitationPrete = Boolean(entrepriseLocale) || entrepriseBase !== null;
+  const entrepriseCourante = entrepriseLocale?.snapshot ?? entrepriseBase ?? ENTREPRISE_VIDE;
 
   const cleCible = cleEtatPourEntreprise(activeWorkspace.id);
 
@@ -94,9 +129,9 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     () =>
       estDemo
         ? trouverMembre(enregistre ?? MEMBRE_PAR_DEFAUT) ?? entrepriseCourante.membres[0]
-        : entrepriseCourante.membres[0],
+        : (entrepriseCourante.membres.find((m) => m.id === idUtilisateur) ?? entrepriseCourante.membres[0]),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [estDemo, enregistre, etatLocal.equipe, entrepriseCourante],
+    [estDemo, enregistre, etatLocal.equipe, entrepriseCourante, idUtilisateur],
   );
 
   const optionsEntreprise = useMemo(
@@ -116,6 +151,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       membres: membresEffectifs(etatLocal.equipe ?? undefined),
       choisirMembre,
       etatLocal,
+      rafraichirEntreprise,
     }),
     [
       estDemo,
@@ -125,6 +161,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       membreActif,
       choisirMembre,
       etatLocal,
+      rafraichirEntreprise,
     ],
   );
 

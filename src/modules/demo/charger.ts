@@ -6,7 +6,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ajouterAtelier, type ClientBase } from "@/core/exploitation";
 import donnees from "@/lib/demo/donnees/entreprise-demo.json";
-import type { EntrepriseDemo } from "@/lib/demo/types";
+import calculs from "@/lib/demo/donnees/entreprise-demo.calculs.json";
+import type { CalculsDemo, EntrepriseDemo } from "@/lib/demo/types";
 import { dupliquerPlan, genererPlan } from "@/modules/cultiplan/service";
 import type { Database } from "@/types/supabase";
 
@@ -98,6 +99,10 @@ export async function chargerDemo({ service, proprietaire, proprietaireId, aujou
     );
     sites.set(s.id, cree.id);
   }
+
+  // Le profil de départ (sept repères), tel que le moteur l'a calculé : une réponse de l'entreprise, lue par « Le point avec toi ».
+  const profilFeux = (calculs as unknown as CalculsDemo).profil_feux as unknown as Database["exploitation"]["Tables"]["contexte_terrain"]["Insert"]["valeur"];
+  verifier(await lieux.from("contexte_terrain").insert({ entreprise_id: entrepriseId, cle: "profil_feux", valeur: profilFeux }), "profil de départ");
 
   const codes = verifier(await proprietaire.schema("ref").from("speculations").select("code").in("code", Object.values(SPECULATION)), "référentiel");
   const connus = new Set(codes.map((c) => c.code));

@@ -497,7 +497,7 @@ export interface ArgentPourFinir {
 export function argentPourFinir(): ArgentPourFinir {
   const disponible = tresorerieTotale();
   const reste = cyclesEnCours().reduce((s, c) => s + Math.max(0, budgetPrevu(c) - depenseReelle(c)), 0);
-  const echeanceCredit = Object.values(CALCULS.credits).reduce((s, c) => s + c.mensualite, 0);
+  const echeanceCredit = entrepriseActive().finances.credits_en_cours.reduce((s, cr) => s + (CALCULS.credits[cr.id]?.mensualite ?? 0), 0);
   const aDepenser = reste + echeanceCredit;
   const ratio = aDepenser > 0 ? disponible / aDepenser : Infinity;
   return { disponible, reste, echeanceCredit, aDepenser, ratio, feu: feuArgentPourFinir(ratio) };

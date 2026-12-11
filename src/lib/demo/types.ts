@@ -417,6 +417,8 @@ export interface EntrepriseDemo {
   onboarding: { etapes: EtapeCreation[] };
   visite_guidee: EtapeVisite[];
   memoire_cultisia: { faits: string[] };
+  /** Les sept repères de faisabilité du profil de départ, quand l'entretien a eu lieu (absent : pas de profil). */
+  profil_feux?: { dimensions: DimensionFeu[]; feuGlobal: Feu };
   historique?: {
     cycles_clos: { id: string; activite_id: string; nom: string; bilan: { rendement_kg: number; prix_vente_reel_fcfa_kg: number; couts_reels_fcfa: number; constats?: string[]; a_corriger?: string[] } }[];
     fournees_gari: { jour: number; kg_produits: number; couts_reels_fcfa: number }[];

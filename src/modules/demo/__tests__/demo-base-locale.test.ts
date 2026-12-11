@@ -9,6 +9,7 @@ import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import type { ClientBase } from "@/core/exploitation";
 import { listerMesPlans } from "@/modules/cultiplan/service";
+import { lireEntrepriseComplete } from "@/modules/exploitation/lecture-entreprise";
 import type { Database } from "@/types/supabase";
 import { chargerDemo } from "../charger";
 
@@ -65,6 +66,31 @@ decrire("base locale : démo réservée à son compte, compte neuf vide", () => 
     expect(miennes.data).toEqual([{ id: second.entrepriseId, statut: "demo" }]);
     expect(await listerMesPlans(proprietaire)).toHaveLength(2);
   }, 300000);
+
+  it("la démo chargée se relit comme l'écran la lit ; un autre compte n'en lit rien", async () => {
+    const miennes = await proprietaire.schema("org").from("entreprises").select("id");
+    const entrepriseId = miennes.data?.[0]?.id as string;
+    const lue = await lireEntrepriseComplete(proprietaire, entrepriseId, { id: proprietaireId, nom: "Akouvi Mensah" });
+    expect(lue).not.toBeNull();
+    const e = lue!;
+    expect(e.entreprise).toMatchObject({ nom: "Domaine de Kloto", localisation: { pays: "Togo", region: "Plateaux", ville: "Kpalimé" } });
+    expect(e.sites).toHaveLength(7);
+    expect(e.activites.map((a) => a.nom).sort()).toEqual(["Gari de manioc", "Labour au motoculteur", "Poulet de chair", "Tomate"].sort());
+    expect(e.cycles).toHaveLength(5);
+    expect(e.cycles.filter((c) => c.statut === "en_cours").length).toBeGreaterThan(0);
+    const tomate = e.cycles.find((c) => c.nom === "Campagne de contre-saison");
+    expect(tomate?.taches?.length).toBeGreaterThan(5);
+    expect(tomate?.operations?.some((o) => o.type === "depense" && (o.montant ?? 0) > 0)).toBe(true);
+    // Les dates reviennent en jours relatifs : la campagne a démarré avant aujourd'hui et finit après.
+    expect(tomate?.debut_jour).toBeLessThan(0);
+    expect(tomate?.fin_prevue_jour).toBeGreaterThan(0);
+    expect(e.finances.comptes).toHaveLength(3);
+    expect(e.entreprise.tresorerie_disponible).toBeGreaterThan(0);
+    expect(e.membres.find((m) => m.id === proprietaireId)).toMatchObject({ role: "proprietaire", nom: "Akouvi Mensah", vue_accueil: "proprietaire" });
+    expect(e.profil_feux?.dimensions).toHaveLength(7);
+    // Un autre compte n'en lit rien : l'entreprise lui est invisible.
+    expect(await lireEntrepriseComplete(nouveau, entrepriseId, { id: randomUUID(), nom: "Autre" })).toBeNull();
+  });
 
   it("un compte neuf ne voit rien : ni la démo, ni ses plans, ni ses opérations", async () => {
     for (const lecture of [

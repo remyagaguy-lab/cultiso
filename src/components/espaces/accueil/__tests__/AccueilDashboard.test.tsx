@@ -1,3 +1,4 @@
+import "@/lib/demo/test-support";
 import React from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { membre } from "@/lib/demo";

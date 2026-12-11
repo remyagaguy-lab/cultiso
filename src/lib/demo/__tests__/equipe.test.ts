@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import "@/lib/demo/test-support";
 import { formatFcfa, membre } from "..";
 import { aDeciderPour, alertesPour, toutesLesAlertes } from "../alertes";
 import {

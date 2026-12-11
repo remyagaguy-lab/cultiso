@@ -1,6 +1,6 @@
 // Accès typé à l'entreprise de démonstration et calculs de lecture (aucun calcul financier du moteur ici :
 // les résultats viennent d'entreprise-demo.calculs.json, produit par le vrai moteur Cultiplan).
-import { DEMO, entrepriseActive } from "./courante";
+import { entrepriseActive } from "./courante";
 import calculs from "./donnees/entreprise-demo.calculs.json";
 import { membresEffectifs } from "./equipe";
 import type {
@@ -33,20 +33,19 @@ export interface DonneesEffectives {
   sites?: Site[];
 }
 
-let effectives: DonneesEffectives = { activites: DEMO.activites, cycles: DEMO.cycles, sites: DEMO.sites };
+let effectives: DonneesEffectives | null = null;
 
 /**
  * Remplace les activités, cycles et sites lus par les fonctions ci-dessous (niveau modifié, tâche faite, saisie du journal, lancement, changement d'entreprise).
  * Appelée au rendu par DemoProvider avec une valeur dérivée de l'entreprise active et du stockage local.
  */
 export function definirDonneesEffectives(d: DonneesEffectives | null): void {
-  const courant = entrepriseActive();
-  effectives = d ?? { activites: courant.activites, cycles: courant.cycles, sites: courant.sites };
+  effectives = d;
 }
 
-export const sitesActuels = (): Site[] => effectives.sites ?? entrepriseActive().sites;
-export const activitesActuelles = (): Activite[] => effectives.activites;
-export const cyclesActuels = (): Cycle[] => effectives.cycles;
+export const sitesActuels = (): Site[] => effectives?.sites ?? entrepriseActive().sites;
+export const activitesActuelles = (): Activite[] => effectives?.activites ?? entrepriseActive().activites;
+export const cyclesActuels = (): Cycle[] => effectives?.cycles ?? entrepriseActive().cycles;
 
 /* ---------- Formats ---------- */
 
@@ -72,7 +71,7 @@ export function controleConcerne(message: string, lance: boolean): boolean {
 
 /** Où en est un projet lancé : dépensé, encaissé et prévu sur ses cycles en cours. */
 export function ouEnEstLeProjet(cycleIds: string[]): { depense: number; encaisse: number; prevuCharges: number } | undefined {
-  const cs = cycleIds.map((id) => effectives.cycles.find((c) => c.id === id)).filter((c): c is Cycle => c !== undefined);
+  const cs = cycleIds.map((id) => cyclesActuels().find((c) => c.id === id)).filter((c): c is Cycle => c !== undefined);
   if (cs.length === 0) return undefined;
   return { depense: cs.reduce((t, c) => t + depenseReelle(c), 0), encaisse: cs.reduce((t, c) => t + recetteReelle(c), 0), prevuCharges: cs.reduce((t, c) => t + budgetPrevu(c), 0) };
 }
@@ -132,19 +131,19 @@ export function membre(id: string): Membre | undefined {
 }
 
 export function activite(id: string): Activite | undefined {
-  return effectives.activites.find((a) => a.id === id);
+  return activitesActuelles().find((a) => a.id === id);
 }
 
 export function cycle(id: string): Cycle | undefined {
-  return effectives.cycles.find((c) => c.id === id);
+  return cyclesActuels().find((c) => c.id === id);
 }
 
 export function cyclesEnCours(): Cycle[] {
-  return effectives.cycles.filter((c) => c.statut === "en_cours");
+  return cyclesActuels().filter((c) => c.statut === "en_cours");
 }
 
 export function tacheParId(id: string): { tache: Tache; cycle: Cycle } | undefined {
-  for (const c of effectives.cycles) {
+  for (const c of cyclesActuels()) {
     const t = c.taches?.find((x) => x.id === id);
     if (t) return { tache: t, cycle: c };
   }
@@ -174,10 +173,10 @@ export function sitePath(siteId: string): string[] {
 
 /** Activités visibles par un membre (les rôles sont appliqués côté serveur plus tard ; ici côté démo). */
 export function activitesVisibles(m: Membre): Activite[] {
-  if (m.activites === "toutes") return effectives.activites;
+  if (m.activites === "toutes") return activitesActuelles();
   if (!Array.isArray(m.activites)) return [];
   const ids = m.activites;
-  return effectives.activites.filter((a) => ids.includes(a.id));
+  return activitesActuelles().filter((a) => ids.includes(a.id));
 }
 
 export function peutVoirEspace(m: Membre, espace: string): boolean {
@@ -357,7 +356,7 @@ const pluriel = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? "s" : 
 export function aujourdhuiPour(m: Membre, jour = 0): ElementAujourdhui[] {
   const elements: ElementAujourdhui[] = [];
   for (const act of activitesVisibles(m)) {
-    const c = effectives.cycles.find((x) => x.activite_id === act.id && x.statut === "en_cours");
+    const c = cyclesActuels().find((x) => x.activite_id === act.id && x.statut === "en_cours");
     if (!c) continue;
     const restantes = (c.taches ?? []).filter((t) => t.etat !== "terminee" && (m.role !== "ouvrier" || t.assigne_a === m.id));
 
@@ -444,7 +443,7 @@ export function bilanMarge(c: Cycle): BilanMarge | undefined {
   const revenus = (b.effectif_depart - b.morts) * b.poids_moyen_vif_kg * b.prix_vente_reel_fcfa_kg;
   const couts = (b.couts_reels ?? []).reduce((s, l) => s + l.montant, 0);
   const reel = Math.round(revenus - couts);
-  const modele = effectives.cycles.find((x) => x.activite_id === c.activite_id && x.statut === "en_cours");
+  const modele = cyclesActuels().find((x) => x.activite_id === c.activite_id && x.statut === "en_cours");
   const prevu = modele ? Math.round(margePrevue(modele)) : 0;
   const ecart = reel - prevu;
   return { reel, prevu, ecart, ecartPct: prevu ? Math.round((ecart / prevu) * 100) : 0 };

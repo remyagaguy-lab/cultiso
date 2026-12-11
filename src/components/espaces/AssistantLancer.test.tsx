@@ -1,3 +1,4 @@
+import "@/lib/demo/test-support";
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { CALCULS, DEMO, membre } from "@/lib/demo";

@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import "@/lib/demo/test-support";
 import {
   bilanMarge,
   CALCULS,

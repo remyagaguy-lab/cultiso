@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import "@/lib/demo/test-support";
 import { cycle } from "..";
 import { cumulSaisies, definirMesuresSaisies, derniereSaisie, feuIndiceConsommation, mesureIndiceConsommation, mesurePoids, mesureRecolteReelle, type MesureSaisie } from "../metriques";
 import { ETAT_VIDE, ajouterMesure, estEtatLocal } from "@/lib/local/etat";
