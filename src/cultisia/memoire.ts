@@ -36,7 +36,7 @@ export function derniereQuestion(messages: MessageClient[]): string {
 
 /** Écriture minimale nécessaire au rattachement (client Supabase avec le jeton de l'utilisateur). */
 export interface StockageSessions {
-  rattacher(sessionId: string, rattachement: { exploitation_id: string | null; module: Module }): Promise<void>;
+  rattacher(sessionId: string, rattachement: { entreprise_id: string | null; module: Module }): Promise<void>;
 }
 
 /** Rattache une session à l'exploitation active et au module. Une erreur n'interrompt pas la conversation. */
@@ -48,7 +48,7 @@ export async function rattacherSession(
 ): Promise<void> {
   if (!sessionId) return;
   try {
-    await stockage.rattacher(sessionId, { exploitation_id: exploitationId ?? null, module });
+    await stockage.rattacher(sessionId, { entreprise_id: exploitationId ?? null, module });
   } catch (erreur) {
     console.error("[cultisia] rattachement de session impossible", erreur);
   }

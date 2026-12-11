@@ -56,7 +56,7 @@ describe("mémoire", () => {
   it("rattache la session à l'exploitation et au module, sans bloquer en cas d'erreur", async () => {
     const appels: unknown[] = [];
     await rattacherSession({ rattacher: async (id, r) => void appels.push({ id, ...r }) }, "s1", "cultima", "exp-1");
-    expect(appels).toEqual([{ id: "s1", exploitation_id: "exp-1", module: "cultima" }]);
+    expect(appels).toEqual([{ id: "s1", entreprise_id: "exp-1", module: "cultima" }]);
 
     await rattacherSession({ rattacher: async () => void appels.push("ne doit pas") }, undefined, "cultima", "exp-1");
     expect(appels).toHaveLength(1);

@@ -31,32 +31,24 @@ export default function SharedConversationPage() {
 
       try {
         setLoading(true);
-        // Find session by share_id
-        const { data: sessionData, error: sessionError } = await supabase
-          .from("chat_sessions")
-          .select("id, title, user_id")
-          .eq("share_id", id)
-          .single();
+        // Une seule conversation, celle dont on détient le lien : la fonction `ia.lire_partage` ne liste jamais les autres
+        // et ne renvoie ni l'auteur ni les messages système.
+        const { data, error: partageError } = await supabase
+          .schema("ia")
+          .rpc("lire_partage", { p_partage: id });
 
-        if (sessionError || !sessionData) {
+        const lignes = (data ?? []) as Array<{ titre: string; role: ChatMessage["role"]; contenu: string }>;
+        if (partageError) {
+          setError("Impossible de charger la conversation.");
+          return;
+        }
+        if (lignes.length === 0) {
           setError("Cette conversation partagée n'existe pas ou le lien est invalide.");
           return;
         }
 
-        setSession(sessionData);
-
-        // Fetch messages for this session
-        const { data: messagesData, error: messagesError } = await supabase
-          .from("chat_messages")
-          .select("id, role, content")
-          .eq("session_id", sessionData.id)
-          .order("created_at", { ascending: true });
-
-        if (messagesError) {
-          setError("Impossible de charger les messages.");
-        } else {
-          setMessages(messagesData || []);
-        }
+        setSession({ title: lignes[0].titre });
+        setMessages(lignes.map((l, i) => ({ id: String(i), role: l.role, content: l.contenu })));
       } catch (err) {
         setError("Une erreur inattendue est survenue.");
       } finally {

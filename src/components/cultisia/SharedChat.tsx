@@ -11,6 +11,13 @@ import { createClient } from "@supabase/supabase-js";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
+/**
+ * Conversations et messages vivent dans le schéma `ia`. Les alias PostgREST (`title:titre`, `content:contenu`…)
+ * gardent à l'écran les noms d'avant ; la sécurité par ligne limite chaque compte à ses propres conversations.
+ */
+const ia = () => supabase.schema("ia");
+const COLONNES_CONVERSATION = "id, title:titre, updated_at:maj_le, is_pinned:epinglee, is_archived:archivee, share_id:partage_id";
+const COLONNES_MESSAGE = "id, role, content:contenu";
 
 async function getGreetingMessage(mode: string): Promise<string> {
   const hour = new Date().getHours();
@@ -405,20 +412,20 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
       setUserId(user.id);
 
       // Find existing session for logged in user
-      let { data: sessions, error: sessionErr } = await supabase
-        .from("chat_sessions")
-        .select("id, title")
+      let { data: sessions, error: sessionErr } = await ia()
+        .from("conversations")
+        .select("id, title:titre")
         .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
+        .order("cree_le", { ascending: false })
         .limit(1);
 
       if (sessionErr) console.error("Error fetching initial session:", sessionErr);
 
-      let { data: allSessions, error: allSessionsErr } = await supabase
-        .from("chat_sessions")
-        .select("id, title, updated_at, is_pinned, is_archived, share_id")
+      let { data: allSessions, error: allSessionsErr } = await ia()
+        .from("conversations")
+        .select(COLONNES_CONVERSATION)
         .eq("user_id", user.id)
-        .order("updated_at", { ascending: false });
+        .order("maj_le", { ascending: false });
         
       if (allSessionsErr) {
         console.error("Error fetching all sessions:", allSessionsErr);
@@ -440,11 +447,11 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
       if (currentSessionId) {
         setSessionId(currentSessionId);
         // Load messages
-        const { data: history } = await supabase
-          .from("chat_messages")
-          .select("id, role, content")
-          .eq("session_id", currentSessionId)
-          .order("created_at", { ascending: true });
+        const { data: history } = await ia()
+          .from("messages")
+          .select(COLONNES_MESSAGE)
+          .eq("conversation_id", currentSessionId)
+          .order("cree_le", { ascending: true });
 
         if (history && history.length > 0) {
           if (activeMode === "cultiplan" && history[0].role !== "assistant") {
@@ -467,7 +474,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
 
   const clearHistory = async () => {
     if (sessionId) {
-      await supabase.from("chat_messages").delete().eq("session_id", sessionId);
+      await ia().from("messages").delete().eq("conversation_id", sessionId);
     }
     if (activeMode === "cultiplan" || activeMode === "cultima") {
       const msg = await getGreetingMessage(activeMode);
@@ -481,7 +488,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
   const handleDeleteSession = async (id: string, e: any) => {
     e.stopPropagation();
     if (confirm("Êtes-vous sûr de vouloir supprimer cette discussion ?")) {
-      await supabase.from("chat_sessions").delete().eq("id", id);
+      await ia().from("conversations").delete().eq("id", id);
       setSessions(prev => prev.filter(s => s.id !== id));
       if (sessionId === id) {
         setMessages([]);
@@ -493,13 +500,13 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
 
   const handlePinSession = async (id: string, currentPinStatus: boolean, e: any) => {
     e.stopPropagation();
-    await supabase.from("chat_sessions").update({ is_pinned: !currentPinStatus }).eq("id", id);
+    await ia().from("conversations").update({ epinglee: !currentPinStatus }).eq("id", id);
     setSessions(prev => prev.map(s => s.id === id ? { ...s, is_pinned: !currentPinStatus } : s));
   };
 
   const handleArchiveSession = async (id: string, e: any) => {
     e.stopPropagation();
-    await supabase.from("chat_sessions").update({ is_archived: true }).eq("id", id);
+    await ia().from("conversations").update({ archivee: true }).eq("id", id);
     setSessions(prev => prev.map(s => s.id === id ? { ...s, is_archived: true } : s));
     if (sessionId === id) {
       setMessages([]);
@@ -509,7 +516,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
   };
 
   const handleUnarchiveSession = async (id: string) => {
-    await supabase.from("chat_sessions").update({ is_archived: false }).eq("id", id);
+    await ia().from("conversations").update({ archivee: false }).eq("id", id);
     setSessions(prev => prev.map(s => s.id === id ? { ...s, is_archived: false } : s));
     antMessage.success("Discussion désarchivée");
   };
@@ -588,10 +595,10 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
     // Créer une session au premier message si elle n'existe pas
     if (!currentSessionId && userId) {
       const title = text.substring(0, 30) + (text.length > 30 ? "..." : "");
-      const { data: newSession, error } = await supabase
-        .from("chat_sessions")
-        .insert({ user_id: userId, title: title })
-        .select("id, title")
+      const { data: newSession, error } = await ia()
+        .from("conversations")
+        .insert({ user_id: userId, titre: title })
+        .select("id, title:titre")
         .single();
         
       if (error) {
@@ -608,7 +615,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
 
     // Sauvegarde en DB (si connecté)
     if (currentSessionId) {
-      await supabase.from("chat_messages").insert({ session_id: currentSessionId, role: "user", content: text });
+      await ia().from("messages").insert({ conversation_id: currentSessionId, role: "user", contenu: text });
     }
 
       try {
@@ -714,7 +721,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
               }
               // Sauvegarde de la réponse finale en DB
               if (currentSessionId && assistantContent) {
-                supabase.from("chat_messages").insert({ session_id: currentSessionId, role: "assistant", content: assistantContent }).then();
+                ia().from("messages").insert({ conversation_id: currentSessionId, role: "assistant", contenu: assistantContent }).then();
               }
               
               // Détecter si on a reçu les données de simulation finales
@@ -897,11 +904,11 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
         onClick={async () => {
           setSessionId(s.id);
           setIsLoading(true);
-          const { data: history } = await supabase
-            .from("chat_messages")
-            .select("id, role, content")
-            .eq("session_id", s.id)
-            .order("created_at", { ascending: true });
+          const { data: history } = await ia()
+            .from("messages")
+            .select(COLONNES_MESSAGE)
+            .eq("conversation_id", s.id)
+            .order("cree_le", { ascending: true });
           if (history) {
             setMessages(history as ChatMessage[]);
             extractSimulationData(history);
@@ -924,7 +931,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
             { key: "rename", label: "Renommer", icon: <span className="mr-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="inline-block"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></span>, onClick: () => {
               const newTitle = prompt("Nouveau nom de la discussion :", s.title);
               if (newTitle && newTitle.trim()) {
-                supabase.from("chat_sessions").update({ title: newTitle }).eq("id", s.id).then(() => {
+                ia().from("conversations").update({ titre: newTitle }).eq("id", s.id).then(() => {
                   setSessions(prev => prev.map(session => session.id === s.id ? { ...session, title: newTitle } : session));
                 });
               }
@@ -1449,7 +1456,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
             <button 
               onClick={async () => {
                 if (!selectedSessionToShare) return;
-                const { data: messages } = await supabase.from("chat_messages").select("role, content").eq("session_id", selectedSessionToShare.id).order("created_at", { ascending: true });
+                const { data: messages } = await ia().from("messages").select("role, content:contenu").eq("conversation_id", selectedSessionToShare.id).order("cree_le", { ascending: true });
                 if (messages) {
                   const textContent = messages.map((m: any) => `${m.role === 'user' ? 'Vous' : 'Cultisia'} :\n${m.content}\n\n`).join("---\n");
                   const blob = new Blob([textContent], { type: 'text/plain' });
@@ -1481,7 +1488,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
                   if (!shareId) {
                     const cryptoLib = window.crypto || (window as any).msCrypto;
                     shareId = cryptoLib.randomUUID();
-                    await supabase.from("chat_sessions").update({ share_id: shareId }).eq("id", selectedSessionToShare.id);
+                    await ia().from("conversations").update({ partage_id: shareId }).eq("id", selectedSessionToShare.id);
                     setSessions(prev => prev.map(s => s.id === selectedSessionToShare.id ? { ...s, share_id: shareId } : s));
                   }
                   const link = `${window.location.origin}/share/${shareId}`;

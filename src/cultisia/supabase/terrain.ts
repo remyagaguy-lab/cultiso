@@ -16,14 +16,20 @@ export class TerrainSupabase implements AccesTerrain {
 
   async listerParcelles(exploitationId: string): Promise<ParcelleResumee[]> {
     const { data: sites, error } = await this.client
-      .schema("core")
+      .schema("exploitation")
       .from("sites")
-      .select("id, nom, type_site, surface_mesuree_ha, source_geometrie")
+      .select("id, nom, type_site, surface_ha")
       .eq("entreprise_id", exploitationId)
       .order("nom")
       .limit(100);
     if (error) throw error;
     const ids = (sites ?? []).map((s) => s.id);
+    // « Dessinée » : le site porte un contour. On ne ramène que les identifiants, jamais les polygones.
+    const { data: contours, error: e1 } = ids.length
+      ? await this.client.schema("exploitation").from("sites").select("id").in("id", ids).not("contour", "is", null)
+      : { data: [], error: null };
+    if (e1) throw e1;
+    const dessines = new Set((contours ?? []).map((c) => c.id));
     const { data: fiches, error: e2 } = ids.length
       ? await this.client.schema("terrain").from("fiches_site").select("site_id, resume, calculee_le").in("site_id", ids)
       : { data: [], error: null };
@@ -33,8 +39,8 @@ export class TerrainSupabase implements AccesTerrain {
       id: s.id,
       nom: s.nom,
       type: s.type_site,
-      surfaceHa: s.surface_mesuree_ha,
-      dessinee: s.source_geometrie !== null,
+      surfaceHa: s.surface_ha === null ? null : Number(s.surface_ha),
+      dessinee: dessines.has(s.id),
       resume: parSite.get(s.id)?.resume ?? null,
       calculeeLe: parSite.get(s.id)?.calculee_le ?? null,
     }));
@@ -62,7 +68,7 @@ export class TerrainSupabase implements AccesTerrain {
       .limit(20);
     if (error) throw error;
     const ids = [...new Set((data ?? []).map((a) => a.site_id).filter(Boolean))];
-    const { data: sites } = ids.length ? await this.client.schema("core").from("sites").select("id, nom").in("id", ids) : { data: [] };
+    const { data: sites } = ids.length ? await this.client.schema("exploitation").from("sites").select("id, nom").in("id", ids) : { data: [] };
     const noms = new Map((sites ?? []).map((s) => [s.id, s.nom]));
     return (data ?? []).map((a) => ({
       titre: a.titre,

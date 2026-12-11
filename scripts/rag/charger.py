@@ -1,5 +1,5 @@
 """
-RAG de Cultisia, étape 7 : chargement des documents et morceaux vectorisés dans savoir_documents / savoir_morceaux.
+RAG de Cultisia, étape 7 : chargement des documents et morceaux vectorisés dans ia.savoir_documents / ia.savoir_morceaux.
 
 Passe par l'API REST de Supabase avec la clé de service (jamais affichée), donc fonctionne en local comme en ligne.
 Un document déjà chargé avec la même empreinte de morceaux est sauté ; sinon ses morceaux sont remplacés.
@@ -48,7 +48,11 @@ class Rest:
     def __init__(self, url: str, cle: str) -> None:
         self.url = url.rstrip("/") + "/rest/v1"
         self.s = requests.Session()
-        self.s.headers.update({"apikey": cle, "Authorization": f"Bearer {cle}", "Content-Type": "application/json"})
+        # Le corpus vit dans le schéma `ia` (ia.savoir_documents, ia.savoir_morceaux, ia.chercher_savoir) :
+        # Accept-Profile pour lire, Content-Profile pour écrire et appeler les fonctions. Le schéma doit être exposé par l'API.
+        self.s.headers.update(
+            {"apikey": cle, "Authorization": f"Bearer {cle}", "Content-Type": "application/json", "Accept-Profile": "ia", "Content-Profile": "ia"}
+        )
 
     def appel(self, methode: str, chemin: str, **kw):
         for essai in range(4):

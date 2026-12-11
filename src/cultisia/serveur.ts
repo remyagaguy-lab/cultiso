@@ -5,6 +5,7 @@
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { schema } from "@/core/schema-core";
 import { getSystemPrompt } from "@/lib/personas";
 import { CreditsEpuises } from "./credits";
 import { ENTETES_SSE, fluxSSE, type EvenementCultisia } from "./evenements";
@@ -143,7 +144,7 @@ export function fabriqueSupabase(): FabriqueCultisia {
       const client = clientUtilisateur(jeton);
       return {
         async rattacher(sessionId, rattachement) {
-          const { error } = await client.from("chat_sessions").update(rattachement).eq("id", sessionId);
+          const { error } = await schema(client, "ia").from("conversations").update(rattachement).eq("id", sessionId);
           if (error) throw error;
         },
       };

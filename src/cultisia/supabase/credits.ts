@@ -2,7 +2,7 @@
  * Crédits Cultisia par ENTREPRISE (schéma `compte`, v0.3) : portefeuille, mouvements en insertion seule.
  * Lecture et débit avec la clé de service, côté serveur uniquement ; le débit passe par la fonction SQL `compte.debiter`,
  * atomique et réservée au rôle serveur. Sans entreprise, la fonction retombe sur l'ancien solde personnel
- * (`auth.users.raw_app_meta_data.tokens_balance`, fonction `debiter_credits`).
+ * (`auth.users.raw_app_meta_data.tokens_balance`, fonction `compte.debiter_personnel`).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { schema } from "@/core/schema-core";

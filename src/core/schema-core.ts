@@ -6,16 +6,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 type ClientQuelconque = SupabaseClient<never, never, never>;
 
-/** Ligne de `core.entreprises`. */
+/** Ligne de `org.entreprises` (les colonnes lues par Cultisia). */
 export interface LigneEntreprise {
   id: string;
   nom: string;
-  lieu: string | null;
   statut: string;
-  proprietaire_id: string;
-  domaine: string | null;
-  surface: number | null;
-  surface_unite: string | null;
+  region: string | null;
+  ville: string | null;
 }
 
 /** Ligne de `core.activites` (les colonnes lues par le socle). */
@@ -33,14 +30,17 @@ export interface LigneActivite {
 /** Ligne de `ops.operations` (les colonnes lues par Cultisia). */
 export interface LigneOperation {
   date_operation: string;
-  type: "depense" | "recette" | "transfert_interne" | "observation";
+  /** Code de `ref.types_operation` (« depense », « recette », « vente », « recolte »…). */
+  type_operation: string;
   libelle: string;
   montant: number | null;
   note: string | null;
-  donnees: Record<string, unknown>;
 }
 
 /** Client PostgREST ciblé sur un schéma, sans typage généré (voir l'en-tête). */
-export function schema(client: SupabaseClient<never, never, never> | object, nom: "core" | "ops" | "plan" | "compte" | "conseil") {
+export function schema(
+  client: SupabaseClient<never, never, never> | object,
+  nom: "core" | "ops" | "plan" | "compte" | "conseil" | "org" | "exploitation" | "prix" | "ref" | "ia" | "terrain",
+) {
   return (client as ClientQuelconque).schema(nom as never) as unknown as SupabaseClient;
 }

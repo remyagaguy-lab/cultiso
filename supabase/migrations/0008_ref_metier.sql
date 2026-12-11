@@ -1333,6 +1333,15 @@ ON CONFLICT (slug) DO UPDATE SET
     wilting_point_vol_pct = EXCLUDED.wilting_point_vol_pct,
     ksat_mm_day = EXCLUDED.ksat_mm_day;
 
+-- Lecture publique du référentiel agronomique (cultures, sols, zones) : Cultisia l'interroge avec le jeton de l'utilisateur.
+-- Sans ces droits, le schéma `ref` refuse la lecture (« permission denied ») ; seule la clé de service écrit.
+ALTER TABLE ref.cultiplan_crops ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Cultures lisibles par tous" ON ref.cultiplan_crops FOR SELECT USING (true);
+ALTER TABLE ref.cultiplan_soils ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Sols lisibles par tous" ON ref.cultiplan_soils FOR SELECT USING (true);
+GRANT SELECT ON ref.cultiplan_zae_togo, ref.cultiplan_crops, ref.cultiplan_soils TO anon, authenticated;
+GRANT ALL ON ref.cultiplan_zae_togo, ref.cultiplan_crops, ref.cultiplan_soils TO service_role;
+
 
 -- ===== Grandeurs et atlas de rendement (perception) =====
 CREATE TABLE IF NOT EXISTS ref.grandeurs (

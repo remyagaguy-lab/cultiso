@@ -71,7 +71,7 @@ describe("route /api/cultisia", () => {
       { type: "token", content: "Salut." },
       { type: "done", jetons: 42, solde: 20000 - 42 },
     ]);
-    expect(rattachements).toEqual([{ id: SESSION, exploitation_id: EXP, module: "cultima" }]);
+    expect(rattachements).toEqual([{ id: SESSION, entreprise_id: EXP, module: "cultima" }]);
     expect(credits.debits).toEqual([{ utilisateurId: "u1", jetons: 42 }]);
   });
 

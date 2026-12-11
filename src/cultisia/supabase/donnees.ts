@@ -34,13 +34,14 @@ function extrait(contexte: string, texte: string): string {
   return `${contexte}\n${coupe}`;
 }
 
+/** Ligne renvoyée par `prix.chercher` (schéma `prix`, relevés validés). */
 interface LignePrixBase {
-  product_name: string;
-  price: number | string;
-  currency: string | null;
-  unit: string | null;
-  location: string | null;
-  record_date: string;
+  produit: string;
+  prix: number | string;
+  devise: string | null;
+  unite: string | null;
+  lieu: string | null;
+  date_releve: string;
   source: string | null;
 }
 
@@ -126,55 +127,63 @@ export class DonneesSupabase implements AccesDonnees {
   }
 
   async chercherPrix(terme: string): Promise<LignePrix[]> {
-    const { data, error } = await this.client.rpc("lire_prix_marche", { p_terme: terme });
+    const { data, error } = await schema(this.client, "prix").rpc("chercher", { p_terme: terme });
     if (error) throw error;
     return ((data ?? []) as LignePrixBase[]).map((l) => ({
-      produit: l.product_name,
-      prix: Number(l.price),
-      devise: l.currency ?? "FCFA",
-      unite: l.unit,
-      lieu: l.location,
-      date: l.record_date,
+      produit: l.produit,
+      prix: Number(l.prix),
+      // La base garde le code ISO (XOF) ; Cultisia et les utilisateurs parlent en FCFA.
+      devise: !l.devise || l.devise === "XOF" ? "FCFA" : l.devise,
+      unite: l.unite,
+      lieu: l.lieu,
+      date: l.date_releve,
       source: l.source,
     }));
   }
 
   async lireExploitation(id: string): Promise<ResumeExploitation | null> {
-    const { data: e, error } = await schema(this.client, "core")
+    const { data: e, error } = await schema(this.client, "org")
       .from("entreprises")
-      .select("id, nom, domaine, statut, surface, surface_unite, lieu")
+      .select("id, nom, statut, region, ville")
       .eq("id", id)
       .maybeSingle<LigneEntreprise>();
     if (error) throw error;
     if (!e) return null;
 
-    const [plans, operations] = await Promise.all([
-      this.client.from("business_plans").select("title, updated_at").eq("cultiso_id", id).order("updated_at", { ascending: false }).limit(5),
+    const [plans, operations, sites, activites] = await Promise.all([
+      schema(this.client, "plan").from("projets").select("titre, maj_le").eq("entreprise_id", id).order("maj_le", { ascending: false }).limit(5),
       schema(this.client, "ops")
         .from("operations")
-        .select("date_operation, type, libelle, montant, note, donnees")
+        .select("date_operation, type_operation, libelle, montant, note")
         .eq("entreprise_id", id)
-        .in("type", ["depense", "recette"])
+        .in("type_operation", ["depense", "recette"])
         .order("date_operation", { ascending: false })
         .limit(10)
         .returns<LigneOperation[]>(),
+      schema(this.client, "exploitation").from("sites").select("surface_ha").eq("entreprise_id", id).eq("unite_production", true).limit(500),
+      schema(this.client, "exploitation").from("activites").select("type_activite").eq("entreprise_id", id).limit(100),
     ]);
     if (plans.error) throw plans.error;
     if (operations.error) throw operations.error;
+    if (sites.error) throw sites.error;
+    if (activites.error) throw activites.error;
 
+    // La surface est celle des unités de production (parcelles, serres, bâtiments) ; le domaine, la liste des types d'activité.
+    const surfaces = (sites.data ?? []).map((s) => nombreOuNull(s.surface_ha)).filter((n): n is number => n !== null);
+    const types = [...new Set((activites.data ?? []).map((a) => a.type_activite as string))];
     return {
       id: e.id,
       nom: e.nom,
-      domaine: e.domaine ?? null,
+      domaine: types.length ? types.join(", ") : null,
       statut: e.statut ?? null,
-      surface: nombreOuNull(e.surface),
-      uniteSurface: e.surface_unite ?? null,
-      localisation: e.lieu ?? null,
-      plans: (plans.data ?? []).map((p) => ({ titre: p.title as string, misAJour: String(p.updated_at).slice(0, 10) })),
+      surface: surfaces.length ? surfaces.reduce((a, b) => a + b, 0) : null,
+      uniteSurface: surfaces.length ? "ha" : null,
+      localisation: [e.ville, e.region].filter(Boolean).join(", ") || null,
+      plans: (plans.data ?? []).map((p) => ({ titre: p.titre as string, misAJour: String(p.maj_le).slice(0, 10) })),
       operations: (operations.data ?? []).map((o) => ({
         date: String(o.date_operation),
-        type: o.type === "recette" ? ("income" as const) : ("expense" as const),
-        categorie: typeof o.donnees?.categorie === "string" ? o.donnees.categorie : o.libelle,
+        type: o.type_operation === "recette" ? ("income" as const) : ("expense" as const),
+        categorie: o.libelle,
         montant: Number(o.montant ?? 0),
         description: o.note ?? null,
       })),
@@ -182,7 +191,7 @@ export class DonneesSupabase implements AccesDonnees {
   }
 
   async chercherCultures(terme: string): Promise<Culture[]> {
-    const { data, error } = await this.client
+    const { data, error } = await schema(this.client, "ref")
       .from("cultiplan_crops")
       .select("slug, name, base_temperature_c, upper_temperature_c, reference_harvest_index_pct")
       .or(`name.ilike.${motif(terme)},slug.ilike.${motif(terme)}`)
@@ -198,7 +207,7 @@ export class DonneesSupabase implements AccesDonnees {
   }
 
   async chercherSols(terme: string): Promise<Sol[]> {
-    const { data, error } = await this.client
+    const { data, error } = await schema(this.client, "ref")
       .from("cultiplan_soils")
       .select("slug, name, field_capacity_vol_pct, wilting_point_vol_pct, ksat_mm_day")
       .or(`name.ilike.${motif(terme)},slug.ilike.${motif(terme)}`)
@@ -214,7 +223,7 @@ export class DonneesSupabase implements AccesDonnees {
   }
 
   async listerZones(): Promise<Zone[]> {
-    const { data, error } = await this.client
+    const { data, error } = await schema(this.client, "ref")
       .from("cultiplan_zae_togo")
       .select("zone_id, name, description, rainfall_min_mm, rainfall_max_mm")
       .order("zone_id");
@@ -229,12 +238,12 @@ export class DonneesSupabase implements AccesDonnees {
   }
 
   /**
-   * Recherche hybride dans le corpus (fonction `chercher_savoir`) : mots-clés en français + vecteurs.
+   * Recherche hybride dans le corpus (fonction `ia.chercher_savoir`) : mots-clés en français + vecteurs.
    * Sans vecteur (service indisponible), les mots-clés seuls répondent : Cultisia garde des sources.
    */
   async chercherSavoir(question: string): Promise<ExtraitSavoir[]> {
     const vecteur = await this.embeddeur.requete(question);
-    const { data, error } = await this.client.rpc("chercher_savoir", {
+    const { data, error } = await schema(this.client, "ia").rpc("chercher_savoir", {
       p_question: question,
       p_embedding: vecteur ? `[${vecteur.join(",")}]` : null,
       p_nombre: NOMBRE_EXTRAITS,
