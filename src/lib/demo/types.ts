@@ -405,6 +405,8 @@ export interface EntrepriseDemo {
   terrain: { appareils: Appareil[]; observations: Observation[] };
   alertes: Alerte[];
   experts: { demandes: DemandeExpert[] };
+  /** Postes réellement tenus : seulement pour une entreprise de la base (sinon l'équipe est gardée sur l'appareil). */
+  equipe?: EquipeEtat;
   marche: { prix_references: PrixReference[]; annuaire: Contact[]; boutique: Boutique; prix_terrain_proposes: PrixPropose[] };
   cultisia: {
     aujourd_hui: Record<string, unknown>;

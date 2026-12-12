@@ -124,7 +124,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   // Synchronise entreprise -> équipe -> mesures -> données à chaque bascule ou saisie locale.
   useMemo(() => {
     definirEntrepriseActive(entrepriseCourante);
-    definirEquipe(estExploitationPrete ? etatLocal.equipe : null);
+    // Entreprise de la base : les postes viennent d'elle. Entreprise de l'appareil : de l'état local.
+    definirEquipe(estExploitationPrete ? (entrepriseCourante.equipe ?? etatLocal.equipe) : null);
     definirMesuresSaisies(estExploitationPrete ? etatLocal.mesures : null);
     definirDonneesEffectives(
       estExploitationPrete
