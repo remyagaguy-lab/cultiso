@@ -9,12 +9,17 @@ import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import type { ClientBase } from "@/core/exploitation";
 import { listerMesPlans } from "@/modules/cultiplan/service";
+import donneesDemo from "@/lib/demo/donnees/entreprise-demo.json";
+import type { Cycle, EntrepriseDemo } from "@/lib/demo/types";
+import { planContreReel } from "@/lib/demo";
 import { creerEcriture } from "@/modules/exploitation/ecriture-entreprise";
 import { lireEntrepriseComplete } from "@/modules/exploitation/lecture-entreprise";
 import type { Database } from "@/types/supabase";
 import { chargerDemo } from "../charger";
 
 const decrire = process.env.CULTISIA_BASE_LOCALE === "1" ? describe : describe.skip;
+
+const budgetPrevu = (c: Cycle): number => (c.lignes_charges ?? []).reduce((somme, l) => somme + l.quantite * l.prix_unitaire, 0);
 
 decrire("base locale : démo réservée à son compte, compte neuf vide", () => {
   let statut: { API_URL: string; ANON_KEY: string; SERVICE_ROLE_KEY: string };
@@ -89,6 +94,19 @@ decrire("base locale : démo réservée à son compte, compte neuf vide", () => 
     expect(e.entreprise.tresorerie_disponible).toBeGreaterThan(0);
     expect(e.membres.find((m) => m.id === proprietaireId)).toMatchObject({ role: "proprietaire", nom: "Akouvi Mensah", vue_accueil: "proprietaire" });
     expect(e.profil_feux?.dimensions).toHaveLength(7);
+    // Le budget prévu de chaque cycle vient du plan figé que le cycle référence : mêmes lignes et mêmes totaux que la démo.
+    const source = (donneesDemo as unknown as EntrepriseDemo).cycles.find((c) => c.nom === "Campagne de contre-saison")!;
+    expect(tomate?.lignes_charges).toHaveLength(source.lignes_charges!.length);
+    expect(tomate?.lignes_revenus).toHaveLength(source.lignes_revenus!.length);
+    expect(budgetPrevu(tomate!)).toBe(budgetPrevu(source));
+    expect(budgetPrevu(tomate!)).toBeGreaterThan(0);
+    expect(tomate?.lignes_charges?.find((l) => l.cle === "irrigation")).toMatchObject({ origine: "ajustee_terrain", valeur_reference: 60000, type_charge: "energie" });
+    // Les dépenses de la démo rattachées à une ligne le restent : le réel se compare au prévu ligne par ligne.
+    const rattachees = source.operations!.filter((o) => o.ligne_cle).length;
+    expect(rattachees).toBeGreaterThan(0);
+    expect(tomate?.operations?.filter((o) => o.ligne_cle).length).toBe(rattachees);
+    const ecarts = planContreReel(tomate!);
+    expect(ecarts.reduce((somme, l) => somme + l.reel, 0)).toBeGreaterThan(0);
     // Un autre compte n'en lit rien : l'entreprise lui est invisible.
     expect(await lireEntrepriseComplete(nouveau, entrepriseId, { id: randomUUID(), nom: "Autre" })).toBeNull();
   });
@@ -106,7 +124,9 @@ decrire("base locale : démo réservée à son compte, compte neuf vide", () => 
     await ecriture.basculerTache(tache.id, true);
     await ecriture.noterTache(tache.id, "Vu ce matin");
     await ecriture.definirNiveau(cycle.activite_id, "autonome");
-    await ecriture.ajouterOperation({ activiteId: cycle.activite_id, cycleId: cycle.id, type: "depense", libelle: "Essai : 2 sacs de NPK", montant: 12000 });
+    const ligneNpk = cycle.lignes_charges!.find((l) => l.cle === "engrais_npk")!;
+    const reelNpkAvant = planContreReel(cycle).find((l) => l.cle === "engrais_npk")!.reel;
+    await ecriture.ajouterOperation({ activiteId: cycle.activite_id, cycleId: cycle.id, type: "depense", libelle: "Essai : 2 sacs de NPK", montant: 12000, planLigneId: ligneNpk.id });
     await ecriture.ajouterOperation({ activiteId: cycle.activite_id, cycleId: cycle.id, type: "observation", libelle: "Essai : feuilles saines" });
     await ecriture.ajouterTache(cycle.activite_id, cycle.id, { id: "local", ordre: 99, titre: "Essai : arroser", categorie: "entretien", debut_jour: 2, duree_jours: 1, etat: "a_faire", assigne_a: "local" });
 
@@ -118,6 +138,10 @@ decrire("base locale : démo réservée à son compte, compte neuf vide", () => 
     expect(cycleApres.operations?.some((o) => o.libelle === "Essai : 2 sacs de NPK" && o.type === "depense" && o.montant === 12000 && o.jour === 0)).toBe(true);
     expect(cycleApres.operations?.some((o) => o.libelle === "Essai : feuilles saines" && o.type === "observation")).toBe(true);
     expect(cycleApres.taches!.find((t) => t.titre === "Essai : arroser")).toMatchObject({ etat: "a_faire", debut_jour: 2, assigne_a: "" });
+    // La dépense se rattache à sa ligne de budget : le réel de la ligne monte de ce montant, le prévu ne bouge pas.
+    const npkApres = planContreReel(cycleApres).find((l) => l.cle === "engrais_npk")!;
+    expect(npkApres.reel).toBe(reelNpkAvant + 12000);
+    expect(npkApres.prevu).toBe(ligneNpk.quantite * ligneNpk.prix_unitaire);
     // La dépense touche la caisse.
     expect(apres.entreprise.tresorerie_disponible).toBe(avant.entreprise.tresorerie_disponible - 12000);
 

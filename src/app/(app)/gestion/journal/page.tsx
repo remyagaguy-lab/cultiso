@@ -81,7 +81,7 @@ function Journal({ membre }: { membre: Membre }) {
       const montantSaisie = type === "observation" ? undefined : (montant ?? 0);
       void (async () => {
         try {
-          await ecriture.ajouterOperation({ activiteId: cycle.activite_id, cycleId: cycle.id, type, libelle: libelle.trim(), montant: montantSaisie });
+          await ecriture.ajouterOperation({ activiteId: cycle.activite_id, cycleId: cycle.id, type, libelle: libelle.trim(), montant: montantSaisie, planLigneId: type === "depense" ? lignes.find((l) => l.cle === ligne)?.id : undefined });
           for (const eff of effets) {
             if (eff.action === "note_cycle") {
               await ecriture.ajouterOperation({

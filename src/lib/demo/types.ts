@@ -84,6 +84,8 @@ export interface Tache {
 }
 
 export interface LigneCharge {
+  /** Identifiant de la ligne en base (absent pour une entreprise de l'appareil). */
+  id?: string;
   cle: string;
   libelle: string;
   type_charge?: string;
@@ -95,6 +97,7 @@ export interface LigneCharge {
 }
 
 export interface LigneRevenu {
+  id?: string;
   cle: string;
   libelle: string;
   unite: string;

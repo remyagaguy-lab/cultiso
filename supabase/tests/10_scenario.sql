@@ -293,6 +293,84 @@ BEGIN
   IF n < 7 THEN RAISE EXCEPTION 'ÉCHEC 14 : % types d''événements sur 7', n; END IF;
 END $$;
 
+-- 14b. Une référence figée garde son contenu, pas ses liens vivants (migration 0014). Clé de service : le quota ne joue pas.
+RESET role;
+SELECT set_config('request.jwt.claim.sub', '', false);
+-- Une référence figée garde son contenu mais pas ses liens vivants : supprimer l'activité réelle (ou l'entreprise) reste possible.
+INSERT INTO exploitation.activites (id, entreprise_id, type_activite, libelle, libre) VALUES
+  ('a9000000-0000-0000-0000-000000000009', 'eeeeeeee-0000-0000-0000-00000000000a', 'vegetal', 'Activité suivie', true);
+INSERT INTO plan.projets (id, entreprise_id, titre, statut) VALUES
+  ('b1000000-0000-0000-0000-000000000009', 'eeeeeeee-0000-0000-0000-00000000000a', 'Suivi : activité suivie', 'lance');
+INSERT INTO plan.versions (id, entreprise_id, projet_id, numero, statut) VALUES
+  ('b2000000-0000-0000-0000-000000000009', 'eeeeeeee-0000-0000-0000-00000000000a', 'b1000000-0000-0000-0000-000000000009', 1, 'brouillon');
+INSERT INTO plan.activites (id, entreprise_id, version_id, type_activite, libelle, libre, activite_reelle_id) VALUES
+  ('b3000000-0000-0000-0000-000000000009', 'eeeeeeee-0000-0000-0000-00000000000a', 'b2000000-0000-0000-0000-000000000009',
+   'vegetal', 'Activité suivie', true, 'a9000000-0000-0000-0000-000000000009');
+INSERT INTO plan.lignes (entreprise_id, version_id, activite_id, sens, type, libelle, quantite, prix_unitaire, origine) VALUES
+  ('eeeeeeee-0000-0000-0000-00000000000a', 'b2000000-0000-0000-0000-000000000009', 'b3000000-0000-0000-0000-000000000009',
+   'charge', 'intrants', 'Semences', 2, 9000, 'reference');
+UPDATE plan.versions SET statut = 'lance' WHERE id = 'b2000000-0000-0000-0000-000000000009';
+INSERT INTO plan.references (entreprise_id, projet_id, version_id) VALUES
+  ('eeeeeeee-0000-0000-0000-00000000000a', 'b1000000-0000-0000-0000-000000000009', 'b2000000-0000-0000-0000-000000000009');
+DO $$ BEGIN
+  -- Le contenu reste figé.
+  BEGIN
+    UPDATE plan.activites SET libelle = 'Changée' WHERE id = 'b3000000-0000-0000-0000-000000000009';
+    RAISE EXCEPTION 'ÉCHEC 30 : le contenu d''une activité figée a changé';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE 'VERSION_FIGEE%' THEN RAISE; END IF;
+  END;
+  -- Le lien vers l'activité réelle ne se change pas vers une autre valeur.
+  BEGIN
+    UPDATE plan.activites SET activite_reelle_id = 'a1000000-0000-0000-0000-000000000001' WHERE id = 'b3000000-0000-0000-0000-000000000009';
+    RAISE EXCEPTION 'ÉCHEC 30b : le lien d''une activité figée a été repointé';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE 'VERSION_FIGEE%' THEN RAISE; END IF;
+  END;
+  -- Supprimer l'activité réelle détache le lien, sans toucher au reste.
+  DELETE FROM exploitation.activites WHERE id = 'a9000000-0000-0000-0000-000000000009';
+  IF (SELECT activite_reelle_id FROM plan.activites WHERE id = 'b3000000-0000-0000-0000-000000000009') IS NOT NULL THEN
+    RAISE EXCEPTION 'ÉCHEC 30c : le lien vers l''activité supprimée est resté';
+  END IF;
+  IF (SELECT count(*) FROM plan.lignes WHERE version_id = 'b2000000-0000-0000-0000-000000000009') <> 1 THEN
+    RAISE EXCEPTION 'ÉCHEC 30d : les lignes figées ont changé';
+  END IF;
+END $$;
+
+-- Seconde copie : le lien reste en place, c'est la suppression de l'entreprise (plus bas) qui doit passer malgré lui.
+INSERT INTO exploitation.activites (id, entreprise_id, type_activite, libelle, libre) VALUES
+  ('a9000000-0000-0000-0000-000000000008', 'eeeeeeee-0000-0000-0000-00000000000a', 'vegetal', 'Activité suivie', true);
+INSERT INTO plan.projets (id, entreprise_id, titre, statut) VALUES
+  ('b1000000-0000-0000-0000-000000000008', 'eeeeeeee-0000-0000-0000-00000000000a', 'Suivi : seconde activité', 'lance');
+INSERT INTO plan.versions (id, entreprise_id, projet_id, numero, statut) VALUES
+  ('b2000000-0000-0000-0000-000000000008', 'eeeeeeee-0000-0000-0000-00000000000a', 'b1000000-0000-0000-0000-000000000008', 1, 'brouillon');
+INSERT INTO plan.activites (id, entreprise_id, version_id, type_activite, libelle, libre, activite_reelle_id) VALUES
+  ('b3000000-0000-0000-0000-000000000008', 'eeeeeeee-0000-0000-0000-00000000000a', 'b2000000-0000-0000-0000-000000000008',
+   'vegetal', 'Activité suivie', true, 'a9000000-0000-0000-0000-000000000008');
+INSERT INTO plan.lignes (entreprise_id, version_id, activite_id, sens, type, libelle, quantite, prix_unitaire, origine) VALUES
+  ('eeeeeeee-0000-0000-0000-00000000000a', 'b2000000-0000-0000-0000-000000000008', 'b3000000-0000-0000-0000-000000000008',
+   'charge', 'intrants', 'Semences', 2, 9000, 'reference');
+UPDATE plan.versions SET statut = 'lance' WHERE id = 'b2000000-0000-0000-0000-000000000008';
+INSERT INTO plan.references (entreprise_id, projet_id, version_id) VALUES
+  ('eeeeeeee-0000-0000-0000-00000000000a', 'b1000000-0000-0000-0000-000000000008', 'b2000000-0000-0000-0000-000000000008');
+DO $$ BEGIN
+  -- Le contenu reste figé.
+  BEGIN
+    UPDATE plan.activites SET libelle = 'Changée' WHERE id = 'b3000000-0000-0000-0000-000000000008';
+    RAISE EXCEPTION 'ÉCHEC 30 : le contenu d''une activité figée a changé';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE 'VERSION_FIGEE%' THEN RAISE; END IF;
+  END;
+  -- Le lien vers l'activité réelle ne se change pas vers une autre valeur.
+  BEGIN
+    UPDATE plan.activites SET activite_reelle_id = 'a1000000-0000-0000-0000-000000000001' WHERE id = 'b3000000-0000-0000-0000-000000000008';
+    RAISE EXCEPTION 'ÉCHEC 30b : le lien d''une activité figée a été repointé';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE 'VERSION_FIGEE%' THEN RAISE; END IF;
+  END;
+END $$;
+
+
 -- 15. Le propriétaire supprime son entreprise, référence figée comprise (cascade complète).
 SET role authenticated;
 SELECT set_config('request.jwt.claim.sub', :A, false);

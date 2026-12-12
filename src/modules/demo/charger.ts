@@ -5,6 +5,7 @@
 // - Les dates sont relatives à aujourd'hui. Relancer le script efface la démo et la recharge.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ajouterAtelier, type ClientBase } from "@/core/exploitation";
+import { ecrireBudgetCycle } from "@/modules/exploitation/budget-cycle";
 import donnees from "@/lib/demo/donnees/entreprise-demo.json";
 import calculs from "@/lib/demo/donnees/entreprise-demo.calculs.json";
 import type { CalculsDemo, EntrepriseDemo } from "@/lib/demo/types";
@@ -167,6 +168,22 @@ export async function chargerDemo({ service, proprietaire, proprietaireId, aujou
       `cycle ${c.nom}`,
     );
     nbCycles++;
+
+    // Le budget prévu du cycle : un plan lancé et figé, dont les lignes sont les charges et les revenus du cycle.
+    let lignesBudget = new Map<string, string>();
+    if (c.lignes_charges?.length || c.lignes_revenus?.length) {
+      const activite = DEMO.activites.find((a) => a.id === c.activite_id)!;
+      const code = SPECULATION[activite.id] && connus.has(SPECULATION[activite.id]) ? SPECULATION[activite.id] : null;
+      const budget = await ecrireBudgetCycle(proprietaire, {
+        titre: `${activite.nom} · ${c.nom}`,
+        entrepriseId,
+        activite: { id: activiteId, type_activite: activite.type_activite, libelle: activite.nom, speculation_code: code, libre: code === null },
+        taille: c.taille,
+        budget: { charges: c.lignes_charges ?? [], revenus: c.lignes_revenus ?? [] },
+      });
+      verifier(await lieux.from("cycles").update({ reference_id: budget.referenceId }).eq("id", cycle.id).select("id"), `budget de ${c.nom}`);
+      lignesBudget = budget.lignesCharge;
+    }
     if (c.taches?.length) {
       verifier(
         await argent.from("taches").insert(
@@ -200,6 +217,7 @@ export async function chargerDemo({ service, proprietaire, proprietaireId, aujou
             libelle: o.libelle,
             montant: o.montant ?? null,
             compte_id: o.type === "depense" || o.type === "recette" ? (comptes.get("cpt-caisse") ?? null) : null,
+            plan_ligne_id: o.ligne_cle ? (lignesBudget.get(o.ligne_cle) ?? null) : null,
             note: o.note ?? null,
             source: "demo",
           })),
