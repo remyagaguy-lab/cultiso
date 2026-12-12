@@ -18,8 +18,8 @@ async function utilisateurId(client: SupabaseClient): Promise<string> {
 /** Sites de toutes les entreprises de l'utilisateur (RLS), avec l'état du dessin et de la fiche. */
 export async function listerSites(client: SupabaseClient) {
   const { data: sites, error } = await client
-    .schema("core")
-    .from("sites")
+    .schema("exploitation")
+    .from("sites_terrain")
     .select("id, entreprise_id, nom, type_site, latitude, longitude, surface_mesuree_ha, source_geometrie")
     .order("nom")
     .limit(300);

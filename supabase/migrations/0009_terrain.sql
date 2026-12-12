@@ -14,7 +14,7 @@ REVOKE ALL ON FUNCTION org.est_equipe(UUID), exploitation.voit_cycle(UUID) FROM 
 GRANT EXECUTE ON FUNCTION org.est_equipe(UUID), exploitation.voit_cycle(UUID) TO authenticated, service_role;
 
 -- Droits de l'appelant : la sécurité par ligne des sites s'applique. La surface se déduit du contour (0004).
-CREATE FUNCTION exploitation.definir_contour_site(p_site UUID, p_geojson JSONB)
+CREATE FUNCTION exploitation.definir_contour_site(p_site UUID, p_geojson JSONB, p_source TEXT DEFAULT 'dessin')
 RETURNS NUMERIC LANGUAGE plpgsql SECURITY INVOKER SET search_path = exploitation, extensions AS $$
 DECLARE
   surface NUMERIC;
@@ -34,7 +34,7 @@ BEGIN
     END IF;
   END IF;
   UPDATE exploitation.sites
-     SET contour = ST_Multi(geom)::extensions.geography, position = NULL, surface_ha = CASE WHEN geom IS NULL THEN NULL ELSE surface_ha END
+     SET contour = ST_Multi(geom)::extensions.geography, source_contour = CASE WHEN geom IS NOT NULL THEN p_source END, position = NULL, surface_ha = CASE WHEN geom IS NULL THEN NULL ELSE surface_ha END
    WHERE id = p_site
   RETURNING surface_ha INTO surface;
   IF NOT FOUND THEN
@@ -47,8 +47,18 @@ CREATE FUNCTION exploitation.contour_site(p_site UUID)
 RETURNS JSONB LANGUAGE sql STABLE SECURITY INVOKER SET search_path = exploitation, extensions AS $$
   SELECT ST_AsGeoJSON(contour::extensions.geometry, 7)::jsonb FROM exploitation.sites WHERE id = p_site;
 $$;
-REVOKE ALL ON FUNCTION exploitation.definir_contour_site(UUID, JSONB), exploitation.contour_site(UUID) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION exploitation.definir_contour_site(UUID, JSONB), exploitation.contour_site(UUID) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION exploitation.definir_contour_site(UUID, JSONB, TEXT), exploitation.contour_site(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION exploitation.definir_contour_site(UUID, JSONB, TEXT), exploitation.contour_site(UUID) TO authenticated, service_role;
+
+-- Les sites tels que la carte les lit : position en degrés, surface mesurée seulement quand un contour existe.
+CREATE VIEW exploitation.sites_terrain WITH (security_invoker = true) AS
+SELECT s.id, s.entreprise_id, s.nom, s.type_site,
+  extensions.ST_Y(s.position::extensions.geometry) AS latitude,
+  extensions.ST_X(s.position::extensions.geometry) AS longitude,
+  CASE WHEN s.contour IS NOT NULL THEN s.surface_ha END AS surface_mesuree_ha,
+  s.source_contour AS source_geometrie
+FROM exploitation.sites s;
+GRANT SELECT ON exploitation.sites_terrain TO authenticated, service_role;
 
 -- Un nouveau cycle est posé d'office sur le site principal de son activité.
 CREATE FUNCTION exploitation.poser_cycle_sur_site_activite()

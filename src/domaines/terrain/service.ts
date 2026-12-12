@@ -49,15 +49,15 @@ export type SiteTerrain = z.infer<typeof schemaSite> & { contour: GeometrieParce
 export async function lireSite(utilisateur: SupabaseClient, siteId: string): Promise<SiteTerrain> {
   if (!z.uuid().safeParse(siteId).success) throw new ErreurTerrain("Identifiant de site invalide.", "invalide");
   const { data, error } = await utilisateur
-    .schema("core")
-    .from("sites")
+    .schema("exploitation")
+    .from("sites_terrain")
     .select("id, entreprise_id, nom, type_site, latitude, longitude, surface_mesuree_ha, source_geometrie")
     .eq("id", siteId)
     .maybeSingle();
   if (error) throw new ErreurTerrain(`Lecture du site impossible : ${error.message}`, "base");
   if (!data) throw new ErreurTerrain("Site introuvable ou inaccessible.", "introuvable");
   const site = schemaSite.parse(data);
-  const { data: contour, error: e2 } = await utilisateur.schema("core").rpc("contour_site", { p_site: siteId });
+  const { data: contour, error: e2 } = await utilisateur.schema("exploitation").rpc("contour_site", { p_site: siteId });
   if (e2) throw new ErreurTerrain(`Lecture du contour impossible : ${e2.message}`, "base");
   return { ...site, contour: (contour as GeometrieParcelle | null) ?? null };
 }
@@ -75,7 +75,7 @@ export async function definirContour(
   geometrie: GeometrieParcelle,
   source: "dessin" | "gps" | "contour_propose" | "import",
 ): Promise<number> {
-  const { data, error } = await utilisateur.schema("core").rpc("definir_contour_site", { p_site: siteId, p_geojson: geometrie, p_source: source });
+  const { data, error } = await utilisateur.schema("exploitation").rpc("definir_contour_site", { p_site: siteId, p_geojson: geometrie, p_source: source });
   if (error) {
     if (error.code === "42501") throw new ErreurTerrain("Seuls le propriétaire et le gérant dessinent les parcelles.", "refuse");
     if (error.code === "23514") throw new ErreurTerrain(error.message, "invalide");
@@ -278,10 +278,10 @@ export async function veille(admin = clientService(), perception = new ClientPer
   for (const [ent, liste] of parEntreprise) bilan.appareils_muets += await ouvrirAlertes(admin, ent, alertesAppareilsMuets(liste));
 
   const { data: sites, error: e2 } = await admin
-    .schema("core")
-    .from("sites")
+    .schema("exploitation")
+    .from("sites_terrain")
     .select("id, entreprise_id, latitude, longitude")
-    .not("geometrie", "is", null)
+    .not("surface_mesuree_ha", "is", null)
     .not("latitude", "is", null)
     .limit(500);
   if (e2) bilan.erreurs.push(`sites : ${e2.message}`);
