@@ -133,6 +133,9 @@ export default function PageCreation() {
         });
       }
       router.push("/accueil");
+    } catch (e) {
+      console.error("Création d'entreprise :", e);
+      setErreur("Ton entreprise n'a pas pu être enregistrée. Vérifie ta connexion puis réessaie.");
     } finally {
       setEnCours(false);
     }

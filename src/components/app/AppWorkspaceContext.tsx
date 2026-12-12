@@ -20,11 +20,13 @@ import {
 } from "@/lib/entreprise/modeles";
 import {
   ajouterEntrepriseLocale,
+  entreprisesDuCompte,
   cleEtatPourEntreprise,
   lireEntreprisesLocales,
   magasinNavigateurSecurise,
   sauverEntreprisesLocales,
 } from "@/lib/entreprise/registre";
+import { creerEntrepriseEnBase } from "@/modules/exploitation/creation-entreprise";
 
 export interface CultisoWorkspace {
   id: string;
@@ -153,7 +155,6 @@ export function AppWorkspaceProvider({
   >("cultisia");
 
   const fetchWorkspaceSnapshot = useCallback(async () => {
-    const locales = lireEntreprisesLocales(magasinNavigateurSecurise());
     const savedId =
       typeof window !== "undefined"
         ? localStorage.getItem(ACTIVE_WS_STORAGE_KEY)
@@ -162,6 +163,9 @@ export function AppWorkspaceProvider({
     const {
       data: { user: authUser },
     } = await supabase.auth.getUser();
+    // Hors ligne, `getUser` échoue : la session gardée dit quand même à qui sont les copies de l'appareil.
+    const compteId = authUser?.id ?? (await supabase.auth.getSession()).data.session?.user.id ?? null;
+    const locales = entreprisesDuCompte(magasinNavigateurSecurise(), compteId);
 
     if (!authUser) {
       const fetchedWorkspaces = fusionnerWorkspaces([], locales);
@@ -301,39 +305,26 @@ export function AppWorkspaceProvider({
 
   const createWorkspace = useCallback(
     async (params: ParametresCreationEntreprise): Promise<CultisoWorkspace> => {
-      let idServeur: string | undefined;
+      // Connecté : l'entreprise est écrite en base, sans copie sur l'appareil. Un échec remonte à l'écran.
       if (user) {
-        try {
-          const lieu = params.ville
-            ? `${params.ville}${params.region ? `, ${params.region}` : ""}`
-            : undefined;
-          const { data: session } = await supabase.auth.getSession();
-          const res = await fetch("/api/cultiplan/exploitations", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.session?.access_token ?? ""}` },
-            body: JSON.stringify({ nom: params.nom.trim(), lieu }),
-          });
-          if (res.ok) {
-            const payload = (await res.json()) as { id?: string };
-            if (typeof payload.id === "string" && payload.id) {
-              idServeur = payload.id;
-            }
-          }
-        } catch {
-          // Repli local garanti si hors-ligne ou table non encore migrée.
-        }
+        const cree = await creerEntrepriseEnBase(supabase, params, user.id);
+        creerMagasinEtat(magasinNavigateurSecurise(), cleEtatPourEntreprise(cree.id)).modifier((e) =>
+          definirOptionsEntreprise({ ...ETAT_VIDE, ...e }, cree.options, cree.creeLe)
+        );
+        localStorage.setItem(ACTIVE_WS_STORAGE_KEY, cree.id);
+        const snapshot = await fetchWorkspaceSnapshot();
+        applySnapshot({ ...snapshot, nextActiveId: cree.id });
+        window.dispatchEvent(new CustomEvent("cultiso-local-storage"));
+        return snapshot.fetchedWorkspaces.find((w) => w.id === cree.id) ?? ESPACE_VIDE;
       }
 
-      const creee = construireEntrepriseDepuisModele(
-        {
-          ...params,
-          dirigeantNom: params.dirigeantNom ?? userDisplayName,
-        },
-        idServeur
-      );
+      const creee = construireEntrepriseDepuisModele({
+        ...params,
+        dirigeantNom: params.dirigeantNom ?? userDisplayName,
+      });
 
       const magasin = magasinNavigateurSecurise();
-      const nouvellesLocales = ajouterEntrepriseLocale(magasin, creee);
+      const nouvellesLocales = ajouterEntrepriseLocale(magasin, creee).filter((e) => !e.compteId);
       const magasinEtat = creerMagasinEtat(magasin, cleEtatPourEntreprise(creee.id));
       magasinEtat.modifier((e) =>
         definirOptionsEntreprise({ ...ETAT_VIDE, ...e }, creee.optionsInitiales, creee.creeLe)
@@ -353,14 +344,14 @@ export function AppWorkspaceProvider({
 
       return mapEntrepriseLocaleVersWorkspace(creee);
     },
-    [supabase, user, userDisplayName, workspaces]
+    [supabase, user, userDisplayName, workspaces, fetchWorkspaceSnapshot, applySnapshot]
   );
 
   const deleteLocalWorkspace = useCallback(
     (id: string) => {
       const magasin = magasinNavigateurSecurise();
-      const restantes = lireEntreprisesLocales(magasin).filter((e) => e.id !== id);
-      sauverEntreprisesLocales(magasin, restantes);
+      sauverEntreprisesLocales(magasin, lireEntreprisesLocales(magasin).filter((e) => e.id !== id));
+      const restantes = localEnterprises.filter((e) => e.id !== id);
       setLocalEnterprises(restantes);
       const fusion = fusionnerWorkspaces(
         workspaces.filter((w) => w.id !== id && !restantes.some((l) => l.id === w.id)),
@@ -378,7 +369,7 @@ export function AppWorkspaceProvider({
         window.dispatchEvent(new CustomEvent("cultiso-local-storage"));
       }
     },
-    [activeWorkspaceId, workspaces]
+    [activeWorkspaceId, workspaces, localEnterprises]
   );
 
   const activeWorkspace = useMemo(

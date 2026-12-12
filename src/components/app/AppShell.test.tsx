@@ -36,7 +36,7 @@ jest.mock("next/link", () => {
 
 jest.mock("@/lib/supabase/client", () => ({
   createClient: () => ({
-    auth: { getUser: async () => ({ data: { user: null } }), signOut: async () => ({ error: null }) },
+    auth: { getUser: async () => ({ data: { user: null } }), getSession: async () => ({ data: { session: null } }), signOut: async () => ({ error: null }) },
     from: () => ({ select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [], error: null }) }) }) }) }),
   }),
 }));

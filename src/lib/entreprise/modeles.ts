@@ -66,6 +66,8 @@ export interface ParametresCreationEntreprise {
 
 export interface EntrepriseEnregistree {
   id: string;
+  /** Compte à qui appartient cette copie gardée sur l'appareil. */
+  compteId?: string;
   nom: string;
   ville: string;
   region: string;

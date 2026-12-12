@@ -41,6 +41,19 @@ export function lireEntreprisesLocales(magasin: MagasinCles | null): EntrepriseE
   );
 }
 
+/**
+ * Les copies visibles par ce compte (sans compte : celles qui n'ont pas de propriétaire). Un appareil partagé ne montre
+ * pas à un compte les entreprises d'un autre. Les copies d'avant cette règle vont au premier compte qui ouvre l'application.
+ */
+export function entreprisesDuCompte(magasin: MagasinCles | null, compteId: string | null): EntrepriseEnregistree[] {
+  let toutes = lireEntreprisesLocales(magasin);
+  if (compteId && toutes.some((e) => !e.compteId)) {
+    toutes = toutes.map((e) => (e.compteId ? e : { ...e, compteId }));
+    sauverEntreprisesLocales(magasin, toutes);
+  }
+  return toutes.filter((e) => (e.compteId ?? null) === compteId);
+}
+
 export function sauverEntreprisesLocales(
   magasin: MagasinCles | null,
   liste: EntrepriseEnregistree[],
