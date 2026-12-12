@@ -114,7 +114,7 @@ const pouletDemoCycle = DEMO.cycles.find((c) => c.id === "cy-poulet-2");
 const tomateDemoActivite = DEMO.activites.find((a) => a.id === "act-tomate");
 const tomateDemoCycle = DEMO.cycles.find((c) => c.id === "cy-tomate-1");
 const gariDemoActivite = DEMO.activites.find((a) => a.id === "act-gari");
-const gariDemoCycle = DEMO.cycles.find((c) => c.id === "cy-gari-s42");
+const gariDemoCycle = DEMO.cycles.find((c) => c.id === "cy-gari-1");
 
 export const MODELES_ENTREPRISE: ModeleEntreprise[] = [
   {
@@ -383,7 +383,7 @@ export const MODELES_ENTREPRISE: ModeleEntreprise[] = [
       "Installation d'un kit goutte-à-goutte basse pression avec essai hydraulique, calculateur de durée d'arrosage, et fosse de compostage avec rappels de retournement J+15.",
     surfaceDefautHa: 0.5,
     resume: {
-      sites: 2,
+      sites: 3,
       activites: 2,
       cycles: 2,
       taches: 7,
@@ -448,14 +448,26 @@ export const MODELES_ENTREPRISE: ModeleEntreprise[] = [
   },
 ];
 
+// Les tâches reprises de la démo sont recalées sur une entreprise qui démarre aujourd'hui : la première au jour 0, les
+// écarts gardés. Les notes de la démo (bilan d'une bande passée, remarques internes) ne suivent pas.
 function reattributionTaches(taches: Tache[] | undefined, dirigeantId: string, prefixe: string): Tache[] {
-  return (taches ?? []).map((t, index) => ({
-    ...cloner(t),
-    id: `${prefixe}-t-${index + 1}`,
-    etat: index === 0 ? "en_cours" : "a_faire",
-    debut_jour: Math.max(0, t.debut_jour >= 0 ? t.debut_jour : index * 2),
-    assigne_a: dirigeantId,
-  }));
+  const depart = Math.min(...(taches ?? []).map((t) => t.debut_jour));
+  return (taches ?? []).map((t, index) => {
+    const copie = cloner(t);
+    delete copie.note;
+    return {
+      ...copie,
+      id: `${prefixe}-t-${index + 1}`,
+      etat: index === 0 ? "en_cours" : "a_faire",
+      debut_jour: t.debut_jour - depart,
+      assigne_a: dirigeantId,
+    };
+  });
+}
+
+/** La campagne dure au moins jusqu'à la fin de sa dernière tâche. */
+function finDe(taches: Tache[], minimum: number): number {
+  return Math.max(minimum, ...taches.map((t) => t.debut_jour + t.duree_jours));
 }
 
 export function construireEntrepriseDepuisModele(
@@ -523,7 +535,7 @@ export function construireEntrepriseDepuisModele(
         nom: "Bande 1",
         statut: "en_cours",
         debut_jour: 0,
-        fin_prevue_jour: 45,
+        fin_prevue_jour: finDe(reattributionTaches(pouletDemoCycle.taches, dirigeantId, cyId), 45),
         taches: reattributionTaches(pouletDemoCycle.taches, dirigeantId, cyId),
         operations: [],
       });
@@ -574,7 +586,7 @@ export function construireEntrepriseDepuisModele(
         nom: "Campagne 1",
         statut: "en_cours",
         debut_jour: 0,
-        fin_prevue_jour: 90,
+        fin_prevue_jour: finDe(reattributionTaches(tomateDemoCycle.taches, dirigeantId, cyId), 90),
         taches: reattributionTaches(tomateDemoCycle.taches, dirigeantId, cyId),
         operations: [],
       });
@@ -616,7 +628,7 @@ export function construireEntrepriseDepuisModele(
         nom: "Fournée 1",
         statut: "en_cours",
         debut_jour: 0,
-        fin_prevue_jour: 14,
+        fin_prevue_jour: finDe(reattributionTaches(gariDemoCycle.taches, dirigeantId, cyId), 14),
         taches: reattributionTaches(gariDemoCycle.taches, dirigeantId, cyId),
         operations: [],
       });
