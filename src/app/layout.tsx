@@ -1,20 +1,8 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import DsThemeProvider from "@/components/ui/DsThemeProvider";
 import "./globals.css";
-
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+import "./fonts/fonts.css";
 
 export const metadata: Metadata = {
   title: "Cultiso - Intelligence Agrobusiness",
@@ -37,7 +25,7 @@ export default function RootLayout({
       data-brand="cultiso"
       data-theme="light"
       data-density="standard"
-      className={`${plusJakarta.variable} ${inter.variable} h-full antialiased bg-background`}
+      className="h-full antialiased bg-background"
     >
       <head>
         <meta name="color-scheme" content="light dark" />
