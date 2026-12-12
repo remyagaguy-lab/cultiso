@@ -8,6 +8,7 @@ import { AddCircleIcon, CopyIcon } from "@solar-icons/react/linear";
 import { SiDemo } from "@/components/espaces/SiDemo";
 import { Bandeau, Carte, EnTeteEcran, PageEspace } from "@/components/espaces/Structure";
 import { AIDE_NIVEAU } from "@/components/espaces/Pastilles";
+import { useDemo } from "@/components/app/DemoContext";
 import { clonerCyclePourNouvelleCampagne } from "@/lib/entreprise/modeles";
 import { useModifierEtat } from "@/lib/local/hooks";
 import {
@@ -23,6 +24,7 @@ import {
   sitePath,
   sitesActuels,
   type Activite,
+  type Cycle,
   type NiveauAccompagnement,
   type TypeActivite,
 } from "@/lib/demo";
@@ -30,9 +32,16 @@ import {
 function CarteActivite({ a, responsableId }: { a: Activite; responsableId: string }) {
   const router = useRouter();
   const modifier = useModifierEtat();
+  const { ecriture } = useDemo();
   const niveau = a.niveau_accompagnement;
   const [enregistre, setEnregistre] = useState(true);
+  const [erreurBase, setErreurBase] = useState<string | null>(null);
   const choisir = (n: NiveauAccompagnement) => {
+    if (ecriture) {
+      setErreurBase(null);
+      ecriture.definirNiveau(a.id, n).catch((erreur: unknown) => setErreurBase(`Ce choix n'a pas pu être enregistré${erreur instanceof Error ? ` (${erreur.message})` : ""}.`));
+      return;
+    }
     const origine = entrepriseActive().activites.find((x) => x.id === a.id) ?? a;
     setEnregistre(modifier((e) => definirNiveau(e, origine, n, new Date().toISOString())));
   };
@@ -44,6 +53,13 @@ function CarteActivite({ a, responsableId }: { a: Activite; responsableId: strin
   const clonerDepuisActivite = () => {
     if (!dernierCycle) return;
     const { cycle: clone } = clonerCyclePourNouvelleCampagne(dernierCycle, a, undefined, responsableId);
+    if (ecriture) {
+      ecriture.creerCycle(clone).then(
+        (id) => router.push(`/gestion/cycles/${id}`),
+        (erreur: unknown) => setErreurBase(`Le cycle n'a pas pu être créé${erreur instanceof Error ? ` (${erreur.message})` : ""}.`),
+      );
+      return;
+    }
     modifier((e) => ajouterCycleLocal(e, clone, new Date().toISOString()));
     router.push(`/gestion/cycles/${clone.id}`);
   };
@@ -79,6 +95,11 @@ function CarteActivite({ a, responsableId }: { a: Activite; responsableId: strin
             ]}
           />
           <p className="m-0 text-[13px] leading-5 text-muted">{AIDE_NIVEAU[niveau].aide}</p>
+          {erreurBase && (
+            <p className="m-0 text-[13px] leading-5 text-[var(--cul-feu-orange-fg)]" role="status">
+              {erreurBase}
+            </p>
+          )}
           {!enregistre && (
             <p className="m-0 text-[13px] leading-5 text-[var(--cul-feu-orange-fg)]" role="status">
               Ce choix n&apos;a pas pu être gardé sur cet appareil (stockage plein ou bloqué).
@@ -115,6 +136,7 @@ function CarteActivite({ a, responsableId }: { a: Activite; responsableId: strin
 
 export default function PageActivites() {
   const modifier = useModifierEtat();
+  const { ecriture } = useDemo();
   const [afficherAjout, setAfficherAjout] = useState(false);
   const [nomActivite, setNomActivite] = useState("");
   const [typeActivite, setTypeActivite] = useState<TypeActivite>("vegetal");
@@ -152,50 +174,56 @@ export default function PageActivites() {
                   ? "Mission"
                   : "Campagne";
 
-          modifier((e) =>
-            ajouterActiviteLocale(
-              e,
+          const nouvelleActivite: Activite = {
+            id: actId,
+            nom: nomActivite.trim(),
+            type_activite: typeActivite,
+            site_id: siteCible,
+            taille: { valeur: tailleValeur || 1, unite: tailleUnite.trim() || "ha" },
+            niveau_accompagnement: "assiste",
+            responsable_id: membre.id,
+            statut: "en_cours",
+            libelle_cycle: libelleCycle,
+            profondeur_demo: "personnalise",
+            activite_libre: true,
+          };
+          const premierCycle: Cycle = {
+            id: cyId,
+            activite_id: actId,
+            nom: `${libelleCycle} 1`,
+            statut: "en_cours",
+            debut_jour: 0,
+            fin_prevue_jour: 60,
+            taille: { valeur: tailleValeur || 1, unite: tailleUnite.trim() || "ha" },
+            lignes_charges: [],
+            lignes_revenus: [],
+            taches: [
               {
-                id: actId,
-                nom: nomActivite.trim(),
-                type_activite: typeActivite,
-                site_id: siteCible,
-                taille: { valeur: tailleValeur || 1, unite: tailleUnite.trim() || "ha" },
-                niveau_accompagnement: "assiste",
-                responsable_id: membre.id,
-                statut: "en_cours",
-                libelle_cycle: libelleCycle,
-                profondeur_demo: "personnalise",
-                activite_libre: true,
-              },
-              {
-                id: cyId,
-                activite_id: actId,
-                nom: `${libelleCycle} 1`,
-                statut: "en_cours",
+                id: `${cyId}-t-1`,
+                ordre: 1,
+                titre: `Préparer ${nomActivite.trim().toLowerCase()}`,
+                categorie: "preparation",
                 debut_jour: 0,
-                fin_prevue_jour: 60,
-                taille: { valeur: tailleValeur || 1, unite: tailleUnite.trim() || "ha" },
-                lignes_charges: [],
-                lignes_revenus: [],
-                taches: [
-                  {
-                    id: `${cyId}-t-1`,
-                    ordre: 1,
-                    titre: `Préparer ${nomActivite.trim().toLowerCase()}`,
-                    categorie: "preparation",
-                    debut_jour: 0,
-                    duree_jours: 3,
-                    etat: "en_cours",
-                    assigne_a: membre.id,
-                  },
-                ],
-                operations: [],
+                duree_jours: 3,
+                etat: "en_cours",
+                assigne_a: membre.id,
               },
-              undefined,
-              maintenant,
-            ),
-          );
+            ],
+            operations: [],
+          };
+
+          if (ecriture) {
+            ecriture.creerActivite(nouvelleActivite, premierCycle).then(
+              () => {
+                setNomActivite("");
+                setAfficherAjout(false);
+              },
+              (erreur: unknown) =>
+                setErreurAjout(`L'activité n'a pas pu être créée${erreur instanceof Error ? ` (${erreur.message})` : ""}.`),
+            );
+            return;
+          }
+          modifier((e) => ajouterActiviteLocale(e, nouvelleActivite, premierCycle, undefined, maintenant));
           setNomActivite("");
           setAfficherAjout(false);
         };

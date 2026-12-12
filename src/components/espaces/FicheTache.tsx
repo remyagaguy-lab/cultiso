@@ -3,13 +3,14 @@
 import React, { useState } from "react";
 import { useDemo } from "@/components/app/DemoContext";
 import { evaluerAutomatismesTache, type EffetAutomatisation } from "@/lib/entreprise/options";
-import { appliquerTacheFaiteAvecAutomatismes, definirNote, definirValeurChampJsonb } from "@/lib/local/etat";
+import { definirValeurChampJsonb } from "@/lib/local/etat";
 import { useModifierEtat } from "@/lib/local/hooks";
 import Link from "next/link";
 import { Button, Input } from "antd";
 import { DangerTriangleIcon } from "@solar-icons/react/linear";
 import { entrepriseActive, etatTacheDemo, jourRelatif, retardJours, membre as trouverMembre, type Cycle, type Tache } from "@/lib/demo";
 import { ChampsJsonbSection } from "./ChampsJsonbSection";
+import { useBasculerTache, useNoterTache } from "./ecritureGestion";
 import { Bandeau, Carte } from "./Structure";
 
 const STATUT_CONTENU: Record<string, string> = {
@@ -57,30 +58,20 @@ function CeQueCaChange({ tache, cycle }: { tache: Tache; cycle: Cycle }) {
  * Les fiches restreintes (produit et dose) n'affichent jamais de produit ni de dose.
  */
 export function FicheTache({ tache, cycle, repliee = false }: { tache: Tache; cycle: Cycle; repliee?: boolean }) {
-  const { etatLocal, optionsEntreprise, membreActif } = useDemo();
+  const { etatLocal, optionsEntreprise, ecriture } = useDemo();
   const modifier = useModifierEtat();
-  const [gardee, setGardee] = useState(true);
+  const basculerTache = useBasculerTache();
+  const noterTache = useNoterTache();
+  const [gardee, setGardee] = useState<string | null>(null);
   const [effetsAuto, setEffetsAuto] = useState<EffetAutomatisation[]>([]);
   const faite = tache.etat === "terminee"; // `tache` porte déjà l'état de l'appareil
   const faiteDansLaDemo = etatTacheDemo(tache.id) === "terminee";
-  const basculer = () => {
+  const basculer = async () => {
     const devientFaite = !faite;
-    const maintenant = new Date().toISOString();
     const effets = devientFaite ? evaluerAutomatismesTache(optionsEntreprise, tache) : [];
-    const ok = modifier((e) =>
-      appliquerTacheFaiteAvecAutomatismes(e, {
-        tache,
-        cycle,
-        faite: devientFaite,
-        etatDemo: etatTacheDemo(tache.id),
-        membreId: membreActif.id,
-        maintenant,
-        effets,
-        optionsCourantes: optionsEntreprise,
-      }),
-    );
-    setGardee(ok);
-    setEffetsAuto(ok ? effets : []);
+    const erreur = await basculerTache({ tache, cycle, faite: devientFaite, effets });
+    setGardee(erreur);
+    setEffetsAuto(erreur ? [] : effets);
   };
   const champsTache = optionsEntreprise.modules.champsSurMesure
     ? optionsEntreprise.champs.filter((c) => c.portee === "tache")
@@ -163,9 +154,9 @@ export function FicheTache({ tache, cycle, repliee = false }: { tache: Tache; cy
             <Button>Demander un expert</Button>
           </Link>
         </div>
-        {!gardee && (
+        {gardee && (
           <p className="m-0 text-[14px] leading-5 text-[var(--cul-feu-orange-fg)]" role="status">
-            Ce changement n&apos;a pas pu être gardé sur cet appareil (stockage plein ou bloqué).
+            {gardee}
           </p>
         )}
         {faite && !faiteDansLaDemo && (
@@ -237,11 +228,11 @@ export function FicheTache({ tache, cycle, repliee = false }: { tache: Tache; cy
           rows={3}
           defaultValue={noteLocale}
           onBlur={(ev) => {
-            if (ev.target.value !== noteLocale) modifier((e) => definirNote(e, tache.id, ev.target.value));
+            if (ev.target.value !== noteLocale) void noterTache(tache.id, ev.target.value).then(setGardee);
           }}
           placeholder="Ce que tu as vu, ce qui a changé…" aria-describedby="note-aide" />
         <p id="note-aide" className="m-0 text-[13px] leading-5 text-muted">
-          Ta note reste sur ton appareil, même sans réseau, et part avec le reste au retour du réseau.
+          {ecriture ? "Ta note est enregistrée avec ton entreprise." : "Ta note reste sur ton appareil, même sans réseau, et part avec le reste au retour du réseau."}
         </p>
       </Carte>
 

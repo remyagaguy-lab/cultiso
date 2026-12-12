@@ -73,7 +73,7 @@ export function CycleWorkspace({
   renderBilan,
 }: CycleWorkspaceProps) {
   const router = useRouter();
-  const { etatLocal, optionsEntreprise } = useDemo();
+  const { etatLocal, optionsEntreprise, ecriture } = useDemo();
   const clos = c.statut === "cloture";
   const [vue, setVue] = useState<VueCycle>(clos ? "bilan" : "liste");
   const [recherche, setRecherche] = useState("");
@@ -106,6 +106,18 @@ export function CycleWorkspace({
     [modeleActifPourApercu],
   );
 
+  /** Enregistre un nouveau cycle dans la base, puis ouvre-le (l'écran l'a relu avant d'y aller). */
+  const enregistrerCycleBase = async (nouveau: Cycle, message: string) => {
+    if (!ecriture) return;
+    try {
+      const id = await ecriture.creerCycle(nouveau);
+      setMessageAction(message);
+      router.push(`/gestion/cycles/${id}`);
+    } catch (erreur) {
+      setMessageAction(`Le cycle n'a pas pu être créé${erreur instanceof Error ? ` (${erreur.message})` : ""}.`);
+    }
+  };
+
   const appliquerModeleCycle = () => {
     const maintenant = new Date().toISOString();
     const nouveauId = nouvelId("cy");
@@ -123,8 +135,12 @@ export function CycleWorkspace({
         assigneParDefautId: membre.id,
       },
     );
-    modifier((e) => ajouterCycleLocal(e, nouveau, maintenant));
     setModalModeleOuverte(false);
+    if (ecriture) {
+      void enregistrerCycleBase(nouveau, `Cycle « ${nouveau.nom} » créé depuis le modèle.`);
+      return;
+    }
+    modifier((e) => ajouterCycleLocal(e, nouveau, maintenant));
     setMessageAction(`Cycle « ${nouveau.nom} » créé depuis le modèle.`);
     router.push(`/gestion/cycles/${nouveau.id}`);
   };
@@ -153,12 +169,16 @@ export function CycleWorkspace({
       undefined,
       membre.id,
     );
-    modifier((e) => ajouterCycleLocal(e, clone, maintenant));
-    setMessageAction(
+    const message =
       reportCorrections.length > 0
         ? `Nouveau cycle « ${clone.nom} » créé avec ${reportCorrections.length} point(s) à corriger reporté(s).`
-        : `Nouveau cycle « ${clone.nom} » créé.`,
-    );
+        : `Nouveau cycle « ${clone.nom} » créé.`;
+    if (ecriture) {
+      void enregistrerCycleBase(clone, message);
+      return;
+    }
+    modifier((e) => ajouterCycleLocal(e, clone, maintenant));
+    setMessageAction(message);
     router.push(`/gestion/cycles/${clone.id}`);
   };
 
@@ -178,6 +198,12 @@ export function CycleWorkspace({
 
   const basculerTache = (t: Tache) => {
     const devienFaite = t.etat !== "terminee";
+    if (ecriture) {
+      ecriture.basculerTache(t.id, devienFaite).catch((erreur: unknown) => {
+        setMessageAction(`Ça n'a pas pu être enregistré${erreur instanceof Error ? ` (${erreur.message})` : ""}.`);
+      });
+      return;
+    }
     modifier((e) =>
       definirTacheFaite(e, t.id, t.titre, devienFaite, etatTacheDemo(t.id), new Date().toISOString()),
     );

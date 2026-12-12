@@ -20,6 +20,7 @@ import {
 } from "@/lib/local/etat";
 import { notifierChangementCleEtat, synchroniserCleEtatActive, useEtatLocal } from "@/lib/local/hooks";
 import { createClient } from "@/lib/supabase/client";
+import { creerEcriture, type Ecriture } from "@/modules/exploitation/ecriture-entreprise";
 import { lireEntrepriseComplete } from "@/modules/exploitation/lecture-entreprise";
 import { getLocalItem, setLocalItem, subscribeLocalStore } from "./localStore";
 import { ESPACE_VIDE, useAppWorkspace } from "./AppWorkspaceContext";
@@ -43,7 +44,9 @@ interface DemoContextValue {
   /** Saisies de l'appareil pour l'entreprise active (niveau, tâches, journal, options, champs JSONB). */
   etatLocal: EtatLocal;
   /** Relit l'entreprise active dans la base (après une écriture). */
-  rafraichirEntreprise: () => void;
+  rafraichirEntreprise: () => Promise<void>;
+  /** Les écritures vers la base, quand l'entreprise active en vient ; `null` pour une entreprise de l'appareil (les écrans gardent alors leurs saisies locales). */
+  ecriture: Ecriture | null;
 }
 
 /** Une entreprise lue dans la base, rattachée à l'identifiant demandé (une réponse arrivée trop tard est ignorée). */
@@ -67,26 +70,38 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   const idBase = !entrepriseLocale && user && activeWorkspace.id !== ESPACE_VIDE.id ? activeWorkspace.id : null;
   const idUtilisateur = user?.id ?? null;
   const [lue, setLue] = useState<EntrepriseLue | null>(null);
-  const [relecture, setRelecture] = useState(0);
+  // Lit l'entreprise ; `undefined` si la lecture échoue : une panne ne vide jamais l'écran déjà affiché.
+  const lecture = useCallback(async (): Promise<EntrepriseDemo | null | undefined> => {
+    if (!idBase || !idUtilisateur) return undefined;
+    try {
+      return await lireEntrepriseComplete(supabase, idBase, { id: idUtilisateur, nom: userDisplayName });
+    } catch (erreur: unknown) {
+      console.error("Entreprise illisible :", erreur instanceof Error ? erreur.message : erreur);
+      return undefined;
+    }
+  }, [supabase, idBase, idUtilisateur, userDisplayName]);
   useEffect(() => {
-    if (!idBase || !idUtilisateur) return;
     let annule = false;
-    lireEntrepriseComplete(supabase, idBase, { id: idUtilisateur, nom: userDisplayName })
-      .then((donnees) => {
-        if (!annule) setLue({ id: idBase, donnees });
-      })
-      .catch((erreur: unknown) => {
-        console.error("Entreprise illisible :", erreur instanceof Error ? erreur.message : erreur);
-        if (!annule) setLue({ id: idBase, donnees: null });
-      });
+    void lecture().then((donnees) => {
+      if (!annule && donnees !== undefined && idBase) setLue({ id: idBase, donnees });
+    });
     return () => {
       annule = true;
     };
-  }, [supabase, idBase, idUtilisateur, userDisplayName, relecture]);
-  const rafraichirEntreprise = useCallback(() => setRelecture((n) => n + 1), []);
+  }, [lecture, idBase]);
+  const rafraichirEntreprise = useCallback(async (): Promise<void> => {
+    const donnees = await lecture();
+    if (donnees !== undefined && idBase) setLue({ id: idBase, donnees });
+  }, [lecture, idBase]);
 
   const entrepriseBase = idBase && lue?.id === idBase ? lue.donnees : null;
   const estExploitationPrete = Boolean(entrepriseLocale) || entrepriseBase !== null;
+  const compteCaisse = entrepriseBase?.finances.comptes[0]?.id ?? null;
+  const baseLue = entrepriseBase !== null;
+  const ecriture = useMemo(
+    () => (idBase && baseLue ? creerEcriture(supabase, idBase, compteCaisse, rafraichirEntreprise) : null),
+    [supabase, idBase, baseLue, compteCaisse, rafraichirEntreprise],
+  );
   const entrepriseCourante = entrepriseLocale?.snapshot ?? entrepriseBase ?? ENTREPRISE_VIDE;
 
   const cleCible = cleEtatPourEntreprise(activeWorkspace.id);
@@ -152,6 +167,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       choisirMembre,
       etatLocal,
       rafraichirEntreprise,
+      ecriture,
     }),
     [
       estDemo,
@@ -162,6 +178,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       choisirMembre,
       etatLocal,
       rafraichirEntreprise,
+      ecriture,
     ],
   );
 

@@ -17,7 +17,6 @@ import {
 import { useDemo } from "@/components/app/DemoContext";
 import {
   dateDuJour,
-  etatTacheDemo,
   membre as trouverMembre,
   phaseDeTache,
   retardJours,
@@ -28,12 +27,9 @@ import {
   evaluerAutomatismesTache,
   type EffetAutomatisation,
 } from "@/lib/entreprise/options";
-import {
-  appliquerTacheFaiteAvecAutomatismes,
-  definirNote,
-  definirValeurChampJsonb,
-} from "@/lib/local/etat";
+import { definirValeurChampJsonb } from "@/lib/local/etat";
 import { useModifierEtat } from "@/lib/local/hooks";
+import { useBasculerTache, useNoterTache } from "./ecritureGestion";
 import { ChampsJsonbSection } from "./ChampsJsonbSection";
 import { OutilTerrainTache } from "./OutilTerrainTache";
 import { Bandeau } from "./Structure";
@@ -74,8 +70,10 @@ function CorpsDrawer({
   role?: string;
   noteEnregistree: string;
 }) {
-  const { etatLocal, optionsEntreprise, membreActif } = useDemo();
+  const { etatLocal, optionsEntreprise, ecriture } = useDemo();
   const modifier = useModifierEtat();
+  const basculerTache = useBasculerTache();
+  const noterTache = useNoterTache();
   const [noteLocale, setNoteLocale] = useState(noteEnregistree);
   const [etatNote, setEtatNote] = useState<"idle" | "saved" | "err">("idle");
   const [erreurSauv, setErreurSauv] = useState<string | null>(null);
@@ -101,34 +99,19 @@ function CorpsDrawer({
     .join("")
     .toUpperCase();
 
-  const basculerFaite = () => {
+  const basculerFaite = async () => {
     setErreurSauv(null);
     const devientFaite = !estFaite;
-    const maintenant = new Date().toISOString();
     const effets = devientFaite ? evaluerAutomatismesTache(optionsEntreprise, tacheEffective) : [];
-    const ok = modifier((e) =>
-      appliquerTacheFaiteAvecAutomatismes(e, {
-        tache: tacheEffective,
-        cycle,
-        faite: devientFaite,
-        etatDemo: etatTacheDemo(tacheEffective.id),
-        membreId: membreActif.id,
-        maintenant,
-        effets,
-        optionsCourantes: optionsEntreprise,
-      }),
-    );
-    if (!ok) {
-      setErreurSauv("Mémoire du navigateur saturée : impossible d'enregistrer.");
-    } else {
-      setEffetsAuto(effets);
-    }
+    const erreur = await basculerTache({ tache: tacheEffective, cycle, faite: devientFaite, effets });
+    if (erreur) setErreurSauv(erreur);
+    else setEffetsAuto(effets);
   };
 
-  const sauverNote = () => {
+  const sauverNote = async () => {
     setErreurSauv(null);
-    const ok = modifier((e) => definirNote(e, tacheEffective.id, noteLocale));
-    setEtatNote(ok ? "saved" : "err");
+    const erreur = await noterTache(tacheEffective.id, noteLocale);
+    setEtatNote(erreur ? "err" : "saved");
   };
 
   return (
@@ -381,7 +364,7 @@ function CorpsDrawer({
           />
           <div className="flex items-center justify-between gap-2">
             <div className="text-[12px]" role="status">
-              {etatNote === "saved" && <span className="text-[var(--cul-feu-vert-fg)] font-semibold">Note enregistrée localement.</span>}
+              {etatNote === "saved" && <span className="text-[var(--cul-feu-vert-fg)] font-semibold">{ecriture ? "Note enregistrée." : "Note enregistrée localement."}</span>}
               {etatNote === "err" && <span className="text-[var(--cul-feu-rouge-fg)] font-semibold">Impossible d&apos;enregistrer la note.</span>}
             </div>
             <Button size="middle" onClick={sauverNote}>

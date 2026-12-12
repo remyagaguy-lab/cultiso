@@ -20,7 +20,7 @@ interface Saisie extends Operation {
 }
 
 function Journal({ membre }: { membre: Membre }) {
-  const { etatLocal, optionsEntreprise } = useDemo();
+  const { etatLocal, optionsEntreprise, ecriture } = useDemo();
   const modifier = useModifierEtat();
   const enLigne = useEnLigne();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- activités et cycles dépendent des saisies locales
@@ -38,7 +38,8 @@ function Journal({ membre }: { membre: Membre }) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const champsOperation = optionsEntreprise.modules.champsSurMesure
+  // Les suivis sur mesure n'ont pas encore de colonne en base : pour une entreprise de la base, on ne les propose pas.
+  const champsOperation = optionsEntreprise.modules.champsSurMesure && !ecriture
     ? optionsEntreprise.champs.filter((ch) => ch.portee === "operation")
     : [];
 
@@ -68,6 +69,41 @@ function Journal({ membre }: { membre: Membre }) {
       type,
       montant: type === "observation" ? undefined : (montant ?? 0),
     });
+
+    const apresSaisie = () => {
+      setLibelle("");
+      setMontant(null);
+      setLigne(undefined);
+      setDonneesChamps({});
+    };
+
+    if (ecriture) {
+      const montantSaisie = type === "observation" ? undefined : (montant ?? 0);
+      void (async () => {
+        try {
+          await ecriture.ajouterOperation({ activiteId: cycle.activite_id, cycleId: cycle.id, type, libelle: libelle.trim(), montant: montantSaisie });
+          for (const eff of effets) {
+            if (eff.action === "note_cycle") {
+              await ecriture.ajouterOperation({
+                activiteId: cycle.activite_id,
+                cycleId: cycle.id,
+                type: "observation",
+                libelle: `${eff.parametre || "Contrôle automatique"} (${libelle.trim()})`,
+              });
+            }
+            modifier((e) =>
+              enregistrerExecutionAutomatisation(e, { id: nouvelId("auto-exec"), regleId: eff.regle.id, regleNom: eff.regle.nom, resume: eff.resume, cibleId: cycle.id, creeLe: maintenant }, optionsEntreprise),
+            );
+          }
+          setMessage(`Saisie enregistrée${effets.length > 0 ? ` (${effets.length} automatisme déclenché)` : ""}.`);
+          apresSaisie();
+        } catch (erreurBase) {
+          setMessage(null);
+          setErreur(`Ta saisie n'a pas pu être enregistrée${erreurBase instanceof Error ? ` (${erreurBase.message})` : ""}. Réessaie dans un instant.`);
+        }
+      })();
+      return;
+    }
 
     const ok = modifier((e) => {
       let suivant = ajouterSaisie(e, {
@@ -115,10 +151,7 @@ function Journal({ membre }: { membre: Membre }) {
           : `Saisie enregistrée hors-ligne${suffixAuto}. Elle partira dès que tu auras du réseau.`
         : "Ta saisie n'a pas pu être gardée sur cet appareil (stockage plein ou bloqué).",
     );
-    setLibelle("");
-    setMontant(null);
-    setLigne(undefined);
-    setDonneesChamps({});
+    apresSaisie();
   };
 
   return (

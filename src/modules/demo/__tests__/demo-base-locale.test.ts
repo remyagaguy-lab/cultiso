@@ -9,6 +9,7 @@ import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import type { ClientBase } from "@/core/exploitation";
 import { listerMesPlans } from "@/modules/cultiplan/service";
+import { creerEcriture } from "@/modules/exploitation/ecriture-entreprise";
 import { lireEntrepriseComplete } from "@/modules/exploitation/lecture-entreprise";
 import type { Database } from "@/types/supabase";
 import { chargerDemo } from "../charger";
@@ -91,6 +92,56 @@ decrire("base locale : démo réservée à son compte, compte neuf vide", () => 
     // Un autre compte n'en lit rien : l'entreprise lui est invisible.
     expect(await lireEntrepriseComplete(nouveau, entrepriseId, { id: randomUUID(), nom: "Autre" })).toBeNull();
   });
+
+  it("les écritures de Gestion passent par la base, avec les droits du compte", async () => {
+    const miennes = await proprietaire.schema("org").from("entreprises").select("id");
+    const entrepriseId = miennes.data?.[0]?.id as string;
+    const lire = async () => (await lireEntrepriseComplete(proprietaire, entrepriseId, { id: proprietaireId, nom: "Akouvi Mensah" }))!;
+    const avant = await lire();
+    const cycle = avant.cycles.find((c) => c.nom === "Campagne de contre-saison")!;
+    const tache = cycle.taches!.find((t) => t.etat !== "terminee")!;
+    const caisse = avant.finances.comptes[0];
+    const ecriture = creerEcriture(proprietaire, entrepriseId, caisse.id, async () => {});
+
+    await ecriture.basculerTache(tache.id, true);
+    await ecriture.noterTache(tache.id, "Vu ce matin");
+    await ecriture.definirNiveau(cycle.activite_id, "autonome");
+    await ecriture.ajouterOperation({ activiteId: cycle.activite_id, cycleId: cycle.id, type: "depense", libelle: "Essai : 2 sacs de NPK", montant: 12000 });
+    await ecriture.ajouterOperation({ activiteId: cycle.activite_id, cycleId: cycle.id, type: "observation", libelle: "Essai : feuilles saines" });
+    await ecriture.ajouterTache(cycle.activite_id, cycle.id, { id: "local", ordre: 99, titre: "Essai : arroser", categorie: "entretien", debut_jour: 2, duree_jours: 1, etat: "a_faire", assigne_a: "local" });
+
+    const apres = await lire();
+    const cycleApres = apres.cycles.find((c) => c.id === cycle.id)!;
+    const tacheApres = cycleApres.taches!.find((t) => t.id === tache.id)!;
+    expect(tacheApres).toMatchObject({ etat: "terminee", note: "Vu ce matin" });
+    expect(apres.activites.find((a) => a.id === cycle.activite_id)?.niveau_accompagnement).toBe("autonome");
+    expect(cycleApres.operations?.some((o) => o.libelle === "Essai : 2 sacs de NPK" && o.type === "depense" && o.montant === 12000 && o.jour === 0)).toBe(true);
+    expect(cycleApres.operations?.some((o) => o.libelle === "Essai : feuilles saines" && o.type === "observation")).toBe(true);
+    expect(cycleApres.taches!.find((t) => t.titre === "Essai : arroser")).toMatchObject({ etat: "a_faire", debut_jour: 2, assigne_a: "" });
+    // La dépense touche la caisse.
+    expect(apres.entreprise.tresorerie_disponible).toBe(avant.entreprise.tresorerie_disponible - 12000);
+
+    await ecriture.basculerTache(tache.id, false);
+    expect((await lire()).cycles.find((c) => c.id === cycle.id)!.taches!.find((t) => t.id === tache.id)!.etat).not.toBe("terminee");
+
+    // Un nouveau cycle (copie) et une activité libre, avec leurs tâches ; l'unité inconnue n'empêche rien.
+    const copie = await ecriture.creerCycle({ ...cycle, id: "local", nom: "Essai : campagne suivante", debut_jour: 10, fin_prevue_jour: 80 });
+    const libre = await ecriture.creerActivite(
+      { id: "local", nom: "Essai : soja", type_activite: "vegetal", site_id: "local", taille: { valeur: 2, unite: "sacs-inconnus" }, niveau_accompagnement: "assiste", responsable_id: proprietaireId, statut: "en_cours", libelle_cycle: "Campagne", profondeur_demo: "personnalise", activite_libre: true },
+      { id: "local", activite_id: "local", nom: "Campagne 1", statut: "en_cours", debut_jour: 0, fin_prevue_jour: 60, taille: { valeur: 2, unite: "sacs-inconnus" }, taches: [{ id: "t", ordre: 1, titre: "Préparer soja", categorie: "preparation", debut_jour: 0, duree_jours: 3, etat: "en_cours", assigne_a: proprietaireId }] },
+    );
+    const final = await lire();
+    expect(final.cycles.find((c) => c.id === copie)).toMatchObject({ nom: "Essai : campagne suivante", activite_id: cycle.activite_id });
+    expect(final.cycles.find((c) => c.id === copie)?.taches?.length).toBe(cycle.taches!.length);
+    expect(final.activites.find((a) => a.id === libre.activiteId)).toMatchObject({ nom: "Essai : soja", activite_libre: true });
+    expect(final.cycles.find((c) => c.id === libre.cycleId)?.taches).toHaveLength(1);
+
+    // Un autre compte ne peut rien écrire : l'écriture est refusée, pas ignorée.
+    const intrus = creerEcriture(nouveau, entrepriseId, caisse.id, async () => {});
+    await expect(intrus.basculerTache(tache.id, true)).rejects.toThrow(/refusée|introuvable/);
+    await expect(intrus.ajouterOperation({ activiteId: cycle.activite_id, cycleId: cycle.id, type: "depense", libelle: "Intrus", montant: 1 })).rejects.toThrow();
+    await expect(intrus.definirNiveau(cycle.activite_id, "guide")).rejects.toThrow(/refusée|introuvable/);
+  }, 120000);
 
   it("un compte neuf ne voit rien : ni la démo, ni ses plans, ni ses opérations", async () => {
     for (const lecture of [
