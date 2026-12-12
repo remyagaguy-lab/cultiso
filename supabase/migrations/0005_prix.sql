@@ -52,6 +52,16 @@ LEFT JOIN prix.marches m ON m.id = r.marche_id
 WHERE r.statut = 'valide'
 ORDER BY r.produit_id, r.marche_id, r.circuit, r.date_releve DESC;
 
+-- Historique public des relevés validés, avec le produit, le marché et l'unité (l'API ne joint pas d'un schéma à l'autre).
+CREATE VIEW prix.releves_publics WITH (security_invoker = true) AS
+SELECT r.id, r.produit_id, p.nom AS produit_nom, p.categorie, r.marche_id, m.nom AS marche_nom, r.pays,
+  r.prix, r.devise, r.unite, u.libelle AS unite_libelle, r.date_releve, r.cree_le
+FROM prix.releves r
+JOIN ref.produits p ON p.id = r.produit_id
+JOIN ref.unites u ON u.code = r.unite
+LEFT JOIN prix.marches m ON m.id = r.marche_id
+WHERE r.statut = 'valide';
+
 -- Lectures par nom, sans tenir compte des accents ni des majuscules (Cultisia, générateur de budget).
 CREATE FUNCTION prix.cle(p_texte TEXT)
 RETURNS TEXT LANGUAGE sql IMMUTABLE AS $$
@@ -95,6 +105,6 @@ CREATE POLICY lecture_contributeur ON prix.releves FOR SELECT TO authenticated U
 CREATE POLICY proposition ON prix.releves FOR INSERT TO authenticated
   WITH CHECK (contributeur = auth.uid() AND statut = 'propose' AND fiabilite IS NULL);
 
-GRANT SELECT ON prix.marches, prix.releves, prix.derniers TO anon, authenticated;
+GRANT SELECT ON prix.marches, prix.releves, prix.derniers, prix.releves_publics TO anon, authenticated;
 GRANT INSERT ON prix.releves TO authenticated;
 GRANT ALL ON ALL TABLES IN SCHEMA prix TO service_role;

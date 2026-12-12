@@ -79,6 +79,8 @@ export default function TrendChart({ data }: { data: PriceRecord[] }) {
     // 1. Filtrer par plage de temps si nécessaire (simplifié pour ALL pour l'instant)
     const now = new Date();
     const filteredData = data.filter(record => {
+      // Une courbe ne mélange pas deux unités : on garde celle du relevé le plus récent.
+      if ((record.product?.default_unit || 'unité') !== currentUnit) return false;
       const d = new Date(record.record_date);
       if (activeTimeRange === '7J') return (now.getTime() - d.getTime()) <= 7 * 24 * 3600 * 1000;
       if (activeTimeRange === '1M') return (now.getTime() - d.getTime()) <= 30 * 24 * 3600 * 1000;

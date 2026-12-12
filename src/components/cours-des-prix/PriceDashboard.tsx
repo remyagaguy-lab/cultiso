@@ -18,8 +18,6 @@ interface PriceDashboardProps {
   initialData: PriceRecord[];
 }
 
-const HIDDEN_CATEGORIES = new Set(["SERVICE AGRICOLE", "CHARGE FIXE", "INTRANT", "SEMENCE"]);
-
 export default function PriceDashboard({
   initialProducts,
   initialLocations,
@@ -70,7 +68,7 @@ export default function PriceDashboard({
   const categories = useMemo(
     () =>
       Array.from(new Set(initialProducts.map((p) => p.category)))
-        .filter((c): c is string => Boolean(c) && !HIDDEN_CATEGORIES.has(c))
+        .filter((c): c is string => Boolean(c))
         .sort(),
     [initialProducts],
   );

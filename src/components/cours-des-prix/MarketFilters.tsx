@@ -23,19 +23,15 @@ export default function MarketFilters({
 }: MarketFiltersProps) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
-  const hiddenCategories = ['SERVICE AGRICOLE', 'CHARGE FIXE', 'INTRANT', 'SEMENCE'];
-
-  // 1. Filtrer les catégories pour n'afficher que celles pertinentes au dashboard
+  // 1. Filtrer les catégories pour lister les catégories présentes
   const categories = Array.from(new Set(products.map(p => p.category)))
     .filter(Boolean)
-    .filter(c => !hiddenCategories.includes(c as string))
     .sort();
   const categoryOptions = categories.map((c) => ({ value: c, label: c }));
 
   // 2. Cascade : ne montrer que les produits de la catégorie sélectionnée (si existante)
   // et cacher les produits du simulateur
   const availableProducts = products
-    .filter(p => !hiddenCategories.includes(p.category))
     .filter(p => (filters.category ? p.category === filters.category : true));
     
   const productOptions = availableProducts.map((p) => ({ value: p.id, label: p.name }));

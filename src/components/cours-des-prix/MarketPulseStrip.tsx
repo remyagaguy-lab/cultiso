@@ -16,10 +16,8 @@ export default function MarketPulseStrip({ data, selectedProductId, onSelectProd
 
     data.forEach((record) => {
       if (!record.product) return;
-      const hiddenCategories = ["SERVICE AGRICOLE", "CHARGE FIXE", "INTRANT", "SEMENCE"];
-      if (hiddenCategories.includes(record.product.category)) return;
 
-      const key = `${record.product.id}-${record.location}`;
+      const key = `${record.product.id}-${record.location}-${record.product.default_unit}`;
       if (!productGroups.has(key)) {
         productGroups.set(key, []);
       }

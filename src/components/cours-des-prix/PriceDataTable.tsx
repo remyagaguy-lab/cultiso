@@ -12,8 +12,8 @@ interface PriceDataTableProps {
 
 function classeCategorie(category: string): string {
   const upper = category.toUpperCase();
-  if (upper === "CEREALE") return "cul-teinte-orange";
-  if (upper === "TUBERCULE") return "cul-teinte-ajustee";
+  if (upper === "VÉGÉTAL") return "cul-teinte-orange";
+  if (upper === "ANIMAL") return "cul-teinte-ajustee";
   return "cul-teinte-reference";
 }
 
@@ -32,8 +32,7 @@ export default function PriceDataTable({ data, loading, onReset }: PriceDataTabl
       responsive: ["sm"],
       render: (category: string) => {
         if (!category) return null;
-        const label = category.toUpperCase() === "CEREALE" ? "CÉRÉALE" : category.toUpperCase();
-        return <span className={`cul-pastille ${classeCategorie(category)}`}>{label}</span>;
+        return <span className={`cul-pastille ${classeCategorie(category)}`}>{category.toUpperCase()}</span>;
       },
     },
     {
