@@ -232,7 +232,7 @@ export async function chargerDemo({ service, proprietaire, proprietaireId, aujou
     await dupliquerPlan(proprietaire, plan.id, "Et si le prix de vente baisse ?");
     plans = 2;
   }
-  remarques.push("Non chargés (pas encore d'écran qui les lise en base) : équipe, stocks, matériel, terrain, boutique et demandes d'expert.");
+  remarques.push("Non chargés : équipe et demandes d'expert (leurs écrans lisent la base, où le compte démo démarre vide), stocks, matériel, terrain et boutique.");
 
   return { entrepriseId, sites: sites.size, activites: activites.size, cycles: nbCycles, taches: nbTaches, operations: nbOperations, plans, remarques };
 }
