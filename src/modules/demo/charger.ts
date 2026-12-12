@@ -172,16 +172,7 @@ export async function chargerDemo({ service, proprietaire, proprietaireId, aujou
     // Le budget prévu du cycle : un plan lancé et figé, dont les lignes sont les charges et les revenus du cycle.
     let lignesBudget = new Map<string, string>();
     if (c.lignes_charges?.length || c.lignes_revenus?.length) {
-      const activite = DEMO.activites.find((a) => a.id === c.activite_id)!;
-      const code = SPECULATION[activite.id] && connus.has(SPECULATION[activite.id]) ? SPECULATION[activite.id] : null;
-      const budget = await ecrireBudgetCycle(proprietaire, {
-        titre: `${activite.nom} · ${c.nom}`,
-        entrepriseId,
-        activite: { id: activiteId, type_activite: activite.type_activite, libelle: activite.nom, speculation_code: code, libre: code === null },
-        taille: c.taille,
-        budget: { charges: c.lignes_charges ?? [], revenus: c.lignes_revenus ?? [] },
-      });
-      verifier(await lieux.from("cycles").update({ reference_id: budget.referenceId }).eq("id", cycle.id).select("id"), `budget de ${c.nom}`);
+      const budget = await ecrireBudgetCycle(proprietaire, cycle.id, { charges: c.lignes_charges ?? [], revenus: c.lignes_revenus ?? [] });
       lignesBudget = budget.lignesCharge;
     }
     if (c.taches?.length) {

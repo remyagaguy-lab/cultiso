@@ -8,10 +8,12 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import type { ClientBase } from "@/core/exploitation";
+import { schema } from "@/core/schema-core";
 import { listerMesPlans } from "@/modules/cultiplan/service";
 import donneesDemo from "@/lib/demo/donnees/entreprise-demo.json";
-import type { Cycle, EntrepriseDemo } from "@/lib/demo/types";
+import type { Activite, Cycle, EntrepriseDemo } from "@/lib/demo/types";
 import { planContreReel } from "@/lib/demo";
+import { ecrireBudgetCycle } from "@/modules/exploitation/budget-cycle";
 import { creerEcriture } from "@/modules/exploitation/ecriture-entreprise";
 import { lireEntrepriseComplete } from "@/modules/exploitation/lecture-entreprise";
 import type { Database } from "@/types/supabase";
@@ -157,6 +159,10 @@ decrire("base locale : démo réservée à son compte, compte neuf vide", () => 
     const final = await lire();
     expect(final.cycles.find((c) => c.id === copie)).toMatchObject({ nom: "Essai : campagne suivante", activite_id: cycle.activite_id });
     expect(final.cycles.find((c) => c.id === copie)?.taches?.length).toBe(cycle.taches!.length);
+    // La copie emporte le budget prévu du cycle d'origine, dans son propre plan de suivi.
+    const copieLue = final.cycles.find((c) => c.id === copie)!;
+    expect(copieLue.lignes_charges).toHaveLength(cycle.lignes_charges!.length);
+    expect(budgetPrevu(copieLue)).toBe(budgetPrevu(cycle));
     expect(final.activites.find((a) => a.id === libre.activiteId)).toMatchObject({ nom: "Essai : soja", activite_libre: true });
     expect(final.cycles.find((c) => c.id === libre.cycleId)?.taches).toHaveLength(1);
 
@@ -165,6 +171,40 @@ decrire("base locale : démo réservée à son compte, compte neuf vide", () => 
     await expect(intrus.basculerTache(tache.id, true)).rejects.toThrow(/refusée|introuvable/);
     await expect(intrus.ajouterOperation({ activiteId: cycle.activite_id, cycleId: cycle.id, type: "depense", libelle: "Intrus", montant: 1 })).rejects.toThrow();
     await expect(intrus.definirNiveau(cycle.activite_id, "guide")).rejects.toThrow(/refusée|introuvable/);
+  }, 120000);
+
+  it("le budget d'un cycle suivi ne consomme pas la simulation gratuite d'une entreprise ordinaire", async () => {
+    const { id: moi, client: c } = await compteDEssai();
+    const creee = await c.schema("org").from("entreprises").insert({ nom: "Ferme d'essai" }).select("id").single();
+    expect(creee.error).toBeNull();
+    const entrepriseId = creee.data!.id as string;
+    const ecriture = creerEcriture(c, entrepriseId, null, async () => {});
+    const budget = { lignes_charges: [{ cle: "semences", libelle: "Semences", type_charge: "intrants", unite: "kg", quantite: 10, prix_unitaire: 900, origine: "reference" }], lignes_revenus: [{ cle: "vente", libelle: "Maïs", unite: "kg", quantite: 1000, prix_unitaire: 200, pertes: 0.1, origine: "estimation" }] };
+    const activite: Activite = { id: "local", nom: "Maïs d'essai", type_activite: "vegetal", site_id: "local", niveau_accompagnement: "assiste", responsable_id: moi, statut: "en_cours", libelle_cycle: "Campagne", profondeur_demo: "personnalise", activite_libre: true } as Activite;
+    const modele = (nom: string): Cycle => ({ id: "local", activite_id: "local", nom, statut: "en_cours", debut_jour: 0, fin_prevue_jour: 60, ...budget, taches: [] });
+    const premier = await ecriture.creerActivite(activite, modele("Campagne 1"));
+    const second = await ecriture.creerCycle({ ...modele("Campagne 2"), activite_id: premier.activiteId });
+
+    const projets = await schema(c, "plan").from("projets").select("nature, statut").eq("entreprise_id", entrepriseId);
+    expect(projets.data).toHaveLength(2);
+    expect(projets.data!.every((p) => p.nature === "suivi" && p.statut === "lance")).toBe(true);
+    // La simulation gratuite reste entière : une passe, la suivante est refusée par le quota.
+    const simulation = await schema(c, "plan").from("projets").insert({ entreprise_id: entrepriseId, titre: "Ma simulation" }).select("id");
+    expect(simulation.error).toBeNull();
+    const autre = await schema(c, "plan").from("projets").insert({ entreprise_id: entrepriseId, titre: "Une autre" }).select("id");
+    expect(autre.error?.message).toMatch(/QUOTA_SIMULATIONS/);
+    // Un projet « suivi » ne se crée pas à la main : ce serait un moyen d'échapper au quota.
+    const faux = await schema(c, "plan").from("projets").insert({ entreprise_id: entrepriseId, titre: "Faux suivi", nature: "suivi" }).select("id");
+    expect(faux.error?.message).toMatch(/SUIVI_RESERVE/);
+    // Le budget se relit, et un autre compte ne peut pas en écrire un pour ce cycle.
+    const lue = (await lireEntrepriseComplete(c, entrepriseId, { id: moi, nom: "Moi" }))!;
+    expect(lue.cycles).toHaveLength(2);
+    for (const cy of lue.cycles) {
+      expect(cy.lignes_charges).toHaveLength(1);
+      expect(cy.lignes_revenus?.[0]).toMatchObject({ cle: "vente", pertes: 0.1 });
+    }
+    await expect(ecrireBudgetCycle(nouveau, second, { charges: budget.lignes_charges, revenus: [] })).rejects.toThrow(/SUIVI_DROIT/);
+    await expect(ecrireBudgetCycle(c, second, { charges: budget.lignes_charges, revenus: [] })).rejects.toThrow(/SUIVI_DEJA_BUDGETE/);
   }, 120000);
 
   it("un compte neuf ne voit rien : ni la démo, ni ses plans, ni ses opérations", async () => {

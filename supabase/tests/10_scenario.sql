@@ -131,6 +131,52 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- 6b. Le budget d'un cycle suivi est un projet « suivi » : créé par la fonction, hors quota, relié au cycle (migration 0015).
+DO $$
+DECLARE r JSONB;
+BEGIN
+  -- A a déjà sa simulation gratuite (section 5) : le suivi passe quand même.
+  r := plan.creer_suivi('c1000000-0000-0000-0000-000000000001', '[
+    {"sens":"charge","type":"intrants","libelle":"Semences","unite":"kg","quantite":25,"prix_unitaire":900,"origine":"reference","ajustements":{"cle":"semences"},"ordre":0},
+    {"sens":"revenu","type":"principal","libelle":"Maïs grain","unite":"kg","quantite":2000,"prix_unitaire":200,"pertes":0.05,"origine":"estimation","ajustements":{"cle":"vente"},"ordre":1}]'::JSONB);
+  IF (SELECT reference_id FROM exploitation.cycles WHERE id = 'c1000000-0000-0000-0000-000000000001') IS DISTINCT FROM (r ->> 'reference_id')::UUID THEN
+    RAISE EXCEPTION 'ÉCHEC 6b : le cycle n''est pas relié à sa référence';
+  END IF;
+  IF jsonb_array_length(r -> 'lignes') <> 2 OR (r -> 'lignes' -> 0 ->> 'cle') <> 'semences' THEN RAISE EXCEPTION 'ÉCHEC 6b : lignes renvoyées'; END IF;
+  IF (SELECT count(*) FROM plan.projets WHERE nature = 'suivi' AND statut = 'lance') <> 1 THEN RAISE EXCEPTION 'ÉCHEC 6b : projet de suivi absent ou mal figé'; END IF;
+  IF plan.projets_comptes('aaaaaaaa-0000-0000-0000-000000000001') <> 1 THEN RAISE EXCEPTION 'ÉCHEC 6b : le suivi a consommé le quota'; END IF;
+  -- Un cycle n'a qu'un budget.
+  BEGIN
+    PERFORM plan.creer_suivi('c1000000-0000-0000-0000-000000000001', '[{"sens":"charge","libelle":"X","quantite":1,"prix_unitaire":1}]'::JSONB);
+    RAISE EXCEPTION 'ÉCHEC 6b : deuxième budget accepté';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE 'SUIVI_DEJA_BUDGETE%' THEN RAISE; END IF;
+  END;
+  -- Pas d'insertion directe « suivi » : ce serait un moyen d'échapper au quota.
+  BEGIN
+    INSERT INTO plan.projets (entreprise_id, titre, nature) VALUES ('eeeeeeee-0000-0000-0000-00000000000a', 'Faux suivi', 'suivi');
+    RAISE EXCEPTION 'ÉCHEC 6b : un projet de suivi a été créé hors de la fonction';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE 'SUIVI_RESERVE%' THEN RAISE; END IF;
+  END;
+  -- Ni changer la nature d'une simulation.
+  UPDATE plan.projets SET nature = 'suivi' WHERE id = 'b1000000-0000-0000-0000-000000000001';
+  IF (SELECT nature FROM plan.projets WHERE id = 'b1000000-0000-0000-0000-000000000001') <> 'simulation' THEN
+    RAISE EXCEPTION 'ÉCHEC 6b : la nature d''une simulation a changé';
+  END IF;
+END $$;
+-- B, qui ne gère pas l'entreprise de A, ne peut pas lui écrire un budget.
+SELECT set_config('request.jwt.claim.sub', :B, false);
+DO $$ BEGIN
+  BEGIN
+    PERFORM plan.creer_suivi('c1000000-0000-0000-0000-000000000001', '[{"sens":"charge","libelle":"X","quantite":1,"prix_unitaire":1}]'::JSONB);
+    RAISE EXCEPTION 'ÉCHEC 6c : un autre compte a écrit un budget';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM NOT LIKE 'SUIVI_DROIT%' THEN RAISE; END IF;
+  END;
+END $$;
+SELECT set_config('request.jwt.claim.sub', :A, false);
+
 -- 7. Flux de matière : récolte de maïs (entrée), vente d'œufs avec encaissement, transformation manioc -> gari.
 INSERT INTO ops.comptes (id, entreprise_id, nom, type_compte, solde_initial) VALUES
   ('c0000000-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-00000000000a', 'Caisse', 'caisse', 100000);
@@ -347,6 +393,7 @@ INSERT INTO plan.versions (id, entreprise_id, projet_id, numero, statut) VALUES
 INSERT INTO plan.activites (id, entreprise_id, version_id, type_activite, libelle, libre, activite_reelle_id) VALUES
   ('b3000000-0000-0000-0000-000000000008', 'eeeeeeee-0000-0000-0000-00000000000a', 'b2000000-0000-0000-0000-000000000008',
    'vegetal', 'Activité suivie', true, 'a9000000-0000-0000-0000-000000000008');
+UPDATE plan.activites SET site_id = '51000000-0000-0000-0000-000000000001' WHERE id = 'b3000000-0000-0000-0000-000000000008';
 INSERT INTO plan.lignes (entreprise_id, version_id, activite_id, sens, type, libelle, quantite, prix_unitaire, origine) VALUES
   ('eeeeeeee-0000-0000-0000-00000000000a', 'b2000000-0000-0000-0000-000000000008', 'b3000000-0000-0000-0000-000000000008',
    'charge', 'intrants', 'Semences', 2, 9000, 'reference');

@@ -5,6 +5,10 @@
 -- (VERSION_FIGEE) : une entreprise avec un cycle suivi ne pouvait plus être effacée.
 -- Correction : sur `plan.activites`, détacher ces deux liens (passer à NULL) reste permis sur une version figée ;
 -- tout autre changement reste refusé.
+-- Second défaut, vu avec un site lié : en supprimant une entreprise, le lien vers l'activité réelle ET le lien vers
+-- le site passent à NULL sur la même ligne, deux mises à jour dans la même commande ; la seconde revérifie la clé
+-- de la version, déjà supprimée par la cascade du projet, et échoue. Le contrôle de la clé de version est donc
+-- différé à la fin de la transaction, où la ligne a elle-même disparu (la cascade l'a supprimée) : rien à vérifier.
 
 CREATE OR REPLACE FUNCTION plan.refuser_si_figee()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = plan AS $$
@@ -32,3 +36,5 @@ BEGIN
   RETURN COALESCE(NEW, OLD);
 END;
 $$;
+
+ALTER TABLE plan.activites ALTER CONSTRAINT activites_entreprise_id_version_id_fkey DEFERRABLE INITIALLY DEFERRED;
