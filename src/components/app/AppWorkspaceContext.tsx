@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { lireCompte } from "@/modules/compte/lecture";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { ETAT_VIDE, definirOptionsEntreprise } from "@/lib/local/etat";
@@ -63,7 +64,8 @@ interface AppWorkspaceContextValue {
   userDisplayName: string;
   userInitials: string;
   userRole: string;
-  tokensBalance: number;
+  /** Crédits Cultisia de l'entreprise active ; null tant qu'ils sont inconnus ou réservés aux gérants. */
+  tokensBalance: number | null;
   workspaces: CultisoWorkspace[];
   localEnterprises: EntrepriseEnregistree[];
   activeWorkspace: CultisoWorkspace;
@@ -401,10 +403,32 @@ export function AppWorkspaceProvider({
     return "Agripreneur";
   }, [user]);
 
-  const tokensBalance = useMemo(() => {
-    const raw = user?.app_metadata?.tokens_balance;
-    return typeof raw === "number" ? raw : 0;
-  }, [user]);
+  // Le solde vit dans le portefeuille de l'entreprise ; on le relit quand Cultisia s'ouvre ou se ferme.
+  const idEntrepriseBase =
+    user && activeWorkspaceId !== ESPACE_VIDE.id && !localEnterprises.some((e) => e.id === activeWorkspaceId) ? activeWorkspaceId : null;
+  const [soldeLu, setSoldeLu] = useState<{ id: string; solde: number | null } | null>(null);
+  useEffect(() => {
+    if (!idEntrepriseBase) return undefined;
+    let annule = false;
+    lireCompte(supabase, idEntrepriseBase)
+      .then((c) => !annule && setSoldeLu({ id: idEntrepriseBase, solde: c.solde }))
+      .catch((e: unknown) => console.error("Solde illisible :", e));
+    return () => {
+      annule = true;
+    };
+  }, [supabase, idEntrepriseBase, isCultisiaOpen]);
+
+  // Sans entreprise, la base retombe sur le solde du compte (20 000 jetons offerts s'il n'a jamais servi).
+  const soldePersonnel: unknown = user?.app_metadata?.tokens_balance;
+  const tokensBalance = idEntrepriseBase
+    ? soldeLu?.id === idEntrepriseBase
+      ? soldeLu.solde
+      : null
+    : user
+      ? typeof soldePersonnel === "number"
+        ? soldePersonnel
+        : 20000
+      : null;
 
   const openCommand = useCallback(() => setIsCommandOpen(true), []);
   const closeCommand = useCallback(() => setIsCommandOpen(false), []);

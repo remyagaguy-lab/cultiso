@@ -317,12 +317,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return titreEcran;
   }, [pathname, titreEcran, estExploitationPrete]);
 
-  const creditsCultisia = estDemo
-    ? entrepriseActive().compte.credits_cultisia.solde
-    : user
-      ? tokensBalance
-      : entrepriseActive().compte.credits_cultisia.solde;
-
   const handleLogout = async () => {
     viderPagesGardees();
     await supabase.auth.signOut();
@@ -685,7 +679,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           { key: "compte-notif", label: "Notifications", icon: <BellIcon className="w-4 h-4" />, onClick: () => router.push("/compte?onglet=notifications") },
           {
             key: "compte-credits",
-            label: `Abonnement & crédits (${creditsCultisia.toLocaleString("fr-FR")})`,
+            label: tokensBalance === null ? "Abonnement & crédits" : `Abonnement & crédits (${tokensBalance.toLocaleString("fr-FR")})`,
             icon: <BoltIcon className="w-4 h-4 text-t-action" />,
             onClick: () => router.push("/compte?onglet=abonnement"),
           },

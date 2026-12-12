@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { BoltIcon, CloseIcon, MaximizeSquare2Icon } from "@solar-icons/react/linear";
 import { StarsIcon as StarsBoldDuotoneIcon } from "@solar-icons/react/bold-duotone";
 import { SharedChat } from "@/components/cultisia/SharedChat";
-import { activite, activitesActuelles, cycle, entrepriseActive, tacheParId, type EntrepriseDemo } from "@/lib/demo";
+import { activite, activitesActuelles, cycle, tacheParId, type EntrepriseDemo } from "@/lib/demo";
 import { useAppWorkspace } from "./AppWorkspaceContext";
 import { useDemo } from "./DemoContext";
 
@@ -183,11 +183,7 @@ function resoudreContexte(pathname: string | null, entCourante: EntrepriseDemo):
 export function CultisiaSidePanel({ barreEpinglee = false }: { barreEpinglee?: boolean }) {
   const pathname = usePathname();
   const { isCultisiaOpen, closeCultisia, cultisiaContext, tokensBalance } = useAppWorkspace();
-  const { estExploitationPrete, entrepriseCourante } = useDemo();
-  const creditsAffiches = estExploitationPrete
-    ? entrepriseActive().compte.credits_cultisia.solde
-    : tokensBalance;
-
+  const { entrepriseCourante } = useDemo();
   const contexte = useMemo(() => resoudreContexte(pathname, entrepriseCourante), [pathname, entrepriseCourante]);
 
   useEffect(() => {
@@ -239,7 +235,7 @@ export function CultisiaSidePanel({ barreEpinglee = false }: { barreEpinglee?: b
             className="inline-flex items-center gap-1 px-2 h-7 rounded-full bg-[var(--ork-use-background-brand-subtle)] border border-[var(--ork-use-border-selected)] text-[11px] font-semibold text-t-brand no-underline hover:bg-selected transition-colors tabular-nums"
           >
             <BoltIcon className="w-3 h-3 text-t-action shrink-0" aria-hidden="true" />
-            {creditsAffiches.toLocaleString("fr-FR")}
+            {tokensBalance === null ? "—" : tokensBalance.toLocaleString("fr-FR")}
           </Link>
           <Link
             href="/cultisia"

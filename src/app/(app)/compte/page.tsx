@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo, useState, useSyncExternalStore } from "react";
+import React, { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Switch } from "antd";
@@ -18,7 +18,8 @@ import {
 } from "@solar-icons/react/linear";
 import { setCultisoTheme, type CultisoThemeMode } from "@/components/ui/DsThemeProvider";
 import { createClient } from "@/lib/supabase/client";
-import { DEMO, LIBELLE_ROLE } from "@/lib/demo";
+import { LIBELLE_ROLE } from "@/lib/demo";
+import { lireCompte, type CompteEntreprise } from "@/modules/compte/lecture";
 import { useEnLigne, useEtatLocal } from "@/lib/local/hooks";
 import { useAppWorkspace } from "@/components/app/AppWorkspaceContext";
 import { useDemo } from "@/components/app/DemoContext";
@@ -151,7 +152,20 @@ function CompteContenu() {
     ? membreActif.nom.split(" ").map((p) => p[0]).slice(0, 2).join("")
     : userInitials;
   const roleAffiche = estDemo ? `${LIBELLE_ROLE[membreActif.role]} · ${membreActif.poste}` : userRole;
-  const creditsAffiches = estDemo ? DEMO.compte.credits_cultisia.solde : tokensBalance;
+  const [compteLu, setCompteLu] = useState<(CompteEntreprise & { id: string }) | null>(null);
+  const idEntreprise = user && activeWorkspace.id !== "aucune" ? activeWorkspace.id : null;
+  useEffect(() => {
+    if (!idEntreprise || onglet !== "abonnement") return undefined;
+    let annule = false;
+    lireCompte(supabase, idEntreprise)
+      .then((c) => !annule && setCompteLu({ ...c, id: idEntreprise }))
+      .catch((e: unknown) => console.error("Compte illisible :", e));
+    return () => {
+      annule = true;
+    };
+  }, [supabase, idEntreprise, onglet]);
+  const compte = compteLu && compteLu.id === idEntreprise ? compteLu : null;
+  const creditsAffiches = compte?.solde ?? tokensBalance;
 
   return (
     <div className="max-w-[1160px] mx-auto px-4 md:px-6 py-6 space-y-6">
@@ -439,18 +453,18 @@ function CompteContenu() {
                 <div className="p-4 rounded-[var(--ork-use-radius-control)] bg-sunken border border-border">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Formule</div>
                   <div className="text-lg font-bold text-foreground mt-1">
-                    {estDemo ? "Cultiso Aperçu" : "Cultiso Pro"}
+                    {compte?.formule ?? "Gratuite"}
                   </div>
                   <div className="text-xs text-muted mt-0.5">Cinq espaces unifiés</div>
                 </div>
                 <div className="p-4 rounded-[var(--ork-use-radius-control)] bg-[var(--ork-use-background-brand-subtle)] border border-[var(--ork-use-border-selected)]">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-t-brand">Crédits Cultisia</div>
                   <div className="text-lg font-bold text-foreground mt-1 tabular-nums">
-                    {creditsAffiches.toLocaleString("fr-FR")}
+                    {creditsAffiches === null ? "—" : creditsAffiches.toLocaleString("fr-FR")}
                   </div>
                   <div className="text-xs text-muted mt-0.5">
-                    {estDemo
-                      ? `${DEMO.compte.credits_cultisia.consommes_ce_mois} utilisés ce mois`
+                    {compte && compte.solde !== null
+                      ? `${compte.consommesCeMois.toLocaleString("fr-FR")} utilisés ce mois`
                       : "Conversations, bilans & dossiers"}
                   </div>
                 </div>
