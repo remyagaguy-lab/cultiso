@@ -36,7 +36,7 @@ export default function PartenairesPage() {
       sousTitre="Cultiso collabore avec des groupements agricoles, réseaux de marchés, experts techniques et acteurs du financement pour rendre chaque projet plus lisible et plus sûr."
       actions={[
         { label: "Créer un compte", href: "/register", variante: "primary" },
-        { label: "Voir la Place du Marché", href: "/place-du-marche", variante: "secondary" },
+        { label: "Voir les cours des prix", href: "/cours-des-prix", variante: "secondary" },
       ]}
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

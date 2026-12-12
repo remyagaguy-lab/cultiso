@@ -12,7 +12,7 @@ import {
 } from "@solar-icons/react/linear";
 import { Logo } from "@/components/ui/Logo";
 import { COMMUNAUTES_WHATSAPP_DEFAUT } from "@/lib/marche/whatsapp-kit";
-
+import { SiRubriqueOuverte } from "@/components/ui/Rubriques";
 export function MarchePrixSection() {
   return (
     <section className="w-full bg-surface px-4 sm:px-6 py-20 lg:py-28 overflow-hidden border-t border-border">
@@ -62,13 +62,15 @@ export function MarchePrixSection() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Link
+              <SiRubriqueOuverte href="/place-du-marche">
+                <Link
                 href="/place-du-marche"
                 className="cul-focus cul-btn-primary cul-btn-lg cul-btn-pill no-underline"
               >
                 <Shop2Icon className="w-4.5 h-4.5" />
                 <span>Explorer la Place du Marché</span>
               </Link>
+              </SiRubriqueOuverte>
               <Link
                 href="/cours-des-prix"
                 className="cul-focus cul-btn-secondary cul-btn-lg cul-btn-pill no-underline"
@@ -155,7 +157,7 @@ export function MarchePrixSection() {
                         </div>
                         <div>
                           <div className="font-bold text-foreground text-[13px] flex items-center gap-1">
-                            <span>Unité Gari Kloto · Kpalimé</span>
+                            <span>Unité de gari · exemple</span>
                             <CheckCircleIcon className="w-3.5 h-3.5 text-t-brand" />
                           </div>
                           <div className="text-[10.5px] text-muted">
@@ -190,12 +192,14 @@ export function MarchePrixSection() {
                     </div>
 
                     <div className="flex gap-2">
-                      <Link
+                      <SiRubriqueOuverte href="/place-du-marche">
+                        <Link
                         href="/place-du-marche"
                         className="flex-1 bg-brand text-on-brand font-bold py-2 rounded-lg text-[11px] text-center no-underline"
                       >
                         Voir les offres
                       </Link>
+                      </SiRubriqueOuverte>
                       <Link
                         href="/cours-des-prix"
                         className="flex-1 bg-surface border border-border text-foreground font-bold py-2 rounded-lg text-[11px] text-center no-underline"

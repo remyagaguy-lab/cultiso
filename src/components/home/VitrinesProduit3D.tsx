@@ -118,7 +118,7 @@ export function VitrinesProduit3D() {
                   <div className="px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="font-bold text-foreground text-[15px] mb-0.5">
-                        Culture de Tomate — Contre-saison (Domaine de Kloto)
+                        Culture de Tomate — Contre-saison (exemple)
                       </div>
                       <div className="text-[11px] text-muted flex flex-wrap items-center gap-3">
                         <span className="inline-flex items-center gap-1">
@@ -335,7 +335,7 @@ export function VitrinesProduit3D() {
                           Cultisia IA
                         </span>
                         <span className="text-[10.5px] text-white/60 font-mono-numbers uppercase tracking-wider">
-                          CONTEXTE · DOMAINE DE KLOTO
+                          CONTEXTE · EXEMPLE
                         </span>
                       </div>
                       <span className="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full text-[10px] font-bold">
@@ -596,10 +596,10 @@ export function VitrinesProduit3D() {
                   <span>Consulter un expert</span>
                 </Link>
                 <Link
-                  href="/cas-clients"
+                  href="/demander-une-demo"
                   className="cul-focus cul-btn-secondary cul-btn-lg cul-btn-pill no-underline"
                 >
-                  Voir un dossier type
+                  Demander une démo
                 </Link>
               </div>
             </div>
@@ -636,7 +636,7 @@ export function VitrinesProduit3D() {
                     <div className="px-4 sm:px-5 pt-4 pb-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="bg-sunken rounded-xl p-3 border border-border">
                         <div className="font-bold text-foreground text-[12px]">
-                          Domaine de Kloto · Parcelle P1
+                          Exemple · Parcelle P1
                         </div>
                         <div className="text-[10.5px] text-muted mt-0.5">
                           Tomate contre-saison • 1 ha

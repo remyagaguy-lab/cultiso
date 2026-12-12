@@ -7,7 +7,7 @@ import { useDemo } from "@/components/app/DemoContext";
 import { boutiqueEffective, marketplaceEffective } from "@/lib/local/etat";
 import { COMMANDES_SUIVI_DEMO } from "@/lib/demo/marche-catalogue";
 import { commandesLocalesEnBoutique, statutEffectifCommande } from "@/lib/demo/marche";
-
+import { useRubriques } from "@/components/ui/Rubriques";
 export const ONGLETS_MARCHE = [
   { href: "/marche/catalogue", libelle: "Place de marché", prefixes: ["/marche/catalogue"] },
   {
@@ -33,6 +33,7 @@ export function ongletActif(chemin: string | null | undefined): string | undefin
 export function OngletsMarche({ children }: { children: React.ReactNode }) {
   const { estExploitationPrete, optionsEntreprise, entrepriseCourante, etatLocal } = useDemo();
   const chemin = usePathname();
+  const ouvert = useRubriques();
 
   const { commandesATraiter, livraisonsEnCours, articlesPanier, nbAnnuaire } = useMemo(() => {
     const bLocale = boutiqueEffective(etatLocal);
@@ -59,9 +60,9 @@ export function OngletsMarche({ children }: { children: React.ReactNode }) {
 
   if (!estExploitationPrete) return <>{children}</>;
   const actif = ongletActif(chemin);
-  const ongletsVisibles = optionsEntreprise.modules.marcheBoutique
+  const ongletsVisibles = (optionsEntreprise.modules.marcheBoutique
     ? ONGLETS_MARCHE
-    : ONGLETS_MARCHE.filter((o) => o.href === "/marche/prix");
+    : ONGLETS_MARCHE.filter((o) => o.href === "/marche/prix")).filter((o) => ouvert(o.href));
 
   return (
     <>

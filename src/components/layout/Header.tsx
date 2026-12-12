@@ -16,12 +16,13 @@ import {
   WHATSAPP_CONTACT_URL,
 } from "./marketing-nav";
 import { MegaMenuPanel } from "./MegaMenuPanel";
-
+import { useRubriques } from "@/components/ui/Rubriques";
 type CleMenu = "produits" | "solutions" | "ressources";
 const CLES_MENUS: CleMenu[] = ["produits", "solutions", "ressources"];
 
 export const Header = () => {
   const pathname = usePathname();
+  const ouvert = useRubriques();
   const [hoverMenu, setHoverMenu] = useState<CleMenu | null>(null);
   const [pinnedMenu, setPinnedMenu] = useState<CleMenu | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -224,7 +225,7 @@ export const Header = () => {
               );
             })}
 
-            {LIENS_DIRECTS_NAV.map((lien) => {
+            {LIENS_DIRECTS_NAV.filter((lien) => ouvert(lien.href)).map((lien) => {
               const actif = pathname === lien.href || pathname?.startsWith(`${lien.href}/`);
               return (
                 <Link
@@ -313,7 +314,7 @@ export const Header = () => {
             {CLES_MENUS.map((cle) => {
               const section = SECTIONS_MEGA_MENU[cle];
               const isExpanded = openMobileSection === cle;
-              const liens = section.colonnes.flatMap((c) => c.liens);
+              const liens = section.colonnes.flatMap((c) => c.liens).filter((l) => ouvert(l.href));
 
               return (
                 <div key={cle} className="border-b border-border">
@@ -380,7 +381,7 @@ export const Header = () => {
               );
             })}
 
-            {LIENS_DIRECTS_NAV.map((lien) => (
+            {LIENS_DIRECTS_NAV.filter((lien) => ouvert(lien.href)).map((lien) => (
               <Link
                 key={lien.id}
                 href={lien.href}

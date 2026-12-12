@@ -30,7 +30,7 @@ import {
 import { useAppWorkspace } from "./AppWorkspaceContext";
 import { useDemo } from "./DemoContext";
 import { cyclesActuels, entrepriseActive } from "@/lib/demo";
-
+import { useRubriques } from "@/components/ui/Rubriques";
 type CommandGroup =
   | "Aller à"
   | "Actions rapides"
@@ -63,6 +63,8 @@ interface CommandItem {
 /**
  * Palette de commandes native (<dialog>.showModal()) inspirée de ClickUp (⌘K / Ctrl+K).
  */
+const RUBRIQUE_DE: Record<string, string> = { "nav-boutique": "/marche/boutique", "nav-annuaire": "/marche/annuaire" };
+
 export function CommandPaletteDialog() {
   const {
     isCommandOpen,
@@ -102,6 +104,7 @@ export function CommandPaletteDialog() {
     closeCommand();
   };
 
+  const ouvert = useRubriques();
   const items = useMemo<CommandItem[]>(() => {
     const lien = (id: string, label: string, hint: string, href: string, kind: "brand" | "action" = "brand"): CommandItem => ({
       id,
@@ -264,8 +267,9 @@ export function CommandPaletteDialog() {
       onSelect: () => setActiveWorkspaceId(ws.id),
     }));
 
-    return [...quickActions, ...navItems, ...planItems, ...wsItems];
-  }, [businessPlans, workspaces, router, openCultisia, setActiveWorkspaceId, estExploitationPrete, etatLocal]);
+    // Une rubrique fermée du Marché ne se propose pas.
+    return [...quickActions, ...navItems.filter((i) => ouvert(RUBRIQUE_DE[i.id] ?? "")), ...planItems, ...wsItems];
+  }, [businessPlans, workspaces, router, openCultisia, setActiveWorkspaceId, estExploitationPrete, etatLocal, ouvert]);
 
   const filtered = useMemo(() => {
     const byTab = items.filter((item) => {

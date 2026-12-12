@@ -103,8 +103,8 @@ function parentDeRoute(chemin: string | null): string | null {
   if (chemin.startsWith("/gestion/")) return "/gestion";
   if (chemin.startsWith("/projets/") || chemin.startsWith("/explorer")) return "/projets";
   if (chemin === "/marche/prix/proposer") return "/marche/prix";
-  if (chemin === "/marche/catalogue" || chemin === "/marche") return "/accueil";
-  if (chemin.startsWith("/marche/")) return "/marche/catalogue";
+  if (chemin === "/marche/prix" || chemin === "/marche") return "/accueil";
+  if (chemin.startsWith("/marche/")) return "/marche/prix";
   if (chemin.startsWith("/experts/")) return "/experts";
   if (chemin.startsWith("/accueil/")) return "/accueil";
   return "/accueil";

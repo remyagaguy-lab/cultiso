@@ -158,7 +158,7 @@ export const ARTICLES_BLOG: ArticleBlog[] = [
         titre: "1. Les 14 premiers jours décident du résultat final",
         paragraphes: [
           "En élevage de poulet de chair (bandes de 45 jours), un écart de mortalité ou de croissance durant les deux premières semaines pèse directement sur l'indice de consommation et le poids vif à la vente.",
-          "Dans la démo Domaine de Kloto, la comparaison entre une bande clôturée (−29 % de marge à cause de la mortalité et d'une vente tardive) et la bande suivante montre comment chaque bilan doit nourrir les tâches de la bande suivante.",
+          "Sur une exploitation d'exemple, la comparaison entre une bande clôturée (−29 % de marge à cause de la mortalité et d'une vente tardive) et la bande suivante montre comment chaque bilan doit nourrir les tâches de la bande suivante.",
         ],
       },
       {
@@ -180,9 +180,9 @@ export const ARTICLES_BLOG: ArticleBlog[] = [
     cta: {
       titre: "Découvrir le suivi guidé d'une bande",
       description:
-        "Explorez la bande de poulets de chair dans l'exploitation de démonstration Domaine de Kloto.",
-      label: "Voir l'exemple Kloto",
-      href: "/cas-clients",
+        "Nous vous montrons le suivi d'une bande de poulets de chair, de l'arrivée des poussins à la vente.",
+      label: "Demander une démo",
+      href: "/demander-une-demo",
     },
   },
   {

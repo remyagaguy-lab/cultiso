@@ -10,34 +10,40 @@ import { aUnAcces } from "@/lib/demo/equipe";
 import { AccesCoupe } from "./AccesCoupe";
 import { EtatVide, PageEspace } from "./Structure";
 
+function Squelette() {
+  return (
+    <div aria-busy="true" aria-label="Chargement de l'espace" className="min-h-[60vh]">
+      <PageEspace>
+        <div className="h-8 w-48 rounded-[var(--ork-use-radius-control)] bg-sunken animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="h-28 rounded-[var(--ork-use-radius-card)] bg-sunken/80 border border-border animate-pulse" />
+          <div className="h-28 rounded-[var(--ork-use-radius-card)] bg-sunken/80 border border-border animate-pulse" />
+          <div className="h-28 rounded-[var(--ork-use-radius-card)] bg-sunken/80 border border-border animate-pulse" />
+        </div>
+      </PageEspace>
+    </div>
+  );
+}
+
 /**
  * Affiche l'écran sur l'entreprise active. Tant qu'elle n'a rien (ou que le compte n'a pas d'entreprise),
  * dit quoi faire : créer l'entreprise, ou simuler un projet.
  */
 export function SiDemo({ children }: { children: (membre: Membre) => React.ReactNode }) {
-  const { estExploitationPrete, membreActif } = useDemo();
+  const { estExploitationPrete, chargement, membreActif } = useDemo();
   const pret = useEtatPret();
 
   if (estExploitationPrete) {
     // Avant l'hydratation, l'état de l'appareil n'est pas lu : on affiche un squelette discret sans fuite démo.
     if (!pret) {
-      return (
-        <div aria-busy="true" aria-label="Chargement de l'espace" className="min-h-[60vh]">
-          <PageEspace>
-            <div className="h-8 w-48 rounded-[var(--ork-use-radius-control)] bg-sunken animate-pulse" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="h-28 rounded-[var(--ork-use-radius-card)] bg-sunken/80 border border-border animate-pulse" />
-              <div className="h-28 rounded-[var(--ork-use-radius-card)] bg-sunken/80 border border-border animate-pulse" />
-              <div className="h-28 rounded-[var(--ork-use-radius-card)] bg-sunken/80 border border-border animate-pulse" />
-            </div>
-          </PageEspace>
-        </div>
-      );
+      return <Squelette />;
     }
     // Accès coupé (pause, invitation non acceptée, poste jamais activé) : valable pour tous les écrans passant par SiDemo. Le conseiller passe par Experts.
     if (membreActif.role !== "conseiller" && !aUnAcces(membreActif.id)) return <AccesCoupe membre={membreActif} />;
     return <>{children(membreActif)}</>;
   }
+
+  if (chargement) return <Squelette />;
 
   return (
     <PageEspace>

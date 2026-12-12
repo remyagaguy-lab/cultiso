@@ -12,10 +12,11 @@ import { useDemo } from "@/components/app/DemoContext";
 import { entrepriseActive, cyclesActuels, activite, activitesVisibles, cyclesEnCours, jourRelatif, nomSansFictif, quantiteAvecUnite, sitePath, stocksSousSeuil } from "@/lib/demo";
 import { joursAliment } from "@/lib/demo/metriques";
 import { kgLivres, stockDuProduit } from "@/lib/demo/marche";
-
+import { useRubriques } from "@/components/ui/Rubriques";
 type FiltreStock = "tous" | "bas" | "suffisant";
 
 export default function PageRessources() {
+  const ouvert = useRubriques();
   const { etatLocal } = useDemo();
   const [filtre, setFiltre] = useState<FiltreStock>("tous");
   const [recherche, setRecherche] = useState("");
@@ -53,7 +54,7 @@ export default function PageRessources() {
               signature="Stocks, matériel et cheptel"
               titre="Ressources"
               etat={bas.length === 0 ? "Tes stocks sont suffisants." : `${bas.length} stock${bas.length > 1 ? "s" : ""} à renouveler.`}
-              action={bas.length > 0 ? { libelle: "Voir les fournisseurs", href: "/marche/annuaire" } : undefined}
+              action={bas.length > 0 && ouvert("/marche/annuaire") ? { libelle: "Voir les fournisseurs", href: "/marche/annuaire" } : undefined}
             />
 
             {/* Ruban KPI Ressources */}
@@ -152,7 +153,7 @@ export default function PageRessources() {
 
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60">
                         <OrigineBadge origine="saisie" simple auteur={auteurEquipe()} />
-                        {fournisseur && (
+                        {fournisseur && ouvert("/marche/annuaire") && (
                           <Link href="/marche/annuaire" className="cul-focus inline-flex items-center text-[13px] font-semibold text-t-brand no-underline">
                             Commander ({nomSansFictif(fournisseur.nom)}) →
                           </Link>

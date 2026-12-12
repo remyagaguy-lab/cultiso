@@ -41,7 +41,7 @@ import { MODULES_DEFAUT_COMPLET, type ModulesEntreprise } from "@/lib/entreprise
 import type { BusinessPlanSummary } from "./AppWorkspaceContext";
 import { ArbreGestion } from "./ArbreGestion";
 import type { CleEspace } from "./navigation";
-
+import { useRubriques } from "@/components/ui/Rubriques";
 export type ClePanneauSecondaire = CleEspace | "compte" | "cultisia";
 
 function abonnerRechercheUrl(rappel: () => void): () => void {
@@ -176,6 +176,7 @@ export function PanneauSecondaireEspace({
   onTogglePin,
   onNavigate,
 }: PanneauSecondaireEspaceProps) {
+  const ouvert = useRubriques();
   const chemin = usePathname() ?? "/accueil";
   const ongletUrl = useSyncExternalStore(abonnerRechercheUrl, lireOngletUrl, () => "");
   const info = INFO_ESPACE[espace];
@@ -245,7 +246,7 @@ export function PanneauSecondaireEspace({
       : []),
   ];
 
-  const liensMarche: LienSecondaire[] = [
+  const liensMarche = ([
     ...(estPrete && modules.marcheBoutique
       ? [
           { href: "/marche/catalogue", libelle: "Place de marché", icone: LayersMinimalisticIcon },
@@ -263,7 +264,7 @@ export function PanneauSecondaireEspace({
       : []),
     { href: "/marche/prix", libelle: "Cours des prix", exact: true, icone: GraphNewUpIcon },
     ...(estPrete ? [{ href: "/marche/prix/proposer", libelle: "Proposer un prix", icone: AddCircleIcon }] : []),
-  ];
+  ] as LienSecondaire[]).filter((l) => ouvert(l.href));
 
   const liensExperts: LienSecondaire[] = [
     { href: "/experts", libelle: "Mes demandes", exact: true, icone: UserCheckIcon },

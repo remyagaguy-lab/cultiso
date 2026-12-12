@@ -33,6 +33,8 @@ interface DemoContextValue {
   estDemo: boolean;
   /** Vrai quand l'entreprise active dispose d'une exploitation chargée. */
   estExploitationPrete: boolean;
+  /** Vrai tant que l'entreprise active n'a pas encore été lue : ne rien conclure sur un espace vide. */
+  chargement: boolean;
   /** Jeu de données de l'entreprise active (vide tant que rien n'est saisi). */
   entrepriseCourante: EntrepriseDemo;
   /** Options modulaires (Option B) effectives pour l'entreprise active. */
@@ -58,7 +60,7 @@ interface EntrepriseLue {
 const DemoContext = createContext<DemoContextValue | null>(null);
 
 export function DemoProvider({ children }: { children: React.ReactNode }) {
-  const { activeWorkspace, localEnterprises, user, userDisplayName } = useAppWorkspace();
+  const { activeWorkspace, localEnterprises, user, userDisplayName, loadingData } = useAppWorkspace();
   const supabase = useMemo(() => createClient(), []);
   const estDemo = Boolean(activeWorkspace.isDemo);
   const entrepriseLocale = useMemo(
@@ -70,6 +72,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   const idBase = !entrepriseLocale && user && activeWorkspace.id !== ESPACE_VIDE.id ? activeWorkspace.id : null;
   const idUtilisateur = user?.id ?? null;
   const [lue, setLue] = useState<EntrepriseLue | null>(null);
+  const [illisible, setIllisible] = useState<string | null>(null);
   // Lit l'entreprise ; `undefined` si la lecture échoue : une panne ne vide jamais l'écran déjà affiché.
   const lecture = useCallback(async (): Promise<EntrepriseDemo | null | undefined> => {
     if (!idBase || !idUtilisateur) return undefined;
@@ -83,7 +86,9 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let annule = false;
     void lecture().then((donnees) => {
-      if (!annule && donnees !== undefined && idBase) setLue({ id: idBase, donnees });
+      if (annule || !idBase) return;
+      if (donnees === undefined) setIllisible(idBase);
+      else setLue({ id: idBase, donnees });
     });
     return () => {
       annule = true;
@@ -96,6 +101,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
 
   const entrepriseBase = idBase && lue?.id === idBase ? lue.donnees : null;
   const estExploitationPrete = Boolean(entrepriseLocale) || entrepriseBase !== null;
+  const chargement = !estExploitationPrete && (loadingData || (idBase !== null && lue?.id !== idBase && illisible !== idBase));
   const compteCaisse = entrepriseBase?.finances.comptes[0]?.id ?? null;
   const baseLue = entrepriseBase !== null;
   const ecriture = useMemo(
@@ -161,6 +167,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     () => ({
       estDemo,
       estExploitationPrete,
+      chargement,
       entrepriseCourante,
       optionsEntreprise,
       membreActif,
@@ -173,6 +180,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     [
       estDemo,
       estExploitationPrete,
+      chargement,
       entrepriseCourante,
       optionsEntreprise,
       membreActif,

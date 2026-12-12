@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@solar-icons/react/linear";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-
+import { SiRubriqueOuverte } from "@/components/ui/Rubriques";
 export default function NotFound() {
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
@@ -23,9 +23,11 @@ export default function NotFound() {
               <span>Retour à l&apos;accueil</span>
               <ArrowRightIcon className="w-4 h-4" />
             </Link>
-            <Link href="/place-du-marche" className="cul-focus cul-btn-secondary cul-btn-pill no-underline">
+            <SiRubriqueOuverte href="/place-du-marche">
+              <Link href="/place-du-marche" className="cul-focus cul-btn-secondary cul-btn-pill no-underline">
               Place du Marché
             </Link>
+            </SiRubriqueOuverte>
             <Link href="/cours-des-prix" className="cul-focus cul-btn-secondary cul-btn-pill no-underline">
               Cours des prix
             </Link>

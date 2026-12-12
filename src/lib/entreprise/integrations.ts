@@ -104,7 +104,7 @@ export const CATALOGUE_CONNECTEURS: DefinitionConnecteur[] = [
     niveauxSupportes: ["entreprise", "activite"],
     bidirectionnelPossible: false,
     champsConfig: [
-      { cle: "dossierDrive", libelle: "Dossier Drive racine", type: "texte", placeholder: "Cultiso / Domaine de Kloto", requis: true },
+      { cle: "dossierDrive", libelle: "Dossier Drive racine", type: "texte", placeholder: "Cultiso / Mon exploitation", requis: true },
     ],
     evenementsDisponibles: ["export.genere", "piece.ajoutee"],
   },
@@ -130,7 +130,7 @@ export const CATALOGUE_CONNECTEURS: DefinitionConnecteur[] = [
     niveauxSupportes: ["entreprise", "activite", "cycle"],
     bidirectionnelPossible: true,
     champsConfig: [
-      { cle: "canalTelegram", libelle: "Nom ou ID du groupe", type: "texte", placeholder: "@Ferme_Kloto_Equipe", requis: true },
+      { cle: "canalTelegram", libelle: "Nom ou ID du groupe", type: "texte", placeholder: "@Ma_ferme_equipe", requis: true },
     ],
     evenementsDisponibles: ["tache.jour", "alerte.critique", "releve.quotidien"],
   },

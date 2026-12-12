@@ -243,7 +243,6 @@ function Journal({ membre }: { membre: Membre }) {
             Enregistrer
           </Button>
         </Form>
-        <p className="m-0 text-[13px] leading-5 text-muted">Dans cette démo, tes saisies restent sur cet appareil, même sans réseau. Elles modifient les chiffres de Kloto que tu vois, pas ceux des autres appareils.</p>
           </Carte>
         </div>
 

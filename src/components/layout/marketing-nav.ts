@@ -196,10 +196,10 @@ export const SECTIONS_MEGA_MENU: Record<"produits" | "solutions" | "ressources",
         titre: "Découvrir",
         liens: [
           {
-            id: "cas-clients",
-            titre: "Cas d'usage (Kloto)",
-            description: "L'exploitation démo chiffrée de bout en bout",
-            href: "/cas-clients",
+            id: "demander-une-demo",
+            titre: "Demander une démo",
+            description: "Une présentation de Cultiso avec notre équipe",
+            href: "/demander-une-demo",
           },
           {
             id: "centre-aide",
@@ -237,7 +237,7 @@ export const LIENS_DIRECTS_NAV = [
 export const COLONNES_FOOTER = {
   produits: [
     { label: "Simulateur Cultiplan", href: "/cultiplan" },
-    { label: "Gestion (Démo Kloto)", href: "/accueil" },
+    { label: "Gestion", href: "/gestion" },
     { label: "Place du Marché", href: "/place-du-marche" },
     { label: "Cours des prix", href: "/cours-des-prix" },
     { label: "Cultisia IA", href: "/cultisia" },
@@ -246,7 +246,7 @@ export const COLONNES_FOOTER = {
   ressources: [
     { label: "Le Blog", href: "/blog" },
     { label: "Guides Agrobusiness", href: "/guides" },
-    { label: "Cas d'usage (Kloto)", href: "/cas-clients" },
+    { label: "Demander une démo", href: "/demander-une-demo" },
     { label: "Centre d'aide", href: "/centre-daide" },
   ],
   societe: [

@@ -31,7 +31,7 @@ export const ESPACES: Espace[] = [
     prefixes: ["/gestion", "/cultima"],
     contexteCultisia: "cultima",
   },
-  { cle: "marche", nom: "Marché", href: "/marche/catalogue", prefixes: ["/marche", "/marches"], contexteCultisia: "cultisia" },
+  { cle: "marche", nom: "Marché", href: "/marche/prix", prefixes: ["/marche", "/marches"], contexteCultisia: "cultisia" },
   { cle: "experts", nom: "Experts", signature: "Experts Cultiso", href: "/experts", prefixes: ["/experts", "/cultiseil"], contexteCultisia: "cultiseil" },
 ];
 
@@ -105,4 +105,6 @@ export const REDIRECTIONS: { source: string; destination: string }[] = [
   { source: "/cultiseil", destination: "/experts" },
   { source: "/cultiplan/mes-plans", destination: "/projets" },
   { source: "/projets/nouveau", destination: "/cultiplan" },
+  // La démo est privée : la page qui la montrait renvoie vers la demande de présentation.
+  { source: "/cas-clients", destination: "/demander-une-demo" },
 ];

@@ -7,7 +7,7 @@ import { SiDemo } from "@/components/espaces/SiDemo";
 import { BlocProduits } from "./Blocs";
 import { Origine } from "./Origine";
 import { Panneau } from "./Panneau";
-
+import { SiRubriqueOuverte } from "@/components/ui/Rubriques";
 /** Marché : tes produits en FCFA le kg face à la référence, avant la liste nationale des relevés. */
 export function MesProduitsMarche({ integre = false }: { integre?: boolean }) {
   return (
@@ -27,6 +27,7 @@ export function MesProduitsMarche({ integre = false }: { integre?: boolean }) {
             <div className="space-y-4">
               <BlocProduits />
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/60 text-[13px]">
+                <SiRubriqueOuverte href="/marche/boutique">
                 <Link
                   href="/marche/boutique"
                   className="cul-focus text-t-brand font-semibold no-underline inline-flex items-center gap-1"
@@ -34,6 +35,7 @@ export function MesProduitsMarche({ integre = false }: { integre?: boolean }) {
                   <span>Ajuster mes tarifs en boutique</span>
                   <ArrowRightIcon className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
+                </SiRubriqueOuverte>
                 <Link
                   href="/marche/prix/proposer"
                   className="cul-focus text-t-brand font-semibold no-underline inline-flex items-center gap-1"

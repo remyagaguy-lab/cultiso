@@ -45,10 +45,10 @@ const PILIERS_BENTO = [
   },
   {
     eyebrow: "ESPACE 04 · MARCHÉ",
-    titre: "Cours des prix & Ventes",
+    titre: "Cours des prix",
     description:
-      "Observatoire des prix locaux, Place du Marché UEMOA, vitrines vendeurs et suivi livraison.",
-    href: "/place-du-marche",
+      "Observatoire des prix locaux, par produit et par marché.",
+    href: "/cours-des-prix",
     cta: "Explorer",
     teinte: "bg-surface",
     icone: "marche",
@@ -59,7 +59,6 @@ const CAPACITES_GRILLE = [
   { label: "Cultisia IA (5 rôles)", href: "/cultisia", icone: "ai" },
   { label: "Experts Cultiso", href: "/experts", icone: "experts" },
   { label: "Cours des prix live", href: "/cours-des-prix", icone: "prix" },
-  { label: "Stockage Cultistock", href: "/stockage", icone: "stock" },
 ] as const;
 
 function IconeBento({ id }: { id: string }) {

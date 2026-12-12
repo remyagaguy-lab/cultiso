@@ -10,7 +10,7 @@ export const metadata = {
 const QUESTIONS = [
   {
     q: "Puis-je tester Cultiso sans créer de compte ?",
-    r: "Oui. Le simulateur Cultiplan (/cultiplan), les Cours des prix (/cours-des-prix), la Place du Marché (/place-du-marche), le suivi de livraison (/marche/suivi) et la visite de l'exploitation de démonstration Domaine de Kloto (/accueil) sont accessibles librement.",
+    r: "Les cours des prix (/cours-des-prix) sont libres d'accès. Pour simuler un projet ou gérer une exploitation, il faut un compte, gratuit à créer. Pour voir Cultiso avant de commencer, demandez une démo (/demander-une-demo) : nous vous le présentons.",
   },
   {
     q: "Comment créer mon compte ?",
@@ -39,7 +39,7 @@ export default function CentreAidePage() {
     <PageEditoriale
       badge="Aide & Accompagnement"
       titre="Centre d'aide & Foire aux questions"
-      sousTitre="Toutes les réponses pour prendre en main le simulateur, la démo Domaine de Kloto, la Place du Marché et votre compte."
+      sousTitre="Toutes les réponses pour prendre en main le simulateur, la demande de démo, les prix et votre compte."
       actions={[
         { label: "Créer un compte", href: "/register", variante: "primary" },
         { label: "Contacter sur WhatsApp", href: WHATSAPP_CONTACT_URL, variante: "secondary", externe: true },

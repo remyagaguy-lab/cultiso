@@ -4,7 +4,7 @@ import PriceDashboard from '@/components/cours-des-prix/PriceDashboard';
 import MarketTicker from '@/components/cours-des-prix/MarketTicker';
 import { COMMUNAUTES_WHATSAPP_DEFAUT } from '@/lib/marche/whatsapp-kit';
 import { chargerDonneesCoursDesPrix } from '@/components/cours-des-prix/donneesPrix';
-
+import { SiRubriqueOuverte } from "@/components/ui/Rubriques";
 // Cache la page (ISR) pendant 60 secondes au lieu de forcer le rendu dynamique à chaque visite
 export const revalidate = 60;
 
@@ -28,12 +28,14 @@ export default async function CoursDesPrixPage() {
             Consultez les derniers relevés de prix sur les marchés pour mieux piloter la rentabilité de votre exploitation.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link
+            <SiRubriqueOuverte href="/place-du-marche">
+              <Link
               href="/place-du-marche"
               className="cul-focus cul-btn-secondary cul-btn-pill no-underline"
             >
               Explorer la Place du Marché
             </Link>
+            </SiRubriqueOuverte>
             <a
               href={COMMUNAUTES_WHATSAPP_DEFAUT.cultisoCommunaute.lienInvitation}
               target="_blank"

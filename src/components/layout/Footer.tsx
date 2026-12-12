@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { COLONNES_FOOTER, WHATSAPP_CONTACT_URL } from "./marketing-nav";
-
+import { useRubriques } from "@/components/ui/Rubriques";
 export const Footer = () => {
+  const ouvert = useRubriques();
   const pathname = usePathname();
   if (pathname === "/cultisia" || pathname === "/cultiplan" || pathname === "/cultiseil") {
     return null;
@@ -66,7 +67,7 @@ export const Footer = () => {
         <div>
           <h4 className="font-bold mb-5 text-[14.5px] text-white">Plateforme</h4>
           <ul className="space-y-3 text-[13.5px] text-[var(--ork-ref-ink-80)] font-sans list-none p-0 m-0">
-            {COLONNES_FOOTER.produits.map((item) => (
+            {COLONNES_FOOTER.produits.filter((l) => ouvert(l.href)).map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="hover:text-white transition-colors no-underline text-inherit">
                   {item.label}

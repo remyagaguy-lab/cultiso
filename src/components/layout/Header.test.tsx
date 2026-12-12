@@ -31,7 +31,8 @@ describe("Composant Header", () => {
     expect(screen.getByRole("button", { name: /^Solutions$/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Ressources$/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /cours des prix/i })).toHaveAttribute("href", "/cours-des-prix");
-    expect(screen.getByRole("link", { name: /place du marché/i })).toHaveAttribute("href", "/place-du-marche");
+    // La Place du Marché reste cachée tant que son drapeau est fermé.
+    expect(screen.queryByRole("link", { name: /place du marché/i })).not.toBeInTheDocument();
   });
 
   it("affiche les CTA Se connecter et Créer un compte", () => {

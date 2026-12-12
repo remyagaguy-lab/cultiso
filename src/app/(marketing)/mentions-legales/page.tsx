@@ -45,7 +45,7 @@ export default function MentionsLegalesPage() {
         <section className="space-y-2">
           <h2 className="font-title font-bold text-[18px] text-foreground m-0">3. Nature des simulations et contenus</h2>
           <p className="m-0 text-muted">
-            Les simulations financières, relevés de prix et démonstrations (notamment l&apos;exploitation fictive <em>Domaine de Kloto</em>) sont fournis à titre d&apos;aide à la décision. Ils ne constituent ni un engagement de financement ni une prescription agronomique ou vétérinaire se substituant à l&apos;avis d&apos;un professionnel habilité.
+            Les simulations financières, relevés de prix et démonstrations (menées sur des exploitations fictives) sont fournis à titre d&apos;aide à la décision. Ils ne constituent ni un engagement de financement ni une prescription agronomique ou vétérinaire se substituant à l&apos;avis d&apos;un professionnel habilité.
           </p>
         </section>
       </div>

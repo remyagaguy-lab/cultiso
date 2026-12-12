@@ -404,9 +404,6 @@ export default function PageCreation() {
                       <strong className="font-semibold text-foreground">Produit :</strong>{" "}
                       {e.cree.map((c) => LIBELLE_OBJET[c] ?? c.replace(/[._]/g, " ")).join(", ")}.
                     </p>
-                    <p className="m-0 truncate" title={e.exemple_demo}>
-                      Ex. démo : {e.exemple_demo}
-                    </p>
                   </div>
                 </Carte>
               );

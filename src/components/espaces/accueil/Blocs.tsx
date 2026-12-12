@@ -28,7 +28,7 @@ import { Origine } from "./Origine";
 import { AvatarMembre } from "@/components/espaces/dashboard/Avatar";
 import { Vide } from "./Panneau";
 import "./accueil.css";
-
+import { useRubriques } from "@/components/ui/Rubriques";
 const NBSP = " ";
 const pluriel = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
@@ -187,6 +187,7 @@ export function BlocStocks({ membre: m }: { membre: Membre }) {
 /* ---------- À encaisser et à livrer (MAR-04, MAR-05) ---------- */
 
 export function BlocEncaisser({ membre: m, livrees }: { membre: Membre; livrees: string[] }) {
+  const ouvert = useRubriques();
   const creances = alertesPour(m).filter((a) => a.source === "finances");
   const livr = commandesALivrer(livrees);
   if (creances.length === 0 && livr.nombre === 0) return <Vide texte="Personne ne te doit rien et rien n'attend d'être livré." />;
@@ -200,7 +201,7 @@ export function BlocEncaisser({ membre: m, livrees }: { membre: Membre; livrees:
           </Lien>
         </li>
       ))}
-      {livr.nombre > 0 && (
+      {livr.nombre > 0 && ouvert("/marche/boutique") && (
         <li>
           <Lien href="/marche/boutique">
             <span className="block text-[15px] leading-5">

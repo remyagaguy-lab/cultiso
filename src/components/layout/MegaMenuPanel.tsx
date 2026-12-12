@@ -24,7 +24,7 @@ import {
   UsersGroupRoundedIcon,
 } from "@solar-icons/react/linear";
 import type { LienNavigation, SectionMegaMenu } from "./marketing-nav";
-
+import { useRubriques } from "@/components/ui/Rubriques";
 function IconeLien({ id }: { id: string }) {
   const cls = "w-5 h-5 shrink-0";
   switch (id) {
@@ -56,7 +56,7 @@ function IconeLien({ id }: { id: string }) {
       return <DocumentTextIcon className={cls} />;
     case "guides":
       return <Book2Icon className={cls} />;
-    case "cas-clients":
+    case "demander-une-demo":
       return <Buildings2Icon className={cls} />;
     case "centre-aide":
       return <QuestionCircleIcon className={cls} />;
@@ -143,6 +143,7 @@ export function MegaMenuPanel({
   onPointerEnter?: () => void;
   onPointerLeave?: () => void;
 }) {
+  const ouvert = useRubriques();
   if (!isOpen) return null;
 
   const isCompact = section.cle === "ressources";
@@ -169,7 +170,7 @@ export function MegaMenuPanel({
                   {col.titre}
                 </h3>
                 <div className="space-y-1">
-                  {col.liens.map((lien) => (
+                  {col.liens.filter((lien) => ouvert(lien.href)).map((lien) => (
                     <ItemMegaMenu
                       key={lien.id}
                       lien={lien}
@@ -221,11 +222,11 @@ export function MegaMenuPanel({
             <div className="pt-4 mt-4 border-t border-border/70 flex items-center justify-between text-[12px] text-muted">
               <span>Accès rapide</span>
               <Link
-                href="/cas-clients"
+                href="/demander-une-demo"
                 onClick={onClose}
                 className="font-semibold text-t-brand hover:underline inline-flex items-center gap-1 no-underline"
               >
-                <span>Découvrir Domaine de Kloto</span>
+                <span>Demander une démo</span>
                 <AltArrowRightIcon className="w-3.5 h-3.5" />
               </Link>
             </div>
