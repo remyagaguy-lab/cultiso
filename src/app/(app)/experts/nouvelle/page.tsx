@@ -3,15 +3,20 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Button, Form, Input, Select } from "antd";
+import { useDemo } from "@/components/app/DemoContext";
 import { SiDemo } from "@/components/espaces/SiDemo";
 import { Bandeau, Carte, EnTeteEcran, PageEspace } from "@/components/espaces/Structure";
 import { cyclesEnCours, tacheParId } from "@/lib/demo";
 
 export default function PageNouvelleDemande() {
   const [sujet, setSujet] = useState("");
-  const [tacheId, setTacheId] = useState<string | undefined>("tom-08");
+  // `ecriture` : l'entreprise vient de la base, la demande s'y enregistre. Sinon (entreprise gardée sur l'appareil), rien ne part.
+  const { ecriture } = useDemo();
+  const [choix, setTacheId] = useState<string | null | undefined>(null);
   const [envoyee, setEnvoyee] = useState(false);
-  const [erreur, setErreur] = useState(false);
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const tacheId = choix === null ? (ecriture ? undefined : "tom-08") : choix;
 
   const taches = cyclesEnCours().flatMap((c) =>
     (c.taches ?? [])
@@ -19,6 +24,22 @@ export default function PageNouvelleDemande() {
       .map((t) => ({ value: t.id, label: `${t.titre} (${c.nom})` })),
   );
   const trouve = tacheId ? tacheParId(tacheId) : undefined;
+
+  const envoyer = async () => {
+    if (sujet.trim().length < 3) return setErreur("Écris ton souci pour que l'expert comprenne.");
+    setErreur(null);
+    if (ecriture) {
+      setEnCours(true);
+      try {
+        await ecriture.demanderExpert({ sujet, cycleId: trouve?.cycle.id });
+      } catch (e) {
+        return setErreur(e instanceof Error ? e.message : "La demande n'a pas pu être enregistrée.");
+      } finally {
+        setEnCours(false);
+      }
+    }
+    setEnvoyee(true);
+  };
 
   return (
     <SiDemo>
@@ -32,9 +53,11 @@ export default function PageNouvelleDemande() {
           />
           {envoyee ? (
             <Carte className="space-y-3" role="status">
-              <h2 className="m-0 text-[18px] leading-[26px] font-bold text-foreground">Demande prête</h2>
+              <h2 className="m-0 text-[18px] leading-[26px] font-bold text-foreground">{ecriture ? "Demande enregistrée" : "Demande prête"}</h2>
               <p className="m-0 text-[15.5px] leading-6 text-foreground">
-                Dans cette démo, rien n&apos;est envoyé. Avec ton entreprise, un conseiller recevrait ta demande et son dossier.
+                {ecriture
+                  ? "Ta demande est gardée avec son dossier. Elle attend qu'un conseiller soit désigné."
+                  : "Dans cette démo, rien n'est envoyé. Avec ton entreprise, un conseiller recevrait ta demande et son dossier."}
               </p>
               <Link href="/experts" className="no-underline inline-block">
                 <Button type="primary">
@@ -48,16 +71,12 @@ export default function PageNouvelleDemande() {
                 <Form
                   layout="vertical"
                   requiredMark={false}
-                  onFinish={() => {
-                    if (!sujet.trim()) return setErreur(true);
-                    setErreur(false);
-                    setEnvoyee(true);
-                  }}
+                  onFinish={envoyer}
                 >
                   <Form.Item
                     label="Ton souci en quelques mots"
                     validateStatus={erreur ? "error" : undefined}
-                    help={erreur ? "Écris ton souci pour que l'expert comprenne." : undefined}
+                    help={erreur ?? undefined}
                   >
                     <Input.TextArea
                       rows={4}
@@ -77,7 +96,7 @@ export default function PageNouvelleDemande() {
                       aria-label="Tâche concernée"
                     />
                   </Form.Item>
-                  <Button type="primary" htmlType="submit" block>
+                  <Button type="primary" htmlType="submit" block loading={enCours}>
                     Envoyer la demande
                   </Button>
                 </Form>
@@ -93,18 +112,24 @@ export default function PageNouvelleDemande() {
                   </h2>
                   {trouve ? (
                     <Bandeau>
-                      Dossier joint : le cycle « {trouve.cycle.nom} », la tâche « {trouve.tache.titre} » et les observations du site.
+                      {ecriture
+                        ? `Dossier joint : le cycle « ${trouve.cycle.nom} », avec ses tâches et son journal.`
+                        : `Dossier joint : le cycle « ${trouve.cycle.nom} », la tâche « ${trouve.tache.titre} » et les observations du site.`}
                     </Bandeau>
                   ) : (
                     <p className="m-0 text-[13.5px] leading-5 text-muted">
-                      Aucune tâche précise sélectionnée : tes activités en cours et mesures récentes seront tout de même annexées.
+                      {ecriture
+                        ? "Aucune tâche sélectionnée : la demande part sans dossier. Choisis une tâche pour joindre son cycle."
+                        : "Aucune tâche précise sélectionnée : tes activités en cours et mesures récentes seront tout de même annexées."}
                     </p>
                   )}
-                  <ul className="m-0 pl-4 text-[13px] leading-5 text-muted space-y-1">
-                    <li>État d&apos;avancement du cycle</li>
-                    <li>Dernières observations terrain et météo</li>
-                    <li>Historique des dépenses et stocks associés</li>
-                  </ul>
+                  {!ecriture && (
+                    <ul className="m-0 pl-4 text-[13px] leading-5 text-muted space-y-1">
+                      <li>État d&apos;avancement du cycle</li>
+                      <li>Dernières observations terrain et météo</li>
+                      <li>Historique des dépenses et stocks associés</li>
+                    </ul>
+                  )}
                 </Carte>
               </aside>
             </div>

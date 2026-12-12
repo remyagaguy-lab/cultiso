@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { CheckCircleIcon, ClockCircleIcon, DocumentTextIcon } from "@solar-icons/react/linear";
+import { useDemo } from "@/components/app/DemoContext";
 import { SiDemo } from "@/components/espaces/SiDemo";
 import { Carte, EnTeteEcran, EtatVide, PageEspace } from "@/components/espaces/Structure";
 import { entrepriseActive, activite, cycle as trouverCycle, jourRelatif, membre as trouverMembre, tacheParId } from "@/lib/demo";
@@ -13,6 +14,10 @@ const STATUT: Record<string, string> = {
   en_attente_conseiller: "En attente d'un conseiller",
   en_cours: "Un expert s'en occupe",
   repondue: "Répondue",
+  acceptee: "Acceptée",
+  cloturee: "Clôturée",
+  refusee: "Refusée",
+  annulee: "Annulée",
 };
 
 type FiltreDemande = "toutes" | "ouvertes" | "repondues";
@@ -48,7 +53,8 @@ function resoudreDossier(x: string): { label: string; href?: string } {
 export default function PageExperts() {
   const [filtre, setFiltre] = useState<FiltreDemande>("toutes");
 
-  const demandes = entrepriseActive().experts.demandes;
+  // Lu dans le contexte pour se redessiner quand l'entreprise arrive de la base.
+  const demandes = useDemo().entrepriseCourante.experts.demandes;
   const repondues = demandes.filter((d) => d.statut === "repondue");
   const ouvertes = demandes.filter((d) => d.statut !== "repondue");
 
@@ -144,6 +150,8 @@ export default function PageExperts() {
                         </div>
 
                         <h2 className="m-0 font-title text-[15px] leading-5 font-semibold text-foreground line-clamp-2">{d.sujet}</h2>
+
+                        {d.reponse && <p className="m-0 text-[13px] leading-5 text-foreground whitespace-pre-line">{d.reponse}</p>}
 
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
                           {d.lie_a && (

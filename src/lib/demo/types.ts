@@ -283,6 +283,8 @@ export interface DemandeExpert {
   lie_a?: string;
   statut: string;
   dossier_joint: string[];
+  /** Réponse du conseiller, quand il y en a une. */
+  reponse?: string;
 }
 
 export interface PrixReference {
