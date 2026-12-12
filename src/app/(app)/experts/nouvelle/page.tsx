@@ -48,7 +48,7 @@ export default function PageNouvelleDemande() {
           <EnTeteEcran
             signature="Experts · Sollicitation directe"
             titre="Demander un expert"
-            etat="Ton dossier d'exploitation est joint automatiquement."
+            etat={ecriture ? "Choisis une tâche pour joindre le cycle concerné à ta demande." : "Ton dossier d'exploitation est joint automatiquement."}
             action={{ libelle: "Voir mes demandes", href: "/experts" }}
           />
           {envoyee ? (
@@ -108,7 +108,7 @@ export default function PageNouvelleDemande() {
                     Dossier préparé
                   </div>
                   <h2 className="m-0 text-[16px] leading-6 font-bold font-title text-foreground">
-                    Pièces jointes automatiquement
+                    {ecriture ? "Pièces jointes" : "Pièces jointes automatiquement"}
                   </h2>
                   {trouve ? (
                     <Bandeau>

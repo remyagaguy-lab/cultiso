@@ -204,7 +204,7 @@ export function EquipeBase({ membre }: { membre: Membre }) {
         <div className="space-y-4">
           <fieldset className="m-0 p-0 border-0">
             <legend className="mb-1 text-[14px] font-semibold text-foreground">Poste</legend>
-            <Radio.Group value={poste} onChange={(e) => setPoste(e.target.value)} className="flex flex-col gap-1">
+            <Radio.Group vertical value={poste} onChange={(e) => setPoste(e.target.value)}>
               {postesPermis.map((p) => (
                 <Radio key={p} value={p}>
                   {LIBELLE_POSTE[p]}
@@ -235,7 +235,7 @@ export function EquipeBase({ membre }: { membre: Membre }) {
           </label>
           <fieldset className="m-0 p-0 border-0">
             <legend className="mb-1 text-[14px] font-semibold text-foreground">Statut de travail</legend>
-            <Radio.Group value={statut} onChange={(e) => setStatut(e.target.value)} className="flex flex-col gap-1">
+            <Radio.Group vertical value={statut} onChange={(e) => setStatut(e.target.value)}>
               {STATUTS.map(([v, l]) => (
                 <Radio key={v} value={v}>
                   {l}

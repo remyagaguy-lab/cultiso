@@ -71,7 +71,7 @@ export default function PageExperts() {
           <EnTeteEcran
             signature="Experts"
             titre="Mes demandes"
-            etat={demandes.length === 0 ? "Aucune demande." : `${demandes.length} demandes · ${ouvertes.length} en cours`}
+            etat={demandes.length === 0 ? "Aucune demande." : `${demandes.length} demande${demandes.length > 1 ? "s" : ""} · ${ouvertes.length} en cours`}
             action={{ libelle: "Demander un expert", href: "/experts/nouvelle" }}
           />
 
@@ -173,28 +173,30 @@ export default function PageExperts() {
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-border/60 flex flex-wrap items-center gap-1.5 text-[11.5px]">
-                        <span className="text-[var(--cul-ink-muted)] mr-0.5">Pièces :</span>
-                        {d.dossier_joint.map((x) => {
-                          const piece = resoudreDossier(x);
-                          return piece.href ? (
-                            <Link
-                              key={x}
-                              href={piece.href}
-                              className="cul-focus inline-flex items-center px-2 py-0.5 rounded-[6px] bg-sunken hover:bg-selected text-[11.5px] font-medium text-foreground hover:text-t-brand no-underline transition-colors"
-                            >
-                              {piece.label}
-                            </Link>
-                          ) : (
-                            <span
-                              key={x}
-                              className="inline-flex items-center px-2 py-0.5 rounded-[6px] bg-sunken text-[11.5px] text-[var(--cul-ink-muted)]"
-                            >
-                              {piece.label}
-                            </span>
-                          );
-                        })}
-                      </div>
+                      {d.dossier_joint.length > 0 && (
+                        <div className="pt-2 border-t border-border/60 flex flex-wrap items-center gap-1.5 text-[11.5px]">
+                          <span className="text-[var(--cul-ink-muted)] mr-0.5">Pièces :</span>
+                          {d.dossier_joint.map((x) => {
+                            const piece = resoudreDossier(x);
+                            return piece.href ? (
+                              <Link
+                                key={x}
+                                href={piece.href}
+                                className="cul-focus inline-flex items-center px-2 py-0.5 rounded-[6px] bg-sunken hover:bg-selected text-[11.5px] font-medium text-foreground hover:text-t-brand no-underline transition-colors"
+                              >
+                                {piece.label}
+                              </Link>
+                            ) : (
+                              <span
+                                key={x}
+                                className="inline-flex items-center px-2 py-0.5 rounded-[6px] bg-sunken text-[11.5px] text-[var(--cul-ink-muted)]"
+                              >
+                                {piece.label}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
                     </Carte>
                   );
                 })}
