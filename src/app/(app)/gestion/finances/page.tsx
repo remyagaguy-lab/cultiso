@@ -4,6 +4,7 @@ import Link from "next/link";
 import { WalletMoneyIcon } from "@solar-icons/react/linear";
 import { auteurEquipe } from "@/lib/demo/equipe";
 import { BlocArgent } from "@/components/espaces/accueil/Blocs";
+import { SoldeDepart } from "@/components/espaces/finances/SoldeDepart";
 import { feuEndettement } from "@/lib/demo/metriques";
 import { SiDemo } from "@/components/espaces/SiDemo";
 import { Bandeau, Carte, ChiffreCle, EnTeteEcran, EtatVide, PageEspace, TitreSection } from "@/components/espaces/Structure";
@@ -47,7 +48,7 @@ export default function PageFinances() {
                 <p className="m-0 font-mono-numbers tabular-nums font-bold text-[24px] leading-8 text-foreground">
                   {formatFcfa(totalDispo)}
                 </p>
-                <span className="text-[12px] text-muted">Cumul de {ent.finances.comptes.length} comptes</span>
+                <span className="text-[12px] text-muted">Cumul de {ent.finances.comptes.length} compte{ent.finances.comptes.length > 1 ? "s" : ""}</span>
               </Carte>
 
               <Carte className="flex flex-col justify-between gap-2 min-h-[108px]">
@@ -84,6 +85,7 @@ export default function PageFinances() {
                     <div className="pt-2 border-t border-border/60">
                       <OrigineBadge origine="saisie" simple auteur={auteurEquipe()} />
                     </div>
+                    {membre.finances !== "lecture" && <SoldeDepart compteId={c.id} libelle={c.libelle} />}
                   </Carte>
                 ))}
               </ul>
