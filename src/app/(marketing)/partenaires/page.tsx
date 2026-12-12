@@ -35,7 +35,7 @@ export default function PartenairesPage() {
       titre="Partenaires de la chaîne de valeur"
       sousTitre="Cultiso collabore avec des groupements agricoles, réseaux de marchés, experts techniques et acteurs du financement pour rendre chaque projet plus lisible et plus sûr."
       actions={[
-        { label: "Demander un partenariat (Bêta)", href: "/register", variante: "primary" },
+        { label: "Créer un compte", href: "/register", variante: "primary" },
         { label: "Voir la Place du Marché", href: "/place-du-marche", variante: "secondary" },
       ]}
     >

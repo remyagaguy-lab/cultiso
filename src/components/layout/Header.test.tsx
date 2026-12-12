@@ -34,10 +34,10 @@ describe("Composant Header", () => {
     expect(screen.getByRole("link", { name: /place du marché/i })).toHaveAttribute("href", "/place-du-marche");
   });
 
-  it("affiche les CTA Se connecter et Rejoindre la bêta", () => {
+  it("affiche les CTA Se connecter et Créer un compte", () => {
     render(<Header />);
     expect(screen.getByRole("link", { name: /se connecter/i })).toHaveAttribute("href", "/login");
-    expect(screen.getByRole("link", { name: /rejoindre la bêta/i })).toHaveAttribute("href", "/register");
+    expect(screen.getByRole("link", { name: /créer un compte/i })).toHaveAttribute("href", "/register");
   });
 
   it("épingle et referme le méga-menu Produits au clic", () => {

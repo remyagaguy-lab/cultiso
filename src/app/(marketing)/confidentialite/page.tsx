@@ -17,7 +17,7 @@ export default function ConfidentialitePage() {
         <section className="space-y-2">
           <h2 className="font-title font-bold text-[18px] text-foreground m-0">1. Données collectées</h2>
           <p className="m-0 text-muted">
-            En mode invité, vos brouillons de simulation et préférences d&apos;affichage sont enregistrés localement dans votre navigateur (<code>localStorage</code>). Lors d&apos;une demande d&apos;accès bêta ou de la création d&apos;un compte, nous collectons uniquement les informations saisies dans le formulaire (nom, adresse e-mail, description de projet).
+            Vos préférences d&apos;affichage et certaines saisies sont enregistrées localement dans votre navigateur (<code>localStorage</code>). Lors de la création d&apos;un compte, nous collectons les informations saisies dans le formulaire (nom, adresse e-mail) et un mot de passe, conservé uniquement sous forme chiffrée ; une vérification anti-robot Cloudflare Turnstile protège le formulaire.
           </p>
         </section>
 

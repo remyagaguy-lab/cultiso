@@ -262,7 +262,7 @@ export const Header = () => {
               onClick={fermerTout}
               className="cul-focus cul-btn-primary cul-btn-pill no-underline whitespace-nowrap !px-3.5 xl:!px-4 text-[12.5px] xl:text-[13px]"
             >
-              Rejoindre la bêta
+              Créer un compte
             </Link>
 
             <button
@@ -417,7 +417,7 @@ export const Header = () => {
               onClick={() => setMobileMenuOpen(false)}
               className="flex-1 cul-focus cul-btn-primary cul-btn-lg cul-btn-pill no-underline"
             >
-              Rejoindre la bêta
+              Créer un compte
             </Link>
           </div>
         </div>

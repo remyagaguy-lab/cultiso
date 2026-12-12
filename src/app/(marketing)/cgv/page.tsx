@@ -2,7 +2,7 @@ import { PageEditoriale } from "@/components/marketing/PageEditoriale";
 
 export const metadata = {
   title: "Conditions Générales d'Utilisation et de Vente | Cultiso",
-  description: "Cadre d'utilisation de la plateforme Cultiso en bêta privée, du simulateur et de la Place du Marché.",
+  description: "Cadre d'utilisation de la plateforme Cultiso, du simulateur et de la Place du Marché.",
 };
 
 export default function CgvPage() {
@@ -10,13 +10,13 @@ export default function CgvPage() {
     <PageEditoriale
       badge="Cadre d'utilisation"
       titre="Conditions Générales d'Utilisation et de Vente (CGU / CGV)"
-      sousTitre="Règles applicables à l'utilisation du site public, des outils en accès libre et de la version bêta privée de Cultiso."
+      sousTitre="Règles applicables à l'utilisation du site public, des outils en accès libre et des comptes Cultiso."
     >
       <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 space-y-6 text-[14.5px] leading-relaxed text-foreground/90">
         <section className="space-y-2">
           <h2 className="font-title font-bold text-[18px] text-foreground m-0">1. Objet et accès Bêta</h2>
           <p className="m-0 text-muted">
-            Cultiso fournit des outils numériques de simulation financière, de suivi d&apos;exploitation et d&apos;information sur les marchés agricoles. Pendant la phase bêta privée, l&apos;accès complet aux comptes cloud est attribué sur invitation après inscription sur la liste d&apos;attente, tandis que le simulateur, les cours des prix et la vitrine Place du Marché sont ouverts à la consultation.
+            Cultiso fournit des outils numériques de simulation financière, de suivi d&apos;exploitation et d&apos;information sur les marchés agricoles. La création d&apos;un compte est ouverte avec une adresse e-mail et un mot de passe. Le simulateur demande un compte ; les cours des prix et la vitrine Place du Marché sont ouverts à la consultation.
           </p>
         </section>
 

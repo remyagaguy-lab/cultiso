@@ -103,7 +103,7 @@ export default function Home() {
                 href="/register"
                 className="text-[var(--cul-hero-sun)] font-semibold hover:underline no-underline"
               >
-                Rejoindre la bêta privée →
+                Créer un compte →
               </Link>
             </div>
           </div>
@@ -134,7 +134,7 @@ export default function Home() {
           </h2>
 
           <p className="text-[16.5px] md:text-[18.5px] text-muted font-sans mb-10 max-w-[620px] leading-relaxed">
-            Calculez votre rentabilité sans créer de compte avec Cultiplan, explorez la ferme de démonstration ou demandez votre accès à la bêta privée.
+            Créez votre compte, calculez votre rentabilité avec Cultiplan et pilotez votre exploitation.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
@@ -155,7 +155,7 @@ export default function Home() {
               href="/register"
               className="cul-focus cul-btn-secondary cul-btn-lg cul-btn-pill !px-7 w-full sm:w-auto no-underline"
             >
-              Rejoindre la bêta
+              Créer un compte
             </Link>
           </div>
         </div>

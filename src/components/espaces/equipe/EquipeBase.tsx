@@ -107,7 +107,7 @@ export function EquipeBase({ membre }: { membre: Membre }) {
         <Carte role="status" className="space-y-2">
           <h2 className="m-0 text-[16px] leading-6 font-bold text-foreground">Lien d&apos;invitation</h2>
           <p className="m-0 text-[14px] leading-5 text-muted">
-            Rien n&apos;est envoyé : copie ce lien et transmets-le toi-même. Il sert une fois, pendant 7 jours, au compte qui porte cette adresse ou ce numéro.
+            Rien n&apos;est envoyé : copie ce lien et transmets-le toi-même. Il sert une fois, pendant 7 jours, au compte créé avec cette adresse.
           </p>
           <Typography.Text copyable={{ text: lien }} className="break-all">
             {lien}
@@ -230,8 +230,8 @@ export function EquipeBase({ membre }: { membre: Membre }) {
             </fieldset>
           )}
           <label className="block text-[14px] font-semibold text-foreground">
-            E-mail ou téléphone
-            <Input value={contact} onChange={(e) => setContact(e.target.value)} className="mt-1" autoComplete="off" />
+            Adresse e-mail de la personne
+            <Input value={contact} onChange={(e) => setContact(e.target.value)} className="mt-1" type="email" autoComplete="off" />
           </label>
           <fieldset className="m-0 p-0 border-0">
             <legend className="mb-1 text-[14px] font-semibold text-foreground">Statut de travail</legend>
@@ -246,7 +246,7 @@ export function EquipeBase({ membre }: { membre: Membre }) {
           {erreur && <Alert type="error" showIcon title={erreur} />}
           <div className="flex flex-wrap justify-end gap-2">
             <Button onClick={() => setOuvert(false)}>Fermer</Button>
-            <Button type="primary" loading={enCours} disabled={contact.trim().length < 6} onClick={envoyer}>
+            <Button type="primary" loading={enCours} disabled={!/^\S+@\S+\.\S+$/.test(contact.trim())} onClick={envoyer}>
               Créer le lien
             </Button>
           </div>

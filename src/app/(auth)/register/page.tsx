@@ -2,111 +2,92 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Alert, Button, Card, Form, Input, Result, Typography } from "antd";
-import { LetterIcon, UserIcon } from "@solar-icons/react/linear";
+import { LetterIcon, LockPasswordIcon, UserIcon } from "@solar-icons/react/linear";
+import { AntiRobot, antiRobotActif } from "@/components/auth/AntiRobot";
+import { messageAuth } from "@/lib/auth/messages";
+import { avecSuite, useSuite } from "@/lib/auth/suite";
 import { createClient } from "@/lib/supabase/client";
 
 const { Title, Text } = Typography;
-const { TextArea } = Input;
 
 export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const supabase = createClient();
-  const [form] = Form.useForm();
+  const [aConfirmer, setAConfirmer] = useState<string | null>(null);
+  const [jeton, setJeton] = useState<string | null>(null);
+  const [essai, setEssai] = useState(0);
+  const router = useRouter();
+  const suite = useSuite();
 
-  const onFinish = async (values: { email: string; nom: string; projet?: string }) => {
+  const onFinish = async (values: { email: string; nom: string; password: string }) => {
+    if (antiRobotActif && !jeton) return setErrorMsg("Attendez la fin de la vérification anti-robot, puis réessayez.");
     setLoading(true);
     setErrorMsg("");
 
-    const { error } = await (supabase as unknown as {
-      from: (table: string) => {
-        insert: (rows: Record<string, unknown>[]) => Promise<{ error: { code?: string } | null }>;
-      };
-    })
-      .from("waitlist")
-      .insert([
-        {
-          email: values.email,
-          full_name: values.nom,
-          project_description: values.projet ?? "",
-        },
-      ]);
+    const { data, error } = await createClient().auth.signUp({
+      email: values.email,
+      password: values.password,
+      options: {
+        data: { full_name: values.nom.trim() },
+        emailRedirectTo: `${window.location.origin}/login?confirme=1&suite=${encodeURIComponent(suite)}`,
+        captchaToken: jeton ?? undefined,
+      },
+    });
+    setJeton(null);
+    setEssai((n) => n + 1);
 
     if (error) {
-      if (error.code === "23505") {
-        setErrorMsg("Cette adresse email est déjà sur la liste d'attente.");
-      } else {
-        setErrorMsg("Une erreur est survenue lors de l'envoi. Réessayez plus tard.");
-      }
-      setLoading(false);
+      setErrorMsg(messageAuth(error));
+    } else if (data.session) {
+      router.push(suite);
+      router.refresh();
+      return;
     } else {
-      setIsSubmitted(true);
-      setLoading(false);
+      // Confirmation par e-mail activée : même message que l'adresse soit nouvelle ou déjà prise.
+      setAConfirmer(values.email);
     }
+    setLoading(false);
   };
 
   return (
     <div className="flex-grow flex items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-6">
-        <Card
-          className="rounded-2xl border border-border overflow-hidden !shadow-none"
-          styles={{ body: { padding: "36px 28px" } }}
-        >
-          {isSubmitted ? (
+        <Card className="rounded-2xl border border-border overflow-hidden !shadow-none" styles={{ body: { padding: "36px 28px" } }}>
+          {aConfirmer ? (
             <Result
               status="success"
-              title={<span className="font-title text-foreground">Demande enregistrée !</span>}
+              title={<span className="font-title text-foreground">Vérifiez votre boîte e-mail</span>}
               subTitle={
                 <span className="font-sans text-muted">
-                  Merci pour votre inscription à la bêta privée Cultiso. Notre équipe examinera votre profil et vous enverra une invitation prochainement. En attendant, les cours des prix et la Place du Marché sont ouverts à tous.
+                  Ouvrez le lien envoyé à {aConfirmer} pour activer votre compte. Si vous aviez déjà un compte avec cette adresse, connectez-vous.
                 </span>
               }
               extra={[
-                <div key="actions" className="flex flex-col gap-2.5">
-                  <Link href="/place-du-marche" className="cul-focus cul-btn-primary cul-btn-lg cul-btn-pill no-underline">
-                    Explorer la Place du Marché
-                  </Link>
-                </div>,
+                <Link key="connexion" href={avecSuite("/login", suite)} className="cul-focus cul-btn-primary cul-btn-lg cul-btn-pill no-underline">
+                  Se connecter
+                </Link>,
               ]}
             />
           ) : (
             <>
               <div className="text-center mb-7">
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[var(--cul-pill-active-bg)] text-t-brand text-[11.5px] font-semibold mb-3">
-                  Programme Bêta Privée
-                </span>
                 <Title level={2} className="!mb-2 !text-foreground !font-title">
-                  Rejoindre Cultiso
+                  Créer un compte
                 </Title>
-                <Text className="text-muted text-[14.5px]">
-                  Cultiso est en bêta privée. Demandez votre accès à votre espace entreprise.
-                </Text>
+                <Text className="text-muted text-[14.5px]">Votre espace démarre vide : rien n&apos;y est inventé.</Text>
               </div>
 
-              {errorMsg && (
-                <Alert title={errorMsg} type="error" showIcon className="mb-6 rounded-lg" />
-              )}
+              {errorMsg && <Alert title={errorMsg} type="error" showIcon className="mb-6 rounded-lg" />}
 
-              <Form
-                form={form}
-                name="waitlist"
-                layout="vertical"
-                onFinish={onFinish}
-                size="large"
-                requiredMark={false}
-              >
+              <Form name="inscription" layout="vertical" onFinish={onFinish} size="large" requiredMark={false}>
                 <Form.Item
                   label={<span className="font-semibold text-foreground">Nom complet</span>}
                   name="nom"
-                  rules={[{ required: true, message: "Veuillez renseigner votre nom" }]}
+                  rules={[{ required: true, whitespace: true, message: "Veuillez renseigner votre nom" }]}
                 >
-                  <Input
-                    prefix={<UserIcon className="w-4 h-4 text-muted" />}
-                    placeholder="Ex: Akouvi Mensah"
-                    className="rounded-lg"
-                  />
+                  <Input prefix={<UserIcon className="w-4 h-4 text-muted" />} placeholder="Ex: Akouvi Mensah" autoComplete="name" maxLength={120} className="rounded-lg" />
                 </Form.Item>
 
                 <Form.Item
@@ -117,55 +98,46 @@ export default function RegisterPage() {
                     { type: "email", message: "Email invalide" },
                   ]}
                 >
-                  <Input
-                    prefix={<LetterIcon className="w-4 h-4 text-muted" />}
-                    placeholder="vous@agrobusiness.com"
-                    className="rounded-lg"
-                  />
+                  <Input prefix={<LetterIcon className="w-4 h-4 text-muted" />} placeholder="vous@exemple.com" autoComplete="email" className="rounded-lg" />
                 </Form.Item>
 
                 <Form.Item
-                  label={
-                    <span className="font-semibold text-foreground">
-                      Votre activité ou projet (Optionnel)
-                    </span>
-                  }
-                  name="projet"
+                  label={<span className="font-semibold text-foreground">Mot de passe</span>}
+                  name="password"
+                  rules={[
+                    { required: true, message: "Veuillez choisir un mot de passe" },
+                    { min: 8, message: "8 caractères au moins" },
+                  ]}
                 >
-                  <TextArea
-                    placeholder="Ex: Maraîchage 2 ha, aviculture 500 sujets, transformation de manioc..."
-                    autoSize={{ minRows: 3, maxRows: 5 }}
-                    className="rounded-lg"
-                  />
+                  <Input.Password prefix={<LockPasswordIcon className="w-4 h-4 text-muted" />} placeholder="8 caractères au moins" autoComplete="new-password" className="rounded-lg" />
                 </Form.Item>
 
+                <AntiRobot key={essai} action="signup" onJeton={setJeton} />
+
                 <Form.Item className="mb-0 mt-6">
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    className="w-full !h-[44px] text-[14.5px] font-semibold !rounded-full !shadow-none"
-                    loading={loading}
-                  >
-                    Demander mon accès bêta
+                  <Button type="primary" htmlType="submit" className="w-full !h-[44px] text-[14.5px] font-semibold !rounded-full !shadow-none" loading={loading}>
+                    Créer mon compte
                   </Button>
                 </Form.Item>
               </Form>
 
-              <div className="mt-6 pt-5 border-t border-border text-center text-muted text-sm space-y-2">
-                <div>
-                  Déjà invité ?{" "}
-                  <Link href="/login" className="text-t-brand hover:underline font-semibold">
-                    Se connecter
-                  </Link>
-                </div>
-                <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
-                  <Link href="/cours-des-prix" className="text-muted hover:text-foreground underline">
-                    Cours des prix
-                  </Link>
-                  <Link href="/place-du-marche" className="text-muted hover:text-foreground underline">
-                    Place du Marché
-                  </Link>
-                </div>
+              <p className="mt-3 mb-0 text-center text-xs text-muted">
+                En créant un compte, vous acceptez les{" "}
+                <Link href="/cgv" className="text-muted underline">
+                  conditions d&apos;utilisation
+                </Link>{" "}
+                et la{" "}
+                <Link href="/confidentialite" className="text-muted underline">
+                  politique de confidentialité
+                </Link>
+                .
+              </p>
+
+              <div className="mt-6 pt-5 border-t border-border text-center text-muted text-sm">
+                Déjà un compte ?{" "}
+                <Link href={avecSuite("/login", suite)} className="text-t-brand hover:underline font-semibold">
+                  Se connecter
+                </Link>
               </div>
             </>
           )}

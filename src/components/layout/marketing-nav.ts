@@ -106,7 +106,7 @@ export const SECTIONS_MEGA_MENU: Record<"produits" | "solutions" | "ressources",
       sousTitre: "Moteur financier SYSCOHADA & FCFA",
       accroche: "Modélisez la rentabilité avant d'investir",
       description:
-        "Structurez vos coûts, votre trésorerie et vos scénarios sans créer de compte.",
+        "Structurez vos coûts, votre trésorerie et vos scénarios.",
       href: "/cultiplan",
     },
   },
@@ -204,7 +204,7 @@ export const SECTIONS_MEGA_MENU: Record<"produits" | "solutions" | "ressources",
           {
             id: "centre-aide",
             titre: "Centre d'aide & FAQ",
-            description: "Prise en main, bêta privée et questions fréquentes",
+            description: "Prise en main, compte et questions fréquentes",
             href: "/centre-daide",
           },
           {
@@ -253,7 +253,7 @@ export const COLONNES_FOOTER = {
     { label: "À propos", href: "/a-propos" },
     { label: "Carrières", href: "/carrieres" },
     { label: "Partenaires", href: "/partenaires" },
-    { label: "Accès Bêta", href: "/register" },
+    { label: "Créer un compte", href: "/register" },
     { label: "Contact (WhatsApp)", href: WHATSAPP_CONTACT_URL, externe: true },
   ],
   legal: [

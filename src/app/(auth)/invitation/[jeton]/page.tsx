@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Alert, Button, Card, Skeleton } from "antd";
 import { LIBELLE_POSTE } from "@/lib/demo/equipe";
+import { avecSuite } from "@/lib/auth/suite";
 import { createClient } from "@/lib/supabase/client";
 import { POSTE_ECRAN, accepterInvitation, refuserInvitation, voirInvitation, type InvitationVue } from "@/modules/org/equipe";
 
@@ -55,10 +56,15 @@ export default function PageInvitation() {
         {etat.etape === "lecture" && <Skeleton active paragraph={{ rows: 3 }} aria-label="Lecture de l'invitation" />}
         {etat.etape === "connexion" && (
           <>
-            <p className="text-[15px] text-foreground">Connecte-toi avec l&apos;adresse ou le numéro qui a reçu ce lien, puis rouvre-le.</p>
-            <Link href="/login" className="cul-focus cul-btn-primary cul-btn-pill no-underline">
-              Se connecter
-            </Link>
+            <p className="text-[15px] text-foreground">Connecte-toi, ou crée ton compte, avec l&apos;adresse e-mail qui a reçu ce lien.</p>
+            <div className="flex flex-wrap gap-2">
+              <Link href={avecSuite("/login", `/invitation/${jeton}`)} className="cul-focus cul-btn-primary cul-btn-pill no-underline">
+                Se connecter
+              </Link>
+              <Link href={avecSuite("/register", `/invitation/${jeton}`)} className="cul-focus cul-btn-secondary cul-btn-pill no-underline">
+                Créer un compte
+              </Link>
+            </div>
           </>
         )}
         {etat.etape === "erreur" && <Alert type="error" showIcon title={etat.message} />}
