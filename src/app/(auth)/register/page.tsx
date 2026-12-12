@@ -60,15 +60,12 @@ export default function RegisterPage() {
               title={<span className="font-title text-foreground">Demande enregistrée !</span>}
               subTitle={
                 <span className="font-sans text-muted">
-                  Merci pour votre inscription à la bêta privée Cultiso. Notre équipe examinera votre profil et vous enverra une invitation prochainement. En attendant, vous pouvez explorer librement le simulateur, les cours des prix et la Place du Marché.
+                  Merci pour votre inscription à la bêta privée Cultiso. Notre équipe examinera votre profil et vous enverra une invitation prochainement. En attendant, les cours des prix et la Place du Marché sont ouverts à tous.
                 </span>
               }
               extra={[
                 <div key="actions" className="flex flex-col gap-2.5">
-                  <Link href="/cultiplan" className="cul-focus cul-btn-primary cul-btn-lg cul-btn-pill no-underline">
-                    Tester le simulateur Cultiplan
-                  </Link>
-                  <Link href="/place-du-marche" className="cul-focus cul-btn-secondary cul-btn-lg cul-btn-pill no-underline">
+                  <Link href="/place-du-marche" className="cul-focus cul-btn-primary cul-btn-lg cul-btn-pill no-underline">
                     Explorer la Place du Marché
                   </Link>
                 </div>,
@@ -84,7 +81,7 @@ export default function RegisterPage() {
                   Rejoindre Cultiso
                 </Title>
                 <Text className="text-muted text-[14.5px]">
-                  Cultiso est en bêta privée. Demandez un accès complet à votre espace entreprise ou utilisez directement nos outils en accès libre.
+                  Cultiso est en bêta privée. Demandez votre accès à votre espace entreprise.
                 </Text>
               </div>
 
@@ -162,9 +159,6 @@ export default function RegisterPage() {
                   </Link>
                 </div>
                 <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
-                  <Link href="/cultiplan" className="text-muted hover:text-foreground underline">
-                    Simulateur libre
-                  </Link>
                   <Link href="/cours-des-prix" className="text-muted hover:text-foreground underline">
                     Cours des prix
                   </Link>

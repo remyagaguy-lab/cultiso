@@ -182,11 +182,6 @@ export default function LoginPage() {
                 Rejoindre la bêta privée
               </Link>
             </div>
-            <div>
-              <Link href="/cultiplan" className="text-xs text-muted hover:text-foreground underline">
-                Ou tester le simulateur Cultiplan sans compte
-              </Link>
-            </div>
           </div>
         </div>
       </div>
