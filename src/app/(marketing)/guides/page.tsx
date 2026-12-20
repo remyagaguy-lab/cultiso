@@ -2,6 +2,9 @@ import Link from "next/link";
 import { ArrowRightIcon, Book2Icon, CalculatorIcon, CheckCircleIcon, GraphUpIcon, ShieldCheckIcon } from "@solar-icons/react/linear";
 import { PageEditoriale } from "@/components/marketing/PageEditoriale";
 
+
+// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
+export const revalidate = 3600;
 export const metadata = {
   title: "Guides Agrobusiness | Cultiso",
   description:

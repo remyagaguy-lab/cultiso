@@ -1,6 +1,9 @@
 import { CheckCircleIcon } from "@solar-icons/react/linear";
 import { PageEditoriale } from "@/components/marketing/PageEditoriale";
 
+
+// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
+export const revalidate = 3600;
 export const metadata = {
   title: "À propos de Cultiso | Une marque Orkedio",
   description:

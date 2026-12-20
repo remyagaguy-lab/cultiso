@@ -1,6 +1,9 @@
 import { PageEditoriale } from "@/components/marketing/PageEditoriale";
 import { DemandeDemo } from "@/components/marketing/DemandeDemo";
 
+
+// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
+export const revalidate = 3600;
 export const metadata = {
   title: "Demander une démo | Cultiso",
   description: "Demande une présentation de Cultiso : nous prenons rendez-vous avec toi et te montrons la plateforme sur une exploitation d'exemple.",

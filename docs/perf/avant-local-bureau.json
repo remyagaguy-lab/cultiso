@@ -1,0 +1,26 @@
+[
+ {
+  "chemin": "/",
+  "ttfb": 39,
+  "lcp": 1000,
+  "load": 1426,
+  "transfertKo": 1354,
+  "jsKo": 871,
+  "jsDecodeKo": 2623,
+  "requetes": 176,
+  "scripts": 160,
+  "prefetchRsc": 5
+ },
+ {
+  "chemin": "/login",
+  "ttfb": 39,
+  "lcp": 448,
+  "load": 614,
+  "transfertKo": 1173,
+  "jsKo": 919,
+  "jsDecodeKo": 2750,
+  "requetes": 206,
+  "scripts": 178,
+  "prefetchRsc": 17
+ }
+]

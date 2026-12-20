@@ -1,0 +1,50 @@
+[
+ {
+  "chemin": "/",
+  "ttfb": 36,
+  "lcp": 556,
+  "load": 1183,
+  "transfertKo": 462,
+  "jsKo": 254,
+  "jsDecodeKo": 751,
+  "requetes": 51,
+  "scripts": 42,
+  "prefetchRsc": 0
+ },
+ {
+  "chemin": "/cours-des-prix",
+  "ttfb": 41,
+  "lcp": 476,
+  "load": 697,
+  "transfertKo": 679,
+  "jsKo": 551,
+  "jsDecodeKo": 1614,
+  "requetes": 111,
+  "scripts": 102,
+  "prefetchRsc": 0
+ },
+ {
+  "chemin": "/login",
+  "ttfb": 39,
+  "lcp": 496,
+  "load": 683,
+  "transfertKo": 535,
+  "jsKo": 395,
+  "jsDecodeKo": 1151,
+  "requetes": 94,
+  "scripts": 85,
+  "prefetchRsc": 0
+ },
+ {
+  "chemin": "/a-propos",
+  "ttfb": 41,
+  "lcp": 512,
+  "load": 713,
+  "transfertKo": 366,
+  "jsKo": 239,
+  "jsDecodeKo": 707,
+  "requetes": 48,
+  "scripts": 40,
+  "prefetchRsc": 0
+ }
+]

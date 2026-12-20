@@ -1,5 +1,8 @@
 import { PageEditoriale } from "@/components/marketing/PageEditoriale";
 
+
+// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
+export const revalidate = 3600;
 export const metadata = {
   title: "Conditions Générales d'Utilisation et de Vente | Cultiso",
   description: "Cadre d'utilisation de la plateforme Cultiso, du simulateur et de la Place du Marché.",

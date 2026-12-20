@@ -1,6 +1,9 @@
 import { PageEditoriale } from "@/components/marketing/PageEditoriale";
 import { COMMUNAUTES_WHATSAPP_DEFAUT } from "@/lib/marche/whatsapp-kit";
 
+
+// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
+export const revalidate = 3600;
 export const metadata = {
   title: "Partenaires & Écosystème | Cultiso",
   description:

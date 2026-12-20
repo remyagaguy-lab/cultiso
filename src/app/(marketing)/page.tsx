@@ -16,7 +16,7 @@ export default function Home() {
         <div className="absolute inset-0 z-0">
           <div className="absolute inset-0 bg-[var(--brand)]/80 z-10" />
           <Image
-            src="/hero-bg.jpeg"
+            src="/hero-bg.webp"
             alt="Agriculteur dans une serre"
             fill
             priority

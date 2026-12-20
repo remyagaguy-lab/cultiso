@@ -1,6 +1,9 @@
 import { PageEditoriale } from "@/components/marketing/PageEditoriale";
 import { WHATSAPP_CONTACT_URL } from "@/components/layout/marketing-nav";
 
+
+// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
+export const revalidate = 3600;
 export const metadata = {
   title: "Carrières & Réseau d'Experts | Cultiso",
   description:

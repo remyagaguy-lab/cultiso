@@ -11,6 +11,8 @@ export default defineConfig({
     alias: [
       // Un Worker n'a pas les fichiers de polices sur disque : la version autonome de PDFKit les embarque.
       { find: /^pdfkit$/, replacement: "pdfkit/js/pdfkit.standalone.js" },
+      // Pas de préchargement automatique des pages liées (voir cloudflare/lien-sans-prefetch.tsx).
+      { find: /^next\/link$/, replacement: ici("./cloudflare/lien-sans-prefetch.tsx") },
       // Le modèle d'embeddings (binaire natif) ne tourne pas dans un Worker.
       { find: /^@huggingface\/transformers$/, replacement: ici("./cloudflare/transformers-absent.ts") },
     ],

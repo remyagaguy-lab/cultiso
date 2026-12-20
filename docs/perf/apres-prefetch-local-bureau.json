@@ -1,0 +1,38 @@
+[
+ {
+  "chemin": "/",
+  "ttfb": 34,
+  "lcp": 896,
+  "load": 1074,
+  "transfertKo": 708,
+  "jsKo": 254,
+  "jsDecodeKo": 751,
+  "requetes": 51,
+  "scripts": 42,
+  "prefetchRsc": 0
+ },
+ {
+  "chemin": "/login",
+  "ttfb": 37,
+  "lcp": 416,
+  "load": 567,
+  "transfertKo": 535,
+  "jsKo": 395,
+  "jsDecodeKo": 1151,
+  "requetes": 94,
+  "scripts": 85,
+  "prefetchRsc": 0
+ },
+ {
+  "chemin": "/cours-des-prix",
+  "ttfb": 35,
+  "lcp": 392,
+  "load": 533,
+  "transfertKo": 679,
+  "jsKo": 551,
+  "jsDecodeKo": 1614,
+  "requetes": 111,
+  "scripts": 102,
+  "prefetchRsc": 0
+ }
+]
