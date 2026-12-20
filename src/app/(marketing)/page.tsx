@@ -46,7 +46,7 @@ export default function Home() {
 
             {/* H1 inchangé comme demandé */}
             <h1 className="mb-5 md:mb-6 text-[clamp(36px,6vw,66px)] font-title font-bold text-white leading-[1.05] tracking-[-0.03em]">
-              <span className="sm:whitespace-nowrap">L&apos;agribusiness africain,</span>{" "}
+              <span className="sm:whitespace-nowrap">L&apos;agrobusiness africain,</span>{" "}
               <br className="hidden sm:block" />
               <span className="text-[var(--on-brand)] sm:whitespace-nowrap">
                 sans improvisation.
