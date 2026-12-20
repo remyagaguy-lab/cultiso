@@ -1,6 +1,8 @@
 /* Composants Cultiso partagés (boutons, cartes, badges de statut, onglets, tables).
    Aucune valeur de couleur : uniquement des rôles du design system v1 (Clair et Nuit). */
 
+/* Dans la couche « components » : les utilitaires Tailwind (hidden, lg:inline-flex, !px-3.5) gardent la priorité. */
+@layer components {
 .cul-badge-statut {
   display: inline-flex; align-items: center; gap: 0.3rem;
   padding: 0.125rem 0.5rem; border-radius: var(--radius-tag);
@@ -100,4 +102,5 @@
 @media (prefers-reduced-motion: reduce) {
   .cul-card-interactive, .cul-btn-primary, .cul-btn-secondary, .cul-btn-critical, .cul-btn-ai, .cul-rail-item, .cul-pill-tab { transition: none; }
   .cul-btn-primary:active, .cul-btn-secondary:active, .cul-btn-critical:active, .cul-btn-ai:active { transform: none; }
+}
 }
