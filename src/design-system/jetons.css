@@ -1,0 +1,361 @@
+/* GÉNÉRÉ par scripts/ds/generer-jetons.mjs depuis src/design-system/tokens.json (design system Cultiso v1, 19/12/2026).
+   Ne pas modifier à la main : modifier tokens.json puis relancer `npm run ds:jetons`.
+   Les interfaces n'emploient que les rôles (--primary, --surface, --on-surface…), jamais les gammes --ref-* ni les valeurs --marque-*. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  /* Couleurs de marque, gammes de référence et rôles identiques dans les deux thèmes */
+  --brand: #173F31;
+  --on-brand: #F5F2EA;
+  --tertiary: #E0A43A;
+  --on-tertiary: #1A1A1A;
+  --tertiary-hover: #edbf7b;
+  --accent-leaf: #3E9B4F;
+  --accent-sun: #E0A43A;
+  --on-accent: #1A1A1A;
+  --data-serie-3: #E0A43A;
+  --marque-encre: #173F31;
+  --marque-vif: #3E9B4F;
+  --marque-or: #E0A43A;
+  --marque-coton: #F5F2EA;
+  --marque-noir: #1A1A1A;
+  --ref-vert-10: #002201;
+  --ref-vert-15: #002d0a;
+  --ref-vert-20: #003911;
+  --ref-vert-25: #004616;
+  --ref-vert-30: #00531c;
+  --ref-vert-35: #016022;
+  --ref-vert-40: #006e28;
+  --ref-vert-45: #157b32;
+  --ref-vert-50: #28883e;
+  --ref-vert-60: #46a356;
+  --ref-vert-70: #63be6f;
+  --ref-vert-80: #9ad59e;
+  --ref-vert-90: #cdeace;
+  --ref-vert-94: #e1f3e1;
+  --ref-vert-95: #e6f5e6;
+  --ref-vert-96: #ebf7eb;
+  --ref-vert-98: #f2fcf2;
+  --ref-vert-99: #f5fff5;
+  --ref-foret-10: #002116;
+  --ref-foret-15: #002c1f;
+  --ref-foret-20: #023828;
+  --ref-foret-25: #114333;
+  --ref-foret-30: #1e4f3e;
+  --ref-foret-35: #2a5b49;
+  --ref-foret-40: #376755;
+  --ref-foret-45: #437461;
+  --ref-foret-50: #4f816e;
+  --ref-foret-60: #699b87;
+  --ref-foret-70: #82b6a1;
+  --ref-foret-80: #accebf;
+  --ref-foret-90: #d5e6df;
+  --ref-foret-94: #e6f0ec;
+  --ref-foret-95: #eaf3ef;
+  --ref-foret-96: #eef5f2;
+  --ref-foret-98: #f4fbf8;
+  --ref-foret-99: #f7fefb;
+  --ref-nuit-10: #0b1f18;
+  --ref-nuit-15: #152a22;
+  --ref-nuit-20: #20352c;
+  --ref-nuit-25: #2a4037;
+  --ref-nuit-30: #354b42;
+  --ref-nuit-35: #41574e;
+  --ref-nuit-40: #4d635a;
+  --ref-nuit-45: #587066;
+  --ref-nuit-50: #657c72;
+  --ref-nuit-60: #7e968c;
+  --ref-nuit-70: #98b1a6;
+  --ref-nuit-80: #b9cac3;
+  --ref-nuit-90: #dce4e1;
+  --ref-nuit-94: #eaefed;
+  --ref-nuit-95: #edf2f0;
+  --ref-nuit-96: #f1f4f3;
+  --ref-nuit-98: #f7faf9;
+  --ref-nuit-99: #fafdfb;
+  --ref-or-10: #261900;
+  --ref-or-15: #342300;
+  --ref-or-20: #422c00;
+  --ref-or-25: #513600;
+  --ref-or-30: #604100;
+  --ref-or-35: #6f4c00;
+  --ref-or-40: #7f5700;
+  --ref-or-45: #8e6200;
+  --ref-or-50: #9f6e00;
+  --ref-or-60: #be8618;
+  --ref-or-70: #dca036;
+  --ref-or-80: #edbf7b;
+  --ref-or-90: #f9debc;
+  --ref-or-94: #fdebd7;
+  --ref-or-95: #fdefdd;
+  --ref-or-96: #fef2e4;
+  --ref-or-98: #fff8f1;
+  --ref-or-99: #fffcf8;
+  --ref-lin-10: #1e1b15;
+  --ref-lin-15: #28261f;
+  --ref-lin-20: #333029;
+  --ref-lin-25: #3e3b34;
+  --ref-lin-30: #49473f;
+  --ref-lin-35: #55524a;
+  --ref-lin-40: #615e56;
+  --ref-lin-45: #6d6a62;
+  --ref-lin-50: #7a776f;
+  --ref-lin-60: #949088;
+  --ref-lin-70: #aeaba2;
+  --ref-lin-80: #cac6bd;
+  --ref-lin-90: #e6e2d9;
+  --ref-lin-94: #f1eee4;
+  --ref-lin-95: #f4f0e7;
+  --ref-lin-96: #f7f3ea;
+  --ref-lin-98: #fdf9f0;
+  --ref-lin-99: #fffcf4;
+  --ref-mousse-10: #121e19;
+  --ref-mousse-15: #1c2823;
+  --ref-mousse-20: #26332e;
+  --ref-mousse-25: #313e39;
+  --ref-mousse-30: #3c4a44;
+  --ref-mousse-35: #48554f;
+  --ref-mousse-40: #53615b;
+  --ref-mousse-45: #5f6e68;
+  --ref-mousse-50: #6c7a74;
+  --ref-mousse-60: #85948d;
+  --ref-mousse-70: #9fafa8;
+  --ref-mousse-80: #bec9c4;
+  --ref-mousse-90: #dee4e1;
+  --ref-mousse-94: #ebefed;
+  --ref-mousse-95: #eff1f0;
+  --ref-mousse-96: #f2f4f3;
+  --ref-mousse-98: #f8faf9;
+  --ref-mousse-99: #fbfdfc;
+  --ref-rouge-10: #390c00;
+  --ref-rouge-15: #510800;
+  --ref-rouge-20: #690001;
+  --ref-rouge-25: #7d0108;
+  --ref-rouge-30: #93000c;
+  --ref-rouge-35: #a90010;
+  --ref-rouge-40: #ba1a1a;
+  --ref-rouge-45: #ca2d25;
+  --ref-rouge-50: #da3d30;
+  --ref-rouge-60: #fa5a48;
+  --ref-rouge-70: #ff8a76;
+  --ref-rouge-80: #ffb4a6;
+  --ref-rouge-90: #ffdad3;
+  --ref-rouge-94: #ffe9e5;
+  --ref-rouge-95: #ffede9;
+  --ref-rouge-96: #fff0ee;
+  --ref-rouge-98: #fff8f6;
+  --ref-rouge-99: #fffbfb;
+  --ref-bleu-10: #001d32;
+  --ref-bleu-15: #002842;
+  --ref-bleu-20: #003353;
+  --ref-bleu-25: #003e64;
+  --ref-bleu-30: #0d4a73;
+  --ref-bleu-35: #215680;
+  --ref-bleu-40: #31628d;
+  --ref-bleu-45: #3f6e9a;
+  --ref-bleu-50: #4d7ba7;
+  --ref-bleu-60: #6894c3;
+  --ref-bleu-70: #84afdf;
+  --ref-bleu-80: #afc9ea;
+  --ref-bleu-90: #d7e4f4;
+  --ref-bleu-94: #e7eef9;
+  --ref-bleu-95: #ebf1fa;
+  --ref-bleu-96: #eff4fb;
+  --ref-bleu-98: #f6faff;
+  --ref-bleu-99: #fafcff;
+  /* Rôles propres au thème Clair */
+  --primary: #006e28;
+  --on-primary: #ffffff;
+  --primary-hover: #016022;
+  --primary-container: #e1f3e1;
+  --on-primary-container: #002d0a;
+  --brand-container: #d5e6df;
+  --on-brand-container: #002c1f;
+  --tertiary-container: #fdefdd;
+  --on-tertiary-container: #513600;
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffe9e5;
+  --on-error-container: #510800;
+  --success: #016022;
+  --on-success: #ffffff;
+  --success-container: #e1f3e1;
+  --on-success-container: #002d0a;
+  --warning: #7f5700;
+  --on-warning: #ffffff;
+  --warning-container: #fdebd7;
+  --on-warning-container: #422c00;
+  --info: #31628d;
+  --on-info: #ffffff;
+  --info-container: #e7eef9;
+  --on-info-container: #002842;
+  --surface: #F5F2EA;
+  --surface-container-lowest: #fffcf4;
+  --surface-container-low: #f1eee4;
+  --surface-container: #e6e2d9;
+  --on-surface: #002c1f;
+  --on-surface-variant: #3c4a44;
+  --on-surface-muted: #53615b;
+  --outline: #5f6e68;
+  --outline-variant: #cac6bd;
+  --inverse-surface: #023828;
+  --inverse-on-surface: #f4f0e7;
+  --focus-ring: #006e28;
+  --bloc-marque: #173F31;
+  --data-prevu: #376755;
+  --data-reel: #28883e;
+  --data-favorable: #006e28;
+  --data-defavorable: #ba1a1a;
+  --data-serie-1: #173F31;
+  --data-serie-2: #3E9B4F;
+  --data-serie-4: #4d7ba7;
+  --data-serie-5: #7a776f;
+  --origine-reference: #173F31;
+  --origine-estimation: #5f6e68;
+  --origine-ajustee: #006e28;
+  --origine-saisie: #31628d;
+  --origine-cultisia: #8e6200;
+  /* Ombres teintées d'encre */
+  --elev-1: 0 1px 2px rgba(23,63,49,0.10), 0 1px 3px 1px rgba(23,63,49,0.06);
+  --elev-2: 0 1px 2px rgba(23,63,49,0.10), 0 2px 6px 2px rgba(23,63,49,0.08);
+  --elev-3: 0 4px 8px 3px rgba(23,63,49,0.10), 0 1px 3px rgba(23,63,49,0.10);
+  --elev-4: 0 8px 12px 6px rgba(23,63,49,0.10), 0 4px 4px rgba(23,63,49,0.10);
+  /* Typographie */
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Espacement (base 4 px) */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  /* Rayons */
+  --radius-tag: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --radius-sheet: 28px;
+  --radius-full: 9999px;
+  /* Mouvement */
+  --duree-etat: 150ms;
+  --duree-apparition: 250ms;
+  --duree-transition: 400ms;
+  --courbe-standard: cubic-bezier(0.2, 0, 0, 1);
+  --courbe-entree: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --courbe-sortie: cubic-bezier(0.3, 0, 0.8, 0.15);
+  /* Mise en page, logo, motif */
+  --cible-tactile: 48px;
+  --cible-min: 44px;
+  --contenu-max: 1152px;
+  --lecture-max: 70ch;
+  --focus-largeur: 2px;
+  --logo-epaisseur: 22;
+  --logo-jour: 14;
+  --logo-point: 14;
+  --logo-zone: 0.5;
+  --logo-min-symbole: 16px;
+  --logo-min-complet: 24px;
+  --motif-filigrane: 0.08;
+  --motif-discret: 0.16;
+  --motif-present: 0.32;
+  --motif-plein: 1;
+  --motif-taille-carte: 40px;
+  --motif-taille-ecran: 64px;
+  --motif-taille-affiche: 110px;
+  --motif-trait: 1.6px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #9ad59e;
+  --on-primary: #002d0a;
+  --primary-hover: #cdeace;
+  --primary-container: #00531c;
+  --on-primary-container: #e1f3e1;
+  --brand-container: #1e4f3e;
+  --on-brand-container: #d5e6df;
+  --tertiary-container: #604100;
+  --on-tertiary-container: #f9debc;
+  --error: #ffb4a6;
+  --on-error: #690001;
+  --error-container: #93000c;
+  --on-error-container: #ffdad3;
+  --success: #9ad59e;
+  --on-success: #002d0a;
+  --success-container: #004616;
+  --on-success-container: #cdeace;
+  --warning: #edbf7b;
+  --on-warning: #422c00;
+  --warning-container: #604100;
+  --on-warning-container: #f9debc;
+  --info: #afc9ea;
+  --on-info: #003353;
+  --info-container: #0d4a73;
+  --on-info-container: #d7e4f4;
+  --surface: #0b1f18;
+  --surface-container-lowest: #0b1f18;
+  --surface-container-low: #152a22;
+  --surface-container: #20352c;
+  --on-surface: #f1eee4;
+  --on-surface-variant: #bec9c4;
+  --on-surface-muted: #9fafa8;
+  --outline: #85948d;
+  --outline-variant: #354b42;
+  --inverse-surface: #e6e2d9;
+  --inverse-on-surface: #20352c;
+  --focus-ring: #9ad59e;
+  --bloc-marque: #1e4f3e;
+  --data-prevu: #accebf;
+  --data-reel: #63be6f;
+  --data-favorable: #9ad59e;
+  --data-defavorable: #ffb4a6;
+  --data-serie-1: #accebf;
+  --data-serie-2: #63be6f;
+  --data-serie-4: #84afdf;
+  --data-serie-5: #aeaba2;
+  --origine-reference: #accebf;
+  --origine-estimation: #9fafa8;
+  --origine-ajustee: #9ad59e;
+  --origine-saisie: #afc9ea;
+  --origine-cultisia: #E0A43A;
+  --elev-1: 0 1px 2px rgba(0,0,0,0.40), 0 1px 3px 1px rgba(0,0,0,0.20);
+  --elev-2: 0 1px 2px rgba(0,0,0,0.40), 0 2px 6px 2px rgba(0,0,0,0.25);
+  --elev-3: 0 4px 8px 3px rgba(0,0,0,0.30), 0 1px 3px rgba(0,0,0,0.40);
+  --elev-4: 0 8px 12px 6px rgba(0,0,0,0.30), 0 4px 4px rgba(0,0,0,0.40);
+}
+
+/* Échelle typographique (display-lg à data-md) ; sur téléphone, display-lg et display-md descendent. */
+.t-display-lg { font-family: var(--font-display); font-size: 56px; line-height: 60px; font-weight: 700; letter-spacing: -0.02em; }
+.t-display-md { font-family: var(--font-display); font-size: 44px; line-height: 48px; font-weight: 700; letter-spacing: -0.015em; }
+.t-headline-lg { font-family: var(--font-display); font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.01em; }
+.t-headline-md { font-family: var(--font-display); font-size: 28px; line-height: 36px; font-weight: 700; }
+.t-headline-sm { font-family: var(--font-display); font-size: 24px; line-height: 32px; font-weight: 600; }
+.t-title-lg { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 600; }
+.t-title-md { font-family: var(--font-display); font-size: 18px; line-height: 26px; font-weight: 600; }
+.t-title-sm { font-family: var(--font-display); font-size: 16px; line-height: 24px; font-weight: 600; }
+.t-body-lg { font-family: var(--font-sans); font-size: 18px; line-height: 28px; font-weight: 400; }
+.t-body-md { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
+.t-body-sm { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.t-label-lg { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 600; }
+.t-label-md { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; }
+.t-label-sm { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.t-data-xl { font-family: var(--font-sans); font-size: 40px; line-height: 44px; font-weight: 650; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.t-data-lg { font-family: var(--font-sans); font-size: 28px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.t-data-md { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+@media (max-width: 599px) {
+  .t-display-lg { font-size: 40px; line-height: 44px; }
+  .t-display-md { font-size: 32px; line-height: 40px; }
+}
+.cs-num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme] { --duree-etat: 0ms; --duree-apparition: 0ms; --duree-transition: 0ms; }
+}

@@ -1,0 +1,375 @@
+/* Passerelle entre les anciens noms de variables du code (--ork-use-*, --ork-ref-*, --cul-*) et les rôles du design system Cultiso v1
+   (src/design-system/jetons.css). Elle ne contient aucune valeur de couleur : chaque ancien nom renvoie à un rôle, donc au thème Clair ou Nuit.
+   Les écrans neufs emploient directement les rôles (--primary, --surface…). Cette passerelle se réduit à mesure que les anciens noms disparaissent du code. */
+
+:root {
+  /* ---- Surfaces ---- */
+  --ork-use-surface-default: var(--surface);
+  --ork-use-surface-sunken: var(--surface-container-low);
+  --ork-use-surface-raised: var(--surface-container-lowest);
+  --ork-use-surface-overlay: var(--surface-container-lowest);
+  --ork-use-surface-selected: var(--primary-container);
+  --cul-surface-canvas: var(--surface);
+  --ork-sys-scrim: var(--brand);
+  --ork-use-background-neutral-subtle: var(--surface-container-low);
+  --ork-use-background-neutral-subtle-hover: var(--surface-container);
+  --ork-use-background-neutral-subtle-pressed: var(--surface-container);
+  --ork-use-background-neutral-default: var(--surface-container);
+  --ork-use-background-neutral-default-hover: var(--surface-container);
+  --ork-use-background-neutral-bold: var(--surface-container);
+  --ork-use-background-input: var(--surface-container-lowest);
+
+  /* ---- Contours ---- */
+  --ork-use-border-default: var(--outline-variant);
+  --ork-use-border-input: var(--outline);
+  --ork-use-border-bold: var(--outline);
+  --ork-use-border-focused: var(--focus-ring);
+  --ork-use-border-width-default: 1px;
+  --ork-use-border-width-selected: 2px;
+  --ork-use-border-width-focus: 2px;
+  --ork-use-focus-ring-width: var(--focus-largeur);
+  --ork-use-focus-ring-offset: 2px;
+  --cul-focus-ring: var(--focus-ring);
+
+  /* ---- Texte ---- */
+  --ork-use-text-default: var(--on-surface);
+  --ork-use-text-subtle: var(--on-surface-variant);
+  --ork-use-text-inverse: var(--inverse-on-surface);
+  --ork-use-text-disabled: var(--on-surface-muted);
+  --cul-ink-display: var(--on-surface);
+  --cul-ink-secondary: var(--on-surface-variant);
+  --cul-ink-muted: var(--on-surface-muted);
+
+  /* ---- Action, marque et sélection : le vert d'action ---- */
+  --cul-action-solid: var(--primary);
+  --cul-action-hover: var(--primary-hover);
+  --cul-action-pressed: var(--primary-hover);
+  --cul-action-fg: var(--on-primary);
+  --cul-brand-solid: var(--primary);
+  --cul-brand-fg: var(--primary);
+  --cul-brand-subtle: var(--primary-container);
+  --ork-sys-primary: var(--primary);
+  --ork-sys-on-primary: var(--on-primary);
+  --ork-sys-primary-container: var(--primary-container);
+  --ork-sys-on-primary-container: var(--on-primary-container);
+  --ork-use-text-brand: var(--primary);
+  --ork-use-icon-brand: var(--primary);
+  --ork-use-border-brand: var(--primary);
+  --ork-use-background-brand-subtle: var(--primary-container);
+  --ork-use-text-on-brand-subtle: var(--on-primary-container);
+  --ork-use-background-brand-default: var(--primary-container);
+  --ork-use-text-on-brand-default: var(--on-primary-container);
+  --ork-use-background-brand-bold: var(--primary);
+  --ork-use-background-brand-bold-hover: var(--primary-hover);
+  --ork-use-background-brand-bold-pressed: var(--primary-hover);
+  --ork-use-text-on-brand-bold: var(--on-primary);
+  --ork-use-background-action-subtle: var(--primary-container);
+  --ork-use-text-on-action-subtle: var(--on-primary-container);
+  --ork-use-background-action-default: var(--primary-container);
+  --ork-use-text-on-action-default: var(--on-primary-container);
+  --ork-use-background-action-bold: var(--primary);
+  --ork-use-background-action-bold-hover: var(--primary-hover);
+  --ork-use-background-action-bold-pressed: var(--primary-hover);
+  --ork-use-text-on-action-bold: var(--on-primary);
+  --ork-use-text-action: var(--primary);
+  --ork-use-text-primary: var(--primary);
+  --ork-use-icon-action: var(--primary);
+  --ork-use-border-action: var(--primary);
+  --ork-use-background-selected: var(--primary-container);
+  --ork-use-background-selected-hover: var(--primary-container);
+  --ork-use-background-selected-pressed: var(--primary-container);
+  --ork-use-text-selected: var(--on-primary-container);
+  --ork-use-icon-selected: var(--primary);
+  --ork-use-border-selected: var(--primary);
+  --cul-pill-active-bg: var(--primary-container);
+  --cul-pill-active-border: var(--primary);
+  --cul-pill-active-fg: var(--on-primary-container);
+  --ork-use-link-default: var(--primary);
+  --ork-use-link-hover: var(--primary-hover);
+  --ork-use-link-pressed: var(--primary-hover);
+
+  /* ---- Or : l'appel unique de l'écran, texte foncé ---- */
+  --cul-soleil-solid: var(--tertiary);
+  --cul-soleil-hover: var(--tertiary-hover);
+  --cul-soleil-fg: var(--on-tertiary-container);
+  --cul-soleil-subtle: var(--tertiary-container);
+  --cul-hero-sun: var(--tertiary);
+  --cul-hero-sun-hover: var(--tertiary-hover);
+  --cul-hero-sun-fg: var(--on-tertiary);
+  --ork-sys-secondary: var(--tertiary);
+  --ork-use-text-accent: var(--on-tertiary-container);
+  --ork-use-icon-accent: var(--accent-sun);
+  --ork-use-background-accent-subtle: var(--tertiary-container);
+  --ork-use-text-on-accent-subtle: var(--on-tertiary-container);
+
+  /* ---- Information ---- */
+  --cul-blue-mark: var(--info);
+  --cul-blue-fg: var(--info);
+  --cul-blue-subtle: var(--info-container);
+  --cul-blue-bg: var(--info-container);
+  --ork-sys-info: var(--info);
+  --ork-use-text-info: var(--info);
+  --ork-use-icon-info: var(--info);
+  --ork-use-border-info: var(--info);
+  --ork-use-background-info-subtle: var(--info-container);
+  --ork-use-text-on-info-subtle: var(--on-info-container);
+  --ork-use-background-info-bold: var(--info);
+
+  /* ---- Cultisia : le point soleil (le violet de l'ancienne palette n'existe plus) ---- */
+  --cul-violet-solid: var(--accent-sun);
+  --cul-violet-fg: var(--on-tertiary-container);
+  --cul-violet-subtle: var(--tertiary-container);
+  --cul-violet-bg: var(--tertiary-container);
+
+  /* ---- Succès, attention, erreur ---- */
+  --cul-emerald-solid: var(--success);
+  --cul-emerald-dot: var(--success);
+  --cul-emerald-fg: var(--on-success-container);
+  --cul-emerald-subtle: var(--success-container);
+  --cul-emerald-bg: var(--success-container);
+  --ork-sys-success: var(--success);
+  --ork-use-text-success: var(--success);
+  --ork-use-icon-success: var(--success);
+  --ork-use-border-success: var(--success);
+  --ork-use-background-success-subtle: var(--success-container);
+  --ork-use-text-on-success-subtle: var(--on-success-container);
+  --ork-use-background-success-bold: var(--success);
+
+  --cul-amber-solid: var(--warning);
+  --cul-amber-solid-hover: var(--warning);
+  --cul-amber-on-solid: var(--on-warning);
+  --cul-amber-fg: var(--on-warning-container);
+  --cul-amber-subtle: var(--warning-container);
+  --cul-amber-bg: var(--warning-container);
+  --cul-amber-border: var(--warning);
+  --cul-star-gold: var(--accent-sun);
+  --ork-sys-warning: var(--warning);
+  --ork-use-text-warning: var(--warning);
+  --ork-use-icon-warning: var(--warning);
+  --ork-use-border-warning: var(--warning);
+  --ork-use-background-warning-subtle: var(--warning-container);
+  --ork-use-text-on-warning-subtle: var(--on-warning-container);
+  --ork-use-background-warning-bold: var(--warning);
+
+  --cul-critical-bg: var(--error);
+  --cul-critical-bg-hover: var(--error);
+  --cul-critical-fg: var(--on-error);
+  --cul-critical-text: var(--error);
+  --cul-danger-solid: var(--error);
+  --cul-danger-fg: var(--on-error-container);
+  --cul-danger-subtle: var(--error-container);
+  --cul-danger-bg: var(--error-container);
+  --ork-sys-error: var(--error);
+  --ork-use-text-danger: var(--error);
+  --ork-use-icon-danger: var(--error);
+  --ork-use-border-danger: var(--error);
+  --ork-use-background-danger-subtle: var(--error-container);
+  --ork-use-text-on-danger-subtle: var(--on-error-container);
+  --ork-use-background-danger-bold: var(--error);
+  --ork-use-background-danger-bold-hover: var(--error);
+
+  /* ---- Feux de pilotage ---- */
+  --cul-feu-vert-bg: var(--success-container);
+  --cul-feu-vert-fg: var(--on-success-container);
+  --cul-feu-orange-bg: var(--warning-container);
+  --cul-feu-orange-fg: var(--on-warning-container);
+  --cul-feu-rouge-bg: var(--error-container);
+  --cul-feu-rouge-fg: var(--on-error-container);
+
+  /* ---- Provenance des chiffres ---- */
+  --cul-origine-reference-fg: var(--on-primary-container);
+  --cul-origine-reference-bg: var(--primary-container);
+  --cul-origine-ajustee-fg: var(--on-success-container);
+  --cul-origine-ajustee-bg: var(--success-container);
+  --cul-origine-mesure-fg: var(--on-info-container);
+  --cul-origine-mesure-bg: var(--info-container);
+  --cul-origine-estimation-fg: var(--on-surface-variant);
+  --cul-origine-estimation-bg: var(--surface-container);
+  --cul-origine-proposee-fg: var(--on-tertiary-container);
+  --cul-origine-proposee-bg: var(--tertiary-container);
+  --cul-origine-saisie-fg: var(--on-info-container);
+  --cul-origine-saisie-bg: var(--info-container);
+  --cul-origine-calcule-fg: var(--on-surface-variant);
+  --cul-origine-calcule-bg: var(--surface-container);
+  --cul-niveau-guide-fg: var(--on-tertiary-container);
+  --cul-niveau-assiste-fg: var(--on-primary-container);
+  --cul-niveau-autonome-fg: var(--on-surface-variant);
+
+  /* ---- Séries de données et types d'activité ---- */
+  --ork-use-data-1-mark: var(--data-serie-1);
+  --ork-use-data-2-mark: var(--data-serie-2);
+  --ork-use-data-3-mark: var(--data-serie-3);
+  --ork-use-data-4-mark: var(--data-serie-4);
+  --ork-use-data-5-mark: var(--data-serie-5);
+  --ork-use-data-6-mark: var(--origine-estimation);
+  --ork-use-data-other-mark: var(--data-serie-5);
+  --ork-use-data-1-text: var(--on-surface);
+  --ork-use-data-2-text: var(--on-surface);
+  --ork-use-data-3-text: var(--on-surface);
+  --ork-use-data-4-text: var(--on-surface);
+  --ork-use-data-5-text: var(--on-surface);
+  --ork-use-data-6-text: var(--on-surface);
+  --ork-use-data-1-subtle: var(--surface-container-low);
+  --ork-use-data-2-subtle: var(--surface-container-low);
+  --ork-use-data-3-subtle: var(--surface-container-low);
+  --ork-use-data-4-subtle: var(--surface-container-low);
+  --ork-use-data-5-subtle: var(--surface-container-low);
+  --ork-use-data-6-subtle: var(--surface-container-low);
+  --cul-domain-vegetal-mark: var(--ork-use-data-2-mark);
+  --cul-domain-vegetal-fg: var(--ork-use-data-2-text);
+  --cul-domain-vegetal-bg: var(--ork-use-data-2-subtle);
+  --cul-domain-animal-mark: var(--ork-use-data-3-mark);
+  --cul-domain-animal-fg: var(--ork-use-data-3-text);
+  --cul-domain-animal-bg: var(--ork-use-data-3-subtle);
+  --cul-domain-halieutique-mark: var(--ork-use-data-4-mark);
+  --cul-domain-halieutique-fg: var(--ork-use-data-4-text);
+  --cul-domain-halieutique-bg: var(--ork-use-data-4-subtle);
+  --cul-domain-transformation-mark: var(--ork-use-data-1-mark);
+  --cul-domain-transformation-fg: var(--ork-use-data-1-text);
+  --cul-domain-transformation-bg: var(--ork-use-data-1-subtle);
+  --cul-domain-services-mark: var(--ork-use-data-5-mark);
+  --cul-domain-services-fg: var(--ork-use-data-5-text);
+  --cul-domain-services-bg: var(--ork-use-data-5-subtle);
+  --cul-domain-negoce-mark: var(--ork-use-data-6-mark);
+  --cul-domain-negoce-fg: var(--ork-use-data-6-text);
+  --cul-domain-negoce-bg: var(--ork-use-data-6-subtle);
+
+  /* ---- Blocs de marque (bandeaux foncés dans les deux thèmes) : texte en coton ---- */
+  --ork-ref-primary-10: var(--brand);
+  --ork-ref-primary-12: var(--brand);
+  --ork-ref-primary-15: var(--brand);
+  --ork-ref-primary-20: var(--bloc-marque);
+  --ork-ref-primary-25: var(--bloc-marque);
+  --ork-ref-primary-35: var(--primary-hover);
+  --ork-ref-primary-40: var(--primary);
+  --ork-ref-primary-70: var(--accent-leaf);
+  --ork-ref-primary-80: var(--on-brand);
+  --ork-ref-ink-70: color-mix(in srgb, var(--on-brand) 72%, var(--brand));
+  --ork-ref-ink-80: color-mix(in srgb, var(--on-brand) 84%, var(--brand));
+  --ork-ref-secondary-35: var(--tertiary-hover);
+  --ork-ref-secondary-40: var(--tertiary);
+  --ork-ref-secondary-70: var(--accent-sun);
+  --ork-ref-secondary-80: var(--accent-sun);
+  --ork-ref-success-80: var(--on-brand);
+  --ork-ref-neutral-95: var(--on-brand);
+
+  /* ---- Rayons ---- */
+  --ork-use-radius-button: var(--radius-control);
+  --ork-use-radius-chip: var(--radius-control);
+  --ork-use-radius-tag: var(--radius-tag);
+  --ork-use-radius-badge: var(--radius-tag);
+  --ork-use-radius-avatar: var(--radius-full);
+  --ork-use-radius-checkbox: var(--radius-tag);
+  --ork-use-radius-control: var(--radius-control);
+  --ork-use-radius-menu: var(--radius-control);
+  --ork-use-radius-card: var(--radius-card);
+  --ork-use-radius-dialog: var(--radius-panel);
+  --ork-ref-radius-none: 0px;
+  --ork-ref-radius-xs: var(--radius-tag);
+  --ork-ref-radius-sm: var(--radius-control);
+  --ork-ref-radius-md: var(--radius-card);
+  --ork-ref-radius-lg: var(--radius-panel);
+  --ork-ref-radius-xl: var(--radius-sheet);
+  --ork-ref-radius-full: var(--radius-full);
+  --cul-radius-sm: var(--radius-tag);
+  --cul-radius-control: var(--radius-control);
+  --cul-radius-table: var(--radius-card);
+  --cul-radius-panel: var(--radius-card);
+  --cul-radius-overlay: var(--radius-panel);
+  --cul-radius-pill: var(--radius-full);
+
+  /* ---- Profondeur : les niveaux de surface d'abord, l'ombre ensuite ---- */
+  --ork-use-elevation-raised: none;
+  --ork-use-elevation-overlay: var(--elev-3);
+  --ork-use-shadow-card: var(--elev-1);
+  --ork-use-shadow-hover: var(--elev-2);
+  --ork-elevation-3: var(--elev-3);
+  --cul-shadow-menu: var(--elev-2);
+  --cul-shadow-drawer: var(--elev-3);
+
+  /* ---- Mouvement ---- */
+  --ork-use-motion-control-state-duration: var(--duree-etat);
+  --ork-use-motion-control-state-easing: var(--courbe-standard);
+  --ork-use-motion-switch-duration: var(--duree-etat);
+  --ork-use-motion-switch-easing: var(--courbe-standard);
+  --ork-use-motion-tab-duration: var(--duree-etat);
+  --ork-use-motion-tab-easing: var(--courbe-standard);
+  --ork-use-motion-menu-duration: var(--duree-apparition);
+  --ork-use-motion-menu-easing: var(--courbe-entree);
+  --ork-use-motion-flag-duration: var(--duree-apparition);
+
+  /* ---- Polices ---- */
+  --ork-use-font-text: var(--font-sans);
+  --ork-use-font-title: var(--font-display);
+  --cul-font-ui: var(--font-sans);
+  --cul-font-data: var(--font-sans);
+  --ork-use-font-weight-regular: 400;
+  --ork-use-font-weight-medium: 500;
+  --ork-use-font-weight-semibold: 600;
+  --ork-use-font-numeric-tabular: tabular-nums;
+
+  /* ---- Espacement et mise en page (valeurs historiques conservées : la mise en page ne bouge pas) ---- */
+  --ork-ref-space-0: 0px;
+  --ork-ref-space-1: 2px;
+  --ork-ref-space-2: 4px;
+  --ork-ref-space-3: 8px;
+  --ork-ref-space-4: 12px;
+  --ork-ref-space-5: 16px;
+  --ork-ref-space-6: 24px;
+  --ork-ref-space-7: 32px;
+  --ork-ref-space-8: 48px;
+  --ork-ref-space-9: 64px;
+  --ork-ref-space-10: 96px;
+  --ork-ref-space-11: 128px;
+  --ork-use-space-inline-icon: var(--ork-ref-space-3);
+  --ork-use-space-field-gap: var(--ork-ref-space-2);
+  --ork-use-space-control-padding-x: var(--ork-ref-space-5);
+  --ork-use-space-stack-tight: var(--ork-ref-space-3);
+  --ork-use-space-stack-default: var(--ork-ref-space-5);
+  --ork-use-space-stack-loose: var(--ork-ref-space-6);
+  --ork-use-space-card-padding: var(--ork-ref-space-6);
+  --ork-use-space-section-gap: var(--ork-ref-space-8);
+  --ork-use-density-target-min: var(--cible-min);
+  --ork-use-density-control: var(--cible-tactile);
+  --ork-use-density-row: var(--cible-tactile);
+  --ork-use-density-icon-button: var(--cible-min);
+  --ork-ref-z-base: 0;
+  --ork-ref-z-raised: 10;
+  --ork-ref-z-sticky: 100;
+  --ork-ref-z-dropdown: 200;
+  --ork-ref-z-overlay: 300;
+  --ork-ref-z-modal: 400;
+  --ork-ref-z-popover: 500;
+  --ork-ref-z-toast: 600;
+  --ork-ref-z-tooltip: 700;
+  --ork-ref-grid-container-large: var(--contenu-max);
+  --ork-ref-grid-container-narrow: 720px;
+  --ork-ref-grid-columns: 4;
+  --ork-ref-grid-gutter: 16px;
+  --ork-ref-grid-margin: 16px;
+}
+
+/* Nuit : une carte posée sur la page se distingue d'un niveau de surface (la nuit du design system : surface-container-low). */
+[data-theme="dark"] {
+  --ork-use-surface-raised: var(--surface-container-low);
+  --ork-use-surface-overlay: var(--surface-container);
+  --ork-use-background-input: var(--surface-container-low);
+}
+
+@media (min-width: 600px) {
+  :root { --ork-ref-grid-columns: 8; --ork-ref-grid-gutter: 24px; --ork-ref-grid-margin: 24px; }
+}
+@media (min-width: 840px) {
+  :root { --ork-ref-grid-columns: 12; --ork-ref-grid-gutter: 24px; --ork-ref-grid-margin: 32px; }
+}
+@media (min-width: 1200px) {
+  :root { --ork-ref-grid-margin: 40px; }
+}
+@media (min-width: 1600px) {
+  :root { --ork-ref-grid-gutter: 32px; --ork-ref-grid-margin: 48px; }
+}
+
+/* Avatar de Cultisia (le seul composant de l'ancien kit encore employé) */
+.ork-avatar { display: inline-grid; place-items: center; flex: none; border-radius: var(--radius-full); font: 600 12px/1 var(--font-sans); overflow: hidden; }
+.ork-avatar--ai { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.ork-avatar-ai-label { font: 600 12px/16px var(--font-sans); color: var(--on-tertiary-container); }

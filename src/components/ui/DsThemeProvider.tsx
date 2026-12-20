@@ -28,7 +28,7 @@ export function setCultisoTheme(mode: CultisoThemeMode | "system") {
 }
 
 /**
- * Applique le thème du design system Orkedio (marque Cultiso, clair ou nuit) à Ant Design
+ * Applique le thème du design system Cultiso v1 (Clair ou Nuit) à Ant Design
  * et reste synchronisé avec l'attribut data-theme de <html>.
  */
 export default function DsThemeProvider({ children }: { children: React.ReactNode }) {

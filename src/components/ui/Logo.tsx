@@ -1,36 +1,34 @@
 import React from "react";
 
 /**
- * Logo Cultiso (proposition F « Soleil dans le i », mot agrandi de 10 % et centré sur le symbole, écart de 2 u, validée le 2026-11-20).
- * On choisit un fichier du kit : aucune couleur recalculée, aucun style en dur.
- * Source : design system Orkedio, fondations/logos/cultiso/ (REGLES-CONSTRUCTION.md).
+ * Logo Cultiso W4 (design system v1, 19/12/2026). On choisit un fichier de public/marque/ : aucune forme n'est redessinée,
+ * aucune couleur recalculée. Zone libre autour : la moitié de la hauteur du symbole. Minimum : 24 px (logo complet), 16 px (symbole).
  *
- * variant : horizontal (principal) | compact (symbole à la hauteur du mot) | vertical | symbol (emblème)
- * size    : xs (emblème XS, 20 px) | sm | md | lg | xl ; horizontal et symbol : hauteur 28/40/56/80 ; compact : 24/32/44/64 ;
- *           vertical : largeur 80/120/160/240
- * tone    : on-light (couleur, sur blanc ou crème) | on-dark (crème et orange clair, sur vert profond ou nuit) | on-color (blanc, sur orange ou photo avec voile)
+ * variant : horizontal (logo complet, symbole + mot « cultiso ») | symbol (symbole seul) ; compact et vertical gardent le logo complet
+ *           (le design system v1 n'a pas d'autre composition)
+ * size    : xs | sm | md | lg | xl, hauteur 24/28/40/56/80 (logo complet) ou 20/28/40/56/80 (symbole)
+ * tone    : on-light (couleur, sur surface claire) | on-dark (sillons et mot en coton, sur brand ou en thème Nuit)
+ *           | on-color (coton, une couleur, sur photo foncée)
  */
 export type LogoVariant = "horizontal" | "compact" | "vertical" | "symbol";
 export type LogoSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type LogoTone = "on-light" | "on-dark" | "on-color";
 
-const RATIO = { horizontal: 4.1799, compact: 5.4659, vertical: 1.2644, symbol: 0.9836, xs: 0.9836 } as const;
-const HAUTEUR: Record<Exclude<LogoVariant, "vertical">, Record<LogoSize, number>> = {
-  horizontal: { xs: 28, sm: 28, md: 40, lg: 56, xl: 80 },
-  compact: { xs: 24, sm: 24, md: 32, lg: 44, xl: 64 },
-  symbol: { xs: 20, sm: 28, md: 40, lg: 56, xl: 80 },
-};
-const LARGEUR_VERTICAL: Record<LogoSize, number> = { xs: 80, sm: 80, md: 120, lg: 160, xl: 240 };
-const PEAU: Record<LogoTone, string> = { "on-light": "couleur", "on-dark": "sombre", "on-color": "blanc" };
+/** Largeur sur hauteur : viewBox 5899 x 1550 (logo complet), 200 x 200 (symbole). */
+const RATIO = { complet: 5899 / 1550, symbole: 1 } as const;
+const HAUTEUR = {
+  complet: { xs: 24, sm: 28, md: 40, lg: 56, xl: 80 },
+  symbole: { xs: 20, sm: 28, md: 40, lg: 56, xl: 80 },
+} as const;
+const FICHIER = {
+  complet: { "on-light": "logo-clair", "on-dark": "logo-inverse", "on-color": "logo-blanc" },
+  symbole: { "on-light": "symbole", "on-dark": "symbole-inverse", "on-color": "symbole-blanc" },
+} as const;
 
 export function logoSpec(variant: LogoVariant, size: LogoSize, tone: LogoTone) {
-  const skin = PEAU[tone];
-  const xs = variant === "symbol" && size === "xs" && tone !== "on-color";
-  const file = variant === "symbol" ? (xs ? `embleme-xs-${skin}` : `embleme-${skin}`) : `logo-${variant}-${skin}`;
-  const ratio = xs ? RATIO.xs : RATIO[variant];
-  const height = variant === "vertical" ? Math.round(LARGEUR_VERTICAL[size] / ratio) : HAUTEUR[variant][size];
-  const width = variant === "vertical" ? LARGEUR_VERTICAL[size] : Math.round(height * ratio);
-  return { src: `/logo/kit/${file}.svg`, width, height };
+  const famille = variant === "symbol" ? "symbole" : "complet";
+  const height = HAUTEUR[famille][size];
+  return { src: `/marque/${FICHIER[famille][tone]}.svg`, width: Math.round(height * RATIO[famille]), height };
 }
 
 export interface LogoProps {

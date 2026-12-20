@@ -1,16 +1,35 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import DsThemeProvider from "@/components/ui/DsThemeProvider";
+import { roles } from "@/design-system/jetons";
 import "./globals.css";
 import "./fonts/fonts.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.cultiso.com"),
   title: "Cultiso - Intelligence Agrobusiness",
   description:
     "Plateforme d'Intelligence Agrobusiness pour la conquête de la souveraineté alimentaire africaine.",
-  openGraph: {
-    images: ["/hero-bg.jpeg"],
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: "/marque/apple-touch-icon.png",
   },
+  manifest: "/manifest.webmanifest",
+  openGraph: {
+    siteName: "Cultiso",
+    locale: "fr_FR",
+    type: "website",
+    images: [{ url: "/marque/apercu-social.png", width: 1200, height: 630, alt: "Cultiso" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/marque/apercu-social.png"] },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: roles.light.surface },
+    { media: "(prefers-color-scheme: dark)", color: roles.dark.surface },
+  ],
 };
 
 export default function RootLayout({
@@ -22,13 +41,10 @@ export default function RootLayout({
     <html
       lang="fr"
       suppressHydrationWarning
-      data-brand="cultiso"
       data-theme="light"
-      data-density="standard"
       className="h-full antialiased bg-background"
     >
       <head>
-        <meta name="color-scheme" content="light dark" />
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem("cultiso-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){}`,

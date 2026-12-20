@@ -1,0 +1,61 @@
+/* Tailwind v4 : classes utilitaires branchées sur les rôles du design system Cultiso v1 (src/design-system/jetons.css).
+   Exemples : bg-background, bg-surface, text-foreground, text-muted, bg-primary text-on-primary, bg-brand text-on-brand, border-border, rounded-card, font-title. */
+@theme inline {
+  --color-background: var(--surface);
+  --color-surface: var(--ork-use-surface-raised);
+  --color-sunken: var(--ork-use-surface-sunken);
+  --color-foreground: var(--on-surface);
+  --color-muted: var(--on-surface-variant);
+  --color-faint: var(--on-surface-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-brand-container: var(--brand-container);
+  --color-on-brand-container: var(--on-brand-container);
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-accent-leaf: var(--accent-leaf);
+  --color-accent-sun: var(--accent-sun);
+  --color-danger: var(--error);
+  --color-on-danger: var(--on-error);
+  --color-danger-container: var(--error-container);
+  --color-on-danger-container: var(--on-error-container);
+  --color-success: var(--success);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+  --color-warning: var(--warning);
+  --color-warning-container: var(--warning-container);
+  --color-on-warning-container: var(--on-warning-container);
+  --color-info: var(--info);
+  --color-info-container: var(--info-container);
+  --color-on-info-container: var(--on-info-container);
+  --color-border: var(--outline-variant);
+  --color-border-strong: var(--outline);
+  --color-ring: var(--focus-ring);
+  --color-selected: var(--primary-container);
+  --color-data-1: var(--data-serie-1);
+  --color-data-2: var(--data-serie-2);
+  --color-data-3: var(--data-serie-3);
+  --color-data-4: var(--data-serie-4);
+  --color-data-5: var(--data-serie-5);
+  --color-data-6: var(--origine-estimation);
+  --radius-button: 8px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-title: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --shadow-raised: var(--elev-1);
+  --shadow-overlay: var(--elev-3);
+  --animate-marquee: marquee 35s linear infinite;
+  @keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+}

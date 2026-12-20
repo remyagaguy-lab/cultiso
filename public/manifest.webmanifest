@@ -1,0 +1,16 @@
+{
+  "name": "Cultiso",
+  "short_name": "Cultiso",
+  "description": "Plateforme d'Intelligence Agrobusiness pour la conquête de la souveraineté alimentaire africaine.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F2EA",
+  "theme_color": "#F5F2EA",
+  "icons": [
+    { "src": "/marque/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/marque/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/marque/icone-claire.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

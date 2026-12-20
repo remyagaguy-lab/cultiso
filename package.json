@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "postinstall": "node scripts/copier-carte.mjs",
+    "ds:jetons": "node scripts/ds/generer-jetons.mjs",
+    "ds:icones": "node scripts/ds/generer-icones.mjs",
     "dev:local": "node scripts/dev-local.mjs",
     "build": "next build",
     "start": "next start",
