@@ -27,7 +27,16 @@
     "run_worker_first": [
       "/*",
       "!/_next/static/*",
-      "!/*/_next/static/*"
+      "!/*/_next/static/*",
+      // Fichiers statiques de public/ : servis directement par Cloudflare, sans réveiller le Worker.
+      "!/marque/*",
+      "!/images/*",
+      "!/vendor/*",
+      "!/logo/*",
+      "!/hero-bg.*",
+      "!/icon.svg",
+      "!/favicon.ico",
+      "!/manifest.webmanifest"
     ]
   }
 }
