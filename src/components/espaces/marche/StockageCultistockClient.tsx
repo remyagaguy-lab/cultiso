@@ -145,7 +145,7 @@ function StockageContenu({ membre }: { membre: Membre }) {
           ? `Lot frais conservé (${r.entrepotNom})`
           : `Maïs / Grain stocké warranté (${r.codeWarrant})`,
         categorie: estFroid ? "legumes" : "cereales",
-        description: `Lot entreposé sous contrôle Cultistock (${r.entrepotNom}, réf. ${r.codeWarrant}).`,
+        description: `Lot entreposé sous contrôle Stockage (${r.entrepotNom}, réf. ${r.codeWarrant}).`,
         image: estFroid ? "/images/marche/tomate.jpg" : "/images/marche/mais.jpg",
         stock_kg: stockKg,
         prix_fcfa_kg: estFroid ? 550 : 290,
@@ -162,7 +162,7 @@ function StockageContenu({ membre }: { membre: Membre }) {
     <PageEspace large>
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <EnTeteEcran
-          signature="Cultistock · Conservation post-récolte & Warrantage (F2)"
+          signature="Stockage · Conservation post-récolte & Warrantage (F2)"
           titre="Stockage, Chambres froides solaires & Silos"
           etat="Réservez des capacités Pay-as-you-store, suivez les capteurs température/humidité et revendez directement vos lots stockés."
         />

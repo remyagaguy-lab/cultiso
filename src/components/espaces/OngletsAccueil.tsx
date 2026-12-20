@@ -53,7 +53,7 @@ export function OngletsAccueil({ children }: { children: React.ReactNode }) {
                       />
                       <span>{o.libelle}</span>
                       {o.href === "/accueil/alertes" && nbAlertesImportantes > 0 && (
-                        <span className="ml-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--cul-danger-solid)] text-white text-[10.5px] font-bold tabular-nums">
+                        <span className="ml-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-on-danger text-[10.5px] font-bold tabular-nums">
                           {nbAlertesImportantes}
                         </span>
                       )}

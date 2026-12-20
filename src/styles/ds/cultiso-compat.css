@@ -248,8 +248,8 @@
   --ork-ref-ink-80: color-mix(in srgb, var(--on-brand) 84%, var(--brand));
   --ork-ref-secondary-35: var(--tertiary-hover);
   --ork-ref-secondary-40: var(--tertiary);
-  --ork-ref-secondary-70: var(--accent-sun);
-  --ork-ref-secondary-80: var(--accent-sun);
+  --ork-ref-secondary-70: var(--on-brand);
+  --ork-ref-secondary-80: var(--on-brand);
   --ork-ref-success-80: var(--on-brand);
   --ork-ref-neutral-95: var(--on-brand);
 

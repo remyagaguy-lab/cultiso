@@ -5,6 +5,7 @@
  * contours, image récente de la parcelle, dessin et correction du contour (Terra Draw).
  * Chargée seulement dans le navigateur ; tout ce qui se fait au doigt sur la carte a aussi un bouton hors carte.
  */
+import { roles } from "@/design-system/jetons";
 import React, { useEffect, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as CarteMapLibre, MapMouseEvent, StyleSpecification } from "maplibre-gl";
@@ -39,8 +40,9 @@ interface Props {
   proposition: GeometrieParcelle | null;
 }
 
-const SARCELLE = "#007468";
-const TERRE_CUITE = "#D0541F";
+// Maplibre ne lit pas les variables CSS : couleurs prises dans les rôles du design system (thème Clair, fond satellite).
+const SARCELLE = roles.light.primary;
+const TERRE_CUITE = roles.light.tertiary;
 
 const STYLE: StyleSpecification = {
   version: 8,
@@ -163,7 +165,7 @@ export function CarteTerrain({ parcelles, selection, onSelection, mode, onBrouil
             layout: { "text-field": ["get", "nom"], "text-font": ["Noto Sans Regular"], "text-size": 13 },
             paint: { "text-color": "#ffffff", "text-halo-color": "rgba(0,0,0,0.8)", "text-halo-width": 1.5 },
           });
-          m.addLayer({ id: "proposition", type: "line", source: "proposition", paint: { "line-color": "#ffd166", "line-width": 3, "line-dasharray": [2, 1.5] } });
+          m.addLayer({ id: "proposition", type: "line", source: "proposition", paint: { "line-color": roles.light.tertiary, "line-width": 3, "line-dasharray": [2, 1.5] } });
           m.on("click", "parcelles-fond", (e) => {
             if (rappels.current.mode !== "voir") return;
             const id = e.features?.[0]?.properties?.id;

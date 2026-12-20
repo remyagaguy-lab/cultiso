@@ -1,0 +1,103 @@
+/* Composants Cultiso partagés (boutons, cartes, badges de statut, onglets, tables).
+   Aucune valeur de couleur : uniquement des rôles du design system v1 (Clair et Nuit). */
+
+.cul-badge-statut {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.125rem 0.5rem; border-radius: var(--radius-tag);
+  font-size: 0.6875rem; line-height: 1rem; font-weight: 700; letter-spacing: 0.025em;
+  text-transform: uppercase; white-space: nowrap;
+}
+.cul-badge-statut--emerald { background: var(--success-container); color: var(--on-success-container); }
+.cul-badge-statut--violet { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.cul-badge-statut--amber { background: var(--warning-container); color: var(--on-warning-container); }
+.cul-badge-statut--danger { background: var(--error-container); color: var(--on-error-container); }
+.cul-badge-statut--brand { background: var(--primary-container); color: var(--on-primary-container); }
+.cul-badge-statut--soleil { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.cul-badge-statut--blue { background: var(--info-container); color: var(--on-info-container); }
+.cul-badge-statut--neutral { background: var(--surface-container); color: var(--on-surface-variant); }
+.cul-badge-statut--solid-emerald { background: var(--success); color: var(--on-success); }
+.cul-badge-statut--solid-violet { background: var(--tertiary); color: var(--on-tertiary); }
+
+.cul-card {
+  background: var(--surface-container-lowest); border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card); min-width: 0;
+}
+.cul-card-interactive { transition: border-color var(--duration-fast, 150ms) ease-out, background-color var(--duration-fast, 150ms) ease-out; }
+.cul-card-interactive:hover { border-color: var(--outline); }
+
+.cul-btn-primary, .cul-btn-secondary, .cul-btn-critical, .cul-btn-ai {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.75rem; padding: 0 1rem; border-radius: var(--radius-control);
+  font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.25rem; font-weight: 600;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+}
+@media (min-width: 768px) {
+  .cul-btn-primary, .cul-btn-secondary, .cul-btn-critical, .cul-btn-ai { min-height: 2.25rem; padding: 0 0.9375rem; }
+}
+.cul-btn-lg { min-height: 3rem !important; padding: 0 1.375rem !important; font-size: 1rem !important; }
+.cul-btn-pill { border-radius: var(--radius-control) !important; }
+
+.cul-btn-primary { border: 1px solid transparent; background: var(--primary); color: var(--on-primary); }
+.cul-btn-primary:hover { background: var(--primary-hover); }
+.cul-btn-secondary { border: 1px solid var(--outline); background: transparent; color: var(--primary); }
+.cul-btn-secondary:hover { background: var(--primary-container); border-color: var(--primary); }
+.cul-btn-ai { border: 1px solid var(--outline-variant); background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.cul-btn-ai:hover { border-color: var(--outline); }
+.cul-btn-critical { border: 1px solid transparent; background: var(--error); color: var(--on-error); }
+.cul-btn-critical:hover { background: color-mix(in srgb, var(--error) 88%, var(--on-error)); }
+.cul-btn-primary:active, .cul-btn-secondary:active, .cul-btn-critical:active, .cul-btn-ai:active { transform: scale(0.98); }
+
+.cul-rail-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  min-height: 2.25rem; padding: 0.375rem 0.6875rem; border-radius: var(--radius-control);
+  font-size: 0.875rem; line-height: 1.25rem; text-decoration: none; border: 1px solid transparent;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+.cul-rail-item[aria-current="page"] { background: var(--primary-container); color: var(--on-primary-container); font-weight: 600; }
+.cul-rail-item:not([aria-current="page"]) { color: var(--on-surface-variant); font-weight: 500; }
+.cul-rail-item:not([aria-current="page"]):hover { background: var(--surface-container); color: var(--on-surface); }
+
+.cul-table-clean { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
+.cul-table-clean thead tr { background: var(--surface-container-low); }
+.cul-table-clean thead th {
+  padding: 0.5625rem 0.875rem; font-size: 0.75rem; line-height: 1rem; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--on-surface-variant);
+  border-bottom: 1px solid var(--outline-variant); white-space: nowrap;
+}
+.cul-table-clean thead th:first-child { border-top-left-radius: var(--radius-control); }
+.cul-table-clean thead th:last-child { border-top-right-radius: var(--radius-control); }
+.cul-table-clean tbody th, .cul-table-clean tbody td {
+  padding: 0.6875rem 0.875rem; border-bottom: 1px solid var(--outline-variant);
+  font-size: 0.875rem; line-height: 1.25rem; vertical-align: middle;
+}
+.cul-table-clean tbody tr:last-child th, .cul-table-clean tbody tr:last-child td { border-bottom: 0; }
+.cul-table-clean tbody tr:hover th, .cul-table-clean tbody tr:hover td { background: var(--surface-container-low); }
+
+.cul-pill-tab {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+  min-height: 2.75rem; padding: 0 0.875rem; border-radius: var(--radius-control);
+  font-size: 0.875rem; line-height: 1.125rem; font-weight: 500; text-decoration: none;
+  white-space: nowrap; cursor: pointer; border: 1px solid var(--outline-variant);
+  background: var(--surface-container-lowest); color: var(--on-surface-variant);
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+@media (min-width: 768px) { .cul-pill-tab { min-height: 2.25rem; padding: 0 0.75rem; } }
+.cul-pill-tab:hover { color: var(--on-surface); background: var(--surface-container); }
+.cul-pill-tab[aria-pressed="true"], .cul-pill-tab[aria-selected="true"], .cul-pill-tab[aria-current="page"] {
+  background: var(--primary-container); border-color: var(--primary); color: var(--on-primary-container); font-weight: 600;
+}
+.cul-pill-tab--blue[aria-pressed="true"], .cul-pill-tab--blue[aria-selected="true"] {
+  background: var(--info-container); border-color: var(--info); color: var(--on-info-container);
+}
+
+.cul-antd-table-amber .ant-table-thead > tr > th {
+  background: var(--surface-container-low) !important; color: var(--on-surface-variant) !important;
+  font-size: 0.75rem !important; letter-spacing: 0.04em !important; text-transform: uppercase !important;
+  font-weight: 700 !important; border-bottom: 1px solid var(--outline-variant) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cul-card-interactive, .cul-btn-primary, .cul-btn-secondary, .cul-btn-critical, .cul-btn-ai, .cul-rail-item, .cul-pill-tab { transition: none; }
+  .cul-btn-primary:active, .cul-btn-secondary:active, .cul-btn-critical:active, .cul-btn-ai:active { transform: none; }
+}

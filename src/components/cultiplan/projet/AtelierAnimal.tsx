@@ -209,7 +209,7 @@ export function AtelierAnimal() {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-8">
       <header>
         <h1 className="m-0 font-title text-2xl font-bold">Ton atelier animal</h1>
-        <p className="m-0 mt-1 text-sm text-muted">Poules pondeuses, poulets, bandes décalées : dis combien d&apos;animaux et à quels prix. Cultiplan applique les courbes d&apos;âge du référentiel.</p>
+        <p className="m-0 mt-1 text-sm text-muted">Poules pondeuses, poulets, bandes décalées : dis combien d&apos;animaux et à quels prix. Projets applique les courbes d&apos;âge du référentiel.</p>
       </header>
       <Carte>
         <form

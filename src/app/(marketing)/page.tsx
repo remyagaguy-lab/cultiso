@@ -12,9 +12,9 @@ export default function Home() {
     <div className="w-full flex-grow flex flex-col items-center">
       {/* --- 1. HERO SECTION --- */}
       <section className="relative w-full px-4 sm:px-6 pt-14 pb-16 lg:pt-16 lg:pb-24 flex items-center bg-[var(--ork-ref-primary-15)] overflow-hidden">
-        {/* Image d'arrière-plan avec voile sarcelle sombre Orkedio */}
+        {/* Image d'arrière-plan avec voile du bloc de marque */}
         <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-[var(--ork-ref-primary-15)] via-[var(--ork-ref-primary-15)]/92 to-[var(--ork-ref-primary-15)]/30 z-10" />
+          <div className="absolute inset-0 bg-[var(--brand)]/80 z-10" />
           <Image
             src="/hero-bg.jpeg"
             alt="Agriculteur dans une serre"
@@ -30,9 +30,9 @@ export default function Home() {
             {/* Pastille en haut conservée et soignée façon ClickUp */}
             <Link
               href="#processus"
-              className="group mb-5 md:mb-6 inline-flex items-center gap-2 sm:gap-3 pr-3 sm:pr-5 pl-1.5 py-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-md hover:bg-white/15 hover:border-white/30 transition-all duration-300 w-fit max-w-full overflow-hidden no-underline"
+              className="group mb-5 md:mb-6 inline-flex items-center gap-2 sm:gap-3 pr-3 sm:pr-5 pl-1.5 py-1.5 rounded-full border border-white/20 bg-white/10 hover:bg-white/15 hover:border-white/30 transition-all duration-300 w-fit max-w-full overflow-hidden no-underline"
             >
-              <span className="bg-[var(--ork-ref-primary-40)] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-2.5 sm:px-3 py-0.5 rounded-full shrink-0">
+              <span className="bg-[var(--accent-leaf)] text-[var(--on-accent)] text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-2.5 sm:px-3 py-0.5 rounded-full shrink-0">
                 Cultiso
               </span>
               <span className="text-[11.5px] sm:text-[13.5px] text-white/95 font-medium tracking-wide truncate">
@@ -48,7 +48,7 @@ export default function Home() {
             <h1 className="mb-5 md:mb-6 text-[clamp(36px,6vw,66px)] font-title font-bold text-white leading-[1.05] tracking-[-0.03em]">
               <span className="sm:whitespace-nowrap">L&apos;agribusiness africain,</span>{" "}
               <br className="hidden sm:block" />
-              <span className="text-[var(--cul-hero-sun)] sm:whitespace-nowrap">
+              <span className="text-[var(--on-brand)] sm:whitespace-nowrap">
                 sans improvisation.
               </span>
             </h1>
@@ -77,9 +77,9 @@ export default function Home() {
               <div className="flex flex-col items-center sm:items-start gap-1.5">
                 <Link
                   href="/demander-une-demo"
-                  className="w-full sm:w-auto px-6 h-[52px] text-[15.5px] font-semibold border border-white/30 bg-white/10 hover:bg-white/15 text-white rounded-full transition-all duration-200 flex items-center justify-center gap-2 no-underline whitespace-nowrap backdrop-blur-sm"
+                  className="w-full sm:w-auto px-6 h-[52px] text-[15.5px] font-semibold border border-white/30 bg-white/10 hover:bg-white/15 text-white rounded-full transition-all duration-200 flex items-center justify-center gap-2 no-underline whitespace-nowrap"
                 >
-                  <EyeIcon className="w-5 h-5 shrink-0 text-[var(--cul-hero-sun)]" />
+                  <EyeIcon className="w-5 h-5 shrink-0 text-[var(--on-brand)]" />
                   <span>Demander une démo</span>
                 </Link>
                 <span className="text-[11.5px] text-white/70 font-medium pl-2">
@@ -101,7 +101,7 @@ export default function Home() {
               <span className="hidden sm:inline opacity-40">•</span>
               <Link
                 href="/register"
-                className="text-[var(--cul-hero-sun)] font-semibold hover:underline no-underline"
+                className="text-[var(--on-brand)] font-semibold hover:underline no-underline"
               >
                 Créer un compte →
               </Link>
@@ -134,7 +134,7 @@ export default function Home() {
           </h2>
 
           <p className="text-[16.5px] md:text-[18.5px] text-muted font-sans mb-10 max-w-[620px] leading-relaxed">
-            Créez votre compte, calculez votre rentabilité avec Cultiplan et pilotez votre exploitation.
+            Créez votre compte, calculez votre rentabilité avec Projets et pilotez votre exploitation.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">

@@ -35,7 +35,7 @@ export default function CultiPlanPage() {
     <div className="flex-1 flex h-full flex-col md:flex-row bg-background relative">
       
       {isGenerating && (
-        <div className="absolute inset-0 z-50 bg-surface/85 backdrop-blur-sm flex flex-col items-center justify-center animate-in fade-in duration-300">
+        <div className="absolute inset-0 z-50 bg-surface flex flex-col items-center justify-center animate-in fade-in duration-300">
           <div className="w-12 h-12 border-[3px] border-[var(--ork-use-border-brand)]/25 border-t-[var(--ork-use-border-brand)] rounded-full animate-spin mb-5"></div>
           <h2 className="text-xl font-title font-bold text-foreground mb-2">Génération en cours...</h2>
           <p className="text-sm text-muted font-medium text-center max-w-md">Nous structurons vos données pour créer un Business Plan professionnel et adapté à la réalité du terrain.</p>
@@ -69,7 +69,7 @@ export default function CultiPlanPage() {
       <aside className={`${simulationData ? 'w-full md:w-[450px]' : 'flex-1'} h-full bg-surface flex flex-col flex-shrink-0 z-20 relative transition-all duration-500`}>
         {!simulationData && (
           <h1 className="sr-only">
-            Cultiplan — Modélisation de business plan agricole
+            Projets — Modélisation de business plan agricole
           </h1>
         )}
         <SharedChat 

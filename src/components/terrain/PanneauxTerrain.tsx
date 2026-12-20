@@ -91,9 +91,9 @@ export function FicheParcelle({ fiche, calculeeLe }: { fiche: FicheLue; calculee
           <div>
             <p className="m-0 text-[14px] font-semibold text-foreground">{sol.texture.libelle}</p>
             <div className="mt-2 flex h-2.5 rounded-full overflow-hidden" aria-label={`Sable ${sol.texture.sable} %, limon ${sol.texture.limon} %, argile ${sol.texture.argile} %`} role="img">
-              <span style={{ width: `${sol.texture.sable}%` }} className="bg-[#d9b779]" />
-              <span style={{ width: `${sol.texture.limon}%` }} className="bg-[#a68a64]" />
-              <span style={{ width: `${sol.texture.argile}%` }} className="bg-[#7a5c3e]" />
+              <span style={{ width: `${sol.texture.sable}%` }} className="bg-[var(--data-serie-3)]" />
+              <span style={{ width: `${sol.texture.limon}%` }} className="bg-[var(--data-serie-5)]" />
+              <span style={{ width: `${sol.texture.argile}%` }} className="bg-[var(--data-serie-1)]" />
             </div>
             <p className="m-0 mt-1 text-[12px] text-muted">
               Sable {sol.texture.sable} % · limon {sol.texture.limon} % · argile {sol.texture.argile} % (0 à 20 cm)
@@ -119,12 +119,12 @@ export function FicheParcelle({ fiche, calculeeLe }: { fiche: FicheLue; calculee
             <div className="h-40" role="img" aria-label={`Pluie moyenne par mois, ${fr(climat.pluieAnnuelleMm)} mm par an`}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={pluie} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
-                  <CartesianGrid vertical={false} stroke="var(--color-border, #e5e5e5)" />
+                  <CartesianGrid vertical={false} stroke="var(--outline-variant)" />
                   <XAxis dataKey="mois" tick={{ fontSize: 10 }} interval={0} tickLine={false} />
                   <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-                  <ReferenceLine y={100} stroke="#D0541F" strokeDasharray="3 3" />
+                  <ReferenceLine y={100} stroke="var(--error)" strokeDasharray="3 3" />
                   <Tooltip formatter={(v) => [`${v} mm`, "Pluie moyenne"]} />
-                  <Bar dataKey="pluie" fill="#007468" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="pluie" fill="var(--accent-leaf)" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -151,12 +151,12 @@ export function FicheParcelle({ fiche, calculeeLe }: { fiche: FicheLue; calculee
           <div className="h-40" role="img" aria-label="Vigueur de la végétation image après image">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={vigueur} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="var(--color-border, #e5e5e5)" />
+                <CartesianGrid vertical={false} stroke="var(--outline-variant)" />
                 <XAxis dataKey="date" tickFormatter={dateCourte} tick={{ fontSize: 10 }} tickLine={false} minTickGap={24} />
                 <YAxis domain={[0, 1]} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-                <ReferenceLine y={0.2} stroke="#a68a64" strokeDasharray="3 3" />
+                <ReferenceLine y={0.2} stroke="var(--data-serie-5)" strokeDasharray="3 3" />
                 <Tooltip labelFormatter={(d) => dateCourte(String(d))} formatter={(v) => [String(v), "Vigueur (NDVI)"]} />
-                <Line type="monotone" dataKey="ndvi" stroke="#007468" strokeWidth={2} dot={{ r: 2.5 }} />
+                <Line type="monotone" dataKey="ndvi" stroke="var(--primary)" strokeWidth={2} dot={{ r: 2.5 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -290,13 +290,13 @@ export function SimulateurRendement({ calculer }: { calculer: (culture: CultureM
           </select>
         </label>
         <label className="flex items-center gap-2 min-h-11 text-[13.5px] text-foreground">
-          <input type="checkbox" checked={irrigue} onChange={(e) => setIrrigue(e.target.checked)} className="cul-focus w-5 h-5 accent-[#007468]" />
+          <input type="checkbox" checked={irrigue} onChange={(e) => setIrrigue(e.target.checked)} className="cul-focus w-5 h-5 accent-[var(--primary)]" />
           Avec arrosage
         </label>
         <button
           type="submit"
           disabled={etat.chargement}
-          className="cul-focus @md:col-span-3 min-h-11 px-4 rounded-[var(--ork-use-radius-control)] bg-[#BA4409] text-white text-[14px] font-semibold border-0 cursor-pointer disabled:opacity-60 active:scale-[0.98] transition-transform"
+          className="cul-focus @md:col-span-3 min-h-11 px-4 rounded-[var(--ork-use-radius-control)] bg-primary text-on-primary text-[14px] font-semibold border-0 cursor-pointer disabled:opacity-60 active:scale-[0.98] transition-transform"
         >
           {etat.chargement ? "Simulation des 15 années…" : "Simuler"}
         </button>
@@ -333,9 +333,9 @@ export function SimulateurRendement({ calculer }: { calculer: (culture: CultureM
                 <BarChart data={annees} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
                   <XAxis dataKey="annee" tick={{ fontSize: 9 }} tickLine={false} interval={1} />
                   <YAxis domain={[0, 100]} tick={{ fontSize: 9 }} tickLine={false} axisLine={false} />
-                  <ReferenceLine y={70} stroke="#D0541F" strokeDasharray="3 3" />
+                  <ReferenceLine y={70} stroke="var(--error)" strokeDasharray="3 3" />
                   <Tooltip formatter={(v) => [`${v} %`, "Rendement permis par l'eau"]} />
-                  <Bar dataKey="eau" fill="#007468" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="eau" fill="var(--accent-leaf)" radius={[2, 2, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

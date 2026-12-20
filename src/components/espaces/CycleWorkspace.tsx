@@ -350,7 +350,7 @@ export function CycleWorkspace({
             {!clos && membre.finances !== "aucun" && (
               <Link
                 href={`/gestion/cycles/${c.id}/budget`}
-                className="cul-focus min-h-10 px-3.5 rounded-[var(--ork-use-radius-control)] bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-brand text-[13px] font-semibold no-underline inline-flex items-center gap-1.5"
+                className="cul-focus min-h-10 px-3.5 rounded-[var(--ork-use-radius-control)] bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary text-[13px] font-semibold no-underline inline-flex items-center gap-1.5"
               >
                 Budget détaillé
               </Link>
@@ -485,7 +485,7 @@ export function CycleWorkspace({
                   onClick={() => setVue(o.cle)}
                   className={`cul-focus relative shrink-0 min-h-10 px-3 rounded-t-[var(--ork-use-radius-control)] border-0 inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors ${
                     actif
-                      ? "bg-selected/50 text-t-brand font-semibold after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2.5px] after:bg-brand"
+                      ? "bg-selected/50 text-t-brand font-semibold after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2.5px] after:bg-primary"
                       : "bg-transparent text-muted font-medium hover:text-foreground hover:bg-sunken/60"
                   }`}
                 >
@@ -527,7 +527,7 @@ export function CycleWorkspace({
                     onClick={() => setFiltreStatut(cle)}
                     className={`cul-focus min-h-8 px-2.5 rounded-[var(--ork-use-radius-control)] border text-[12px] font-semibold cursor-pointer transition-colors ${
                       filtreStatut === cle
-                        ? "border-brand bg-selected text-t-brand"
+                        ? "border-primary bg-selected text-t-brand"
                         : "border-border bg-transparent text-muted hover:text-foreground hover:bg-sunken"
                     }`}
                   >
@@ -629,7 +629,7 @@ export function CycleWorkspace({
                     return (
                       <div
                         key={t.id}
-                        className="rounded-[var(--ork-use-radius-control)] border border-border bg-surface p-3 shadow-xs hover:border-brand transition-colors flex flex-col gap-2"
+                        className="rounded-[var(--ork-use-radius-control)] border border-border bg-surface p-3 shadow-xs hover:border-primary transition-colors flex flex-col gap-2"
                       >
                         <div className="flex items-center justify-between gap-2 text-[11px] text-muted">
                           <span className="font-semibold uppercase tracking-[0.03em] truncate">{phaseDeTache(t)}</span>

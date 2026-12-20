@@ -17,7 +17,7 @@ function ListePoints({ points }: { points: string[] }) {
     <div className="flex flex-col gap-4 mb-9 w-full">
       {points.map((point) => (
         <div key={point} className="flex items-center gap-3">
-          <div className="w-6 h-6 rounded-full bg-brand flex items-center justify-center flex-shrink-0 text-on-brand">
+          <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center flex-shrink-0 text-on-primary">
             <CheckIcon className="w-3.5 h-3.5" />
           </div>
           <span className="text-foreground font-bold text-[15px] leading-tight">
@@ -54,7 +54,7 @@ export function VitrinesProduit3D() {
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
             <div className="w-full lg:w-[45%] flex flex-col items-start text-left z-10">
               <div className="flex items-center gap-2.5 mb-5">
-                <LogoSymbole label="Cultiplan" />
+                <LogoSymbole label="Projets" />
                 <span className="px-2.5 py-0.5 rounded-full bg-[var(--cul-pill-active-bg)] text-t-brand text-[11px] font-bold uppercase tracking-wider">
                   Espace Projets
                 </span>
@@ -66,7 +66,7 @@ export function VitrinesProduit3D() {
               </h2>
 
               <p className="text-[16.5px] text-muted font-sans mb-8 leading-relaxed max-w-lg m-0">
-                Analysez la faisabilité et la rentabilité de votre projet en FCFA. Cultiplan s&apos;appuie sur notre référentiel validé et ses 3 scénarios pour générer votre dossier bancable, prêt à être lancé en cycle réel.
+                Analysez la faisabilité et la rentabilité de votre projet en FCFA. Projets s&apos;appuie sur notre référentiel validé et ses 3 scénarios pour générer votre dossier bancable, prêt à être lancé en cycle réel.
               </p>
 
               <ListePoints
@@ -83,7 +83,7 @@ export function VitrinesProduit3D() {
                   className="cul-focus cul-btn-primary cul-btn-lg cul-btn-pill no-underline"
                 >
                   <CalculatorIcon className="w-4.5 h-4.5" />
-                  <span>Lancer Cultiplan</span>
+                  <span>Lancer Projets</span>
                 </Link>
                 <Link
                   href="/explorer"
@@ -98,15 +98,15 @@ export function VitrinesProduit3D() {
             <div className="w-full lg:w-[55%] relative lg:min-h-[540px] flex items-center justify-center lg:[perspective:1200px]">
               <div className="w-full max-w-[660px] transition-transform duration-700 ease-out lg:[transform:rotateY(-8deg)_rotateX(4deg)] lg:[transform-style:preserve-3d]">
                 <div className="bg-surface rounded-2xl border border-border shadow-xl w-full flex flex-col overflow-hidden">
-                  <div className="px-5 py-3 border-b border-border flex items-center justify-between bg-gradient-to-r from-[var(--ork-ref-primary-15)] to-[var(--ork-ref-primary-25)]">
+                  <div className="px-5 py-3 border-b border-border flex items-center justify-between bg-[var(--brand)]">
                     <div className="flex items-center gap-3">
-                      <span className="font-title font-bold text-white text-sm">Cultiplan</span>
+                      <span className="font-title font-bold text-white text-sm">Projets</span>
                       <span className="text-[10.5px] text-white/70 font-medium">
                         Moteur 2.2.0 · Business Plan
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="px-3 py-1 bg-[var(--cul-hero-sun)] text-[var(--cul-hero-sun-fg)] rounded-full text-[10.5px] font-bold">
+                      <span className="px-3 py-1 bg-[var(--on-brand)] text-[var(--brand)] rounded-full text-[10.5px] font-bold">
                         Exporter PDF
                       </span>
                       <div className="w-7 h-7 rounded-full bg-white/15 text-white flex items-center justify-center text-[10px] font-bold">
@@ -222,7 +222,7 @@ export function VitrinesProduit3D() {
                         </div>
                         <div className="w-full h-2 rounded-full bg-sunken">
                           <div
-                            className="h-full bg-brand rounded-full"
+                            className="h-full bg-primary rounded-full"
                             style={{ width: "85%" }}
                           />
                         </div>
@@ -257,19 +257,19 @@ export function VitrinesProduit3D() {
             <div className="w-full lg:w-[45%] flex flex-col items-start text-left z-10">
               <div className="flex items-center gap-2.5 mb-5">
                 <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
-                  <StarsIcon className="w-5 h-5 text-[var(--cul-hero-sun)]" />
+                  <StarsIcon className="w-5 h-5 text-[var(--on-brand)]" />
                 </div>
                 <span className="font-title font-bold text-white text-lg tracking-tight">
                   Cultisia
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[var(--ork-ref-primary-40)] text-white text-[10.5px] font-bold uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-leaf)] text-[var(--on-accent)] text-[10.5px] font-bold uppercase tracking-wider">
                   Copilote IA
                 </span>
               </div>
 
               <h2 className="text-[clamp(30px,4vw,46px)] font-title font-bold text-white leading-[1.1] mb-5">
                 Votre ingénieur agronome{" "}
-                <span className="text-[var(--cul-hero-sun)]">en poche</span>
+                <span className="text-[var(--on-brand)]">en poche</span>
               </h2>
 
               <p className="text-[16.5px] text-white/85 mb-8 leading-relaxed max-w-lg m-0">
@@ -284,7 +284,7 @@ export function VitrinesProduit3D() {
                   "Garde-fous stricts : aucune posologie critique improvisée sans expert",
                 ].map((pt) => (
                   <div key={pt} className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-[var(--cul-hero-sun)] text-[var(--cul-hero-sun-fg)] flex items-center justify-center flex-shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[var(--on-brand)] text-[var(--brand)] flex items-center justify-center flex-shrink-0">
                       <CheckIcon className="w-3.5 h-3.5" />
                     </div>
                     <span className="text-white font-semibold text-[15px] leading-tight">
@@ -314,10 +314,10 @@ export function VitrinesProduit3D() {
             {/* Maquette 3D inclinée Cultisia (style ClickUp Brain sombre haute précision) */}
             <div className="w-full lg:w-[55%] relative lg:min-h-[540px] flex items-center justify-center lg:[perspective:1200px]">
               <div className="w-full max-w-[660px] transition-transform duration-700 ease-out lg:[transform:rotateY(8deg)_rotateX(4deg)] lg:[transform-style:preserve-3d]">
-                <div className="bg-[#131716] text-white rounded-2xl border border-white/15 shadow-2xl w-full flex overflow-hidden">
+                <div className="bg-brand text-on-brand rounded-2xl border border-white/15 shadow-2xl w-full flex overflow-hidden">
                   {/* Rail latéral */}
                   <div className="w-[50px] bg-black/30 border-r border-white/10 flex flex-col items-center py-4 gap-3.5 flex-shrink-0">
-                    <div className="w-7 h-7 rounded-lg bg-[var(--ork-ref-primary-40)] flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-lg bg-[var(--accent-leaf)] flex items-center justify-center">
                       <StarsIcon className="w-4 h-4 text-white" />
                     </div>
                     <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center">
@@ -353,9 +353,9 @@ export function VitrinesProduit3D() {
                       </div>
 
                       {/* Réponse structurée avec garde-fous */}
-                      <div className="rounded-xl bg-white/[0.07] border border-[var(--ork-ref-primary-40)]/50 p-4 space-y-3">
+                      <div className="rounded-xl bg-white/[0.07] border border-[var(--accent-leaf)]/50 p-4 space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--cul-hero-sun)] font-mono-numbers">
+                          <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--on-brand)] font-mono-numbers">
                             ANALYSE CULTISIA · OUTIL CALCULER_PROJET
                           </span>
                           <span className="text-[10px] px-2 py-0.5 rounded bg-red-500/20 text-red-200 font-bold">
@@ -411,7 +411,7 @@ export function VitrinesProduit3D() {
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
             <div className="w-full lg:w-[45%] flex flex-col items-start text-left z-10">
               <div className="flex items-center gap-2.5 mb-5">
-                <LogoSymbole label="Cultima" accentClass="text-t-action" />
+                <LogoSymbole label="Gestion" accentClass="text-t-action" />
                 <span className="px-2.5 py-0.5 rounded-full bg-[var(--ork-use-background-action-subtle)] text-t-action text-[11px] font-bold uppercase tracking-wider">
                   Espace Gestion
                 </span>
@@ -451,13 +451,13 @@ export function VitrinesProduit3D() {
               </div>
             </div>
 
-            {/* Maquette 3D inclinée Cultima restaurée */}
+            {/* Maquette 3D inclinée Gestion restaurée */}
             <div className="w-full lg:w-[55%] relative lg:min-h-[500px] flex items-center justify-center lg:[perspective:1200px]">
               <div className="w-full max-w-[660px] transition-transform duration-700 ease-out lg:[transform:rotateY(-8deg)_rotateX(4deg)] lg:[transform-style:preserve-3d]">
                 <div className="bg-surface rounded-2xl border border-border shadow-xl w-full flex flex-col overflow-hidden">
                   <div className="px-5 py-3 border-b border-border flex items-center justify-between bg-sunken">
                     <div className="flex items-center gap-3">
-                      <span className="font-title font-bold text-t-action text-sm">Cultima</span>
+                      <span className="font-title font-bold text-t-action text-sm">Gestion</span>
                       <span className="text-[10.5px] text-muted font-medium">
                         Gestion · Cycles &amp; Finances
                       </span>
@@ -604,7 +604,7 @@ export function VitrinesProduit3D() {
               </div>
             </div>
 
-            {/* Maquette 3D inclinée Experts / Cultiseil restaurée */}
+            {/* Maquette 3D inclinée Experts / Experts restaurée */}
             <div className="w-full lg:w-[55%] relative lg:min-h-[540px] flex items-center justify-center lg:[perspective:1200px]">
               <div className="w-full max-w-[660px] transition-transform duration-700 ease-out lg:[transform:rotateY(8deg)_rotateX(4deg)] lg:[transform-style:preserve-3d]">
                 <div className="bg-surface rounded-2xl border border-border shadow-xl w-full flex overflow-hidden">
@@ -667,7 +667,7 @@ export function VitrinesProduit3D() {
                           </div>
                         </div>
                         <div className="w-full h-2 rounded-full bg-surface border border-border mb-3.5">
-                          <div className="h-full bg-brand rounded-full" style={{ width: "50%" }} />
+                          <div className="h-full bg-primary rounded-full" style={{ width: "50%" }} />
                         </div>
                         <div className="bg-[var(--ork-use-background-danger-subtle)] px-3 py-2 rounded-lg border border-border">
                           <div className="text-[11px] font-bold text-t-danger">

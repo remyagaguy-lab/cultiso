@@ -5,7 +5,7 @@
 
 ## 1. La Pile Technique (Stack)
 *   **Frontend & Framework :** Next.js avec TypeScript strict.
-*   **UI / Design :** Librairie Ant Design (Couleurs de marque : Sarcelle `#007468`, Terre cuite `#D0541F` (action : `#BA4409`), Polices : *Plus Jakarta Sans*).
+*   **UI / Design :** Librairie Ant Design (Design system v1 (Clair/Nuit) : rôles de couleur uniquement, jamais de valeur en dur ; source unique `src/design-system/tokens.json` (`npm run ds:jetons`) ; page `/design-system` ; polices : *Inter* et *Plus Jakarta Sans*).
 *   **Backend, BDD & Auth :** Supabase (PostgreSQL & Supabase Auth).
 *   **Communication API :** REST.
 *   **Hébergement & Déploiement :** Cloudflare Workers (vinext, `wrangler.jsonc`) ; service Python sur Cloudflare Containers (`cloudflare/perception/`). Vercel abandonné le 07/12/2026. Déployer : `npm run build:vinext` puis `npx wrangler deploy --config dist/server/wrangler.json`.

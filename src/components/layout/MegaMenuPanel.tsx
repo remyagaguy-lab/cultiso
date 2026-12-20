@@ -195,7 +195,7 @@ export function MegaMenuPanel({
               >
                 <div className="relative h-[168px] bg-sunken rounded-xl overflow-hidden mb-4 border border-border p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex bg-brand text-on-brand text-[10.5px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full">
+                    <span className="inline-flex bg-primary text-on-primary text-[10.5px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full">
                       {section.vedette.etiquette}
                     </span>
                     <BagCheckIcon className="w-5 h-5 text-t-brand opacity-75" />

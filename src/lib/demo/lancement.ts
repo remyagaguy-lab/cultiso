@@ -24,7 +24,7 @@ const CORRECTIF_PAR_CODE: Record<string, string> = {
   capacite_du_site: "Choisis un site assez grand, prévois le bâtiment supplémentaire dans le projet, ou garde la taille que le site accepte.",
 };
 
-export const CORRECTIF_PAR_DEFAUT = "Ouvre le projet dans Cultiplan pour régler ce point, puis relance la vérification.";
+export const CORRECTIF_PAR_DEFAUT = "Ouvre le projet dans Projets pour régler ce point, puis relance la vérification.";
 
 export interface ControleAffiche extends ControleMoteur {
   correctif?: string;

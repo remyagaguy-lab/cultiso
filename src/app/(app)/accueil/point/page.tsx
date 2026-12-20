@@ -125,7 +125,7 @@ export default function PagePoint() {
 
             <p className="m-0 flex flex-wrap items-center gap-2 text-[14px] leading-5 text-muted">
               {dimensions.length > 0 && (
-                <OrigineBadge origine="calcule" detail="Fonction de faisabilité du moteur Cultiplan, sur le profil de l'entrepreneure." />
+                <OrigineBadge origine="calcule" detail="Fonction de faisabilité du moteur Projets, sur le profil de l'entrepreneure." />
               )}
               <span>
                 {dimensions.length > 0 ? "Tu veux changer une réponse ? " : "Réponds à l'entretien pour obtenir tes sept repères. "}

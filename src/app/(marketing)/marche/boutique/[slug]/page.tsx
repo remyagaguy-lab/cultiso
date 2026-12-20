@@ -73,7 +73,7 @@ export default async function PageBoutiquePublique({
               {vendeur.ville} · {vendeur.region}
             </span>
             <span className="inline-flex items-center gap-1">
-              <StarIcon className="w-4 h-4 text-[var(--cul-amber-fg,#B45309)]" />
+              <StarIcon className="w-4 h-4 text-[var(--warning)]" />
               <strong className="text-foreground">{vendeur.note.toFixed(1)}</strong> ({vendeur.nbAvis} avis)
             </span>
           </div>

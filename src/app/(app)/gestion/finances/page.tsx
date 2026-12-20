@@ -125,7 +125,7 @@ export default function PageFinances() {
                       {calc.echeances_payees} échéances payées, {calc.mois_restants} restantes. Coût total du crédit : {formatNombre(calc.coutTotal)} FCFA d&apos;intérêts.
                     </p>
                     <div className="pt-2 border-t border-border/60">
-                      <OrigineBadge origine="calcule" detail="Calculé par le moteur de crédit de Cultiplan à partir du montant, du taux de 24 % et de la durée de 24 mois." />
+                      <OrigineBadge origine="calcule" detail="Calculé par le moteur de crédit de Projets à partir du montant, du taux de 24 % et de la durée de 24 mois." />
                     </div>
                   </Carte>
                 </section>

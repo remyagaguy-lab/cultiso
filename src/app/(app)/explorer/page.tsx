@@ -25,7 +25,7 @@ import {
   type FiltreSecteur,
 } from "@/lib/demo/explorateur";
 
-const DETAIL_ESTIMATION = "Calculé par le moteur Cultiplan sur des données de départ non validées (brouillon).";
+const DETAIL_ESTIMATION = "Calculé par le moteur Projets sur des données de départ non validées (brouillon).";
 
 const LIBELLE_SOUS_SECTEUR: Record<string, string> = {
   maraichage: "Maraîchage",
@@ -191,7 +191,7 @@ export default function PageExplorateur() {
     <OngletsProjets>
       <PageEspace large>
         <EnTeteEcran
-          signature="Cultiplan"
+          signature="Projets"
           titre="Explorateur de filières"
           etat={`${visibles.length} filières · comparez jusqu'à ${MAX_COMPARAISON}`}
         />

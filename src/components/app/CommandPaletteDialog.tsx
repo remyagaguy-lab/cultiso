@@ -127,8 +127,8 @@ export function CommandPaletteDialog() {
       lien("nav-aujourdhui", "Aujourd'hui", "Les actions du jour", "/accueil/aujourdhui"),
       lien("nav-point", "Le point avec toi", "Les sept feux de ton projet", "/accueil/point"),
       lien("nav-alertes", "Alertes", "Ce qui demande ton attention", "/accueil/alertes"),
-      lien("nav-projets", "Projets", "Simuler avant d'investir (Cultiplan)", "/projets"),
-      lien("nav-gestion", "Gestion", "Piloter tes cycles (Cultima)", "/gestion"),
+      lien("nav-projets", "Projets", "Simuler avant d'investir", "/projets"),
+      lien("nav-gestion", "Gestion", "Piloter tes cycles", "/gestion"),
       lien("nav-journal", "Journal", "Dépenses, recettes, observations", "/gestion/journal", "action"),
       lien("nav-ressources", "Ressources", "Stocks, matériel, animaux", "/gestion/ressources"),
       lien("nav-equipe", "Équipe et temps", "Qui fait quoi", "/gestion/equipe"),
@@ -253,7 +253,7 @@ export function CommandPaletteDialog() {
           id: `plan-${plan.id}`,
           group: "Projets",
           label: plan.title,
-          hint: "Cultiplan",
+          hint: "Projets",
           renderIcon: (active: boolean) => active ? <DocumentTextBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <DocumentTextIcon className="w-4 h-4 text-muted" />,
           onSelect: () => router.push("/cultiplan"),
         }));
@@ -428,7 +428,7 @@ export function CommandPaletteDialog() {
                 closeCommand();
                 openCultisia("cultisia");
               }}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[var(--ork-use-radius-button)] bg-brand text-on-brand text-xs font-semibold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary text-xs font-semibold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
             >
               <BotBoldDuotoneIcon className="w-3.5 h-3.5" />
               Demander à Cultisia
@@ -504,7 +504,7 @@ export function CommandPaletteDialog() {
                 }, 80);
               }
             }}
-            className="shrink-0 inline-flex items-center gap-1.5 px-2.5 h-7 rounded-full bg-brand text-on-brand text-[12px] font-semibold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
+            className="shrink-0 inline-flex items-center gap-1.5 px-2.5 h-7 rounded-full bg-primary text-on-primary text-[12px] font-semibold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
           >
             <StarsBoldDuotoneIcon className="w-3.5 h-3.5" aria-hidden="true" />
             Demander à Cultisia

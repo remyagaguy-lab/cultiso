@@ -109,7 +109,7 @@ export default function MarketPulseStrip({ data, selectedProductId, onSelectProd
               onClick={() => onSelectProduct(pulse.productId)}
               className={`cul-focus text-left min-w-0 p-3.5 rounded-[var(--ork-use-radius-card)] border transition-colors cursor-pointer ${
                 isSelected
-                  ? "border-brand bg-selected/35"
+                  ? "border-primary bg-selected/35"
                   : "border-border bg-surface hover:border-[var(--ork-use-border-input)] hover:bg-sunken/40"
               }`}
             >

@@ -18,7 +18,7 @@ export const ESPACES: Espace[] = [
   {
     cle: "projets",
     nom: "Projets",
-    signature: "Cultiplan",
+    signature: "Projets",
     href: "/projets",
     prefixes: ["/projets", "/cultiplan", "/explorer"],
     contexteCultisia: "cultiplan",
@@ -26,7 +26,7 @@ export const ESPACES: Espace[] = [
   {
     cle: "gestion",
     nom: "Gestion",
-    signature: "Cultima",
+    signature: "Gestion",
     href: "/gestion",
     prefixes: ["/gestion", "/cultima"],
     contexteCultisia: "cultima",
@@ -82,7 +82,7 @@ export const TITRES_ROUTES: [string, string][] = [
   ["/marche", "Marché"],
   ["/marches", "Cours des prix"],
   ["/livreur", "Cultiso Livreur"],
-  ["/stockage", "Stockage Cultistock"],
+  ["/stockage", "Stockage Stockage"],
   ["/admin/marche", "Admin Marché"],
   ["/experts", "Experts"],
   ["/cultiseil", "Experts"],

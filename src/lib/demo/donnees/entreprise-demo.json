@@ -385,12 +385,12 @@
         { "niveau": "avertissement", "code": "construction_etang_absente", "message": "La construction de l'étang n'est pas comprise dans le modèle. À chiffrer avant toute décision." },
         { "niveau": "avertissement", "code": "indice_consommation_irrealiste", "message": "L'aliment prévu (40 sacs de 25 kg, soit 1 000 kg) pour 2 000 kg de poisson donne un indice de consommation de 0,5, très en dessous de ce qu'on observe en élevage. Donnée de départ à faire valider par un expert avant d'en tirer une marge." }
       ],
-      "resultats": "Voir entreprise-demo.calculs.json (moteur Cultiplan). Les contrôles supplémentaires ci-dessus s'ajoutent à ceux du moteur."
+      "resultats": "Voir entreprise-demo.calculs.json (moteur Projets). Les contrôles supplémentaires ci-dessus s'ajoutent à ceux du moteur."
     }
   ],
 
   "profil": {
-    "note": "Entretien de cadrage de la propriétaire, avec les clés du profil Cultiplan (src/modules/cultiplan/profil.ts). Les feux sont calculés avec les règles de supabase/donnees/entretien-cadrage.json (voir entreprise-demo.calculs.json).",
+    "note": "Entretien de cadrage de la propriétaire, avec les clés du profil Projets (src/modules/cultiplan/profil.ts). Les feux sont calculés avec les règles de supabase/donnees/entretien-cadrage.json (voir entreprise-demo.calculs.json).",
     "valeurs": {
       "terreSurfaceHa": 3, "terreStatut": "location", "terrePiece": "contrat_ecrit", "terreDureeAnnees": 5, "terreSol": "limoneux", "terrePente": "faible", "terreJachere": true, "terreExtensionPossible": true, "terreExtensionHa": 2,
       "eauSource": "forage", "eauSaison": "toute_annee", "eauDebitM3Jour": 25,

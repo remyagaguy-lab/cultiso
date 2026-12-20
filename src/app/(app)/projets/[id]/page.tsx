@@ -93,7 +93,7 @@ function Fiche({ id }: { id: string }) {
           <div>
             <FeuPastille feu={verdict.feu} libelle={verdict.mot} />
           </div>
-          <OrigineBadge origine="calcule" detail={`Moteur Cultiplan, ${plan.generation?.cycles_par_an ?? 1} cycle(s) par an.`} />
+          <OrigineBadge origine="calcule" detail={`Moteur Projets, ${plan.generation?.cycles_par_an ?? 1} cycle(s) par an.`} />
         </Carte>
 
         <Carte className="flex flex-col justify-between gap-2 min-h-[108px]">
@@ -140,7 +140,7 @@ function Fiche({ id }: { id: string }) {
               onClick={() => setOnglet(o.cle)}
               className={`cul-focus relative shrink-0 min-h-10 px-3 rounded-t-[var(--ork-use-radius-control)] border-0 inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors ${
                 actif
-                  ? "bg-selected/50 text-t-brand font-semibold after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2.5px] after:bg-brand"
+                  ? "bg-selected/50 text-t-brand font-semibold after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2.5px] after:bg-primary"
                   : "bg-transparent text-muted font-medium hover:text-foreground hover:bg-sunken/60"
               }`}
             >

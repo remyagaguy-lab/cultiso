@@ -113,7 +113,7 @@ export default async function PageOffrePublique({
               </div>
             </div>
             <div className="inline-flex items-center gap-1 text-[13px] font-semibold">
-              <StarIcon className="w-4 h-4 text-[var(--cul-amber-fg,#B45309)]" />
+              <StarIcon className="w-4 h-4 text-[var(--warning)]" />
               <span>{offre.vendeur.note.toFixed(1)}</span>
               <span className="text-muted font-normal">({offre.vendeur.nbAvis} avis)</span>
             </div>
@@ -156,9 +156,9 @@ export default async function PageOffrePublique({
           )}
 
           {estIntrantSensible && (
-            <div className="rounded-xl border border-[var(--cul-amber-border,#F59E0B)] bg-[var(--cul-amber-bg,#FEF3C7)]/40 p-3.5 space-y-2">
+            <div className="rounded-xl border border-[var(--warning)] bg-[var(--warning-container)]/40 p-3.5 space-y-2">
               <div className="flex items-center gap-2 text-[13px] font-bold text-foreground">
-                <DangerTriangleIcon className="w-4 h-4 text-[var(--cul-amber-fg,#B45309)]" />
+                <DangerTriangleIcon className="w-4 h-4 text-[var(--warning)]" />
                 <span>Garde-fou intrant réglementé (DAR / Chaîne du froid / Posologie)</span>
               </div>
               <p className="text-[12.5px] text-muted m-0">

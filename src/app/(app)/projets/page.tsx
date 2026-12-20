@@ -86,7 +86,7 @@ export default function PageProjets() {
   return (
     <PageEspace large>
       <EnTeteEcran
-        signature="Cultiplan"
+        signature="Projets"
         titre="Mes projets"
         etat={
           nbBloquants > 0

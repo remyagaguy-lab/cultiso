@@ -28,7 +28,7 @@ export function MarchePrixSection() {
                 <Logo variant="symbol" size="sm" tone="on-dark" className="w-9" />
               </span>
               <span className="font-title font-bold text-t-action text-lg tracking-tight">
-                Cultishop &amp; Marchés
+                Marché &amp; Marchés
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-[var(--ork-use-background-success-subtle)] text-t-success text-[11px] font-bold uppercase tracking-wider">
                 En direct
@@ -51,7 +51,7 @@ export function MarchePrixSection() {
                 "Suivi de commande sans connexion & communauté marché WhatsApp",
               ].map((pt) => (
                 <div key={pt} className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-brand flex items-center justify-center flex-shrink-0 text-on-brand">
+                  <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center flex-shrink-0 text-on-primary">
                     <CheckIcon className="w-3.5 h-3.5" />
                   </div>
                   <span className="text-foreground font-bold text-[15px] leading-tight">
@@ -126,7 +126,7 @@ export function MarchePrixSection() {
 
                 {/* Bandeau Cours des prix réels */}
                 <div className="px-5 py-2.5 bg-[var(--ork-ref-primary-15)] text-white flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-numbers">
-                  <span className="font-semibold text-[var(--cul-hero-sun)]">
+                  <span className="font-semibold text-[var(--on-brand)]">
                     COURS RELEVÉS :
                   </span>
                   <span>Soja (Notsè) · 1 100 F/bol</span>
@@ -195,7 +195,7 @@ export function MarchePrixSection() {
                       <SiRubriqueOuverte href="/place-du-marche">
                         <Link
                         href="/place-du-marche"
-                        className="flex-1 bg-brand text-on-brand font-bold py-2 rounded-lg text-[11px] text-center no-underline"
+                        className="flex-1 bg-primary text-on-primary font-bold py-2 rounded-lg text-[11px] text-center no-underline"
                       >
                         Voir les offres
                       </Link>

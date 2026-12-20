@@ -147,7 +147,7 @@ function LienItem({
             className={`shrink-0 min-w-[18px] h-[18px] px-1 rounded-full text-[10.5px] font-bold flex items-center justify-center tabular-nums ${
               actif
                 ? "bg-[var(--cul-brand-solid)] text-[var(--ork-use-text-on-brand-bold)]"
-                : "bg-[var(--cul-danger-solid)] text-white"
+                : "bg-danger text-on-danger"
             }`}
           >
             {item.badge}

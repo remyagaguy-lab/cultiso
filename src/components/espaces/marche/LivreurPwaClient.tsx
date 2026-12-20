@@ -247,7 +247,7 @@ function LivreurContenu({ membre }: { membre: Membre }) {
                   <span>· {c.poidsKg} kg</span>
                   {c.chaineFroid && <span className="text-t-brand font-semibold">· Chaîne froid</span>}
                   {c.animauxVifs && (
-                    <span className="text-[var(--cul-amber-fg,#B45309)] font-semibold">· Animaux vifs</span>
+                    <span className="text-[var(--warning)] font-semibold">· Animaux vifs</span>
                   )}
                 </div>
               </div>
@@ -361,7 +361,7 @@ function LivreurContenu({ membre }: { membre: Membre }) {
 
           <Carte className="lg:col-span-5 p-4 space-y-3">
             <div className="flex items-center gap-2 text-foreground font-title font-bold text-[15px]">
-              <DangerTriangleIcon className="w-5 h-5 text-[var(--cul-amber-fg,#B45309)]" />
+              <DangerTriangleIcon className="w-5 h-5 text-[var(--warning)]" />
               <span>Signaler un incident route / panne / froid</span>
             </div>
             <Input.TextArea

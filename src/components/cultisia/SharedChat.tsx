@@ -93,9 +93,9 @@ const ThinkingIndicator = () => (
     </div>
     <div className="flex items-center gap-2.5">
       <div className="flex items-center gap-1.5">
-        <span className="w-1.5 h-1.5 bg-action rounded-full animate-bounce opacity-80" />
-        <span className="w-1.5 h-1.5 bg-action rounded-full animate-bounce opacity-80" style={{ animationDelay: "150ms" }} />
-        <span className="w-1.5 h-1.5 bg-action rounded-full animate-bounce opacity-80" style={{ animationDelay: "300ms" }} />
+        <span className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce opacity-80" />
+        <span className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce opacity-80" style={{ animationDelay: "150ms" }} />
+        <span className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce opacity-80" style={{ animationDelay: "300ms" }} />
       </div>
       <span className="ork-avatar-ai-label">IA</span>
       <span className="text-[13.5px] text-muted font-medium italic">Cultisia réfléchit...</span>
@@ -214,7 +214,7 @@ const QuestionnaireWidget = ({
               <button
                 onClick={() => handleSelectSingle(freeTextValue)}
                 disabled={!freeTextValue.trim()}
-                className="px-5 py-2.5 rounded-[var(--ork-use-radius-button)] bg-brand text-on-brand text-[13px] font-semibold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-5 py-2.5 rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary text-[13px] font-semibold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Valider
               </button>
@@ -236,7 +236,7 @@ const QuestionnaireWidget = ({
                 >
                   <span className={`flex items-center justify-center w-6 h-6 rounded-[var(--ork-use-radius-badge)] text-[11.5px] font-semibold shrink-0 transition-colors ${
                     isSelected
-                      ? "bg-brand text-on-brand"
+                      ? "bg-primary text-on-primary"
                       : "bg-sunken text-muted group-hover:text-foreground"
                   }`}>
                     {isSelected ? "✓" : (i + 1)}
@@ -258,7 +258,7 @@ const QuestionnaireWidget = ({
                 <button
                   onClick={handleValidateMulti}
                   disabled={multiSelections.length === 0 && !freeTextValue.trim()}
-                  className="w-full py-3 rounded-[var(--ork-use-radius-button)] bg-brand text-on-brand text-[14px] font-bold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-3 rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary text-[14px] font-bold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Valider ces choix
                 </button>
@@ -871,7 +871,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
             disabled={isLoading || !input.trim()}
             className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 active:scale-[0.92] ${
               input.trim() 
-                ? "bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-brand shadow-raised" 
+                ? "bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary shadow-raised" 
                 : "bg-sunken text-muted opacity-50 cursor-not-allowed"
             }`}
             aria-label="Envoyer"
@@ -961,7 +961,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
     {
       label: "Business plan agricole",
       prompt: "Aide-moi à chiffrer un projet de 1 000 poulets de chair sur 45 jours au Togo.",
-      badge: "Cultiplan",
+      badge: "Projets",
       tone: "text-[var(--cul-amber-fg)] bg-[var(--cul-amber-bg)]",
     },
     {
@@ -1096,7 +1096,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
       <section aria-label="Zone de discussion Cultisia" className="flex-1 flex flex-col h-full min-w-0 bg-surface overflow-hidden relative">
 
         {!hideSidebar && (
-          <div className="flex items-center justify-between gap-2 px-3 sm:px-5 h-11 border-b border-border/70 bg-surface/95 backdrop-blur-md z-10 shrink-0">
+          <div className="flex items-center justify-between gap-2 px-3 sm:px-5 h-11 border-b border-border/70 bg-surface z-10 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               {!isEmbedded && !desktopSidebarOpen && (
                 <button
@@ -1346,7 +1346,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
                               <MarkdownContent content={displayContent} />
                             )}
                             {msg.isStreaming && (
-                              <span className="inline-block w-1 h-5 bg-action animate-pulse ml-1 align-text-bottom rounded-sm" />
+                              <span className="inline-block w-1 h-5 bg-primary animate-pulse ml-1 align-text-bottom rounded-sm" />
                             )}
                             {questionnaireData && !msg.isStreaming && idx === messages.length - 1 && (
                               <QuestionnaireWidget
@@ -1362,7 +1362,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
                                 <p className="text-[14.5px] text-t-brand font-semibold mb-4 text-center">La collecte d&apos;informations est terminée.</p>
                                 <button
                                   onClick={() => onSimulationComplete?.(simulationData)}
-                                  className="bg-brand text-on-brand px-6 py-3 rounded-[var(--ork-use-radius-button)] text-[14.5px] font-bold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-all duration-200 active:scale-[0.98] w-full sm:w-auto"
+                                  className="bg-primary text-on-primary px-6 py-3 rounded-[var(--ork-use-radius-button)] text-[14.5px] font-bold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-all duration-200 active:scale-[0.98] w-full sm:w-auto"
                                 >
                                   Générer mon plan d&apos;affaires
                                 </button>
@@ -1499,7 +1499,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
                   console.error(err);
                 }
               }}
-              className="px-4 py-2 bg-brand text-on-brand font-bold rounded-[var(--ork-use-radius-button)] text-[13px] hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-all active:scale-[0.98]"
+              className="px-4 py-2 bg-primary text-on-primary font-bold rounded-[var(--ork-use-radius-button)] text-[13px] hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-all active:scale-[0.98]"
             >
               Créer et copier le lien
             </button>

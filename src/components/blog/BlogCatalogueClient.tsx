@@ -221,7 +221,7 @@ export function BlogCatalogueClient() {
             Passez de la lecture à la simulation de votre projet agricole.
           </h2>
           <p className="text-[15.5px] text-muted mb-8 max-w-xl mx-auto">
-            Testez gratuitement le simulateur Cultiplan, consultez les cours des prix réels ou explorez la Place du Marché.
+            Testez gratuitement le simulateur Projets, consultez les cours des prix réels ou explorez la Place du Marché.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Link

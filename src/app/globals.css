@@ -4,6 +4,7 @@
 @import "../design-system/jetons.css";
 @import "../styles/ds/cultiso-compat.css";
 @import "../styles/ds/cultiso-tailwind.css";
+@import "../styles/ds/cultiso-composants.css";
 @import "../styles/espaces.css";
 
 body {

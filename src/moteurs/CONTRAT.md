@@ -25,7 +25,7 @@ Aucune valeur de référence (seuil de financeur, taux, rendement) n'est codée 
 | Champ | Défaut | Sens |
 |---|---|---|
 | `charges[]`, `revenus[]` | | Lignes (voir `schemaLigneCharge`, `schemaLigneRevenu`) |
-| `horizonAnnees`, `horizonMois`, `horizonCycles` | voir M17 | Horizon libre (M17). `horizonMois` (1 à 120) l'emporte sur `horizonCycles` (nombre du plus long cycle des lignes), qui l'emporte sur `horizonAnnees` (1 à 10). Sans aucun des trois : le plus long entre un cycle, la durée du crédit (mois du tirage + durée) et le plein régime, arrondi à l'année (12 mois au moins). `HORIZON_PAR_DEFAUT` (3) n'est plus le défaut du moteur : c'est celui du service Cultiplan et des outils de Cultisia |
+| `horizonAnnees`, `horizonMois`, `horizonCycles` | voir M17 | Horizon libre (M17). `horizonMois` (1 à 120) l'emporte sur `horizonCycles` (nombre du plus long cycle des lignes), qui l'emporte sur `horizonAnnees` (1 à 10). Sans aucun des trois : le plus long entre un cycle, la durée du crédit (mois du tirage + durée) et le plein régime, arrondi à l'année (12 mois au moins). `HORIZON_PAR_DEFAUT` (3) n'est plus le défaut du moteur : c'est celui du service Projets et des outils de Cultisia |
 | `montee[]` | aucune | M2 : `{ atelierId, coefficientsRendement?[], tauxUtilisation?[], debutant?: { coefficientAn1 }, origine? }`, tableaux par année (index 0 = an 1) ; au-delà du dernier élément, la dernière valeur se prolonge |
 | `moisTirageCredit` | 0 | Mois où le crédit est tiré ; les échéances suivent |
 | `charges[].moisAcquisition`, `charges[].renouvellement` | 0, vrai | Investissement : mois de l'achat (0 = démarrage) ; renouvelé à la fin de la durée de vie si l'horizon le permet |
@@ -167,7 +167,7 @@ Conventions du modèle source (DOC-00686) : mortalité, consommation et producti
 
 **`simulerTroupeau(entree)`** (`troupeau.ts`) : effectif de chaque catégorie, mois par mois, avec entrées (`naissance`, `achat`, `don_recu`, `confiage_recu`) et sorties (`mortalite`, `vente`, `autoconsommation`, `don_donne`, `vol_perte`), croît = effectif de fin − effectif de début (structure du tableau DOC-00279 p. 40). Aucun taux de mise bas, de mortalité ou de vente : l'appelant donne les mouvements. Un mouvement impossible (sortir plus d'animaux qu'on n'en a) est refusé avec le mois et la catégorie. Trésorerie des achats et des ventes aux prix donnés ; `mouvementsSansPrix` signale ce qui n'est pas valorisé.
 
-Service Cultiplan : `simulerAtelierAnimal` (`src/modules/cultiplan/atelier-animal.ts`) prend la variante de courbes, la durée de bande et les jours par mois du référentiel (ou de l'appelant, avec sa source) ; sans courbe ou sans durée, l'atelier est « non évalué » et la liste de ce qui manque est donnée. Outil Cultisia `simuler_atelier_animal`, routes `POST /api/cultiplan/elevage/bandes` et `/elevage/troupeau`.
+Service Projets : `simulerAtelierAnimal` (`src/modules/cultiplan/atelier-animal.ts`) prend la variante de courbes, la durée de bande et les jours par mois du référentiel (ou de l'appelant, avec sa source) ; sans courbe ou sans durée, l'atelier est « non évalué » et la liste de ce qui manque est donnée. Outil Cultisia `simuler_atelier_animal`, routes `POST /api/cultiplan/elevage/bandes` et `/elevage/troupeau`.
 
 ## Moteur calendaire (M1, M2, M17, R1, R4 ; moteur 2.0.0)
 
@@ -191,7 +191,7 @@ Service Cultiplan : `simulerAtelierAnimal` (`src/modules/cultiplan/atelier-anima
 
 Prélèvements du ménage constants sur l'horizon (sans hausse) ; un seul crédit tiré dans `calculerFinances` (les prêts multiples, crédits de campagne et subventions sont dans `financement.ts`) ; pas de fiscalité calculée ; pas de valeur résiduelle dans la VAN ; le coefficient d'un cycle suit l'année du mois où le montant tombe. Voir `Cultiso/2_Pilotage/03_Produit-et-technologie/ANALYSE-RESSOURCES-MODELISATION.md` §3.3.
 
-## Raccord des moteurs autonomes et service Cultiplan (moteur 2.0.0)
+## Raccord des moteurs autonomes et service Projets (moteur 2.0.0)
 
 **Séries mensuelles.** Une ligne de charge d'exploitation ou de revenu peut porter `serieMensuelle { debutMois (1 au moins), montants[], origine? }` : `montants[k]` (FCFA, prix et hausses déjà compris) tombe au mois `debutMois + k`. Elle remplace quantité, prix, calendrier, hausse et montée en production de la ligne (`quantite` = 1 et `prixUnitaire` = total, par convention). Ce qui dépasse l'horizon n'est pas compté.
 

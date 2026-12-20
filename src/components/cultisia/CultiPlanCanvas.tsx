@@ -38,7 +38,7 @@ export function CultiPlanCanvas({ data }: { data: any }) {
         {res && (
           <section>
             <h2 className="text-xl font-bold font-title text-t-brand mb-4 flex items-center gap-2">
-              <span className="bg-brand text-on-brand w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">1</span>
+              <span className="bg-primary text-on-primary w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">1</span>
               Résumé Exécutif
             </h2>
             <div className="bg-sunken p-5 rounded-[var(--ork-use-radius-card)] border border-border mb-6 space-y-3 text-foreground">
@@ -75,7 +75,7 @@ export function CultiPlanCanvas({ data }: { data: any }) {
         {marche && (
           <section>
             <h2 className="text-xl font-bold font-title text-t-brand mb-4 flex items-center gap-2">
-              <span className="bg-brand text-on-brand w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">2</span>
+              <span className="bg-primary text-on-primary w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">2</span>
               Étude de Marché
             </h2>
             <div className="space-y-6">
@@ -115,7 +115,7 @@ export function CultiPlanCanvas({ data }: { data: any }) {
         {marketing && (
           <section>
             <h2 className="text-xl font-bold font-title text-t-brand mb-4 flex items-center gap-2">
-              <span className="bg-brand text-on-brand w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">3</span>
+              <span className="bg-primary text-on-primary w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">3</span>
               Marketing & Distribution
             </h2>
             <div className="bg-sunken p-5 rounded-[var(--ork-use-radius-card)] border border-border mb-4">
@@ -129,7 +129,7 @@ export function CultiPlanCanvas({ data }: { data: any }) {
         {technique && (
           <section>
             <h2 className="text-xl font-bold font-title text-t-brand mb-4 flex items-center gap-2">
-              <span className="bg-brand text-on-brand w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">4</span>
+              <span className="bg-primary text-on-primary w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">4</span>
               Étude Technique
             </h2>
             <div className="bg-sunken p-5 rounded-[var(--ork-use-radius-card)] border border-border">
@@ -143,7 +143,7 @@ export function CultiPlanCanvas({ data }: { data: any }) {
         {financier && (
           <section>
             <h2 className="text-xl font-bold font-title text-t-brand mb-4 flex items-center gap-2">
-              <span className="bg-brand text-on-brand w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">5</span>
+              <span className="bg-primary text-on-primary w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">5</span>
               Étude Financière
             </h2>
             <div className="space-y-6">
@@ -192,7 +192,7 @@ export function CultiPlanCanvas({ data }: { data: any }) {
         {risques && risques.length > 0 && (
           <section>
             <h2 className="text-xl font-bold font-title text-t-brand mb-4 flex items-center gap-2">
-              <span className="bg-brand text-on-brand w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">6</span>
+              <span className="bg-primary text-on-primary w-8 h-8 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-sm">6</span>
               Risques & Mesures d&apos;Atténuation
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

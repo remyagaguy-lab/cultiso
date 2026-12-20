@@ -78,7 +78,7 @@ const DEFAULT_STARTER_TASKS: TaskItem[] = [
   },
   {
     id: "starter-3",
-    title: "Modéliser un business plan dans Cultiplan",
+    title: "Modéliser un business plan dans Projets",
     priority: "normal",
     done: false,
   },
@@ -452,7 +452,7 @@ export default function DashboardPage() {
 
           <Link
             href="/cultiplan"
-            className="inline-flex items-center gap-1.5 h-8 min-h-8 px-3 rounded-[8px] bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-brand text-xs font-semibold no-underline transition-colors"
+            className="inline-flex items-center gap-1.5 h-8 min-h-8 px-3 rounded-[8px] bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary text-xs font-semibold no-underline transition-colors"
           >
             <AddCircleIcon className="w-3.5 h-3.5" aria-hidden="true" />
             Nouveau Business Plan
@@ -522,7 +522,7 @@ export default function DashboardPage() {
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
-              Business Plans · Cultiplan
+              Business Plans · Projets
             </span>
             <span className="w-8 h-8 rounded-[var(--ork-use-radius-control)] bg-[var(--ork-use-background-brand-subtle)] text-t-brand flex items-center justify-center">
               <Chart2BoldDuotoneIcon className="w-4 h-4" aria-hidden="true" />
@@ -565,7 +565,7 @@ export default function DashboardPage() {
             </div>
             <div className="w-full h-1.5 rounded-full bg-sunken overflow-hidden">
               <div
-                className="h-full bg-brand rounded-full transition-all duration-300"
+                className="h-full bg-primary rounded-full transition-all duration-300"
                 style={{
                   width: `${isDemo ? DEMO_FARM_SUMMARY.operationalHealthPct : tasksSummary.pct}%`,
                 }}
@@ -586,7 +586,7 @@ export default function DashboardPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-[15px] font-title font-bold text-foreground m-0">
-                      Trésorerie : Réel (Cultima) vs Prévisionnel (Cultiplan)
+                      Trésorerie : Réel (Gestion) vs Prévisionnel (Projets)
                     </h2>
                     <p className="text-xs text-muted m-0 mt-0.5">
                       Suivi mensuel cumulé sur les 6 derniers mois (en FCFA).
@@ -594,8 +594,8 @@ export default function DashboardPage() {
                   </div>
                   <div className="flex items-center gap-3 text-[11px] font-semibold">
                     <span className="inline-flex items-center gap-1.5 text-t-brand">
-                      <span className="w-2.5 h-2.5 rounded-full bg-brand" />
-                      Réel Cultima
+                      <span className="w-2.5 h-2.5 rounded-full bg-primary" />
+                      Réel Gestion
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-[var(--cul-soleil-fg)]">
                       <span className="w-2.5 h-2.5 rounded-full bg-[var(--cul-soleil-solid)]" />
@@ -639,7 +639,7 @@ export default function DashboardPage() {
                       <Area
                         type="monotone"
                         dataKey="reelFcfa"
-                        name="Réel Cultima"
+                        name="Réel Gestion"
                         stroke="var(--cul-brand-solid)"
                         strokeWidth={2.5}
                         fill="url(#dashReelGrad)"
@@ -663,7 +663,7 @@ export default function DashboardPage() {
                     href="/cultima"
                     className="text-xs font-semibold text-t-brand hover:underline no-underline inline-flex items-center gap-1 shrink-0"
                   >
-                    Ouvrir Cultima <ArrowRightIcon className="w-3.5 h-3.5" />
+                    Ouvrir Gestion <ArrowRightIcon className="w-3.5 h-3.5" />
                   </Link>
                 </div>
 
@@ -694,7 +694,7 @@ export default function DashboardPage() {
                             <div className="text-foreground/90">{row.cycleInfo}</div>
                             <div className="w-24 h-1.5 rounded-full bg-sunken mt-1 overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-brand"
+                                className="h-full rounded-full bg-primary"
                                 style={{ width: `${row.progress}%` }}
                               />
                             </div>
@@ -727,13 +727,13 @@ export default function DashboardPage() {
             </>
           )}
 
-          {/* Business Plans List View (Cultiplan) */}
+          {/* Business Plans List View (Projets) */}
           <section className="bg-surface rounded-[var(--ork-use-radius-card)] border border-border overflow-hidden">
             <div className="px-5 pt-4 pb-3 border-b border-border">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
                 <div>
                   <h2 className="text-[15px] font-title font-bold text-foreground m-0">
-                    Mes Business Plans (Cultiplan)
+                    Mes Business Plans (Projets)
                   </h2>
                   <p className="text-xs text-muted m-0 mt-0.5">
                     Centralisez vos études de rentabilité et simulations financières.
@@ -807,11 +807,11 @@ export default function DashboardPage() {
                     : "Aucun business plan enregistré"}
                 </p>
                 <p className="text-xs text-muted max-w-sm mx-auto mb-4">
-                  Lancez Cultiplan pour structurer votre étude de marché, votre itinéraire technique et vos prévisions en FCFA.
+                  Lancez Projets pour structurer votre étude de marché, votre itinéraire technique et vos prévisions en FCFA.
                 </p>
                 <Link
                   href="/cultiplan"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--ork-use-radius-button)] bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-brand text-xs font-semibold no-underline transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--ork-use-radius-button)] bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary text-xs font-semibold no-underline transition-colors"
                 >
                   <AddCircleIcon className="w-3.5 h-3.5" aria-hidden="true" />
                   Démarrer un Business Plan
@@ -826,7 +826,7 @@ export default function DashboardPage() {
                       className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-sunken/70 transition-colors no-underline group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-8 h-8 rounded-[var(--ork-use-radius-control)] bg-[var(--ork-use-background-brand-subtle)] text-t-brand flex items-center justify-center shrink-0 group-hover:bg-brand group-hover:text-on-brand transition-colors">
+                        <span className="w-8 h-8 rounded-[var(--ork-use-radius-control)] bg-[var(--ork-use-background-brand-subtle)] text-t-brand flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-colors">
                           <Chart2Icon className="w-4 h-4" aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
@@ -881,12 +881,12 @@ export default function DashboardPage() {
             )}
           </section>
 
-          {/* Cultima ERP Direct Pole Access */}
+          {/* Gestion ERP Direct Pole Access */}
           <section className="bg-surface rounded-[var(--ork-use-radius-card)] border border-border p-5">
             <div className="flex items-center justify-between gap-2 mb-4">
               <div>
                 <h2 className="text-[15px] font-title font-bold text-foreground m-0">
-                  Pôles opérationnels (Cultima ERP)
+                  Pôles opérationnels (Gestion ERP)
                 </h2>
                 <p className="text-xs text-muted m-0 mt-0.5">
                   Accédez directement à chaque atelier sans configuration préalable.
@@ -909,7 +909,7 @@ export default function DashboardPage() {
                     href={`/cultima?view=${pole.id}`}
                     className="group p-3.5 rounded-[var(--ork-use-radius-card)] border border-border bg-sunken/70 hover:bg-selected/60 hover:border-[var(--ork-use-border-selected)] transition-colors no-underline flex items-start gap-3"
                   >
-                    <span className="w-8 h-8 rounded-[var(--ork-use-radius-control)] bg-surface border border-border text-t-brand flex items-center justify-center shrink-0 group-hover:bg-brand group-hover:text-on-brand transition-colors">
+                    <span className="w-8 h-8 rounded-[var(--ork-use-radius-control)] bg-surface border border-border text-t-brand flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-colors">
                       <Icon className="w-4 h-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -1018,7 +1018,7 @@ export default function DashboardPage() {
                 {newTaskTitle.trim() && (
                   <button
                     type="submit"
-                    className="px-2.5 py-1 rounded-[var(--ork-use-radius-button)] bg-brand text-on-brand text-[11px] font-semibold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors shrink-0"
+                    className="px-2.5 py-1 rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary text-[11px] font-semibold hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors shrink-0"
                   >
                     Ajouter
                   </button>
@@ -1103,7 +1103,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => openCultisia("cultisia")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-[var(--ork-use-radius-button)] bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-brand text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-[var(--ork-use-radius-button)] bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary text-xs font-semibold transition-colors"
               >
                 <StarsBoldDuotoneIcon className="w-3.5 h-3.5" aria-hidden="true" />
                 Ouvrir le copilote
@@ -1134,7 +1134,7 @@ export default function DashboardPage() {
                 </span>
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-foreground">
-                    Cultishop
+                    Marché
                   </div>
                   <div className="text-[11px] text-muted truncate">
                     Approvisionnement direct en intrants &amp; semences
@@ -1147,7 +1147,7 @@ export default function DashboardPage() {
                 </span>
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-foreground">
-                    Cultiseil
+                    Experts
                   </div>
                   <div className="text-[11px] text-muted truncate">
                     Accompagnement terrain par nos agronomes

@@ -432,7 +432,7 @@ export const calculerPlan = definirOutil({
   description:
     "Calcule un plan d'affaires agricole avec les moteurs de Cultiso (budget du référentiel, prix du marché, règles du terrain, " +
     "compte de résultat, VAN, TRI, trésorerie, trois scénarios, revenu du ménage et capacité de remboursement, seuil de commercialisation). Sans `ateliers`, calcule les ateliers de l'exploitation active. " +
-    "Rien n'est enregistré : propose ensuite d'ouvrir Cultiplan pour enregistrer et ajuster le plan.",
+    "Rien n'est enregistré : propose ensuite d'ouvrir Projets pour enregistrer et ajuster le plan.",
   famille: "calcul",
   modules: ["cultisia", "cultiplan"],
   schema: schemaPlanOutil,

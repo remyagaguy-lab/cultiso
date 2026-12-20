@@ -38,7 +38,7 @@ export default function MentionsLegalesPage() {
         <section className="space-y-2">
           <h2 className="font-title font-bold text-[18px] text-foreground m-0">2. Propriété intellectuelle</h2>
           <p className="m-0 text-muted">
-            Les marques Cultiso, Cultiplan, Cultima, Cultisia, Cultistock, Cultiseil et Orkedio, ainsi que les modèles de calcul, interfaces, textes et éléments graphiques associés, sont la propriété exclusive d&apos;Orkedio. Toute reproduction sans autorisation préalable est interdite.
+            Les marques Cultiso, Projets, Gestion, Cultisia, Stockage, Experts et Orkedio, ainsi que les modèles de calcul, interfaces, textes et éléments graphiques associés, sont la propriété exclusive d&apos;Orkedio. Toute reproduction sans autorisation préalable est interdite.
           </p>
         </section>
 

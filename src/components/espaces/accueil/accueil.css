@@ -24,11 +24,10 @@
   content: "";
   position: absolute;
   inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ork-use-surface-raised) 70%, transparent), transparent);
+  background: color-mix(in srgb, var(--ork-use-surface-raised) 55%, transparent);
   animation: acc-lueur 1.4s ease-in-out infinite;
 }
-@keyframes acc-lueur { to { transform: translateX(100%); } }
+@keyframes acc-lueur { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 
 /* Apparition douce des panneaux au premier affichage. */
 .acc-entree { animation: acc-entree 240ms ease-out both; }

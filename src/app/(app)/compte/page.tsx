@@ -219,7 +219,7 @@ function CompteContenu() {
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-border">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-full bg-brand text-on-brand flex items-center justify-center text-base font-bold shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center text-base font-bold shrink-0">
                     {initialesAffichees}
                   </div>
                   <div>
@@ -478,7 +478,7 @@ function CompteContenu() {
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <Link
                   href="/cultisia"
-                  className="cul-focus inline-flex items-center gap-2 px-4 h-10 rounded-[var(--ork-use-radius-button)] bg-brand text-on-brand text-xs font-semibold no-underline hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
+                  className="cul-focus inline-flex items-center gap-2 px-4 h-10 rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary text-xs font-semibold no-underline hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
                 >
                   Ouvrir Cultisia (plein écran)
                   <ArrowRightIcon className="w-3.5 h-3.5" aria-hidden="true" />

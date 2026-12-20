@@ -230,7 +230,7 @@ export const MODELES_ENTREPRISE: ModeleEntreprise[] = [
     profilOptions: "complet",
     secteurs: ["Libre / Multi-filières"],
     description:
-      "Partez d'un site principal épuré pour créer vos propres activités libres, importer un plan Cultiplan ou bâtir avec Cultisia.",
+      "Partez d'un site principal épuré pour créer vos propres activités libres, importer un plan Projets ou bâtir avec Cultisia.",
     surfaceDefautHa: 1,
     resume: {
       sites: 1,

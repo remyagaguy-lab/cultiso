@@ -83,30 +83,15 @@
   inset: -11px -4px;
 }
 
-/* Cadres studio Marché & Atelier éditorial (Lin Minéral neutre + lueur Sarcelle subtile) */
+/* Cadres studio Marché & Atelier éditorial (surfaces neutres) */
 .cul-studio-stage {
-  background: radial-gradient(
-    circle at 50% 42%,
-    color-mix(in srgb, var(--ork-use-surface-raised) 85%, var(--ork-use-surface-sunken)) 0%,
-    var(--ork-use-surface-sunken) 100%
-  );
+  background: var(--ork-use-surface-sunken);
   border-radius: calc(var(--ork-use-radius-card) - 2px);
 }
 
 .cul-hero-atelier {
   background-color: var(--ork-use-surface-raised);
-  background-image:
-    radial-gradient(
-      circle at 18px 18px,
-      color-mix(in srgb, var(--ork-use-icon-brand) 6%, transparent) 1.25px,
-      transparent 1.25px
-    ),
-    linear-gradient(
-      135deg,
-      var(--ork-use-surface-raised) 0%,
-      color-mix(in srgb, var(--ork-use-background-selected) 36%, var(--ork-use-surface-raised)) 100%
-    );
-  background-size: 28px 28px, 100% 100%;
+  background-image: none;
 }
 
 .cul-etoile-or {

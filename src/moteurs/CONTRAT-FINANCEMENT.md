@@ -9,7 +9,7 @@ Même règle que le reste : aucune valeur de référence dans le code. Barèmes,
 | Entrée | Sens |
 |---|---|
 | `horizonMois` (obligatoire, 1 à 120) | Grille mensuelle : mois 0 (démarrage) à `horizonMois`. L'an 1 comprend les mois 0 à 12. |
-| `emploisInitiaux { investissement, bfr }` | Emplois du démarrage (FCFA). Le service Cultiplan les lit dans le plan : investissement = coût du projet − BFR du scénario réaliste. |
+| `emploisInitiaux { investissement, bfr }` | Emplois du démarrage (FCFA). Le service Projets les lit dans le plan : investissement = coût du projet − BFR du scénario réaliste. |
 | `apportEspeces` | Apport en numéraire, mois 0. |
 | `apportsNature[] { libelle, valeur, piece?, nature?, origineValeur? }` | Valorisé ; **retenu seulement avec sa pièce**. Sans pièce : valeur écartée de l'apport et contrôle `APPORT_NATURE_SANS_PIECE`. |
 | `prets[] { id, libelle, moisTirage = 0, credit }` | `credit` = entrée du moteur de crédit (`montant`, `tauxAnnuel`, `dureeMois`, `differeMois`, `typeDiffere`). Plusieurs prêts datés. |

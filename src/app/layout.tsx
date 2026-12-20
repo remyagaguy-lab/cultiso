@@ -41,7 +41,6 @@ export default function RootLayout({
     <html
       lang="fr"
       suppressHydrationWarning
-      data-theme="light"
       className="h-full antialiased bg-background"
     >
       <head>

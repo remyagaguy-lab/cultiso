@@ -1,9 +1,10 @@
 // Rendu PDF du document exporté, avec pdfkit (JavaScript pur, polices de base : accents français pris en charge).
 // Mise en page simple et lisible : A4, titres, paragraphes, tableaux avec en-tête répété à chaque page, pied de page numéroté.
 import PDFDocument from "pdfkit";
+import { roles } from "@/design-system/jetons";
 import type { Bloc, DocumentExport, SectionDocument } from "./types";
 
-const SARCELLE = "#007468";
+const SARCELLE = roles.light.primary; // document imprimé : thème Clair
 const GRIS = "#5b5b5b";
 const FILET = "#d9d9d9";
 const MARGE = 50;

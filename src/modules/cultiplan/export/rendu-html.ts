@@ -1,4 +1,5 @@
 // Rendu HTML du document exporté (aperçu et impression). Pur : texte échappé, aucune ressource externe, feuille de style intégrée.
+import { roles } from "@/design-system/jetons";
 import type { Bloc, DocumentExport, SectionDocument } from "./types";
 
 const echapper = (t: string): string => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -33,7 +34,7 @@ function section(s: SectionDocument): string {
 }
 
 const STYLE = `
-:root{--sarcelle:#007468;--encre:#1b1b1b;--gris:#5b5b5b;--filet:#d9d9d9}
+:root{--sarcelle:${roles.light.primary};--encre:${roles.light["on-surface"]};--gris:${roles.light["on-surface-muted"]};--filet:${roles.light["outline-variant"]}}
 *{box-sizing:border-box}
 body{font-family:"Plus Jakarta Sans",Arial,Helvetica,sans-serif;color:var(--encre);margin:0 auto;max-width:960px;padding:32px;line-height:1.5;font-size:14px}
 h1{font-size:28px;margin:0 0 4px;color:var(--sarcelle)} h2{font-size:20px;margin:32px 0 12px;color:var(--sarcelle)}

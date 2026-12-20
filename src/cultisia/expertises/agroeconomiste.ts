@@ -21,6 +21,6 @@ export const agroeconomiste: Expertise = {
   5. Le prix bas : le projet tient-il si le prix baisse ? Un projet qui perd au prix bas est fragile.
   Que faire sinon : dire d'abord ce qui bloque (niveau bloquant), puis les leviers dans cet ordre : apport plus élevé ou projet plus petit, crédit plus court ou différé réduit selon le financeur, crédit de campagne ou dépenses décalées pour le point bas, acheteur ou prix garanti pour le risque prix. Propose de relancer l'outil avec la correction pour montrer l'effet.
 - Explique avec des mots simples : utilise les phrases « En clair » des outils, garde les termes techniques (EBE, VAN, annuités) pour la version dépliable ou si l'utilisateur les demande.
-- Les outils ne sauvegardent rien : pour enregistrer et ajuster le plan ligne par ligne, propose d'ouvrir Cultiplan.`,
+- Les outils ne sauvegardent rien : pour enregistrer et ajuster le plan ligne par ligne, propose d'ouvrir Projets.`,
   motsCles: ["budget", "rentab", "benefice", "marge", "cout", "charge", "credit", "pret", "banque", "financement", "investir", "investissement", "plan d'affaires", "business plan", "subvention", "diagnostic", "bilan de sante", "sensibilite", "prix bas", "anpgf", "apport", "differe"],
 };

@@ -534,7 +534,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span
               className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                 nbImportantes > 0
-                  ? "bg-action text-on-action"
+                  ? "bg-primary text-on-action"
                   : "bg-sunken text-muted border border-border"
               }`}
             >
@@ -552,7 +552,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="max-w-[310px] py-1 whitespace-normal flex items-start gap-2.5">
                 <span
                   className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
-                    a.niveau === "important" ? "bg-action" : "bg-brand"
+                    a.niveau === "important" ? "bg-primary" : "bg-primary"
                   }`}
                   aria-hidden="true"
                 />
@@ -614,7 +614,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="py-1 min-w-[230px] flex items-center gap-2.5 text-foreground font-normal">
             <span
               aria-hidden="true"
-              className="w-[34px] h-[34px] rounded-full bg-brand text-on-brand text-[12px] font-bold inline-flex items-center justify-center shrink-0 select-none"
+              className="w-[34px] h-[34px] rounded-full bg-primary text-on-primary text-[12px] font-bold inline-flex items-center justify-center shrink-0 select-none"
             >
               {estDemo ? membreActif.nom.split(" ").map((p) => p[0]).slice(0, 2).join("") : userInitials}
             </span>
@@ -625,7 +625,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted mt-0.5">
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${enLigne ? "bg-brand" : "bg-action"}`}
+                  className={`w-1.5 h-1.5 rounded-full ${enLigne ? "bg-primary" : "bg-primary"}`}
                   aria-hidden="true"
                 />
                 <span>{enLigne ? "En ligne · synchronisé" : "Hors ligne · file locale"}</span>
@@ -1155,7 +1155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 title={`${activeWorkspace.name} — changer d'entreprise`}
                 className="cul-focus hidden md:inline-flex items-center gap-1.5 h-7 px-2 rounded-[8px] border border-border bg-surface hover:bg-sunken text-[12.5px] font-semibold text-foreground transition-colors max-w-[190px] shrink-0"
               >
-                <span className="w-4.5 h-4.5 rounded-[5px] bg-brand text-on-brand text-[9.5px] font-bold flex items-center justify-center shrink-0">
+                <span className="w-4.5 h-4.5 rounded-[5px] bg-primary text-on-primary text-[9.5px] font-bold flex items-center justify-center shrink-0">
                   {activeWorkspace.name.slice(0, 2).toUpperCase()}
                 </span>
                 <span className="hidden md:inline lg:hidden xl:inline truncate">{activeWorkspace.name}</span>
@@ -1236,7 +1236,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 title="Cultisia IA"
                 className={`cul-focus inline-flex items-center justify-center h-5 min-w-[24px] px-1.5 rounded-full text-[11px] font-semibold cursor-pointer border-0 transition-colors shrink-0 ${
                   isCultisiaOpen || estSurCultisia
-                    ? "bg-[var(--cul-violet-solid)] text-white"
+                    ? "bg-[var(--tertiary-container)] text-[var(--on-tertiary-container)]"
                     : "bg-surface text-[var(--cul-violet-fg)] hover:bg-[var(--cul-violet-bg)]"
                 }`}
               >
@@ -1261,7 +1261,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 aria-label="Créer"
-                className="cul-focus hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-full bg-action hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action text-[12.5px] font-semibold transition-colors"
+                className="cul-focus hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-full bg-primary hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action text-[12.5px] font-semibold transition-colors"
               >
                 <AddCircleIcon className="w-3.5 h-3.5" aria-hidden="true" />
                 Créer
@@ -1276,7 +1276,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <BellIcon className="w-4 h-4" />
                 {nbImportantes > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[var(--cul-danger-solid)] text-white text-[9.5px] font-bold flex items-center justify-center" aria-hidden="true">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-danger text-on-danger text-[9.5px] font-bold flex items-center justify-center" aria-hidden="true">
                     {nbImportantes}
                   </span>
                 )}
@@ -1287,7 +1287,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button type="button" aria-label={`Menu de ${user && !estDemo ? userDisplayName : membreActif.nom}`} className="cul-focus flex items-center justify-center gap-1.5 pl-0.5 pr-1 h-8 min-w-8 rounded-[8px] hover:bg-sunken transition-colors">
                 <span
                   aria-hidden="true"
-                  className="w-[26px] h-[26px] rounded-full bg-brand text-on-brand text-[11px] font-bold inline-flex items-center justify-center shrink-0 select-none"
+                  className="w-[26px] h-[26px] rounded-full bg-primary text-on-primary text-[11px] font-bold inline-flex items-center justify-center shrink-0 select-none"
                 >
                   {user && !estDemo ? userInitials : membreActif.nom.split(" ").map((p) => p[0]).slice(0, 2).join("")}
                 </span>

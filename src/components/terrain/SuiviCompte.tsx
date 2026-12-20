@@ -11,15 +11,15 @@ import { monCompte, type SuiviSite } from "@/lib/terrain/client-api";
 import type { Superposition } from "./CarteTerrain";
 
 const GRAVITE: Record<string, { mot: string; classe: string }> = {
-  urgent: { mot: "Urgent", classe: "bg-[#BA4409] text-white" },
-  attention: { mot: "À surveiller", classe: "bg-[#fbe3d6] text-[#8a3307]" },
+  urgent: { mot: "Urgent", classe: "bg-danger text-on-danger" },
+  attention: { mot: "À surveiller", classe: "bg-warning-container text-on-warning-container" },
   info: { mot: "Pour info", classe: "bg-sunken text-muted" },
 };
 
 const bouton =
   "cul-focus min-h-10 px-3 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[13px] font-semibold text-foreground cursor-pointer hover:bg-sunken active:scale-[0.98] transition disabled:opacity-60";
 const boutonAction =
-  "cul-focus min-h-11 px-4 rounded-[var(--ork-use-radius-control)] bg-[#BA4409] text-white text-[14px] font-semibold border-0 cursor-pointer active:scale-[0.98] transition-transform disabled:opacity-60";
+  "cul-focus min-h-11 px-4 rounded-[var(--ork-use-radius-control)] bg-primary text-on-primary text-[14px] font-semibold border-0 cursor-pointer active:scale-[0.98] transition-transform disabled:opacity-60";
 const champ = "cul-focus w-full min-h-11 px-3 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[14px] text-foreground";
 
 function useAction() {
@@ -200,7 +200,7 @@ export function AppareilsSite({ suivi, rafraichir }: { suivi: SuiviSite; rafraic
       )}
 
       {jeton ? (
-        <div className="rounded-[var(--ork-use-radius-control)] border border-[#BA4409] p-3 space-y-2" role="status">
+        <div className="rounded-[var(--ork-use-radius-control)] border border-danger p-3 space-y-2" role="status">
           <p className="m-0 text-[13.5px] font-semibold text-foreground">Jeton de l&apos;appareil : copie-le maintenant, il ne sera plus jamais affiché.</p>
           <code className="block break-all text-[12px] bg-sunken p-2 rounded">{jeton}</code>
           <div className="flex gap-2 flex-wrap">

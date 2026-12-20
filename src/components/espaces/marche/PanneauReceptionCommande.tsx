@@ -208,7 +208,7 @@ export function PanneauReceptionCommande({
       {/* Double notation vérifiée Produit + Livreur */}
       <div className="rounded-xl border border-border p-3.5 space-y-2.5">
         <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-foreground">
-          <StarIcon className="w-4 h-4 text-[var(--cul-amber-fg,#B45309)]" />
+          <StarIcon className="w-4 h-4 text-[var(--warning)]" />
           <span>Évaluation vérifiée post-réception (Produit &amp; Livreur)</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">

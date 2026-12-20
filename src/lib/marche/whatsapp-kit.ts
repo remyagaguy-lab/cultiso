@@ -126,14 +126,14 @@ export const STYLES_AFFICHE_PRO: Record<
     directionArtistique:
       "Photographie éditoriale chaleureuse en lumière du matin naturelle, cagette en bois brut ou sac toile jute sur table de marché propre, arrière-plan flou f/2.8.",
     paletteTypo:
-      "Fond lin minéral clair (#FAF9F6), titre bold vert forêt (#0F4D3F), pastille prix jaune ambre (#E8A825), typographie géométrique très lisible.",
+      "Fond coton (#F5F2EA), titre bold encre vert (#173F31), pastille prix or (#E0A43A), typographie géométrique très lisible.",
   },
   studio_horeca: {
     libelle: "Studio Pro HORECA & Export",
     directionArtistique:
       "Mise en scène studio propre sur pierre ardoise ou bois clair, éclairage latéral doux mettant en valeur calibre, fraîcheur et hygiène alimentaire B2B.",
     paletteTypo:
-      "Contraste élevé blanc cassé & vert profond (#113B30), tableau de tarifs dégressifs épuré pour chefs, hôtels et acheteurs gros.",
+      "Contraste élevé coton & encre vert (#173F31), tableau de tarifs dégressifs épuré pour chefs, hôtels et acheteurs gros.",
   },
   promo_flash: {
     libelle: "Récolte / Lot Urgent Flash",

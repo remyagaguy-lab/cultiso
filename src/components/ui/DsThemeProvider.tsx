@@ -36,7 +36,26 @@ export default function DsThemeProvider({ children }: { children: React.ReactNod
 
   useIsomorphicLayoutEffect(() => {
     const root = document.documentElement;
-    const read = () => setMode(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    // Le thème voulu : le choix enregistré, sinon la préférence du système.
+    const voulu = (): CultisoThemeMode => {
+      try {
+        const stored = localStorage.getItem("cultiso-theme");
+        if (stored === "light" || stored === "dark") return stored;
+      } catch {
+        // Stockage indisponible
+      }
+      return typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    };
+    // Si le document a été reconstruit côté serveur (attribut perdu ou remis à Clair), on rétablit le thème voulu.
+    const read = () => {
+      const v = voulu();
+      if (root.getAttribute("data-theme") !== v) {
+        root.setAttribute("data-theme", v);
+      }
+      setMode(v);
+    };
     read();
 
     const mq =

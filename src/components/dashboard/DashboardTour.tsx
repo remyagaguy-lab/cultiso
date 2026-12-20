@@ -34,14 +34,14 @@ const TOUR_STEPS: TourStep[] = [
     selector: '[data-tour="kpis-row"]',
     title: "2. Vos 4 indicateurs de décision",
     description:
-      "En un coup d'œil, suivez votre trésorerie disponible, votre marge brute prévisionnelle en FCFA, le ROI moyen de vos plans Cultiplan et l'indice de santé de vos ateliers.",
+      "En un coup d'œil, suivez votre trésorerie disponible, votre marge brute prévisionnelle en FCFA, le ROI moyen de vos plans Projets et l'indice de santé de vos ateliers.",
   },
   {
     id: "ateliers",
     selector: '[data-tour="ateliers-section"]',
     title: "3. Pilotage consolidé de vos ateliers",
     description:
-      "Comparez vos flux réels (Cultima) au prévisionnel (Cultiplan) et suivez chaque atelier (Végétal, Élevage, Transformation) sans ressaisie.",
+      "Comparez vos flux réels (Gestion) au prévisionnel (Projets) et suivez chaque atelier (Végétal, Élevage, Transformation) sans ressaisie.",
     tip: "Cliquez sur n'importe quel atelier pour ouvrir son tableau de bord dédié.",
   },
   {
@@ -56,7 +56,7 @@ const TOUR_STEPS: TourStep[] = [
     selector: '[data-tour="cultisia-card"]',
     title: "5. Votre copilote IA & Business Plan",
     description:
-      "Besoin d'un diagnostic agronomique ou de simuler un nouveau projet avant d'investir ? Ouvrez Cultisia IA ou démarrez un business plan dans Cultiplan.",
+      "Besoin d'un diagnostic agronomique ou de simuler un nouveau projet avant d'investir ? Ouvrez Cultisia IA ou démarrez un business plan dans Projets.",
   },
 ];
 
@@ -222,7 +222,7 @@ export function DashboardTour({ open, onClose }: DashboardTourProps) {
             <span
               key={s.id}
               className={`h-1 flex-1 rounded-full transition-colors ${
-                idx <= stepIndex ? "bg-brand" : "bg-sunken"
+                idx <= stepIndex ? "bg-primary" : "bg-sunken"
               }`}
             />
           ))}
@@ -259,12 +259,12 @@ export function DashboardTour({ open, onClose }: DashboardTourProps) {
                   }}
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[var(--ork-use-radius-button)] border border-[var(--ork-use-border-selected)] bg-[var(--ork-use-background-brand-subtle)] text-t-brand text-xs font-semibold hover:bg-selected transition-colors"
                 >
-                  Ouvrir Cultiplan
+                  Ouvrir Projets
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--ork-use-radius-button)] bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-brand text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--ork-use-radius-button)] bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary text-xs font-semibold transition-colors"
                 >
                   <CheckCircleBoldDuotoneIcon className="w-3.5 h-3.5" />
                   Explorer
@@ -274,7 +274,7 @@ export function DashboardTour({ open, onClose }: DashboardTourProps) {
               <button
                 type="button"
                 onClick={() => setStepIndex((i) => i + 1)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--ork-use-radius-button)] bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-brand text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--ork-use-radius-button)] bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary text-xs font-semibold transition-colors"
               >
                 Suivant
                 <ArrowRightIcon className="w-3.5 h-3.5" />

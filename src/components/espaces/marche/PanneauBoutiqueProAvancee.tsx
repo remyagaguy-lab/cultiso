@@ -548,7 +548,7 @@ export function SectionCapacitesEtCirculaire() {
             ))}
           </div>
           <Link href="/stockage" className="text-[12.5px] font-semibold text-t-brand no-underline hover:underline inline-block">
-            Ouvrir le module Stockage Cultistock →
+            Ouvrir le module Stockage Stockage →
           </Link>
         </Carte>
 

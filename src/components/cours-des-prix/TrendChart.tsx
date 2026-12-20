@@ -153,7 +153,7 @@ export default function TrendChart({ data }: { data: PriceRecord[] }) {
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div>
           <h3 className="text-muted font-semibold text-xs mb-1 uppercase tracking-wider flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-brand inline-block"></span>
+            <span className="w-2 h-2 rounded-full bg-primary inline-block"></span>
             Évolution {productName}
           </h3>
           <div className="flex items-baseline gap-2">

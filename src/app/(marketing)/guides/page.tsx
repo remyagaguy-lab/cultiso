@@ -18,7 +18,7 @@ const GUIDES = [
       "Tester la résistance du projet avec trois scénarios (pessimiste, réaliste, optimiste).",
       "Vérifier le point bas de trésorerie mois par mois avant de solliciter un crédit.",
     ],
-    ctaLabel: "Ouvrir le simulateur Cultiplan",
+    ctaLabel: "Ouvrir le simulateur Projets",
     ctaHref: "/cultiplan",
     icone: "calc",
   },

@@ -794,7 +794,7 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
         </Carte>
       )}
 
-      {/* Passerelle Cultiplan & Cultima → Panier en 1 clic */}
+      {/* Passerelle Projets & Gestion → Panier en 1 clic */}
       <PasserelleCultiplanBandeau
         offres={toutesLesOffres}
         onAjouterBesoinsPanier={(lignes) => {

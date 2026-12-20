@@ -73,7 +73,7 @@ export function PasserelleCultiplanBandeau({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wider text-t-brand">
               <LayersMinimalisticIcon className="w-3.5 h-3.5 shrink-0" />
-              <span>Passerelle Cultiplan &amp; Cultima</span>
+              <span>Passerelle Projets &amp; Gestion</span>
             </span>
             <span className="cul-pastille cul-teinte-estimation">
               {lignesCorrespondantes.length} besoins synchronisés
@@ -132,7 +132,7 @@ export function PasserelleCultiplanBandeau({
         >
           <CheckCircleIcon className="w-4 h-4 shrink-0" />
           <span>
-            {lignesCorrespondantes.length} lots Cultiplan / Cultima ajoutés au panier.
+            {lignesCorrespondantes.length} lots Projets / Gestion ajoutés au panier.
           </span>
         </div>
       )}

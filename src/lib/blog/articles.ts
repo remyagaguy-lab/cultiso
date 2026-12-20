@@ -92,7 +92,7 @@ export const ARTICLES_BLOG: ArticleBlog[] = [
     cta: {
       titre: "Simulez votre campagne avant d'investir",
       description:
-        "Testez vos hypothèses de surface, d'irrigation et de prix de vente en FCFA avec le moteur Cultiplan.",
+        "Testez vos hypothèses de surface, d'irrigation et de prix de vente en FCFA avec le moteur Projets.",
       label: "Lancer une simulation",
       href: "/cultiplan",
     },
@@ -222,7 +222,7 @@ export const ARTICLES_BLOG: ArticleBlog[] = [
       "Reliez toujours le financement demandé aux flux réels du cycle et aux débouchés identifiés.",
     ],
     cta: {
-      titre: "Construire votre dossier avec Cultiplan",
+      titre: "Construire votre dossier avec Projets",
       description:
         "Générez vos 3 scénarios, votre plan de financement et vos contrôles de faisabilité.",
       label: "Simuler mon projet",

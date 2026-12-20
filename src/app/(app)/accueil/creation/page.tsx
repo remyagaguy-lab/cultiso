@@ -207,7 +207,7 @@ export default function PageCreation() {
                     onClick={() => setFiltreNiveau(niv)}
                     className={`cul-focus min-h-8 px-2.5 rounded-[var(--ork-use-radius-control)] border text-[12px] font-semibold cursor-pointer transition-colors ${
                       filtreNiveau === niv
-                        ? "border-brand bg-selected text-t-brand"
+                        ? "border-primary bg-selected text-t-brand"
                         : "border-border bg-surface text-muted hover:text-foreground hover:bg-sunken"
                     }`}
                   >
@@ -228,7 +228,7 @@ export default function PageCreation() {
                     aria-pressed={actif}
                     className={`cul-focus text-left rounded-[var(--ork-use-radius-card)] border p-4 transition-all cursor-pointer flex flex-col justify-between gap-3 ${
                       actif
-                        ? "bg-selected/50 border-brand ring-1 ring-inset ring-[var(--ork-use-border-selected)]"
+                        ? "bg-selected/50 border-primary ring-1 ring-inset ring-[var(--ork-use-border-selected)]"
                         : "bg-surface border-border hover:bg-sunken/70"
                     }`}
                   >

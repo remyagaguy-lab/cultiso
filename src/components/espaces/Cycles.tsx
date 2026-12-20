@@ -134,8 +134,8 @@ export function LigneTache({
 
   const caseClasse = `w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${
     tache.etat === "terminee"
-      ? "bg-brand border-[var(--ork-use-background-brand-bold)] text-on-brand"
-      : "border-border-strong hover:border-brand"
+      ? "bg-primary border-[var(--ork-use-background-brand-bold)] text-on-primary"
+      : "border-border-strong hover:border-primary"
   }`;
 
   return (

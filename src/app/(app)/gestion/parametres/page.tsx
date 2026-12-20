@@ -432,7 +432,7 @@ export default function ParametresPage() {
           </Link>
           <Link
             href="/gestion/equipe"
-            className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] bg-brand text-on-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-xs font-semibold no-underline transition-colors"
+            className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-xs font-semibold no-underline transition-colors"
           >
             Gérer l&apos;équipe
             <ArrowRightIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -556,7 +556,7 @@ export default function ParametresPage() {
                 </div>
                 <Link
                   href="/gestion/equipe"
-                  className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] bg-brand text-on-brand text-xs font-semibold no-underline hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
+                  className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary text-xs font-semibold no-underline hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
                 >
                   Ouvrir le module Équipe
                   <ArrowRightIcon className="w-3.5 h-3.5" aria-hidden="true" />

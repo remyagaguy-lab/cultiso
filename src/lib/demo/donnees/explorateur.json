@@ -3,7 +3,7 @@
   "genere_par": "Entreprise-demo/outils/calculer-explorateur.mjs",
   "moteur": "2.2.0",
   "referentiel_version": "2026-11-27",
-  "avertissement": "Fiches calculées par le moteur Cultiplan sur les données de départ (brouillon_ia), à taille standard et sans financement : ce sont des ordres de grandeur, pas des références validées."
+  "avertissement": "Fiches calculées par le moteur Projets sur les données de départ (brouillon_ia), à taille standard et sans financement : ce sont des ordres de grandeur, pas des références validées."
  },
  "fiches": [
   {

@@ -237,7 +237,7 @@ export function PlanFinancement() {
   );
 
   return (
-    <Section id="plan-fin" titre="Ton plan de financement" intro="Dis ce que tu mets et ce que tu empruntes. Cultiplan monte le plan et vérifie qu'il s'équilibre.">
+    <Section id="plan-fin" titre="Ton plan de financement" intro="Dis ce que tu mets et ce que tu empruntes. Projets monte le plan et vérifie qu'il s'équilibre.">
       <Carte>
         <form
           className="grid grid-cols-1 gap-4 md:grid-cols-2"

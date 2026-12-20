@@ -85,7 +85,7 @@ export function JournalOperations({ operations }: { operations: OperationJournal
               onClick={() => setFiltre(cle)}
               className={`cul-focus min-h-8 px-2.5 rounded-[var(--ork-use-radius-control)] border text-[12px] font-semibold cursor-pointer transition-colors ${
                 filtre === cle
-                  ? "border-brand bg-selected text-t-brand"
+                  ? "border-primary bg-selected text-t-brand"
                   : "border-border bg-transparent text-muted hover:text-foreground hover:bg-sunken"
               }`}
             >

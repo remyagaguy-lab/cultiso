@@ -21,7 +21,7 @@ const PRINCIPES = [
   {
     titre: "Relier conception, exécution et débouchés",
     texte:
-      "Un projet simulé dans Cultiplan devient une activité pilotée dans Gestion, puis ses récoltes trouvent des débouchés via les Cours des prix et la Place du Marché.",
+      "Un projet simulé dans Projets devient une activité pilotée dans Gestion, puis ses récoltes trouvent des débouchés via les Cours des prix et la Place du Marché.",
   },
 ] as const;
 
@@ -32,7 +32,7 @@ export default function AProposPage() {
       titre="L'agrobusiness africain, sans improvisation"
       sousTitre="Cultiso est un logiciel intégré conçu par le Startup Studio Orkedio pour outiller les entrepreneurs agricoles d'Afrique de l'Ouest de l'étude de rentabilité jusqu'à la vente."
       actions={[
-        { label: "Tester le simulateur Cultiplan", href: "/cultiplan", variante: "primary" },
+        { label: "Tester le simulateur Projets", href: "/cultiplan", variante: "primary" },
         { label: "Visiter l'exploitation démo", href: "/accueil", variante: "secondary" },
       ]}
     >
@@ -58,8 +58,8 @@ export default function AProposPage() {
         <p className="text-[15px] text-muted leading-relaxed m-0">
           Cultiso s&apos;organise autour de la hiérarchie réelle de l&apos;entreprise agricole :{" "}
           <strong className="text-foreground">Entreprise &gt; Site &gt; Activité &gt; Cycle &gt; Tâche</strong>.
-          Les cinq espaces — <strong>Accueil</strong>, <strong>Projets (Cultiplan)</strong>,{" "}
-          <strong>Gestion (Cultima)</strong>, <strong>Marché</strong> et <strong>Experts</strong> —
+          Les cinq espaces — <strong>Accueil</strong>, <strong>Projets</strong>,{" "}
+          <strong>Gestion</strong>, <strong>Marché</strong> et <strong>Experts</strong> —
           partagent la même mémoire opérationnelle, traversée par l&apos;assistant agricole{" "}
           <strong>Cultisia</strong>.
         </p>

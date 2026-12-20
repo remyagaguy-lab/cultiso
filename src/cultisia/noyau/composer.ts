@@ -16,8 +16,8 @@ export const EXPERTISE_PAR_MODULE: Record<Module, IdExpertise> = {
 
 const NOM_MODULE: Record<Module, string> = {
   cultisia: "Cultisia (assistante générale)",
-  cultiplan: "Cultiplan (concevoir et financer un projet)",
-  cultima: "Cultima (piloter son exploitation)",
+  cultiplan: "Projets (concevoir et financer un projet)",
+  cultima: "Gestion (piloter son exploitation)",
   cultiseil: "Experts Cultiso (diagnostic de terrain)",
   "cours-des-prix": "Cours des prix",
 };

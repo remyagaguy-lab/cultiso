@@ -177,7 +177,7 @@ export function Debouches({ exploitationId }: { exploitationId: string }) {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-8">
       <header>
         <h1 className="m-0 font-title text-2xl font-bold">Tes débouchés</h1>
-        <p className="m-0 mt-1 text-sm text-muted">À qui vas-tu vendre, quelle part, à quel prix ? Cultiplan ne devine jamais un prix : dis d&apos;où il vient.</p>
+        <p className="m-0 mt-1 text-sm text-muted">À qui vas-tu vendre, quelle part, à quel prix ? Projets ne devine jamais un prix : dis d&apos;où il vient.</p>
       </header>
       <Carte>
         <form

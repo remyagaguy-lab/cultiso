@@ -4,7 +4,7 @@
   "moteur": "2.2.0",
   "referentiel_version": "2026-11-27",
   "entretien_version": "2026-11-27",
-  "avertissement": "Calculs du vrai moteur Cultiplan sur les données de départ (brouillon_ia) : ce sont des chiffres de démonstration, pas des références. À relancer quand le référentiel ou le moteur change."
+  "avertissement": "Calculs du vrai moteur Projets sur les données de départ (brouillon_ia) : ce sont des chiffres de démonstration, pas des références. À relancer quand le référentiel ou le moteur change."
  },
  "contexte_par_activite": {
   "act-tomate": {

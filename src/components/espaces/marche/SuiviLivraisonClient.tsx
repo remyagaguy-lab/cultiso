@@ -82,7 +82,7 @@ function pointSurCourbe(t: number): { x: number; y: number } {
 
 /**
  * Frise visuelle horizontale inspirée de la capture Track Your Order (a9eb07) :
- * icônes par étape, barre de progression continue Sarcelle et statut clair.
+ * icônes par étape, barre de progression continue et statut clair.
  */
 function StepperSuiviVisuel({ statut }: { statut: StatutSuiviCommande }) {
   const etapeCourante = INFO_STATUT[statut].etapeIndex;

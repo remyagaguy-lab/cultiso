@@ -551,7 +551,7 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     roleActeur: "agro_fournisseur",
     pays: "TG",
     description:
-      "Aliment complet granulé pour poulets de chair et pondeuses, formulé sans mycotoxines avec prémix vitaminé pour les fermes Cultima.",
+      "Aliment complet granulé pour poulets de chair et pondeuses, formulé sans mycotoxines avec prémix vitaminé pour les fermes Gestion.",
     image: "/images/marche/mais.jpg",
     galerie: ["/images/marche/mais.jpg", "/images/marche/poulet.jpg"],
     vendeur: {
@@ -776,7 +776,7 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
 
 export interface BesoinPasserelleCultiplan {
   id: string;
-  sourceModule: "Cultiplan" | "Cultima";
+  sourceModule: "Projets" | "Gestion";
   cycleLibelle: string;
   besoinLibelle: string;
   offreIdRecommandee: string;
@@ -788,7 +788,7 @@ export interface BesoinPasserelleCultiplan {
 export const BESOINS_CULTIPLAN_PASSERELLE: readonly BesoinPasserelleCultiplan[] = [
   {
     id: "bes-npk",
-    sourceModule: "Cultiplan",
+    sourceModule: "Projets",
     cycleLibelle: "Parcelle P1 · Tomates contre-saison",
     besoinLibelle: "Fumure NPK 15-15-15 (2 sacs de 50 kg pour repiquage J+12)",
     offreIdRecommandee: "off-npk-lome",
@@ -798,7 +798,7 @@ export const BESOINS_CULTIPLAN_PASSERELLE: readonly BesoinPasserelleCultiplan[] 
   },
   {
     id: "bes-provende",
-    sourceModule: "Cultima",
+    sourceModule: "Gestion",
     cycleLibelle: "Poulailler 1 · Bande chair 42 jours",
     besoinLibelle: "Provende finition volaille (2 sacs 50 kg avant sortie bande J-15)",
     offreIdRecommandee: "off-aliment-volaille-lome",
@@ -808,7 +808,7 @@ export const BESOINS_CULTIPLAN_PASSERELLE: readonly BesoinPasserelleCultiplan[] 
   },
   {
     id: "bes-veto",
-    sourceModule: "Cultima",
+    sourceModule: "Gestion",
     cycleLibelle: "Poulailler 1 · Prophylaxie démarrage",
     besoinLibelle: "Kit vitamines & électrolytes 500 sujets",
     offreIdRecommandee: "off-kit-veto-lome",

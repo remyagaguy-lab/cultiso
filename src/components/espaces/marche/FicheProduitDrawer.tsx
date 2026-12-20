@@ -264,7 +264,7 @@ function ContenuFicheProduit({
           {offre.paliersPrix && offre.paliersPrix.length > 0 && (
             <div className="rounded-[12px] border border-border bg-sunken/40 p-3 space-y-2">
               <div className="text-[11.5px] font-bold uppercase tracking-wider text-muted">
-                Tarifs multi-clients (stock unique Cultistock)
+                Tarifs multi-clients (stock unique Stockage)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {offre.paliersPrix.map((pal) => (

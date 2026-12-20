@@ -510,7 +510,7 @@ export function AccueilDashboard({ membre }: { membre: Membre }) {
                   href="/projets/nouveau"
                   className="cul-focus cul-btn-secondary"
                 >
-                  Simuler un projet Cultiplan
+                  Simuler un projet Projets
                 </Link>
                 <Link
                   href="/gestion/parametres?onglet=modules"

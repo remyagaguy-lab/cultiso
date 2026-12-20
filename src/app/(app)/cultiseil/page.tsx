@@ -131,7 +131,7 @@ export default function CultiseilPage() {
     <div className="flex-1 flex min-h-full md:h-full flex-col md:flex-row bg-surface font-sans">
       {/* MAIN WORKSPACE */}
       <section className="flex-none md:flex-1 flex flex-col min-w-0 bg-background relative md:overflow-hidden">
-        <header className="px-6 md:px-10 py-4 md:py-6 shrink-0 flex justify-between items-end border-b border-border bg-surface/85 backdrop-blur-sm z-10">
+        <header className="px-6 md:px-10 py-4 md:py-6 shrink-0 flex justify-between items-end border-b border-border bg-surface z-10">
           <div>
             <div className="flex items-center gap-3">
               <Link href="/" className="md:hidden">
@@ -143,7 +143,7 @@ export default function CultiseilPage() {
                 </span>
               </Link>
               <h1 className="font-title text-xl md:text-2xl font-bold text-t-brand tracking-tight m-0">
-                Cultiseil
+                Experts
               </h1>
             </div>
             <p className="text-muted font-medium text-xs md:text-sm mt-1 m-0">
@@ -227,7 +227,7 @@ export default function CultiseilPage() {
                     Object.keys(formAnswers).length <
                     activeQuestionnaire.questions.length
                   }
-                  className="px-4 h-9 bg-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-brand rounded-[8px] font-semibold text-[13px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border-0"
+                  className="px-4 h-9 bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary rounded-[8px] font-semibold text-[13px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border-0"
                 >
                   Valider les relevés
                 </button>
@@ -237,7 +237,7 @@ export default function CultiseilPage() {
             <div className="max-w-3xl mx-auto w-full min-h-full flex flex-col justify-start md:justify-center items-center text-center py-4 md:py-0">
               <div className="flex items-center gap-4 mb-8 md:mb-12 w-full max-w-lg mx-auto opacity-85">
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-brand"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-primary"></div>
                   <span className="text-[10px] font-bold text-t-brand uppercase tracking-widest">
                     Symptômes
                   </span>
@@ -352,7 +352,7 @@ export default function CultiseilPage() {
                 <div
                   className={`max-w-[90%] rounded-2xl px-4 py-3 text-[13.5px] leading-relaxed ${
                     msg.role === "user"
-                      ? "bg-brand text-on-brand rounded-br-sm"
+                      ? "bg-primary text-on-primary rounded-br-sm"
                       : "bg-sunken text-foreground rounded-bl-sm border border-border"
                   }`}
                 >
@@ -399,7 +399,7 @@ export default function CultiseilPage() {
               type="submit"
               aria-label="Envoyer le message"
               disabled={!input.trim() || isThinking || !!activeQuestionnaire}
-              className="absolute right-2 w-8 h-8 rounded-full bg-brand flex items-center justify-center text-on-brand hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors disabled:opacity-50"
+              className="absolute right-2 w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors disabled:opacity-50"
             >
               {isThinking ? (
                 <RefreshIcon className="w-3.5 h-3.5 animate-spin" />

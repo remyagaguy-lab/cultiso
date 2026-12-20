@@ -515,7 +515,7 @@ function BoutiqueContenu({ membre }: { membre: Membre }) {
             <span>Espace Livreur</span>
           </Link>
           <Link href="/stockage" className="cul-focus cul-btn-secondary">
-            <span>Stockage Cultistock</span>
+            <span>Stockage Stockage</span>
           </Link>
           <Link href="/admin/marche" className="cul-focus cul-btn-secondary">
             <span>Tour de contrôle Admin</span>

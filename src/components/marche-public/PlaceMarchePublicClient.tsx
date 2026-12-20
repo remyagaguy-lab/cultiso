@@ -213,7 +213,7 @@ export function PlaceMarchePublicClient() {
                         </span>
                       ) : null}
                       {offre.statutStock === "stock_bas" ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--cul-amber-bg,#FEF3C7)] text-[var(--cul-amber-fg,#92400E)]">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--warning-container)] text-[var(--warning)]">
                           Lot limité / Urgent
                         </span>
                       ) : null}
@@ -251,7 +251,7 @@ export function PlaceMarchePublicClient() {
                         {offre.vendeur.verifie && <CheckCircleIcon className="w-3.5 h-3.5 text-t-brand" />}
                       </Link>
                       <span className="inline-flex items-center gap-1 text-muted">
-                        <StarIcon className="w-3.5 h-3.5 text-[var(--cul-amber-fg,#B45309)]" />
+                        <StarIcon className="w-3.5 h-3.5 text-[var(--warning)]" />
                         {offre.vendeur.note.toFixed(1)} ({offre.vendeur.nbAvis})
                       </span>
                     </div>

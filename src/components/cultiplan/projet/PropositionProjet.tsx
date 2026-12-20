@@ -186,7 +186,7 @@ export function PropositionProjet({ exploitationId }: Props) {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-8">
       <header>
         <h1 className="m-0 font-title text-2xl font-bold">Ta proposition de projet</h1>
-        <p className="m-0 mt-1 text-sm text-muted">Dis ce que tu veux produire et ce que tu peux vendre. Cultiplan propose trois tailles, tu choisis.</p>
+        <p className="m-0 mt-1 text-sm text-muted">Dis ce que tu veux produire et ce que tu peux vendre. Projets propose trois tailles, tu choisis.</p>
       </header>
 
       <Carte>
@@ -240,7 +240,7 @@ export function PropositionProjet({ exploitationId }: Props) {
               Explique en quelques mots (nom de l&apos;acheteur, marché, date)
             </label>
             <Input id={`${idSpec}-s`} value={source} onChange={(e) => setSource(e.target.value)} />
-            <span className="text-xs text-muted">Cultiplan ne devine jamais ce que tu peux vendre : cette phrase est gardée comme origine du chiffre.</span>
+            <span className="text-xs text-muted">Projets ne devine jamais ce que tu peux vendre : cette phrase est gardée comme origine du chiffre.</span>
           </div>
           <div className="md:col-span-2">
             <Button type="primary" htmlType="submit" loading={enCours} disabled={!complet}>

@@ -203,7 +203,7 @@ function AdminMarcheContenu({ membre }: { membre: Membre }) {
             <span>Flotte Livreur</span>
           </Link>
           <Link href="/stockage" className="cul-focus cul-btn-secondary">
-            <span>Stockage Cultistock</span>
+            <span>Stockage Stockage</span>
           </Link>
         </div>
       </div>
@@ -380,7 +380,7 @@ function AdminMarcheContenu({ membre }: { membre: Membre }) {
             <Carte key={l.id} className="p-4 space-y-3">
               <div className="flex flex-wrap justify-between items-center gap-2">
                 <div className="flex items-center gap-2">
-                  <DangerTriangleIcon className="w-5 h-5 text-[var(--cul-amber-fg,#B45309)]" />
+                  <DangerTriangleIcon className="w-5 h-5 text-[var(--warning)]" />
                   <strong className="font-mono-numbers">{l.reference}</strong>
                   <span className="text-muted text-[13px]">· {l.motif}</span>
                 </div>
@@ -538,11 +538,11 @@ function AdminMarcheContenu({ membre }: { membre: Membre }) {
               </strong>
             </div>
             <Button type="primary" onClick={() => setDossierCreditGenere(true)}>
-              Générer le dossier scoring IMF (Cultiplan + Marché)
+              Générer le dossier scoring IMF (Projets + Marché)
             </Button>
             {dossierCreditGenere && (
               <div className="text-[12px] text-t-brand font-semibold">
-                Dossier bancable prêt ({mLocale.stockageReservations?.length ?? 0} récépissé(s) Cultistock inclus).
+                Dossier bancable prêt ({mLocale.stockageReservations?.length ?? 0} récépissé(s) Stockage inclus).
               </div>
             )}
           </Carte>

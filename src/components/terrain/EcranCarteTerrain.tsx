@@ -36,7 +36,7 @@ function magasin(): MagasinCles | null {
 const bouton =
   "cul-focus min-h-11 px-3.5 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[13.5px] font-semibold text-foreground cursor-pointer hover:bg-sunken active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed";
 const boutonAction =
-  "cul-focus min-h-11 px-4 rounded-[var(--ork-use-radius-control)] bg-[#BA4409] text-white text-[14px] font-semibold border-0 cursor-pointer active:scale-[0.98] transition-transform disabled:opacity-60";
+  "cul-focus min-h-11 px-4 rounded-[var(--ork-use-radius-control)] bg-primary text-on-primary text-[14px] font-semibold border-0 cursor-pointer active:scale-[0.98] transition-transform disabled:opacity-60";
 
 type Mode = "chargement" | "essai" | "compte";
 interface EtatCharge<T> {
@@ -393,12 +393,12 @@ export function EcranCarteTerrain() {
                         aria-pressed={p.id === selection}
                         onClick={() => choisir(p.id)}
                         className={`cul-focus min-h-11 px-3 rounded-[var(--ork-use-radius-control)] border text-[13.5px] cursor-pointer transition ${
-                          p.id === selection ? "border-[#D0541F] bg-[#fdf1ea] text-foreground font-semibold" : "border-border bg-surface text-foreground hover:bg-sunken"
+                          p.id === selection ? "border-primary bg-selected text-foreground font-semibold" : "border-border bg-surface text-foreground hover:bg-sunken"
                         }`}
                       >
                         {p.nom}
                         <span className="text-muted font-normal"> · {ha !== null ? `${ha.toLocaleString("fr-FR")} ha` : "à dessiner"}</span>
-                        {s && s.alertes_ouvertes > 0 && <span className="ml-1.5 text-[11px] font-bold text-white bg-[#BA4409] rounded-full px-1.5">{s.alertes_ouvertes}</span>}
+                        {s && s.alertes_ouvertes > 0 && <span className="ml-1.5 text-[11px] font-bold text-on-danger bg-danger rounded-full px-1.5">{s.alertes_ouvertes}</span>}
                       </button>
                     </li>
                   );

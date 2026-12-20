@@ -140,7 +140,7 @@ export const Header = () => {
     <header
       ref={headerRef}
       className={`border-b border-border sticky top-0 z-50 transition-colors duration-200 ${
-        mobileMenuOpen ? "bg-surface" : "bg-surface/95 backdrop-blur-md"
+        mobileMenuOpen ? "bg-surface" : "bg-surface"
       }`}
     >
       <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6">

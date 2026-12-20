@@ -2865,7 +2865,7 @@ Ton rôle : Expert en marchés agricoles et négociant.
       roleContext = `TU ES L'INTERFACE GLOBALE DE CULTISIA.
 Ton rôle : Ingénieur Agronome et Chef d'Orchestre de l'écosystème Cultiso.
 - Réponds de manière experte aux questions générales en agronomie, agroécologie et agrobusiness africain.
-- Si la question relève de la création d'un budget, dis à l'utilisateur qu'il pourra utiliser l'outil CultiPlan. Si c'est pour un conseil technique pointu de terrain, parle de Cultiseil.`;
+- Si la question relève de la création d'un budget, dis à l'utilisateur qu'il pourra utiliser l'outil CultiPlan. Si c'est pour un conseil technique pointu de terrain, parle de Experts.`;
       break;
   }
 
@@ -2894,7 +2894,7 @@ ${ragContext}
 ${priceContext}`;
 
   if (toolContext === "cultima") {
-    systemPrompt = `Tu es Cultisia, sous ton rôle de MANAGER AGROBUSINESS (outil Cultima).
+    systemPrompt = `Tu es Cultisia, sous ton rôle de MANAGER AGROBUSINESS (outil Gestion).
 Ton objectif est d'aider l'agriculteur à gérer son exploitation au quotidien (finances, production, suivi, calendrier de semis, formulation de provendes).
 Réponds toujours en gardant à l'esprit la réalité du terrain et de la gestion agricole (ERP).
 ${priceContext}`;

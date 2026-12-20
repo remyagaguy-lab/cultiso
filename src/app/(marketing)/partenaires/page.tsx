@@ -23,7 +23,7 @@ const PARTENAIRES = [
   {
     categorie: "Finance & Accompagnement",
     nom: "Institutions de microfinance, banques & structures d'appui",
-    detail: "Lecture standardisée des plans Cultiplan (SYSCOHADA, 3 scénarios, origine des données) pour accélérer l'instruction des dossiers.",
+    detail: "Lecture standardisée des plans Projets (SYSCOHADA, 3 scénarios, origine des données) pour accélérer l'instruction des dossiers.",
     note: "Accès conseiller / vérificateur dédié.",
   },
 ] as const;

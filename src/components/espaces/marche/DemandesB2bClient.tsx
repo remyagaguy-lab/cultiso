@@ -152,7 +152,7 @@ function DemandesB2bContenu({ membre }: { membre: Membre }) {
         <EnTeteEcran
           signature="B2B HORECA & Industries · Approvisionnements récurrents"
           titre="Devis B2B, Contrats récurrents & Prévisions 12 semaines"
-          etat="Sécurisez vos livraisons hebdomadaires et partagez vos prévisions à 12 semaines avec les producteurs Cultiplan."
+          etat="Sécurisez vos livraisons hebdomadaires et partagez vos prévisions à 12 semaines avec les producteurs Projets."
         />
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link href="/marche/demandes" className="cul-focus cul-btn-secondary">
@@ -202,7 +202,7 @@ function DemandesB2bContenu({ membre }: { membre: Membre }) {
           className="text-[12.5px] font-semibold text-t-brand no-underline hover:underline inline-flex items-center gap-1"
         >
           <CalendarIcon className="w-4 h-4" />
-          <span>Caler un cycle Cultiplan sur ces prévisions →</span>
+          <span>Caler un cycle Projets sur ces prévisions →</span>
         </Link>
       </Carte>
 
@@ -232,7 +232,7 @@ function DemandesB2bContenu({ membre }: { membre: Membre }) {
                 {d.unite}
               </div>
               {d.contreOffreFcfa && (
-                <div className="text-[12px] text-[var(--cul-amber-fg,#B45309)] font-semibold">
+                <div className="text-[12px] text-[var(--warning)] font-semibold">
                   Contre-proposition vendeur : {formatFcfa(d.contreOffreFcfa)}/{d.unite}
                 </div>
               )}
@@ -277,7 +277,7 @@ function DemandesB2bContenu({ membre }: { membre: Membre }) {
         <div className="flex items-center gap-2">
           <DocumentTextIcon className="w-5 h-5 text-t-brand" />
           <h2 className="font-title font-bold text-[16px] m-0">
-            Demande prévisionnelle consolidée à 12 semaines (signal pour producteurs Cultiplan)
+            Demande prévisionnelle consolidée à 12 semaines (signal pour producteurs Projets)
           </h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

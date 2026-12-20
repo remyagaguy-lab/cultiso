@@ -27,10 +27,10 @@ export function ResultsStep() {
       </div>
 
       <div className="w-full max-w-md bg-white/5 border border-white/12 rounded-2xl p-6 relative overflow-hidden group shadow-xl">
-        <div className="absolute inset-0 z-10 backdrop-blur-sm bg-[var(--ork-ref-primary-15)]/70 flex flex-col items-center justify-center transition-all">
+        <div className="absolute inset-0 z-10 bg-[var(--ork-ref-primary-15)]/70 flex flex-col items-center justify-center transition-all">
           <button
             type="button"
-            className="px-8 min-h-[44px] py-3 bg-[var(--ork-ref-secondary-40)] hover:bg-[var(--ork-ref-secondary-35)] text-white rounded-lg font-bold text-sm transition-all active:scale-[0.98]"
+            className="px-8 min-h-[44px] py-3 bg-[var(--tertiary)] hover:bg-[var(--tertiary-hover)] text-[var(--on-tertiary)] rounded-lg font-bold text-sm transition-all active:scale-[0.98]"
           >
             Créer un compte
           </button>

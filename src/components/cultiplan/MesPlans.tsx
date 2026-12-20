@@ -41,7 +41,7 @@ export function MesPlans() {
       {erreur && <Alert type="error" showIcon title={erreur} />}
       {!plans && !erreur && <Skeleton active paragraph={{ rows: 5 }} aria-label="Chargement de tes plans" />}
       {plans && plans.length === 0 && (
-        <Empty description="Tu n'as pas encore de plan. Commence par décrire ton projet à Cultisia, dans Cultiplan." />
+        <Empty description="Tu n'as pas encore de plan. Commence par décrire ton projet à Cultisia, dans Projets." />
       )}
       {plans && plans.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label="Liste de tes plans">

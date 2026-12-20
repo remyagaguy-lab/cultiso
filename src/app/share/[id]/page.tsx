@@ -86,9 +86,9 @@ export default function SharedConversationPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background font-sans">
       {/* HEADER */}
-      <header className="h-[72px] flex items-center justify-between px-6 bg-surface/90 backdrop-blur-md border-b border-border sticky top-0 z-20 shadow-sm shrink-0">
+      <header className="h-[72px] flex items-center justify-between px-6 bg-surface border-b border-border sticky top-0 z-20 shadow-sm shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-[var(--ork-ref-primary-35)] rounded-xl flex items-center justify-center shrink-0 shadow-sm">
+          <div className="w-9 h-9 bg-primary text-on-primary rounded-xl flex items-center justify-center shrink-0 shadow-sm">
             <Logo variant="symbol" size="sm" tone="on-color" className="w-5" />
           </div>
           <div>
@@ -133,7 +133,7 @@ export default function SharedConversationPage() {
                   )}
                   <div className={`flex flex-col gap-1.5 ${msg.role === "user" ? "items-end max-w-[85%]" : "items-start w-full"}`}>
                     {msg.role === "user" ? (
-                      <div className="px-5 py-3.5 rounded-3xl bg-brand text-on-brand text-[15px] font-medium leading-[1.65] whitespace-pre-wrap shadow-sm">
+                      <div className="px-5 py-3.5 rounded-3xl bg-primary text-on-primary text-[15px] font-medium leading-[1.65] whitespace-pre-wrap shadow-sm">
                         {displayContent}
                       </div>
                     ) : (

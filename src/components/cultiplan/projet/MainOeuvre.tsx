@@ -156,7 +156,7 @@ export function MainOeuvre({ exploitationId }: { exploitationId: string }) {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-8">
       <header>
         <h1 className="m-0 font-title text-2xl font-bold">Le travail de ton projet</h1>
-        <p className="m-0 mt-1 text-sm text-muted">Dis combien d&apos;heures de travail demande chaque mois. Cultiplan compare à ce que ta famille peut faire (d&apos;après ton profil). Le calendrier de travail remplacera cette saisie.</p>
+        <p className="m-0 mt-1 text-sm text-muted">Dis combien d&apos;heures de travail demande chaque mois. Projets compare à ce que ta famille peut faire (d&apos;après ton profil). Le calendrier de travail remplacera cette saisie.</p>
       </header>
       <Carte>
         <form
