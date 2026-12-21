@@ -1,7 +1,7 @@
 /** @jest-environment node */
-import type { MorceauModele } from "../llm/client";
-import { ModeleCompatibleOpenAI } from "../llm/compatible-openai";
-import { CATALOGUE, configurationModele } from "../llm/fournisseurs";
+import type { ModeleLangage, MorceauModele, RequeteModele } from "../llm/client";
+import { ModeleAvecSecours, ModeleCompatibleOpenAI } from "../llm/compatible-openai";
+import { CATALOGUE, configurationAvecSecours, configurationModele } from "../llm/fournisseurs";
 
 describe("choix du fournisseur de modèle", () => {
   it("garde OpenRouter par défaut", () => {
@@ -10,7 +10,11 @@ describe("choix du fournisseur de modèle", () => {
     expect(c.modele).toBe("google/gemini-2.5-flash");
   });
 
-  it("bascule sur Groq ou xAI, avec le modèle réglable", () => {
+  it("bascule sur Gemini, Groq ou xAI, avec le modèle réglable", () => {
+    expect(configurationModele({ CULTISIA_FOURNISSEUR: "gemini", GEMINI_API_KEY: "k" })).toMatchObject({
+      modele: "gemini-3.5-flash-lite",
+      fournisseur: { urlBase: "https://generativelanguage.googleapis.com/v1beta/openai/" },
+    });
     expect(configurationModele({ CULTISIA_FOURNISSEUR: "groq", GROQ_API_KEY: "k" })).toMatchObject({
       modele: "openai/gpt-oss-120b",
       fournisseur: { urlBase: "https://api.groq.com/openai/v1" },
@@ -21,9 +25,22 @@ describe("choix du fournisseur de modèle", () => {
     });
   });
 
+  it("lit le fournisseur principal et le fournisseur de secours", () => {
+    const conf = configurationAvecSecours({
+      CULTISIA_FOURNISSEUR: "gemini",
+      GEMINI_API_KEY: "g-key",
+      CULTISIA_FOURNISSEUR_SECOURS: "groq",
+      CULTISIA_MODEL_SECOURS: "openai/gpt-oss-120b",
+      GROQ_API_KEY: "groq-key",
+    });
+    expect(conf.principal).toMatchObject({ modele: "gemini-3.5-flash-lite", cle: "g-key" });
+    expect(conf.secours).toMatchObject({ modele: "openai/gpt-oss-120b", cle: "groq-key" });
+  });
+
   it("refuse un fournisseur inconnu ou une clé absente, avec un message clair", () => {
     expect(() => configurationModele({ CULTISIA_FOURNISSEUR: "mistral" })).toThrow(/CULTISIA_FOURNISSEUR inconnu/);
     expect(() => configurationModele({ CULTISIA_FOURNISSEUR: "groq", OPENROUTER_API_KEY: "k" })).toThrow(/GROQ_API_KEY/);
+    expect(() => configurationModele({ CULTISIA_FOURNISSEUR: "gemini", GROQ_API_KEY: "k" })).toThrow(/GEMINI_API_KEY/);
   });
 });
 
@@ -47,13 +64,13 @@ const morceau = (delta: Record<string, unknown>, extra: Record<string, unknown> 
   ...extra,
 });
 
-async function lire(modele: ModeleCompatibleOpenAI): Promise<MorceauModele[]> {
+async function lire(modele: ModeleLangage): Promise<MorceauModele[]> {
   const sortie: MorceauModele[] = [];
   for await (const m of modele.generer({ modele: "m", messages: [{ role: "user", content: "q" }] })) sortie.push(m);
   return sortie;
 }
 
-describe("client compatible OpenAI", () => {
+describe("client compatible OpenAI et secours", () => {
   it("Groq : pas de stream_options, consommation lue dans x_groq", async () => {
     const { appeler, corps } = fauxServeur([
       morceau({ content: "Bon" }),
@@ -69,18 +86,82 @@ describe("client compatible OpenAI", () => {
     ]);
   });
 
-  it("xAI : demande la consommation en flux et transmet les appels d'outils", async () => {
+  it("xAI : demande la consommation en flux, ne comptabilise qu'un seul total et préserve extra_content", async () => {
     const { appeler, corps } = fauxServeur([
-      morceau({ tool_calls: [{ index: 0, id: "a1", type: "function", function: { name: "lire_prix", arguments: '{"produits":' } }] }),
-      morceau({ tool_calls: [{ index: 0, function: { arguments: '["maïs"]}' } }] }),
+      morceau({
+        tool_calls: [
+          {
+            index: 0,
+            id: "a1",
+            type: "function",
+            extra_content: { google: { thought_signature: "sig-123" } },
+            function: { name: "lire_prix", arguments: '{"produits":' },
+          },
+        ],
+      }, { usage: { total_tokens: 10 } }),
+      morceau({ tool_calls: [{ index: 0, function: { arguments: '["maïs"]}' } }] }, { usage: { total_tokens: 15 } }),
       { ...morceau({}), choices: [], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } },
     ]);
     const sortie = await lire(new ModeleCompatibleOpenAI(CATALOGUE.xai, "k", appeler));
     expect(corps[0]).toMatchObject({ stream: true, stream_options: { include_usage: true } });
     expect(sortie).toEqual([
-      { type: "appel_outil", index: 0, id: "a1", nom: "lire_prix", arguments: '{"produits":' },
+      { type: "appel_outil", index: 0, id: "a1", nom: "lire_prix", arguments: '{"produits":', extra: { google: { thought_signature: "sig-123" } } },
       { type: "appel_outil", index: 0, id: undefined, nom: undefined, arguments: '["maïs"]}' },
       { type: "usage", jetons: 15 },
     ]);
+  });
+
+  it("bascule automatiquement sur le secours avec son propre modèle en cas d'échec initial", async () => {
+    const modelesRecus: string[] = [];
+    const principalEchec: ModeleLangage = {
+      async *generer() {
+        throw new Error("429 quota dépassé");
+        yield { type: "texte", contenu: "jamais" };
+      },
+    };
+    const secoursOk: ModeleLangage = {
+      async *generer(r: RequeteModele) {
+        modelesRecus.push(r.modele);
+        yield { type: "texte", contenu: "Réponse de secours" };
+      },
+    };
+    const avert = jest.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const sortie = await lire(
+        new ModeleAvecSecours(
+          { modele: principalEchec, nomModele: "gemini-2.5-flash", fournisseur: "gemini" },
+          { modele: secoursOk, nomModele: "llama-3.3-70b-versatile", fournisseur: "groq" },
+        ),
+      );
+      expect(modelesRecus).toEqual(["llama-3.3-70b-versatile"]);
+      expect(sortie).toEqual([{ type: "texte", contenu: "Réponse de secours" }]);
+    } finally {
+      avert.mockRestore();
+    }
+  });
+
+  it("ne recommence pas sur le secours si le flux principal a déjà émis du texte", async () => {
+    const secoursAppele = jest.fn();
+    const principalPartiel: ModeleLangage = {
+      async *generer() {
+        yield { type: "texte", contenu: "Début" };
+        throw new Error("coupure réseau");
+      },
+    };
+    const secours: ModeleLangage = {
+      async *generer() {
+        secoursAppele();
+        yield { type: "texte", contenu: "autre" };
+      },
+    };
+    await expect(
+      lire(
+        new ModeleAvecSecours(
+          { modele: principalPartiel, nomModele: "gemini-2.5-flash", fournisseur: "gemini" },
+          { modele: secours, nomModele: "llama-3.3-70b-versatile", fournisseur: "groq" },
+        ),
+      ),
+    ).rejects.toThrow("coupure réseau");
+    expect(secoursAppele).not.toHaveBeenCalled();
   });
 });

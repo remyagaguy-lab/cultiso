@@ -99,6 +99,30 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     if (donnees !== undefined && idBase) setLue({ id: idBase, donnees });
   }, [lecture, idBase]);
 
+  // Les changements de tâches depuis Android (ou un autre navigateur) sont relus dès qu'ils arrivent.
+  useEffect(() => {
+    if (!idBase || entrepriseLocale) return;
+    const rafraichir = () => void rafraichirEntreprise();
+    const canal = supabase
+      .channel(`cultiso-taches-${idBase}`)
+      // Les suppressions Postgres Changes ne suivent pas les politiques RLS de la même manière.
+      // Les créations et mises à jour suffisent pour synchroniser les opérations Android.
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "ops", table: "taches", filter: `entreprise_id=eq.${idBase}` },
+        rafraichir,
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "ops", table: "taches", filter: `entreprise_id=eq.${idBase}` },
+        rafraichir,
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(canal);
+    };
+  }, [supabase, idBase, entrepriseLocale, rafraichirEntreprise]);
+
   const entrepriseBase = idBase && lue?.id === idBase ? lue.donnees : null;
   const estExploitationPrete = Boolean(entrepriseLocale) || entrepriseBase !== null;
   const chargement = !estExploitationPrete && (loadingData || (idBase !== null && lue?.id !== idBase && illisible !== idBase));

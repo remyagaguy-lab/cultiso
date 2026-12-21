@@ -1,3 +1,4 @@
+import { urlRetourGoogle } from "@/components/auth/BoutonGoogle";
 import { avecSuite, suiteSure } from "../suite";
 
 describe("page de retour après connexion", () => {
@@ -11,5 +12,12 @@ describe("page de retour après connexion", () => {
       expect(suiteSure(piege)).toBe("/accueil");
     }
     expect(avecSuite("/register", "/accueil")).toBe("/register");
+  });
+
+  it("construit l'URL de retour OAuth Google sur /login", () => {
+    expect(urlRetourGoogle("https://www.cultiso.com", "/accueil")).toBe("https://www.cultiso.com/login?oauth=1");
+    expect(urlRetourGoogle("https://www.cultiso.com", "/invitation/abc")).toBe(
+      "https://www.cultiso.com/login?oauth=1&suite=%2Finvitation%2Fabc",
+    );
   });
 });

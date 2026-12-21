@@ -13,9 +13,9 @@ const traiter: Traiter = (requete, env, ctx) =>
 
 export default {
   fetch(requete: Request, env: Record<string, unknown>, ctx: Contexte): Promise<Response> | Response {
-    // Adresse de référence : www. Le domaine nu y renvoie, chemin et paramètres conservés.
+    // Adresse de référence : www. Le domaine nu y renvoie pour les pages, sauf /api/* pour éviter le 308 sur POST mobile.
     const url = new URL(requete.url);
-    if (url.hostname === "cultiso.com") {
+    if (url.hostname === "cultiso.com" && !url.pathname.startsWith("/api/")) {
       url.hostname = "www.cultiso.com";
       return Response.redirect(url.toString(), 308);
     }

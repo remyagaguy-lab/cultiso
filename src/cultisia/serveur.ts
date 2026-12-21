@@ -5,6 +5,7 @@
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { variableServeur } from "@/core/env";
 import { schema } from "@/core/schema-core";
 import { getSystemPrompt } from "@/lib/personas";
 import { CreditsEpuises } from "./credits";
@@ -104,21 +105,15 @@ export async function traiterCultisia(
   }
 }
 
-function variable(nom: string): string {
-  const valeur = process.env[nom];
-  if (!valeur) throw new Error(`${nom} n'est pas définie sur le serveur.`);
-  return valeur;
-}
-
 /** Fabrique de production : Supabase (droits de l'utilisateur pour les données, clé de service pour les crédits) et le fournisseur de modèle configuré. */
 export function fabriqueSupabase(): FabriqueCultisia {
   let admin: SupabaseClient | null = null;
   const clientAdmin = () =>
-    (admin ??= createClient(variable("NEXT_PUBLIC_SUPABASE_URL"), variable("SUPABASE_SERVICE_ROLE_KEY"), {
+    (admin ??= createClient(variableServeur("NEXT_PUBLIC_SUPABASE_URL"), variableServeur("SUPABASE_SERVICE_ROLE_KEY"), {
       auth: { persistSession: false, autoRefreshToken: false },
     }));
   const clientUtilisateur = (jeton: string) =>
-    createClient(variable("NEXT_PUBLIC_SUPABASE_URL"), variable("NEXT_PUBLIC_SUPABASE_ANON_KEY"), {
+    createClient(variableServeur("NEXT_PUBLIC_SUPABASE_URL"), variableServeur("NEXT_PUBLIC_SUPABASE_ANON_KEY"), {
       global: { headers: { Authorization: `Bearer ${jeton}` } },
       auth: { persistSession: false, autoRefreshToken: false },
     });

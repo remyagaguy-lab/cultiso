@@ -7,6 +7,7 @@
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { variableServeur } from "@/core/env";
 import { alertesAppareilsMuets, alertesMeteo, alertesVegetation, evaluer, type AlerteAOuvrir, type Mesure, type Regle } from "@/domaines/regles/moteur";
 import { lireClimat, lireSol, lireVegetation, resumer, type ReferenceRendement } from "./interpretation";
 import { ClientPerception, type ZoneParcelle } from "./perception";
@@ -19,16 +20,10 @@ export class ErreurTerrain extends Error {
   }
 }
 
-function variable(nom: string): string {
-  const valeur = process.env[nom];
-  if (!valeur) throw new Error(`${nom} n'est pas définie sur le serveur.`);
-  return valeur;
-}
-
 let service: SupabaseClient | null = null;
 /** Client avec la clé de service : jamais exposé au navigateur. */
 export function clientService(): SupabaseClient {
-  return (service ??= createClient(variable("NEXT_PUBLIC_SUPABASE_URL"), variable("SUPABASE_SERVICE_ROLE_KEY"), {
+  return (service ??= createClient(variableServeur("NEXT_PUBLIC_SUPABASE_URL"), variableServeur("SUPABASE_SERVICE_ROLE_KEY"), {
     auth: { persistSession: false, autoRefreshToken: false },
   }));
 }

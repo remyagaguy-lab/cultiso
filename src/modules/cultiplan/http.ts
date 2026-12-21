@@ -2,6 +2,7 @@
 // traduction des erreurs en statuts HTTP. Les routes restent minces : aucune logique métier.
 // Toutes les réponses sont en JSON ; une erreur a la forme { error, details? }.
 import { createClient } from "@supabase/supabase-js";
+import { variableServeur } from "@/core/env";
 import { ErreurExploitation, type ClientBase } from "@/core/exploitation";
 import { ErreurMoteur } from "@/moteurs";
 import { ErreurReferentiel } from "@/referentiel";
@@ -13,14 +14,8 @@ export interface FabriqueClient {
   (jeton: string): Promise<ClientBase | null>;
 }
 
-function variable(nom: string): string {
-  const valeur = process.env[nom];
-  if (!valeur) throw new Error(`${nom} n'est pas définie sur le serveur.`);
-  return valeur;
-}
-
 export const fabriqueSupabase: FabriqueClient = async (jeton) => {
-  const client = createClient<Database>(variable("NEXT_PUBLIC_SUPABASE_URL"), variable("NEXT_PUBLIC_SUPABASE_ANON_KEY"), {
+  const client = createClient<Database>(variableServeur("NEXT_PUBLIC_SUPABASE_URL"), variableServeur("NEXT_PUBLIC_SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: `Bearer ${jeton}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });

@@ -71,7 +71,7 @@ async function* executerCultisia(
 
   try {
     for (let tour = 0; tour < toursMax; tour++) {
-      const appels = new Map<number, { id: string; nom: string; arguments: string }>();
+      const appels = new Map<number, { id: string; nom: string; arguments: string; extra?: unknown }>();
 
       for await (const morceau of modele.generer({
         modele: nomModele ?? modeleConfigure(),
@@ -88,6 +88,7 @@ async function* executerCultisia(
           if (morceau.id) courant.id = morceau.id;
           if (morceau.nom) courant.nom = morceau.nom;
           if (morceau.arguments) courant.arguments += morceau.arguments;
+          if (morceau.extra !== undefined) courant.extra = morceau.extra;
           appels.set(morceau.index, courant);
         }
       }
@@ -102,6 +103,7 @@ async function* executerCultisia(
         id: a.id,
         type: "function",
         function: { name: a.nom, arguments: a.arguments },
+        ...(a.extra !== undefined ? { extra_content: a.extra } : {}),
       }));
       historique.push({ role: "assistant", content: null, tool_calls: appelsModele });
 

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Alert, Button, Card, Form, Input, Result, Typography } from "antd";
 import { LetterIcon, LockPasswordIcon, UserIcon } from "@solar-icons/react/linear";
 import { AntiRobot, antiRobotActif } from "@/components/auth/AntiRobot";
+import { BoutonGoogle } from "@/components/auth/BoutonGoogle";
 import { messageAuth } from "@/lib/auth/messages";
 import { avecSuite, useSuite } from "@/lib/auth/suite";
 import { createClient } from "@/lib/supabase/client";
@@ -80,6 +81,8 @@ export default function RegisterPage() {
               </div>
 
               {errorMsg && <Alert title={errorMsg} type="error" showIcon className="mb-6 rounded-lg" />}
+
+              <BoutonGoogle suite={suite} disabled={loading} onErreur={setErrorMsg} />
 
               <Form name="inscription" layout="vertical" onFinish={onFinish} size="large" requiredMark={false}>
                 <Form.Item

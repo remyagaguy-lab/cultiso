@@ -14,6 +14,8 @@ export interface AppelOutilModele {
   id: string;
   type: "function";
   function: { name: string; arguments: string };
+  /** Métadonnées fournisseur à retransmettre sur le tour suivant (ex. `thought_signature` Gemini). */
+  extra_content?: unknown;
 }
 
 export interface OutilModele {
@@ -31,7 +33,7 @@ export interface RequeteModele {
 /** Morceaux normalisés renvoyés par le modèle pendant le flux. */
 export type MorceauModele =
   | { type: "texte"; contenu: string }
-  | { type: "appel_outil"; index: number; id?: string; nom?: string; arguments?: string }
+  | { type: "appel_outil"; index: number; id?: string; nom?: string; arguments?: string; extra?: unknown }
   | { type: "usage"; jetons: number };
 
 export interface ModeleLangage {

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Alert, Form, Input, message } from "antd";
 import { LockPasswordIcon, UserIcon } from "@solar-icons/react/linear";
 import { AntiRobot, antiRobotActif } from "@/components/auth/AntiRobot";
+import { BoutonGoogle } from "@/components/auth/BoutonGoogle";
 import Logo from "@/components/ui/Logo";
 import { messageAuth } from "@/lib/auth/messages";
 import { avecSuite, lireSuite, useSuite } from "@/lib/auth/suite";
@@ -32,23 +33,38 @@ export default function LoginPage() {
   const router = useRouter();
   const suite = useSuite();
 
-  // Retour d'un lien reçu par e-mail : la session, si le lien est bon, est déjà ouverte par le client Supabase.
+  // Retour d'un lien reçu par e-mail ou retour OAuth Google : la session est détectée par le client Supabase.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const erreurOAuth = params.get("error_description") ?? params.get("error") ?? hashParams.get("error_description") ?? hashParams.get("error");
+
     const nouveau = params.has("nouveau");
-    if (!nouveau && !params.has("confirme")) return;
-    createClient()
-      .auth.getSession()
-      .then(({ data }) => {
-        if (nouveau) {
-          setMode(data.session ? "nouveau" : "oubli");
-          if (!data.session) setErrorMsg("Ce lien n'est plus valable : demandez-en un nouveau.");
-        } else if (data.session) {
-          router.replace(lireSuite());
-        } else {
-          setInfo("Si votre adresse est confirmée, connectez-vous ci-dessous. Sinon le lien a expiré : recréez le compte avec la même adresse.");
-        }
-      });
+    const oauth = Boolean(erreurOAuth) || params.has("oauth") || params.has("code") || hashParams.has("access_token");
+    if (!nouveau && !params.has("confirme") && !oauth) return;
+    const supabase = createClient();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session && !nouveau) {
+        router.replace(lireSuite());
+      }
+    });
+    supabase.auth.getSession().then(({ data }) => {
+      if (erreurOAuth) {
+        setErrorMsg("La connexion avec Google n'a pas abouti. Réessayez ou utilisez votre e-mail.");
+      } else if (nouveau) {
+        setMode(data.session ? "nouveau" : "oubli");
+        if (!data.session) setErrorMsg("Ce lien n'est plus valable : demandez-en un nouveau.");
+      } else if (data.session) {
+        router.replace(lireSuite());
+      } else if (oauth) {
+        setErrorMsg("La session Google n'a pas pu être ouverte. Vérifiez l'adresse autorisée dans Supabase Auth.");
+      } else {
+        setInfo("Si votre adresse est confirmée, connectez-vous ci-dessous. Sinon le lien a expiré : recréez le compte avec la même adresse.");
+      }
+    });
+    return () => subscription.unsubscribe();
   }, [router]);
 
   const changerMode = (suivant: Mode) => {
@@ -111,6 +127,8 @@ export default function LoginPage() {
         <div className="bg-surface py-8 px-5 rounded-2xl sm:px-10 border border-border">
           {errorMsg && <Alert title={errorMsg} type="error" showIcon className="mb-6 rounded-xl font-medium" />}
           {info && <Alert title={info} type="info" showIcon className="mb-6 rounded-xl font-medium" />}
+
+          {mode === "connexion" && <BoutonGoogle suite={suite} disabled={loading} onErreur={setErrorMsg} />}
 
           <Form name="login" layout="vertical" onFinish={onFinish} size="large" requiredMark={false}>
             {mode !== "nouveau" && (

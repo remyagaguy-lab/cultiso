@@ -233,6 +233,250 @@ GRANT ALL ON terrain.fiches_site TO service_role;
 
 
 BEGIN;
+DO $adoption$
+DECLARE
+  v_expected text[] := ARRAY[
+    'baremes_credit_campagne', 'bornes_rendement', 'circuits_commercialisation',
+    'courbes_age', 'entretien_dimensions', 'entretien_questions', 'entretien_temps',
+    'fiche_technique', 'itineraire_mensuel', 'modeles_charges', 'modeles_revenus',
+    'parametres_elevage', 'profil_pluriannuel', 'profils_speculation',
+    'questions_terrain', 'regles_ajustement', 'regles_financeurs', 'speculations'
+  ];
+  v_found integer;
+BEGIN
+  IF to_regclass('ref.speculations') IS NULL THEN
+    RETURN;
+  END IF;
+
+  SELECT count(*) INTO v_found
+  FROM unnest(v_expected) AS expected(table_name)
+  WHERE to_regclass(format('ref.%I', expected.table_name)) IS NOT NULL;
+
+  IF v_found <> cardinality(v_expected) THEN
+    RAISE EXCEPTION 'Schéma ref historique partiel : % tables sur % trouvées; aucune adoption effectuée',
+      v_found, cardinality(v_expected);
+  END IF;
+
+  -- Les tables existantes ne sont jamais recréées ni vidées.
+  EXECUTE $ddl$
+    CREATE OR REPLACE FUNCTION socle.toucher_updated_at()
+    RETURNS TRIGGER LANGUAGE plpgsql AS $fn$
+    BEGIN
+      NEW.updated_at = now();
+      RETURN NEW;
+    END;
+    $fn$
+  $ddl$;
+
+  EXECUTE $ddl$
+    CREATE TABLE IF NOT EXISTS ref.lien_modele_intrant (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      modele_charge_id UUID NOT NULL REFERENCES ref.modeles_charges(id) ON UPDATE CASCADE ON DELETE CASCADE,
+      variante TEXT NOT NULL CHECK (variante ~ '^[a-z0-9_]+$'),
+      code_fiche TEXT NOT NULL CHECK (code_fiche IN ('fumure_fond', 'fumure_couverture')),
+      intrant TEXT NOT NULL CHECK (length(intrant) >= 1),
+      unite_modele TEXT NOT NULL CHECK (length(unite_modele) >= 1 AND lower(unite_modele) <> 'forfait'),
+      unite_echelle TEXT NOT NULL CHECK (length(unite_echelle) >= 1),
+      unite_fiche TEXT NOT NULL CHECK (length(unite_fiche) >= 1),
+      CHECK (lower(unite_fiche) = lower(unite_modele) || ' par ' || lower(unite_echelle)),
+      source TEXT NOT NULL CHECK (length(source) >= 5),
+      date_source DATE NOT NULL,
+      notes TEXT,
+      statut TEXT NOT NULL DEFAULT 'brouillon_ia' CHECK (statut IN ('brouillon_ia', 'a_valider', 'validee')),
+      valide_par UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+      valide_le TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      UNIQUE (modele_charge_id, variante, code_fiche, intrant),
+      CHECK (statut <> 'validee' OR valide_le IS NOT NULL)
+    )
+  $ddl$;
+
+  EXECUTE 'CREATE INDEX IF NOT EXISTS idx_lien_modele_intrant_modele ON ref.lien_modele_intrant(modele_charge_id)';
+  EXECUTE 'DROP TRIGGER IF EXISTS update_lien_modele_intrant_modtime ON ref.lien_modele_intrant';
+  EXECUTE 'CREATE TRIGGER update_lien_modele_intrant_modtime BEFORE UPDATE ON ref.lien_modele_intrant FOR EACH ROW EXECUTE PROCEDURE socle.toucher_updated_at()';
+  EXECUTE 'ALTER TABLE ref.lien_modele_intrant ENABLE ROW LEVEL SECURITY';
+  EXECUTE 'DROP POLICY IF EXISTS "Lecture par les utilisateurs connectés" ON ref.lien_modele_intrant';
+  EXECUTE 'CREATE POLICY "Lecture par les utilisateurs connectés" ON ref.lien_modele_intrant FOR SELECT TO authenticated USING (true)';
+  EXECUTE 'DROP POLICY IF EXISTS "Lecture des données validées par les visiteurs" ON ref.lien_modele_intrant';
+  EXECUTE 'CREATE POLICY "Lecture des données validées par les visiteurs" ON ref.lien_modele_intrant FOR SELECT TO anon USING (statut = ''validee'')';
+
+  EXECUTE $ddl$
+    CREATE TABLE IF NOT EXISTS ref.seuils_controles (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      code TEXT NOT NULL CHECK (code IN ('ecart_intrants', 'ecart_masse_salariale', 'concentration_max')),
+      valeur NUMERIC NOT NULL CHECK (valeur > 0 AND valeur <= 1),
+      pays TEXT CHECK (pays IS NULL OR pays ~ '^[A-Z]{2}$'),
+      speculation_code TEXT REFERENCES ref.speculations(code) ON UPDATE CASCADE ON DELETE CASCADE,
+      source TEXT NOT NULL CHECK (length(source) >= 5),
+      date_source DATE NOT NULL,
+      notes TEXT,
+      statut TEXT NOT NULL DEFAULT 'brouillon_ia' CHECK (statut IN ('brouillon_ia', 'a_valider', 'validee')),
+      valide_par UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+      valide_le TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      CHECK (statut <> 'validee' OR valide_le IS NOT NULL)
+    )
+  $ddl$;
+
+  EXECUTE 'CREATE UNIQUE INDEX IF NOT EXISTS uq_seuils_controles ON ref.seuils_controles (code, COALESCE(pays, ''''), COALESCE(speculation_code, ''''))';
+  EXECUTE 'DROP TRIGGER IF EXISTS update_seuils_controles_modtime ON ref.seuils_controles';
+  EXECUTE 'CREATE TRIGGER update_seuils_controles_modtime BEFORE UPDATE ON ref.seuils_controles FOR EACH ROW EXECUTE PROCEDURE socle.toucher_updated_at()';
+  EXECUTE 'ALTER TABLE ref.seuils_controles ENABLE ROW LEVEL SECURITY';
+  EXECUTE 'DROP POLICY IF EXISTS "Lecture par les utilisateurs connectés" ON ref.seuils_controles';
+  EXECUTE 'CREATE POLICY "Lecture par les utilisateurs connectés" ON ref.seuils_controles FOR SELECT TO authenticated USING (true)';
+  EXECUTE 'DROP POLICY IF EXISTS "Lecture des données validées par les visiteurs" ON ref.seuils_controles';
+  EXECUTE 'CREATE POLICY "Lecture des données validées par les visiteurs" ON ref.seuils_controles FOR SELECT TO anon USING (statut = ''validee'')';
+  EXECUTE 'GRANT SELECT ON ref.lien_modele_intrant, ref.seuils_controles TO anon, authenticated';
+  EXECUTE 'GRANT ALL ON ref.lien_modele_intrant, ref.seuils_controles TO service_role';
+
+  EXECUTE $ddl$
+    CREATE TABLE IF NOT EXISTS ref.cultiplan_zae_togo (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      zone_id TEXT UNIQUE NOT NULL,
+      name TEXT NOT NULL,
+      description TEXT,
+      rainfall_min_mm INTEGER,
+      rainfall_max_mm INTEGER,
+      created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW())
+    )
+  $ddl$;
+  EXECUTE $ddl$
+    CREATE TABLE IF NOT EXISTS ref.cultiplan_crops (
+      id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+      slug VARCHAR(100) UNIQUE NOT NULL,
+      name VARCHAR(255) NOT NULL,
+      base_temperature_c NUMERIC,
+      upper_temperature_c NUMERIC,
+      reference_harvest_index_pct NUMERIC,
+      water_productivity_normalized NUMERIC
+    )
+  $ddl$;
+  EXECUTE $ddl$
+    CREATE TABLE IF NOT EXISTS ref.cultiplan_soils (
+      id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+      slug VARCHAR(100) UNIQUE NOT NULL,
+      name VARCHAR(255) NOT NULL,
+      curve_number NUMERIC,
+      saturation_vol_pct NUMERIC,
+      field_capacity_vol_pct NUMERIC,
+      wilting_point_vol_pct NUMERIC,
+      ksat_mm_day NUMERIC
+    )
+  $ddl$;
+  EXECUTE 'ALTER TABLE ref.cultiplan_zae_togo ENABLE ROW LEVEL SECURITY';
+  EXECUTE 'DROP POLICY IF EXISTS "Allow public read access to zae_togo" ON ref.cultiplan_zae_togo';
+  EXECUTE 'CREATE POLICY "Allow public read access to zae_togo" ON ref.cultiplan_zae_togo FOR SELECT USING (true)';
+  EXECUTE 'ALTER TABLE ref.cultiplan_crops ENABLE ROW LEVEL SECURITY';
+  EXECUTE 'DROP POLICY IF EXISTS "Cultures lisibles par tous" ON ref.cultiplan_crops';
+  EXECUTE 'CREATE POLICY "Cultures lisibles par tous" ON ref.cultiplan_crops FOR SELECT USING (true)';
+  EXECUTE 'ALTER TABLE ref.cultiplan_soils ENABLE ROW LEVEL SECURITY';
+  EXECUTE 'DROP POLICY IF EXISTS "Sols lisibles par tous" ON ref.cultiplan_soils';
+  EXECUTE 'CREATE POLICY "Sols lisibles par tous" ON ref.cultiplan_soils FOR SELECT USING (true)';
+  EXECUTE 'GRANT SELECT ON ref.cultiplan_zae_togo, ref.cultiplan_crops, ref.cultiplan_soils TO anon, authenticated';
+  EXECUTE 'GRANT ALL ON ref.cultiplan_zae_togo, ref.cultiplan_crops, ref.cultiplan_soils TO service_role';
+
+  EXECUTE $ddl$
+    CREATE TABLE IF NOT EXISTS ref.grandeurs (
+      code TEXT PRIMARY KEY CHECK (code ~ '^[a-z][a-z0-9_]{1,59}$'),
+      libelle TEXT NOT NULL CHECK (length(libelle) BETWEEN 2 AND 120),
+      unite TEXT NOT NULL CHECK (length(unite) BETWEEN 0 AND 20),
+      famille TEXT NOT NULL CHECK (famille IN ('meteo', 'sol', 'vegetation', 'eau', 'elevage', 'batiment', 'rendement')),
+      min_plausible NUMERIC,
+      max_plausible NUMERIC,
+      explication TEXT CHECK (explication IS NULL OR length(explication) <= 400),
+      CHECK (min_plausible IS NULL OR max_plausible IS NULL OR min_plausible < max_plausible)
+    )
+  $ddl$;
+  EXECUTE 'ALTER TABLE ref.grandeurs ENABLE ROW LEVEL SECURITY';
+  EXECUTE 'DROP POLICY IF EXISTS "Grandeurs lisibles par tous" ON ref.grandeurs';
+  EXECUTE 'CREATE POLICY "Grandeurs lisibles par tous" ON ref.grandeurs FOR SELECT USING (true)';
+  EXECUTE 'REVOKE ALL ON ref.grandeurs FROM PUBLIC, anon, authenticated';
+  EXECUTE 'GRANT SELECT ON ref.grandeurs TO anon, authenticated';
+  EXECUTE 'GRANT ALL ON ref.grandeurs TO service_role';
+
+  EXECUTE $seed$
+    INSERT INTO ref.grandeurs (code, libelle, unite, famille, min_plausible, max_plausible, explication) VALUES
+      ('pluie_mm', 'Pluie', 'mm', 'meteo', 0, 500, 'Hauteur d''eau tombée sur la période.'),
+      ('pluie_24h_mm', 'Pluie des dernières 24 heures', 'mm', 'meteo', 0, 500, NULL),
+      ('pluie_prevue_mm', 'Pluie prévue', 'mm', 'meteo', 0, 500, 'Prévision, pas une mesure.'),
+      ('temperature_c', 'Température de l''air', '°C', 'meteo', -10, 60, NULL),
+      ('temperature_min_c', 'Température minimale', '°C', 'meteo', -10, 50, NULL),
+      ('temperature_max_c', 'Température maximale', '°C', 'meteo', -5, 60, NULL),
+      ('humidite_relative_pct', 'Humidité de l''air', '%', 'meteo', 0, 100, NULL),
+      ('vent_ms', 'Vent', 'm/s', 'meteo', 0, 80, NULL),
+      ('rayonnement_mj', 'Ensoleillement', 'MJ/m²/j', 'meteo', 0, 45, 'Énergie du soleil reçue dans la journée.'),
+      ('eto_mm', 'Évaporation de référence', 'mm/j', 'meteo', 0, 20, 'Eau qu''une culture de référence perd par jour : base du calcul d''arrosage.'),
+      ('humidite_sol_pct', 'Humidité du sol', '%', 'sol', 0, 100, NULL),
+      ('temperature_sol_c', 'Température du sol', '°C', 'sol', -5, 70, NULL),
+      ('conductivite_sol_dsm', 'Salinité du sol', 'dS/m', 'sol', 0, 50, 'Au-delà de 4, la plupart des cultures souffrent.'),
+      ('ph_eau', 'Acidité du sol (pH)', '', 'sol', 2, 11, 'Sous 5,5 le sol est acide ; au-dessus de 7,5 il est calcaire.'),
+      ('carbone_organique_gkg', 'Matière organique (carbone)', 'g/kg', 'sol', 0, 600, NULL),
+      ('azote_total_gkg', 'Azote total', 'g/kg', 'sol', 0, 50, NULL),
+      ('phosphore_mgkg', 'Phosphore disponible', 'mg/kg', 'sol', 0, 2000, NULL),
+      ('potassium_mgkg', 'Potassium disponible', 'mg/kg', 'sol', 0, 5000, NULL),
+      ('argile_pct', 'Argile', '%', 'sol', 0, 100, NULL),
+      ('sable_pct', 'Sable', '%', 'sol', 0, 100, NULL),
+      ('limon_pct', 'Limon', '%', 'sol', 0, 100, NULL),
+      ('ndvi', 'Vigueur de la végétation', '', 'vegetation', -1, 1, 'Indice vu par satellite : 0,2 sol nu, 0,5 culture qui pousse, 0,8 couvert dense.'),
+      ('ndwi', 'Eau dans la végétation', '', 'vegetation', -1, 1, NULL),
+      ('radar_vv_db', 'Radar (VV)', 'dB', 'vegetation', -40, 10, 'Vu à travers les nuages : suit la structure de la culture et l''humidité.'),
+      ('radar_vh_db', 'Radar (VH)', 'dB', 'vegetation', -45, 5, NULL),
+      ('temperature_eau_c', 'Température de l''eau', '°C', 'eau', 0, 45, NULL),
+      ('oxygene_dissous_mgl', 'Oxygène dans l''eau', 'mg/L', 'eau', 0, 25, 'Sous 3 mg/L, les poissons sont en danger.'),
+      ('ph_eau_bassin', 'pH de l''eau', '', 'eau', 2, 12, NULL),
+      ('ammoniac_mgl', 'Ammoniac dans l''eau', 'mg/L', 'eau', 0, 20, NULL),
+      ('niveau_eau_cm', 'Niveau d''eau', 'cm', 'eau', -500, 2000, NULL),
+      ('ammoniac_air_ppm', 'Ammoniac dans le bâtiment', 'ppm', 'batiment', 0, 200, 'Au-dessus de 25 ppm, les animaux respirent mal.'),
+      ('co2_ppm', 'CO₂ dans le bâtiment', 'ppm', 'batiment', 200, 10000, NULL),
+      ('poids_moyen_g', 'Poids moyen des animaux', 'g', 'elevage', 0, 1000000, NULL),
+      ('mortalite_nb', 'Animaux morts', 'têtes', 'elevage', 0, 100000, NULL),
+      ('rendement_kg_ha', 'Rendement', 'kg/ha', 'rendement', 0, 200000, NULL)
+    ON CONFLICT (code) DO UPDATE SET
+      libelle = EXCLUDED.libelle, unite = EXCLUDED.unite, famille = EXCLUDED.famille,
+      min_plausible = EXCLUDED.min_plausible, max_plausible = EXCLUDED.max_plausible,
+      explication = EXCLUDED.explication
+  $seed$;
+
+  EXECUTE $ddl$
+    CREATE TABLE IF NOT EXISTS ref.atlas_rendement (
+      cellule TEXT NOT NULL CHECK (cellule ~ '^-?[0-9]{1,2}\\.[0-9]_-?[0-9]{1,3}\\.[0-9]$'),
+      speculation_code TEXT NOT NULL CHECK (speculation_code ~ '^[a-z0-9_]+$'),
+      mois_semis SMALLINT NOT NULL CHECK (mois_semis BETWEEN 1 AND 12),
+      classe_sol TEXT NOT NULL CHECK (length(classe_sol) BETWEEN 2 AND 40),
+      irrigue BOOLEAN NOT NULL DEFAULT false,
+      p10_kg_ha NUMERIC NOT NULL CHECK (p10_kg_ha >= 0),
+      p50_kg_ha NUMERIC NOT NULL CHECK (p50_kg_ha >= p10_kg_ha),
+      p90_kg_ha NUMERIC NOT NULL CHECK (p90_kg_ha >= p50_kg_ha),
+      n_annees SMALLINT NOT NULL CHECK (n_annees BETWEEN 1 AND 100),
+      modele TEXT NOT NULL,
+      version_calcul TEXT NOT NULL,
+      calcule_le TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (cellule, speculation_code, mois_semis, classe_sol, irrigue)
+    )
+  $ddl$;
+  EXECUTE 'ALTER TABLE ref.atlas_rendement ENABLE ROW LEVEL SECURITY';
+  EXECUTE 'DROP POLICY IF EXISTS "Atlas lisible par tous" ON ref.atlas_rendement';
+  EXECUTE 'CREATE POLICY "Atlas lisible par tous" ON ref.atlas_rendement FOR SELECT USING (true)';
+  EXECUTE 'REVOKE ALL ON ref.atlas_rendement FROM PUBLIC, anon, authenticated';
+  EXECUTE 'GRANT SELECT ON ref.atlas_rendement TO anon, authenticated';
+  EXECUTE 'GRANT ALL ON ref.atlas_rendement TO service_role';
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'exploitation.activites'::regclass AND conname = 'activite_speculation_fk'
+  ) THEN
+    EXECUTE 'ALTER TABLE exploitation.activites ADD CONSTRAINT activite_speculation_fk FOREIGN KEY (speculation_code) REFERENCES ref.speculations(code) ON UPDATE CASCADE ON DELETE RESTRICT';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'plan.activites'::regclass AND conname = 'activite_simulee_speculation_fk'
+  ) THEN
+    EXECUTE 'ALTER TABLE plan.activites ADD CONSTRAINT activite_simulee_speculation_fk FOREIGN KEY (speculation_code) REFERENCES ref.speculations(code) ON UPDATE CASCADE ON DELETE RESTRICT';
+  END IF;
+END;
+$adoption$;
 
 DO $$
 BEGIN
