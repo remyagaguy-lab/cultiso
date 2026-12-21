@@ -28,6 +28,7 @@ import {
 } from "@/lib/entreprise/registre";
 import { creerEntrepriseEnBase } from "@/modules/exploitation/creation-entreprise";
 import { versModule, type Module } from "@/cultisia/modules";
+import { lireProfil, type ProfilPersonnel } from "@/domaines/entreprise/profil";
 
 export interface CultisoWorkspace {
   id: string;
@@ -87,6 +88,10 @@ interface AppWorkspaceContextValue {
   openCultisia: (context?: Module | string) => void;
   closeCultisia: () => void;
   toggleCultisia: (context?: Module | string) => void;
+  /** Profil personnel (Phase 2) : intentions, modules de la casquette « Moi », configuration. */
+  profilPersonnel: ProfilPersonnel | null;
+  /** Vrai lorsque le profil personnel a pu être lu (sinon : table absente ou erreur). */
+  profilCharge: boolean;
 }
 
 /** Espace d'un compte sans entreprise : rien n'est inventé, les écrans disent quoi faire. */
@@ -148,6 +153,8 @@ export function AppWorkspaceProvider({
   const [businessPlans, setBusinessPlans] = useState<BusinessPlanSummary[]>([]);
   const [transactions, setTransactions] = useState<TransactionSummary[]>([]);
   const [loadingData, setLoadingData] = useState<boolean>(true);
+  const [profilPersonnel, setProfilPersonnel] = useState<ProfilPersonnel | null>(null);
+  const [profilCharge, setProfilCharge] = useState(false);
 
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [isCultisiaOpen, setIsCultisiaOpen] = useState(false);
@@ -177,13 +184,15 @@ export function AppWorkspaceProvider({
         nextActiveId,
         plans: [] as BusinessPlanSummary[],
         txs: [] as TransactionSummary[],
+        profil: null as ProfilPersonnel | null,
+        profilLu: false,
       };
     }
 
     // La sécurité par ligne ne rend que les entreprises du compte (et celles qui lui sont ouvertes).
     let remoteRows: CultisoWorkspace[] = [];
     let plans: BusinessPlanSummary[] = [];
-    const [entreprises, versions] = await Promise.all([
+    const [entreprises, versions, profilResultat] = await Promise.all([
       supabase.schema("org").from("entreprises").select("id, nom, statut, ville").neq("statut", "archivee").order("maj_le", { ascending: false }),
       supabase
         .schema("plan")
@@ -191,6 +200,12 @@ export function AppWorkspaceProvider({
         .select("id, entreprise_id, libelle, cree_le, maj_le")
         .not("generation", "is", null)
         .order("maj_le", { ascending: false }),
+      lireProfil(supabase, authUser.id)
+        .then((p) => ({ ok: true as const, p }))
+        .catch((e: unknown) => {
+          console.error("Profil personnel illisible :", e);
+          return { ok: false as const, p: null as ProfilPersonnel | null };
+        }),
     ]);
     if (entreprises.error) console.error("Entreprises illisibles :", entreprises.error.message);
     remoteRows = (entreprises.data ?? []).map((e) => ({
@@ -219,7 +234,7 @@ export function AppWorkspaceProvider({
     // La trésorerie réelle (ops.operations) n'est pas encore raccordée à cet écran.
     const txs: TransactionSummary[] = [];
 
-    return { authUser, locales, fetchedWorkspaces, nextActiveId, plans, txs };
+    return { authUser, locales, fetchedWorkspaces, nextActiveId, plans, txs, profil: profilResultat.ok ? profilResultat.p : null, profilLu: profilResultat.ok };
   }, [supabase]);
 
   const applySnapshot = useCallback(
@@ -230,6 +245,8 @@ export function AppWorkspaceProvider({
       setActiveWorkspaceIdState(snapshot.nextActiveId);
       setBusinessPlans(snapshot.plans);
       setTransactions(snapshot.txs);
+      setProfilPersonnel(snapshot.profil);
+      setProfilCharge(snapshot.profilLu);
     },
     []
   );
@@ -463,6 +480,8 @@ export function AppWorkspaceProvider({
     openCultisia,
     closeCultisia,
     toggleCultisia,
+    profilPersonnel,
+    profilCharge,
   };
 
   return (

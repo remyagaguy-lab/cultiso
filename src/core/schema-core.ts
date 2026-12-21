@@ -40,7 +40,7 @@ export interface LigneOperation {
 /** Client PostgREST ciblé sur un schéma, sans typage généré (voir l'en-tête). */
 export function schema(
   client: SupabaseClient<never, never, never> | object,
-  nom: "core" | "ops" | "plan" | "compte" | "conseil" | "org" | "exploitation" | "prix" | "ref" | "ia" | "terrain",
+  nom: "core" | "ops" | "plan" | "compte" | "conseil" | "org" | "exploitation" | "prix" | "ref" | "ia" | "terrain" | "partage",
 ) {
   return (client as ClientQuelconque).schema(nom as never) as unknown as SupabaseClient;
 }

@@ -128,6 +128,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     openCommand,
     isCultisiaOpen,
     toggleCultisia,
+    profilPersonnel,
+    profilCharge,
   } = useAppWorkspace();
   const {
     estDemo,
@@ -175,6 +177,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
     dernierCheminRef.current = pathname;
   }, [pathname]);
+
+  // Configuration obligatoire juste après l'inscription (ARCHITECTURE-ESPACES.md §4) :
+  // un compte dont la configuration n'est pas terminée y est conduit, quel que soit l'écran demandé.
+  useEffect(() => {
+    if (!user || !profilCharge) return;
+    if (profilPersonnel?.configurationLe) return;
+    if (pathname === "/configuration") return;
+    router.replace("/configuration");
+  }, [user, profilCharge, profilPersonnel, pathname, router]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
