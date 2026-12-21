@@ -28,9 +28,11 @@ import { useRubriques } from "@/components/ui/Rubriques";
 function IconeLien({ id }: { id: string }) {
   const cls = "w-5 h-5 shrink-0";
   switch (id) {
+    case "projets":
     case "cultiplan":
     case "porteurs":
       return <CalculatorIcon className={cls} />;
+    case "gestion":
     case "cultima":
     case "transformateurs":
       return <ChecklistMinimalisticIcon className={cls} />;
@@ -46,6 +48,7 @@ function IconeLien({ id }: { id: string }) {
       return <GraphUpIcon className={cls} />;
     case "suivi-marche":
       return <DeliveryIcon className={cls} />;
+    case "stockage":
     case "cultistock":
       return <BoxIcon className={cls} />;
     case "producteurs":

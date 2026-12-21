@@ -15,8 +15,17 @@ import {
 } from "@solar-icons/react/linear";
 import { Carte, EnTeteEcran, PageEspace } from "@/components/espaces/Structure";
 import { useAppWorkspace } from "@/components/app/AppWorkspaceContext";
-import { DEMO, LIBELLE_TYPE, formatFcfa, type NiveauAccompagnement, type TypeActivite } from "@/lib/demo";
+import { LIBELLE_TYPE, formatFcfa, type NiveauAccompagnement, type TypeActivite } from "@/lib/demo";
 import { MODELES_ENTREPRISE, type IdModeleEntreprise } from "@/lib/entreprise/modeles";
+
+const ETAPES_CADRAGE_CULTISIA: ReadonlyArray<{ temps: string; cree: readonly string[] }> = [
+  { temps: "idee", cree: ["entreprise", "profil.avancement", "profil.finalites"] },
+  { temps: "existant", cree: ["sites", "profil.terre", "profil.eau", "profil.existant", "profil.apport"] },
+  { temps: "menage", cree: ["profil.menage"] },
+  { temps: "marche", cree: ["profil.marche", "débouchés"] },
+  { temps: "contraintes", cree: ["contexte terrain", "règles d'ajustement"] },
+  { temps: "retour", cree: ["point de faisabilité"] },
+];
 
 type VoieCreation = "modele" | "cultisia" | "vierge";
 type FiltreNiveau = "Tous" | "Débutant" | "Intermédiaire" | "Avancé";
@@ -65,7 +74,7 @@ export default function PageCreation() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
 
-  const etapes = DEMO.onboarding.etapes;
+  const etapes = ETAPES_CADRAGE_CULTISIA;
 
   const modelesFiltres = useMemo(
     () =>

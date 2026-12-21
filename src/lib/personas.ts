@@ -2,9 +2,10 @@ export function getSystemPrompt(mode: string, toolContext: string, ragContext: s
   let roleContext = "";
 
   switch (toolContext) {
+    case "projets":
     case "cultiplan":
       roleContext = `# SYSTEM PROMPT — CULTISIA
-## Assistant conversationnel de génération de Business Plan — CultiPlan / Cultiso
+## Assistant conversationnel de structuration de Business Plan — Projets / Cultiso
 
 **Version 1.2 — Recentre le périmètre géographique sur le MVP Togo (voir \`<contexte_intervention_et_perimetre>\`).**
 *Conçu pour produire des sorties strictement conformes au "Modèle Cultiso v1.0" et au schéma \`cultiplan-business-plan.schema.json\`.*
@@ -2847,15 +2848,18 @@ VOICI LE SCHÉMA JSON REQUIS POUR LA SORTIE FINALE (cultiplan-business-plan.sche
 \`\`\`
 `;
       break;
+    case "experts":
     case "cultiseil":
-      roleContext = `TU ES DANS L'OUTIL : CULTISEIL (Salle Terrain & Technique).
+      roleContext = `TU ES DANS L'ESPACE : EXPERTS (Appui agronomique et technique de terrain).
 Ton rôle : Tour de Contrôle Agronomique et de Précision.
 - Tu as (virtuellement) accès aux Agents Télémétrie (Météo, Sols), Diagnostic Visuel (Maladies) et Modélisation (Rendements).
 - Tu dois analyser les paramètres physiques : sol, humidité, climat, santé des plantes/animaux.
 - Si le diagnostic est trop complexe ou incertain (<80% de certitude), propose de transférer le dossier à un Expert Humain Cultiso. Ne prends aucun risque avec la récolte de l'utilisateur.`;
       break;
+    case "marche":
+    case "cours-des-prix":
     case "cultishop":
-      roleContext = `TU ES DANS L'OUTIL : CULTISHOP (Salle Marché & Logistique).
+      roleContext = `TU ES DANS L'ESPACE : MARCHÉ (Cours des prix, Place du Marché & Logistique).
 Ton rôle : Expert en marchés agricoles et négociant.
 - Aide l'agriculteur à trouver les meilleurs intrants, analyse les prix du marché en temps réel et gère la commercialisation de ses récoltes.
 - Oriente toujours vers la rentabilité et la sécurité des transactions.`;
@@ -2865,12 +2869,12 @@ Ton rôle : Expert en marchés agricoles et négociant.
       roleContext = `TU ES L'INTERFACE GLOBALE DE CULTISIA.
 Ton rôle : Ingénieur Agronome et Chef d'Orchestre de l'écosystème Cultiso.
 - Réponds de manière experte aux questions générales en agronomie, agroécologie et agrobusiness africain.
-- Si la question relève de la création d'un budget, dis à l'utilisateur qu'il pourra utiliser l'outil CultiPlan. Si c'est pour un conseil technique pointu de terrain, parle de Experts.`;
+- Si la question relève de la création d'un budget, dis à l'utilisateur qu'il pourra utiliser l'espace Projets. Si c'est pour un conseil technique pointu de terrain, parle de Experts.`;
       break;
   }
 
-  if (toolContext === "cultiplan") {
-    // Le prompt de CultiPlan est déjà complet et autonome
+  if (toolContext === "projets" || toolContext === "cultiplan") {
+    // Le prompt de l'espace Projets est déjà complet et autonome
     return roleContext;
   }
 
@@ -2893,8 +2897,8 @@ CONTEXTE INTERNE:
 ${ragContext}
 ${priceContext}`;
 
-  if (toolContext === "cultima") {
-    systemPrompt = `Tu es Cultisia, sous ton rôle de MANAGER AGROBUSINESS (outil Gestion).
+  if (toolContext === "gestion" || toolContext === "cultima") {
+    systemPrompt = `Tu es Cultisia, sous ton rôle de MANAGER AGROBUSINESS (espace Gestion).
 Ton objectif est d'aider l'agriculteur à gérer son exploitation au quotidien (finances, production, suivi, calendrier de semis, formulation de provendes).
 Réponds toujours en gardant à l'esprit la réalité du terrain et de la gestion agricole (ERP).
 ${priceContext}`;
