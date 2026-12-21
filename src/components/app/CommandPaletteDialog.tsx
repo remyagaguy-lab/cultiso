@@ -135,7 +135,7 @@ export function CommandPaletteDialog() {
       lien("nav-finances", "Finances", "Comptes, crédit, échéances", "/gestion/finances"),
       lien("nav-terrain", "Terrain", "Météo et mesures", "/gestion/terrain"),
       lien("nav-activites", "Activités du domaine", "Cultures, élevage, transformation", "/gestion/activites"),
-      lien("nav-explorer", "Explorateur de filières", "Comparer des filières avant de choisir", "/explorer"),
+      lien("nav-explorer", "Explorateur de filières", "Comparer des filières avant de choisir", "/projets/explorer"),
       lien("nav-marche", "Cours des prix", "Relevés des marchés", "/marche/prix"),
       ...(estExploitationPrete
         ? [
@@ -144,7 +144,7 @@ export function CommandPaletteDialog() {
             lien("nav-annuaire", "Annuaire", "Fournisseurs, acheteurs, prestataires", "/marche/annuaire"),
           ]
         : []),
-      lien("nav-experts", "Experts", "Mes demandes à un expert", "/experts"),
+      lien("nav-experts", "Experts", "Mes demandes à un expert", "/cultisia/experts"),
       lien("nav-cultisia", "Cultisia (plein écran)", "Historique des conversations", "/cultisia"),
       lien("nav-compte", "Mon compte & préférences", "Profil, apparence, notifications, crédits", "/compte"),
       {
@@ -175,7 +175,7 @@ export function CommandPaletteDialog() {
         label: "Créer un nouveau projet",
         hint: "Cultisia te pose les questions",
         renderIcon: (active) => active ? <AddCircleBoldDuotoneIcon className="w-4 h-4 text-t-action" /> : <AddCircleIcon className="w-4 h-4 text-t-action" />,
-        onSelect: () => router.push("/cultiplan"),
+        onSelect: () => router.push("/projets/nouveau"),
       },
       {
         id: "act-expense",
@@ -191,7 +191,7 @@ export function CommandPaletteDialog() {
         label: "Demander un expert",
         hint: "Ton dossier est joint tout seul",
         renderIcon: (active) => active ? <BotBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <BotIcon className="w-4 h-4 text-t-brand" />,
-        onSelect: () => router.push("/experts/nouvelle"),
+        onSelect: () => router.push("/cultisia/experts/nouvelle"),
       },
       {
         id: "act-ask-cultisia",
@@ -246,7 +246,7 @@ export function CommandPaletteDialog() {
             hint: `${d.statut === "repondu" ? "Répondu" : "En attente"}${d.lie_a ? ` · ${d.lie_a}` : ""}`,
             renderIcon: (active: boolean) =>
               active ? <UserCheckBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <UserCheckIcon className="w-4 h-4 text-muted" />,
-            onSelect: () => router.push("/experts"),
+            onSelect: () => router.push("/cultisia/experts"),
           })),
         ]
       : businessPlans.slice(0, 6).map((plan): CommandItem => ({
@@ -255,7 +255,7 @@ export function CommandPaletteDialog() {
           label: plan.title,
           hint: "Projets",
           renderIcon: (active: boolean) => active ? <DocumentTextBoldDuotoneIcon className="w-4 h-4 text-t-brand" /> : <DocumentTextIcon className="w-4 h-4 text-muted" />,
-          onSelect: () => router.push("/cultiplan"),
+          onSelect: () => router.push(`/projets/plans/${plan.id}`),
         }));
 
     const wsItems: CommandItem[] = workspaces.map((ws) => ({

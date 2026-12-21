@@ -83,7 +83,7 @@ export const prochaineQuestionConsultation = definirOutil({
     "Mène la consultation de cadrage d'un porteur de projet (idée et personne, existant, ménage, marché, contraintes et risques, retour) : donne la prochaine question à poser, selon ce qu'il a déjà répondu, " +
     "avec le type de réponse attendu et l'avancement. À utiliser au début d'un projet ou quand le porteur ne sait pas par où commencer. Tu poses la question, tu ne calcules rien.",
   famille: "lecture",
-  modules: ["cultisia", "cultiplan"],
+  modules: ["cultisia", "projets"],
   schema: schemaVue,
   executer: (args, contexte) =>
     protege(async () => {
@@ -148,7 +148,7 @@ export const pointDeFaisabiliteOutil = definirOutil({
     "Fait le point de faisabilité d'un projet avec le porteur, à partir de ce qu'il a répondu à la consultation : un feu (vert, orange, rouge ou gris) et une phrase pour chacune des sept dimensions " +
     "(terre, eau, travail, argent, marché, savoir-faire, règles), plus ce qui manque encore. C'est le temps du retour au porteur. Aucun calcul financier : pour les chiffres, appelle calculer_plan ou diagnostiquer_plan.",
   famille: "lecture",
-  modules: ["cultisia", "cultiplan"],
+  modules: ["cultisia", "projets"],
   schema: schemaVue,
   executer: (args, contexte) =>
     protege(async () => {
@@ -184,7 +184,7 @@ export const noterReponsesConsultation = definirOutil({
     "Propose d'enregistrer dans le profil du porteur les réponses qu'il vient de donner à la consultation (une ou plusieurs). N'enregistre rien : le porteur vérifie puis confirme. " +
     "Donne la clé de la question et sa valeur telle que dite par le porteur, ou neSaitPas quand il ne sait pas. N'invente aucune valeur et ne calcule rien.",
   famille: "action",
-  modules: ["cultisia", "cultiplan"],
+  modules: ["cultisia", "projets"],
   schema: z.object({
     reponses: z
       .array(

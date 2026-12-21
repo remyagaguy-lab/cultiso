@@ -14,7 +14,7 @@ import { fausseBase } from "../test-utils/fausse-base";
 const entretien = entretienDeDepart();
 const etat = (valeurs: Parameters<typeof ProfilPorteurVide>[0] = {}, contexte: Record<string, string> = {}): EtatEntretien => ({ profil: ProfilPorteurVide(valeurs), contexte });
 const contexte = (surcharges: Partial<AccesDonnees>, exploitationId = "exp-1"): ContexteOutil => ({
-  module: "cultiplan",
+  module: "projets",
   utilisateurId: "u1",
   exploitationId,
   donnees: fausseBase(surcharges),
@@ -95,15 +95,15 @@ describe("noter_reponses_consultation (action)", () => {
   it("est une action, donc jamais exécutée côté serveur : l'utilisateur confirme", () => {
     expect(noterReponsesConsultation.famille).toBe("action");
     expect(noterReponsesConsultation.executer).toBeUndefined();
-    expect(registre.pour("cultiplan").map((o) => o.nom)).toEqual(expect.arrayContaining(["prochaine_question_consultation", "point_de_faisabilite", "noter_reponses_consultation"]));
-    expect(registre.pour("cultima").map((o) => o.nom)).not.toContain("noter_reponses_consultation");
+    expect(registre.pour("projets").map((o) => o.nom)).toEqual(expect.arrayContaining(["prochaine_question_consultation", "point_de_faisabilite", "noter_reponses_consultation"]));
+    expect(registre.pour("gestion").map((o) => o.nom)).not.toContain("noter_reponses_consultation");
   });
 
   it("valide les arguments : une valeur, ou « je ne sais pas », jamais les deux ni aucun", () => {
-    const ok = registre.valider("noter_reponses_consultation", JSON.stringify({ reponses: [{ question: "epargne", valeur: 50000 }, { question: "terre_sol", neSaitPas: true }] }), "cultiplan");
+    const ok = registre.valider("noter_reponses_consultation", JSON.stringify({ reponses: [{ question: "epargne", valeur: 50000 }, { question: "terre_sol", neSaitPas: true }] }), "projets");
     expect(ok.ok).toBe(true);
     for (const reponses of [[{ question: "epargne" }], [{ question: "epargne", valeur: 1, neSaitPas: true }], []]) {
-      expect(registre.valider("noter_reponses_consultation", JSON.stringify({ reponses }), "cultiplan").ok).toBe(false);
+      expect(registre.valider("noter_reponses_consultation", JSON.stringify({ reponses }), "projets").ok).toBe(false);
     }
   });
 

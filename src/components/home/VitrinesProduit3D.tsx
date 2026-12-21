@@ -79,14 +79,14 @@ export function VitrinesProduit3D() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <Link
-                  href="/cultiplan"
+                  href="/projets/nouveau"
                   className="cul-focus cul-btn-primary cul-btn-lg cul-btn-pill no-underline"
                 >
                   <CalculatorIcon className="w-4.5 h-4.5" />
                   <span>Lancer Projets</span>
                 </Link>
                 <Link
-                  href="/explorer"
+                  href="/projets/explorer"
                   className="cul-focus cul-btn-secondary cul-btn-lg cul-btn-pill no-underline"
                 >
                   Explorer les filières
@@ -589,7 +589,7 @@ export function VitrinesProduit3D() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <Link
-                  href="/experts"
+                  href="/cultisia/experts"
                   className="cul-focus cul-btn-primary cul-btn-lg cul-btn-pill no-underline"
                 >
                   <ShieldCheckIcon className="w-4.5 h-4.5" />

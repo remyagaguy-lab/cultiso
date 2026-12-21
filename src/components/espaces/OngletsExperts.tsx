@@ -6,12 +6,12 @@ import { usePathname } from "next/navigation";
 import { AddCircleIcon, UserCheckIcon } from "@solar-icons/react/linear";
 
 export const ONGLETS_EXPERTS = [
-  { href: "/experts", libelle: "Mes demandes", exact: true, icone: UserCheckIcon },
-  { href: "/experts/nouvelle", libelle: "Demander un expert", exact: false, icone: AddCircleIcon },
+  { href: "/cultisia/experts", libelle: "Mes demandes", exact: true, icone: UserCheckIcon },
+  { href: "/cultisia/experts/nouvelle", libelle: "Demander un expert", exact: false, icone: AddCircleIcon },
 ] as const;
 
 export function OngletsExperts({ children }: { children: React.ReactNode }) {
-  const chemin = usePathname() ?? "/experts";
+  const chemin = usePathname() ?? "/cultisia/experts";
 
   return (
     <>

@@ -67,7 +67,7 @@ export default function PageProjets() {
     return (
       <>
         <p className="m-0 mx-auto w-full max-w-4xl px-4 sm:px-8 pt-4 text-[15px] leading-6">
-          <Link href="/explorer" className="cul-focus text-t-brand font-semibold">
+          <Link href="/projets/explorer" className="cul-focus text-t-brand font-semibold">
             Explorer les filières
           </Link>
           <span className="text-muted"> avant de simuler un projet.</span>
@@ -93,7 +93,7 @@ export default function PageProjets() {
             ? `${enrichis.length} projets · ${nbLances} lancés · ${nbBloquants} bloquants`
             : `${enrichis.length} projets · ${nbLances} lancés`
         }
-        action={{ libelle: "Nouveau projet", href: "/cultiplan" }}
+        action={{ libelle: "Nouveau projet", href: "/projets/nouveau" }}
       />
 
       {/* Ruban Bento 4 indicateurs colorés */}
@@ -130,7 +130,7 @@ export default function PageProjets() {
             {formatFcfa(caCumule).replace(/\s*FCFA$/, "")}{" "}
             <span className="text-[11.5px] font-medium text-[var(--cul-ink-muted)]">FCFA</span>
           </p>
-          <Link href="/explorer" className="cul-focus text-[11.5px] font-semibold text-t-brand no-underline inline-flex items-center gap-1 self-start">
+          <Link href="/projets/explorer" className="cul-focus text-[11.5px] font-semibold text-t-brand no-underline inline-flex items-center gap-1 self-start">
             Explorer les filières <ArrowRightIcon className="w-3 h-3" aria-hidden="true" />
           </Link>
         </Carte>

@@ -22,7 +22,7 @@ const GUIDES = [
       "Vérifier le point bas de trésorerie mois par mois avant de solliciter un crédit.",
     ],
     ctaLabel: "Ouvrir le simulateur Projets",
-    ctaHref: "/cultiplan",
+    ctaHref: "/projets/nouveau",
     icone: "calc",
   },
   {
@@ -61,7 +61,7 @@ const GUIDES = [
       "Préparer un dossier complet avant de contacter un conseiller dans Experts.",
     ],
     ctaLabel: "Découvrir l'espace Experts",
-    ctaHref: "/experts",
+    ctaHref: "/cultisia/experts",
     icone: "shield",
   },
 ] as const;
@@ -73,7 +73,7 @@ export default function GuidesPage() {
       titre="Guides Agrobusiness"
       sousTitre="Des repères clairs et opérationnels pour bâtir des projets agricoles solides, défendables devant un financeur et pilotés sans improvisation."
       actions={[
-        { label: "Lancer une simulation", href: "/cultiplan", variante: "primary" },
+        { label: "Lancer une simulation", href: "/projets/nouveau", variante: "primary" },
         { label: "Lire le blog terrain", href: "/blog", variante: "secondary" },
       ]}
     >

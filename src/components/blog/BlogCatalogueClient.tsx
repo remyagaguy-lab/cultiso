@@ -225,7 +225,7 @@ export function BlogCatalogueClient() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Link
-              href="/cultiplan"
+              href="/projets/nouveau"
               className="cul-focus cul-btn-primary cul-btn-lg cul-btn-pill w-full sm:w-auto no-underline"
             >
               Simuler mon business plan

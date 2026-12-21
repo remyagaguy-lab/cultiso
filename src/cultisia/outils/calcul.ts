@@ -327,7 +327,7 @@ export const diagnostiquerPlan = definirOutil({
     "Donne le bilan de santé d'un plan agricole, déjà calculé par les moteurs de Cultiso : verdict, ratios, contrôles nommés (avec niveau et phrase) et alertes de prudence. " +
     "Les entrées sont les mêmes que calculer_plan ; indique `financeur` pour contrôler apport, durée et différé. Tu expliques ces résultats, tu ne recalcules rien.",
   famille: "calcul",
-  modules: ["cultisia", "cultiplan"],
+  modules: ["cultisia", "projets"],
   schema: schemaPlanOutil,
   executer: (args, contexte) =>
     protege(async () => {
@@ -377,7 +377,7 @@ export const analyserSensibiliteOutil = definirOutil({
     "Dit ce qui fait basculer un plan agricole, avec la sensibilité calculée par le moteur de Cultiso : prix et rendement d'équilibre, effet de ±10 % et ±20 % de chaque hypothèse clé, " +
     "test du prix bas (le projet tient-il encore ?). Mêmes entrées que calculer_plan. Tu expliques, tu ne recalcules rien.",
   famille: "calcul",
-  modules: ["cultisia", "cultiplan"],
+  modules: ["cultisia", "projets"],
   schema: schemaPlanOutil,
   executer: (args, contexte) =>
     protege(async () => {
@@ -434,7 +434,7 @@ export const calculerPlan = definirOutil({
     "compte de résultat, VAN, TRI, trésorerie, trois scénarios, revenu du ménage et capacité de remboursement, seuil de commercialisation). Sans `ateliers`, calcule les ateliers de l'exploitation active. " +
     "Rien n'est enregistré : propose ensuite d'ouvrir Projets pour enregistrer et ajuster le plan.",
   famille: "calcul",
-  modules: ["cultisia", "cultiplan"],
+  modules: ["cultisia", "projets"],
   schema: schemaPlanOutil,
   executer: (args, contexte) =>
     protege(async () => {
@@ -480,7 +480,7 @@ export const comparerFilieres = definirOutil({
     "Compare 2 à 5 spéculations avec les moteurs de Cultiso, chacune à sa taille (1 unité d'échelle par défaut) : " +
     "investissement, chiffre d'affaires, résultat, VAN, TRI et statut en scénario réaliste et pessimiste.",
   famille: "calcul",
-  modules: ["cultisia", "cultiplan"],
+  modules: ["cultisia", "projets"],
   schema: z.object({
     speculations: z
       .array(

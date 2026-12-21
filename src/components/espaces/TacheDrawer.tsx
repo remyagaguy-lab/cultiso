@@ -291,7 +291,7 @@ function CorpsDrawer({
           <Bandeau ton="orange">
             <div className="flex-1 min-w-0 flex flex-col gap-1.5">
               <span>Produit et dose en attente de validation d&apos;un expert agricole.</span>
-              <Link href="/experts/nouvelle" className="text-[13px] font-bold text-t-brand no-underline self-start hover:underline">
+              <Link href="/cultisia/experts/nouvelle" className="text-[13px] font-bold text-t-brand no-underline self-start hover:underline">
                 Demander une validation expert →
               </Link>
             </div>

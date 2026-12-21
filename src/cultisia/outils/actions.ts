@@ -13,7 +13,7 @@ export const saisirOperation = definirOutil({
     "N'enregistre rien : l'utilisateur vérifie puis confirme. Ne calcule rien toi-même : donne soit le montant total " +
     "tel que dit par l'utilisateur (amount), soit la quantité et le prix unitaire (quantity, unit_price).",
   famille: "action",
-  modules: ["cultima"],
+  modules: ["gestion"],
   schema: z
     .object({
       amount: z.number().positive().optional().describe("Montant total en FCFA, s'il est donné tel quel"),

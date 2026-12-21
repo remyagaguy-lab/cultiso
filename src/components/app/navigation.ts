@@ -1,45 +1,29 @@
-// Navigation à cinq espaces fixes (validée le 28/11/2026, voir CARTOGRAPHIE-ECRANS.md §3 et DESIGN-FRONT.md §5.3).
+// Navigation à cinq espaces fixes (ARCHITECTURE-ESPACES.md §1 et §6, PLAN-REFONTE-2027.md §2.3).
 // Données pures : aucune icône ici, pour pouvoir les tester sans rendu.
 
-export type CleEspace = "accueil" | "projets" | "gestion" | "marche" | "experts";
+export type CleEspace = "accueil" | "gestion" | "cultisia" | "projets" | "marche";
 
 export interface Espace {
   cle: CleEspace;
   nom: string;
-  signature?: string;
   href: string;
-  /** Préfixes de route qui activent l'espace (dont les anciennes routes encore servies). */
+  /** Préfixes de route qui activent l'espace (dont les anciennes routes encore redirigées). */
   prefixes: string[];
-  contexteCultisia: "cultisia" | "cultiplan" | "cultima" | "cultiseil";
 }
 
 export const ESPACES: Espace[] = [
-  { cle: "accueil", nom: "Accueil", href: "/accueil", prefixes: ["/accueil", "/dashboard"], contexteCultisia: "cultisia" },
-  {
-    cle: "projets",
-    nom: "Projets",
-    signature: "Projets",
-    href: "/projets",
-    prefixes: ["/projets", "/cultiplan", "/explorer"],
-    contexteCultisia: "cultiplan",
-  },
-  {
-    cle: "gestion",
-    nom: "Gestion",
-    signature: "Gestion",
-    href: "/gestion",
-    prefixes: ["/gestion", "/cultima"],
-    contexteCultisia: "cultima",
-  },
-  { cle: "marche", nom: "Marché", href: "/marche/prix", prefixes: ["/marche", "/marches"], contexteCultisia: "cultisia" },
-  { cle: "experts", nom: "Experts", signature: "Experts Cultiso", href: "/experts", prefixes: ["/experts", "/cultiseil"], contexteCultisia: "cultiseil" },
+  { cle: "accueil", nom: "Accueil", href: "/accueil", prefixes: ["/accueil", "/dashboard"] },
+  { cle: "gestion", nom: "Gestion", href: "/gestion", prefixes: ["/gestion", "/cultima"] },
+  { cle: "cultisia", nom: "Cultisia", href: "/cultisia", prefixes: ["/cultisia", "/experts", "/cultiseil"] },
+  { cle: "projets", nom: "Projets", href: "/projets", prefixes: ["/projets", "/cultiplan", "/explorer"] },
+  { cle: "marche", nom: "Marché", href: "/marche/prix", prefixes: ["/marche", "/marches"] },
 ];
 
 function correspond(chemin: string, prefixe: string): boolean {
   return chemin === prefixe || chemin.startsWith(`${prefixe}/`);
 }
 
-/** L'espace actif d'une route, ou undefined (ex. /cultisia, /compte). */
+/** L'espace actif d'une route, ou undefined (ex. /compte, portails). */
 export function espaceDeRoute(chemin: string | null | undefined): Espace | undefined {
   if (!chemin) return undefined;
   return ESPACES.find((e) => e.prefixes.some((p) => correspond(chemin, p)));
@@ -47,7 +31,8 @@ export function espaceDeRoute(chemin: string | null | undefined): Espace | undef
 
 /** Seuls les espaces autorisés au rôle sont affichés ; les autres n'existent pas (aucun élément grisé). L'Accueil reste toujours là : c'est le point d'arrivée de chacun. */
 export function espacesVisibles(autorises: readonly string[]): Espace[] {
-  return ESPACES.filter((e) => e.cle === "accueil" || autorises.includes(e.cle));
+  const normalises = new Set(autorises.map((a) => (a === "experts" ? "cultisia" : a)));
+  return ESPACES.filter((e) => e.cle === "accueil" || normalises.has(e.cle));
 }
 
 /** Titres de page pour le fil d'Ariane. */
@@ -58,6 +43,11 @@ export const TITRES_ROUTES: [string, string][] = [
   ["/accueil/creation", "Créer mon entreprise"],
   ["/accueil", "Accueil"],
   ["/dashboard", "Accueil"],
+  ["/projets/explorer", "Explorateur de filières"],
+  ["/projets/nouveau", "Nouveau projet"],
+  ["/projets/lexique", "Lexique"],
+  ["/projets/plans", "Projets"],
+  ["/projets/dossier", "Projets"],
   ["/projets", "Projets"],
   ["/cultiplan/mes-plans", "Projets"],
   ["/cultiplan", "Projets"],
@@ -81,9 +71,11 @@ export const TITRES_ROUTES: [string, string][] = [
   ["/marche/annuaire", "Annuaire"],
   ["/marche", "Marché"],
   ["/marches", "Cours des prix"],
-  ["/livreur", "Cultiso Livreur"],
-  ["/stockage", "Stockage Stockage"],
+  ["/livreur", "Livreur"],
+  ["/stockage", "Stockage"],
   ["/admin/marche", "Admin Marché"],
+  ["/cultisia/experts/nouvelle", "Demander un expert"],
+  ["/cultisia/experts", "Experts"],
   ["/experts", "Experts"],
   ["/cultiseil", "Experts"],
   ["/cultisia", "Cultisia"],
@@ -96,15 +88,21 @@ export function titreDeRoute(chemin: string | null | undefined): string {
   return trouve ? trouve[1] : "Espace Cultiso";
 }
 
-/** Redirections des anciennes routes vers les routes en français (utilisées par next.config). */
+/** Redirections des anciennes routes vers les routes par espace (utilisées par next.config). */
 export const REDIRECTIONS: { source: string; destination: string }[] = [
   { source: "/dashboard", destination: "/accueil" },
   { source: "/cultima", destination: "/gestion" },
   { source: "/cultima/:path*", destination: "/gestion" },
   { source: "/marches", destination: "/marche/prix" },
-  { source: "/cultiseil", destination: "/experts" },
+  { source: "/cultiseil", destination: "/cultisia/experts" },
+  { source: "/experts", destination: "/cultisia/experts" },
+  { source: "/experts/:path*", destination: "/cultisia/experts/:path*" },
+  { source: "/explorer", destination: "/projets/explorer" },
+  { source: "/cultiplan", destination: "/projets/nouveau" },
   { source: "/cultiplan/mes-plans", destination: "/projets" },
-  { source: "/projets/nouveau", destination: "/cultiplan" },
+  { source: "/cultiplan/lexique", destination: "/projets/lexique" },
+  { source: "/cultiplan/plans/:path*", destination: "/projets/plans/:path*" },
+  { source: "/cultiplan/projets/:path*", destination: "/projets/dossier/:path*" },
   // La démo est privée : la page qui la montrait renvoie vers la demande de présentation.
   { source: "/cas-clients", destination: "/demander-une-demo" },
 ];

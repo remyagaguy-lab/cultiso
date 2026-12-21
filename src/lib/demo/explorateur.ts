@@ -1,4 +1,4 @@
-// Explorateur de filières : lecture typée de explorateur.json (calculé par le vrai moteur Cultiplan sur les données de départ).
+// Explorateur de filières : lecture typée de explorateur.json (calculé par le moteur Projets sur les données de départ).
 // Aucun calcul financier ici : on filtre, on compare, on signale les valeurs qui demandent vérification.
 import donnees from "./donnees/explorateur.json";
 
@@ -124,5 +124,5 @@ export function libelleDelai(f: FicheFiliere): string {
 }
 
 export function lienSimuler(code: string): string {
-  return `/cultiplan?filiere=${encodeURIComponent(code)}`;
+  return `/projets/nouveau?filiere=${encodeURIComponent(code)}`;
 }

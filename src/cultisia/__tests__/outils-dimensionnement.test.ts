@@ -21,7 +21,7 @@ const base = (surcharges: Partial<AccesDonnees> = {}): AccesDonnees =>
     }),
     ...surcharges,
   });
-const contexte = (surcharges: Partial<AccesDonnees> = {}, exploitationId = "exp-1"): ContexteOutil => ({ module: "cultiplan", utilisateurId: "u1", exploitationId, donnees: base(surcharges) });
+const contexte = (surcharges: Partial<AccesDonnees> = {}, exploitationId = "exp-1"): ContexteOutil => ({ module: "projets", utilisateurId: "u1", exploitationId, donnees: base(surcharges) });
 const profil = ProfilPorteurVide({ terreSurfaceHa: 1, apportEspecesFcfa: 1000000, menageCoutVieAnnuelFcfa: 1200000 });
 const lireProfil = async (id: string) => (id === "exp-1" ? profil : null);
 const args = { speculation: "tomate", debouche: { volumeParMois: 1600, moisParAn: 6, unite: "kg", origine: "contrat" as const, source: "Contrat de la coopérative" } };

@@ -136,7 +136,7 @@ decrire("base locale : Cultisia sur le schéma socle v1", () => {
     const autre = new DonneesSupabase(clientDe(utilisateurs[1].jeton), embeddeurFixe(null));
     expect(await autre.lireAteliersEtContexte(entrepriseId)).toBeNull();
 
-    const r = await calculerPlan.executer!({ ateliers: [{ speculation: "tomate", taille: 1 }] }, { module: "cultiplan", utilisateurId: utilisateurs[0].id, donnees });
+    const r = await calculerPlan.executer!({ ateliers: [{ speculation: "tomate", taille: 1 }] }, { module: "projets", utilisateurId: utilisateurs[0].id, donnees });
     expect(r.contenu).toContain("Plan calculé pour Tomate : 1 ha");
     expect(r.contenu).toContain("estimations");
   });

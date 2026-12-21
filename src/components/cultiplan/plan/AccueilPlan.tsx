@@ -45,7 +45,7 @@ export function AccueilPlan() {
       <VueAccueil resultats={plan.resultats} />
       <Carte className="flex flex-wrap items-center justify-between gap-3">
         <p className="m-0 text-sm">Étape suivante : regarde ce qui se passe si les prix baissent ou si la récolte est moins bonne.</p>
-        <Link href={`/cultiplan/plans/${plan.id}/scenarios`} className="font-semibold">
+        <Link href={`/projets/plans/${plan.id}/scenarios`} className="font-semibold">
           Voir « Et si ça tourne mal ? »
         </Link>
       </Carte>

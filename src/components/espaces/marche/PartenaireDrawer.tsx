@@ -106,7 +106,7 @@ function PartenaireDrawerContenu({
         </h4>
         <div className="flex flex-wrap gap-2">
           {partenaire.contact.type === "veterinaire" && (
-            <Link href="/experts/nouvelle" className="no-underline">
+            <Link href="/cultisia/experts/nouvelle" className="no-underline">
               <Button type="primary" size="large">
                 Ouvrir une demande d&apos;expert
               </Button>

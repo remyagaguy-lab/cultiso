@@ -106,7 +106,7 @@ export function AssistantLancer({
             <Bandeau ton="rouge">
               <span id="raison-blocage">
                 {verification.raison} Tant qu&apos;un point est bloquant, le lancement est impossible.{" "}
-                <Link href="/cultiplan" className="font-semibold text-inherit underline">Ouvrir Projets</Link>
+                <Link href="/projets/nouveau" className="font-semibold text-inherit underline">Ouvrir Projets</Link>
               </span>
             </Bandeau>
           )}

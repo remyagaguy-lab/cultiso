@@ -58,7 +58,7 @@ export const calculerParametreTerrainOutil = definirOutil({
   nom: "calculer_parametre_terrain",
   description:
     "Calcule exactement un paramètre terrain (sacs d'engrais 50 kg, ration tilapia BHS selon T°/O₂, diagnostic poussinière, bilan matière transformation, durée irrigation goutte-à-goutte, sécurité HACCP pH/température). Ne jamais calculer de tête.",
-  modules: ["cultima", "cultisia"],
+  modules: ["gestion", "cultisia"],
   famille: "calcul",
   schema: schemaTerrain,
   executer: async (args): Promise<ResultatOutil> => {

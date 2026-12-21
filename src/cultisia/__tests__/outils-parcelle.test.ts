@@ -57,7 +57,7 @@ describe("Outils parcelle de Cultisia", () => {
     for (const nom of ["lire_parcelles", "lire_meteo", "lire_alertes", "estimer_rendement_lieu"]) {
       expect(registre.pour("cultisia").some((o) => o.nom === nom)).toBe(true);
     }
-    expect(registre.pour("cultiplan").some((o) => o.nom === "estimer_rendement_lieu")).toBe(true);
+    expect(registre.pour("projets").some((o) => o.nom === "estimer_rendement_lieu")).toBe(true);
   });
 
   test("sans accès terrain ou sans exploitation : le dit sans inventer", async () => {

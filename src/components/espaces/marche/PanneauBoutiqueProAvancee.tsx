@@ -143,7 +143,7 @@ export function SectionConfigurerBoutique({
             >
               Enregistrer la conformité
             </Button>
-            <Link href="/experts" className="text-[12px] font-semibold text-t-brand no-underline hover:underline">
+            <Link href="/cultisia/experts" className="text-[12px] font-semibold text-t-brand no-underline hover:underline">
               Validation par Expert / Vétérinaire →
             </Link>
           </div>

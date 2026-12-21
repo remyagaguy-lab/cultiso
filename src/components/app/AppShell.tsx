@@ -62,10 +62,10 @@ type Icone = React.ComponentType<{ className?: string }>;
 
 const ICONES: Record<CleEspace, { icone: Icone; actif: Icone }> = {
   accueil: { icone: Home2Icon, actif: Home2BoldDuotoneIcon },
-  projets: { icone: Chart2Icon, actif: Chart2BoldDuotoneIcon },
   gestion: { icone: ChecklistMinimalisticIcon, actif: ChecklistMinimalisticBoldDuotoneIcon },
+  cultisia: { icone: StarsIcon, actif: StarsBoldDuotoneIcon },
+  projets: { icone: Chart2Icon, actif: Chart2BoldDuotoneIcon },
   marche: { icone: GraphNewUpIcon, actif: GraphNewUpBoldDuotoneIcon },
-  experts: { icone: UserCheckIcon, actif: UserCheckBoldDuotoneIcon },
 };
 
 function abonnerOrdinateur(rappel: () => void): () => void {
@@ -104,7 +104,9 @@ function parentDeRoute(chemin: string | null): string | null {
   if (chemin === "/marche/prix/proposer") return "/marche/prix";
   if (chemin === "/marche/prix" || chemin === "/marche") return "/accueil";
   if (chemin.startsWith("/marche/")) return "/marche/prix";
-  if (chemin.startsWith("/experts/")) return "/experts";
+  if (chemin.startsWith("/cultisia/experts/")) return "/cultisia/experts";
+  if (chemin.startsWith("/cultisia/")) return "/cultisia";
+  if (chemin.startsWith("/experts/")) return "/cultisia/experts";
   if (chemin.startsWith("/accueil/")) return "/accueil";
   return "/accueil";
 }
@@ -296,7 +298,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const espaceActif = espaceDeRoute(pathname);
   const titreEcran = titreDeRoute(pathname);
-  const contexteCultisia = espaceActif?.contexteCultisia ?? "cultisia";
+  const contexteCultisia = espaceActif?.cle ?? "cultisia";
 
   const titreAriane = useMemo(() => {
     if (!pathname) return titreEcran;
@@ -430,7 +432,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     items: [
       { key: "nv-projet", icon: <Chart2Icon className="w-4 h-4 text-t-brand" />, label: "Nouveau projet", onClick: () => router.push("/projets/nouveau") },
       { key: "nv-depense", icon: <BoltIcon className="w-4 h-4 text-t-action" />, label: "Saisir une dépense ou une recette", onClick: () => router.push("/gestion/journal") },
-      { key: "nv-expert", icon: <UserCheckIcon className="w-4 h-4 text-t-brand" />, label: "Demander un expert", onClick: () => router.push("/experts/nouvelle") },
+      { key: "nv-expert", icon: <UserCheckIcon className="w-4 h-4 text-t-brand" />, label: "Demander un expert", onClick: () => router.push("/cultisia/experts/nouvelle") },
       { key: "nv-ia", icon: <StarsIcon className="w-4 h-4 text-t-brand" />, label: "Demander à Cultisia", onClick: () => toggleCultisia(contexteCultisia) },
     ],
   };
@@ -446,7 +448,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             key: "plus-explorer",
             icon: <MagnifierIcon className="w-4 h-4 text-t-brand" />,
             label: "Explorateur de filières",
-            onClick: () => router.push("/explorer"),
+            onClick: () => router.push("/projets/explorer"),
           },
           {
             key: "plus-modeles",
@@ -726,9 +728,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const espaceRouteCourante: ClePanneauSecondaire = pathname?.startsWith("/compte")
     ? "compte"
-    : pathname?.startsWith("/cultisia")
-      ? "cultisia"
-      : espaceActif?.cle ?? "accueil";
+    : espaceActif?.cle ?? "accueil";
   const espaceSecondaireCourant: ClePanneauSecondaire = espaceSurvole ?? espaceRouteCourante;
   const espaceMobileCourant: ClePanneauSecondaire = espaceMobileTiroir ?? espaceRouteCourante;
 
@@ -783,7 +783,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     ? "text-[var(--cul-amber-fg)]/80"
                     : e.cle === "marche"
                       ? "text-[var(--cul-emerald-fg)]/80"
-                      : e.cle === "experts"
+                      : e.cle === "cultisia"
                         ? "text-[var(--cul-violet-fg)]/80"
                         : "text-muted";
               return (
@@ -825,25 +825,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </React.Fragment>
               );
             })}
-            <li>
-              <Link
-                href="/cultisia"
-                onClick={() => {
-                  setEspaceSurvole(null);
-                  if (isCultisiaOpen) toggleCultisia(contexteCultisia);
-                }}
-                aria-current={estSurCultisia ? "page" : undefined}
-                title="Cultisia — espace conversation IA plein écran"
-                className={classeItemRail(estSurCultisia)}
-              >
-                {estSurCultisia ? (
-                  <StarsBoldDuotoneIcon className="w-[18px] h-[18px] shrink-0 text-[var(--cul-violet-fg)]" />
-                ) : (
-                  <StarsIcon className="w-[18px] h-[18px] shrink-0 text-[var(--cul-violet-fg)]" />
-                )}
-                <span className="text-[10px] leading-3 text-center truncate w-full text-[var(--cul-violet-fg)]">Cultisia</span>
-              </Link>
-            </li>
             <li>
               <Link
                 href="/compte"
@@ -1044,30 +1025,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                   <li>
                     <Link
-                      href="/explorer"
+                      href="/projets/explorer"
                       onClick={() => setIsMobileDrawerOpen(false)}
-                      className={classeItemRail(Boolean(pathname?.startsWith("/explorer")))}
+                      className={classeItemRail(Boolean(pathname?.startsWith("/projets/explorer")))}
                     >
                       <MagnifierIcon className="w-5 h-5 shrink-0 text-muted" />
                       <span className="text-[10px] leading-3 text-center truncate w-full">Filières</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/cultisia"
-                      onClick={() => {
-                        setIsMobileDrawerOpen(false);
-                        if (isCultisiaOpen) toggleCultisia(contexteCultisia);
-                      }}
-                      aria-current={estSurCultisia ? "page" : undefined}
-                      className={classeItemRail(estSurCultisia)}
-                    >
-                      {estSurCultisia ? (
-                        <StarsBoldDuotoneIcon className="w-5 h-5 text-[var(--cul-violet-fg)]" />
-                      ) : (
-                        <StarsIcon className="w-5 h-5 text-[var(--cul-violet-fg)]" />
-                      )}
-                      <span className="text-[10px] leading-3 truncate w-full text-center text-[var(--cul-violet-fg)]">Cultisia</span>
                     </Link>
                   </li>
                   <li>

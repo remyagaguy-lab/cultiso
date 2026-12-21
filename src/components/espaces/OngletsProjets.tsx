@@ -7,15 +7,15 @@ import { Chart2Icon, MagnifierIcon } from "@solar-icons/react/linear";
 
 export const ONGLETS_PROJETS = [
   { href: "/projets", libelle: "Mes projets", icone: Chart2Icon },
-  { href: "/explorer", libelle: "Explorer les filières", icone: MagnifierIcon },
+  { href: "/projets/explorer", libelle: "Explorer les filières", icone: MagnifierIcon },
 ] as const;
 
 export function OngletsProjets({ children }: { children?: React.ReactNode }) {
   const chemin = usePathname() ?? "/projets";
 
   const estActif = (href: string) => {
-    if (href === "/explorer") return chemin.startsWith("/explorer");
-    return chemin === "/projets" || (chemin.startsWith("/projets/") && !chemin.startsWith("/projets/nouveau"));
+    if (href === "/projets/explorer") return chemin.startsWith("/projets/explorer");
+    return chemin === "/projets" || (chemin.startsWith("/projets/") && !chemin.startsWith("/projets/nouveau") && !chemin.startsWith("/projets/explorer"));
   };
 
   return (

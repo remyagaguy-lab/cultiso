@@ -132,7 +132,7 @@ export const Header = () => {
 
   useEffect(() => () => annulerFermeture(), [annulerFermeture]);
 
-  if (pathname === "/cultisia" || pathname === "/cultiplan" || pathname === "/cultiseil") {
+  if (pathname === "/cultisia" || pathname.startsWith("/projets") || pathname.startsWith("/cultisia/experts")) {
     return null;
   }
 

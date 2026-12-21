@@ -9,13 +9,13 @@ import type { Plan } from "@/modules/cultiplan";
 import { usePlan } from "./PlanContext";
 
 export const ETAPES = (planId: string, exploitationId: string) => [
-  { cle: "accueil", libelle: "Accueil", href: `/cultiplan/plans/${planId}` },
-  { cle: "faisabilite", libelle: "Faisabilité", href: `/cultiplan/projets/${exploitationId}/faisabilite` },
-  { cle: "proposition", libelle: "Proposition", href: `/cultiplan/projets/${exploitationId}/proposition` },
-  { cle: "scenarios", libelle: "Et si ça tourne mal ?", href: `/cultiplan/plans/${planId}/scenarios` },
-  { cle: "menage", libelle: "Ta famille", href: `/cultiplan/plans/${planId}/menage` },
-  { cle: "financement", libelle: "Financement", href: `/cultiplan/plans/${planId}/financement` },
-  { cle: "bilan", libelle: "Bilan de santé", href: `/cultiplan/plans/${planId}/bilan` },
+  { cle: "accueil", libelle: "Accueil", href: `/projets/plans/${planId}` },
+  { cle: "faisabilite", libelle: "Faisabilité", href: `/projets/dossier/${exploitationId}/faisabilite` },
+  { cle: "proposition", libelle: "Proposition", href: `/projets/dossier/${exploitationId}/proposition` },
+  { cle: "scenarios", libelle: "Et si ça tourne mal ?", href: `/projets/plans/${planId}/scenarios` },
+  { cle: "menage", libelle: "Ta famille", href: `/projets/plans/${planId}/menage` },
+  { cle: "financement", libelle: "Financement", href: `/projets/plans/${planId}/financement` },
+  { cle: "bilan", libelle: "Bilan de santé", href: `/projets/plans/${planId}/bilan` },
 ];
 
 /** En-tête du plan, navigation en parcours, et actions « Recalculer » et « Et si ? ». */
@@ -45,7 +45,7 @@ export function ParcoursPlan({ children }: { children: ReactNode }) {
     setErreur(null);
     try {
       const v = await appeler<Plan>(`/api/cultiplan/plans/${plan.id}/dupliquer`, { method: "POST", body: JSON.stringify({}) });
-      router.push(`/cultiplan/plans/${v.id}`);
+      router.push(`/projets/plans/${v.id}`);
     } catch (e) {
       setErreur(e instanceof Error ? e.message : "Copie impossible.");
       setEnCours(null);

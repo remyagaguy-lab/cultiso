@@ -48,7 +48,7 @@ export function MesPlans() {
           {plans.map((p) => (
             <li key={p.id}>
               <Link
-                href={`/cultiplan/plans/${p.id}`}
+                href={`/projets/plans/${p.id}`}
                 className="cul-focus cul-card cul-card-interactive block p-5 no-underline active:scale-[0.99]"
               >
                 <div className="mb-1 flex flex-wrap items-center gap-2">

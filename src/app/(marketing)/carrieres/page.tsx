@@ -36,7 +36,7 @@ export default function CarrieresPage() {
       sousTitre="Cultiso est développé par Orkedio à Lomé (Togo). Nous accueillons en continu les candidatures spontanées d'experts métiers, relais terrain et bâtisseurs produit."
       actions={[
         { label: "Contacter via WhatsApp Cultiso", href: WHATSAPP_CONTACT_URL, variante: "primary", externe: true },
-        { label: "Découvrir l'espace Experts", href: "/experts", variante: "secondary" },
+        { label: "Découvrir l'espace Experts", href: "/cultisia/experts", variante: "secondary" },
       ]}
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

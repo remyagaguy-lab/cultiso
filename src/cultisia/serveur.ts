@@ -47,11 +47,11 @@ function json(corps: Record<string, unknown>, status: number): Response {
 }
 
 /**
- * Contrat de sortie transitoire : le module Cultiplan garde le prompt v1.2 (format JSON lu par le canevas)
- * jusqu'au chantier Cultiplan, qui le remplacera par les moteurs de calcul.
+ * Contrat de sortie transitoire : l'espace Projets garde le prompt v1.2 (format JSON lu par le canevas)
+ * jusqu'à son remplacement complet par les moteurs de calcul.
  */
 export function contratTransitoire(module: Module): string | undefined {
-  return module === "cultiplan" ? getSystemPrompt("Chat", "cultiplan", "", "") : undefined;
+  return module === "projets" ? getSystemPrompt("Chat", "cultiplan", "", "") : undefined;
 }
 
 export async function traiterCultisia(

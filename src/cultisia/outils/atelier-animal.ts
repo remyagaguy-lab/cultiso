@@ -58,7 +58,7 @@ export const simulerAtelierAnimalOutil = definirOutil({
     "besoin de financement, bandes décalées et autofinancement du renouvellement. Demande d'abord à l'utilisateur l'effectif, le prix du poussin, de l'aliment, de l'œuf et de la poule de réforme. " +
     "Si le référentiel n'a pas les courbes, le résultat dit « non évalué » : ne les devine pas. Tu expliques, tu ne calcules rien.",
   famille: "calcul",
-  modules: ["cultisia", "cultiplan"],
+  modules: ["cultisia", "projets"],
   schema: schemaAtelierAnimal.extend({ speculation: z.string().min(2).max(60).describe("Nom ou code de la spéculation, par exemple 'poule pondeuse'") }),
   executer: async (args, contexte): Promise<ResultatOutil> => {
     const { donnees } = contexte;

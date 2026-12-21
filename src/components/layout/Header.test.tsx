@@ -49,7 +49,7 @@ describe("Composant Header", () => {
     fireEvent.click(btnProduits);
     expect(btnProduits).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("region", { name: /menu produits/i })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /cultiplan/i })[0]).toHaveAttribute("href", "/cultiplan");
+    expect(screen.getAllByRole("link", { name: /projets/i })[0]).toHaveAttribute("href", "/projets/nouveau");
 
     fireEvent.click(btnProduits);
     expect(btnProduits).toHaveAttribute("aria-expanded", "false");

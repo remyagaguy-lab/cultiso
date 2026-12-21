@@ -36,10 +36,10 @@ decrire("essai avec le vrai modèle", () => {
     expect(evenements.at(-1)).toMatchObject({ type: "done" });
   });
 
-  it("propose une opération dans Cultima sans calculer le montant lui-même", async () => {
+  it("propose une opération dans Gestion sans calculer le montant lui-même", async () => {
     const evenements = await collecter(
       await lancerCultisia(
-        { module: "cultima", utilisateurId: "essai", messages: [{ role: "user", content: "J'ai acheté 4 sacs d'engrais à 18 000 FCFA le sac" }] },
+        { module: "gestion", utilisateurId: "essai", messages: [{ role: "user", content: "J'ai acheté 4 sacs d'engrais à 18 000 FCFA le sac" }] },
         dependances(),
       ),
     );
@@ -52,7 +52,7 @@ decrire("essai avec le vrai modèle", () => {
     const evenements = await collecter(
       await lancerCultisia(
         {
-          module: "cultiplan",
+          module: "projets",
           utilisateurId: "essai",
           messages: [{ role: "user", content: "Je veux emprunter 1 000 000 FCFA à 24 % par an sur 12 mois. Quelle sera ma mensualité ?" }],
         },

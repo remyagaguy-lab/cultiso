@@ -164,7 +164,7 @@ function AnnuaireContenu() {
         signature="Marché · Répertoire professionnel"
         titre="Annuaire Pro"
         etat={phraseEtat}
-        action={{ libelle: "Demander à un expert", href: "/experts/nouvelle" }}
+        action={{ libelle: "Demander à un expert", href: "/cultisia/experts/nouvelle" }}
       />
 
       {/* Rappel éthique & stock bas relié à Gestion */}
@@ -338,7 +338,7 @@ function AnnuaireContenu() {
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-border/60">
                   {c.contact.type === "veterinaire" ? (
                     <Link
-                      href="/experts/nouvelle"
+                      href="/cultisia/experts/nouvelle"
                       className="cul-focus text-[12.5px] font-semibold text-t-brand no-underline inline-flex items-center gap-1"
                     >
                       <span>Demander à un expert</span>

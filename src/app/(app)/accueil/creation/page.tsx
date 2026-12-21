@@ -510,11 +510,11 @@ export default function PageCreation() {
                 <Button
                   block
                   icon={<StarsIcon className="w-4 h-4" />}
-                  onClick={() => openCultisia("cultiplan")}
+                  onClick={() => openCultisia("projets")}
                 >
                   Questionner Cultisia avant de créer
                 </Button>
-                <Link href="/cultiplan" className="text-center text-[13px] font-semibold text-t-brand no-underline pt-1 hover:underline">
+                <Link href="/projets/nouveau" className="text-center text-[13px] font-semibold text-t-brand no-underline pt-1 hover:underline">
                   Ou bâtir d&apos;abord un business plan chiffré →
                 </Link>
               </div>

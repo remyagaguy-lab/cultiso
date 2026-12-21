@@ -62,7 +62,7 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3.5 sm:gap-4 w-full sm:w-auto">
               <div className="flex flex-col items-center sm:items-start gap-1.5">
                 <Link
-                  href="/cultiplan"
+                  href="/projets/nouveau"
                   className="group w-full sm:w-auto px-7 h-[52px] text-[15.5px] font-bold bg-[var(--cul-hero-sun)] hover:bg-[var(--cul-hero-sun-hover)] text-[var(--cul-hero-sun-fg)] rounded-full transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5 no-underline whitespace-nowrap"
                 >
                   <CalculatorIcon className="w-5 h-5 shrink-0" />
@@ -139,7 +139,7 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
             <Link
-              href="/cultiplan"
+              href="/projets/nouveau"
               className="group cul-focus cul-btn-primary cul-btn-lg cul-btn-pill !px-8 w-full sm:w-auto no-underline"
             >
               <span>Simuler mon projet</span>

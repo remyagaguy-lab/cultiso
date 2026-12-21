@@ -5,7 +5,7 @@ import { liensProjetReel } from "../liens";
 
 const RACINE = join(process.cwd(), "src", "app", "(app)");
 
-/** `/cultiplan/plans/abc/bilan` -> `<racine>/cultiplan/plans/[id]/bilan/page.tsx`, en remplaçant les deux identifiants. */
+/** `/projets/plans/abc/bilan` -> `<racine>/projets/plans/[id]/bilan/page.tsx`, en remplaçant les deux identifiants. */
 function pageAttendue(href: string, planId: string, exploitationId: string): string {
   const segments = href.split("/").filter(Boolean).map((s) => (s === planId || s === exploitationId ? "[id]" : s));
   return join(RACINE, ...segments, "page.tsx");
@@ -22,8 +22,8 @@ describe("liens d'un projet réel", () => {
   });
 
   it("les liens du plan portent l'identifiant du plan, ceux du porteur l'identifiant de l'exploitation", () => {
-    expect(groupes[0].liens.every((l) => l.href.startsWith("/cultiplan/plans/plan-123"))).toBe(true);
-    expect(groupes[1].liens.every((l) => l.href.startsWith("/cultiplan/projets/expl-456/"))).toBe(true);
+    expect(groupes[0].liens.every((l) => l.href.startsWith("/projets/plans/plan-123"))).toBe(true);
+    expect(groupes[1].liens.every((l) => l.href.startsWith("/projets/dossier/expl-456/"))).toBe(true);
   });
 
   it("aucun doublon, chaque lien a une aide", () => {

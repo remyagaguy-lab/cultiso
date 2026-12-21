@@ -150,7 +150,7 @@ export function FicheTache({ tache, cycle, repliee = false }: { tache: Tache; cy
           <Button type="primary" onClick={basculer} aria-pressed={faite}>
             {faite ? "Faite, annuler" : "Marquer comme faite"}
           </Button>
-          <Link href="/experts/nouvelle" className="no-underline">
+          <Link href="/cultisia/experts/nouvelle" className="no-underline">
             <Button>Demander un expert</Button>
           </Link>
         </div>
@@ -193,7 +193,7 @@ export function FicheTache({ tache, cycle, repliee = false }: { tache: Tache; cy
               <DangerTriangleIcon className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
               <span>
                 Produit et dose : en attente de validation par un expert. Cultiso ne te propose rien d&apos;autre qu&apos;une fiche validée.{" "}
-                <Link href="/experts/nouvelle" className="font-semibold text-inherit underline">Demander à un expert</Link>
+                <Link href="/cultisia/experts/nouvelle" className="font-semibold text-inherit underline">Demander à un expert</Link>
               </span>
             </Bandeau>
           )}

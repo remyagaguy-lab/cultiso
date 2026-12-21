@@ -9,15 +9,15 @@ describe("registre d'outils", () => {
   const noms = (m: Module) => registre.pour(m).map((o) => o.nom).sort();
 
   it("filtre les outils par module", () => {
-    expect(noms("cultima")).toContain("saisir_operation");
-    expect(noms("cultima")).not.toContain("ouvrir_module");
+    expect(noms("gestion")).toContain("saisir_operation");
+    expect(noms("gestion")).not.toContain("ouvrir_module");
     expect(noms("cultisia")).toContain("ouvrir_module");
     expect(noms("cultisia")).not.toContain("saisir_operation");
-    expect(noms("cultiplan")).toEqual(["analyser_sensibilite", "calculer_credit", "calculer_plan", "chercher_savoir", "comparer_filieres", "confronter_existant", "diagnostiquer_plan", "dimensionner_a_rebours", "estimer_rendement_lieu", "lire_alertes", "lire_exploitation", "lire_meteo", "lire_parcelles", "lire_prix", "lire_referentiel", "noter_reponses_consultation", "point_de_faisabilite", "prochaine_question_consultation", "simuler_atelier_animal"]);
+    expect(noms("projets")).toEqual(["analyser_sensibilite", "calculer_credit", "calculer_plan", "chercher_savoir", "comparer_filieres", "confronter_existant", "diagnostiquer_plan", "dimensionner_a_rebours", "estimer_rendement_lieu", "lire_alertes", "lire_exploitation", "lire_meteo", "lire_parcelles", "lire_prix", "lire_referentiel", "noter_reponses_consultation", "point_de_faisabilite", "prochaine_question_consultation", "simuler_atelier_animal"]);
   });
 
   it("convertit les schémas zod au format du modèle", () => {
-    const saisir = registre.versFormatModele("cultima").find((o) => o.function.name === "saisir_operation");
+    const saisir = registre.versFormatModele("gestion").find((o) => o.function.name === "saisir_operation");
     expect(saisir?.type).toBe("function");
     const params = saisir?.function.parameters as { type: string; properties: Record<string, unknown>; required: string[] };
     expect(params.type).toBe("object");
@@ -34,17 +34,17 @@ describe("registre d'outils", () => {
 
   it("refuse les arguments invalides avec un message lisible", () => {
     expect(registre.valider("lire_prix", "{pas du json", "cultisia").ok).toBe(false);
-    const invalide = registre.valider("saisir_operation", '{"amount":-5,"type":"don","category":""}', "cultima");
+    const invalide = registre.valider("saisir_operation", '{"amount":-5,"type":"don","category":""}', "gestion");
     expect(invalide.ok).toBe(false);
     if (!invalide.ok) expect(invalide.erreur).toMatch(/amount|type|category/);
-    expect(registre.valider("saisir_operation", '{"type":"expense","category":"Engrais"}', "cultima").ok).toBe(false);
+    expect(registre.valider("saisir_operation", '{"type":"expense","category":"Engrais"}', "gestion").ok).toBe(false);
   });
 
   it("accepte des arguments valides", () => {
-    const r = registre.valider("lire_referentiel", '{"type":"zone"}', "cultiplan");
+    const r = registre.valider("lire_referentiel", '{"type":"zone"}', "projets");
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.args).toEqual({ type: "zone" });
-    expect(registre.valider("lire_exploitation", "", "cultima").ok).toBe(true);
+    expect(registre.valider("lire_exploitation", "", "gestion").ok).toBe(true);
   });
 
   it("empêche une action de s'exécuter côté serveur, et une lecture d'en être privée", () => {

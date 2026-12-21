@@ -61,7 +61,7 @@ describe("route /api/cultisia", () => {
   it("diffuse le flux SSE, rattache la session et débite", async () => {
     const { f, credits, rattachements } = fabrique([[texte("Salut."), usage(42)]]);
     const reponse = await traiterCultisia(
-      requete({ module: "cultima", exploitationId: EXP, sessionId: SESSION, ecran: "Trésorerie", messages: question }),
+      requete({ module: "gestion", exploitationId: EXP, sessionId: SESSION, ecran: "Trésorerie", messages: question }),
       identite,
       { fabrique: f },
     );
@@ -71,33 +71,34 @@ describe("route /api/cultisia", () => {
       { type: "token", content: "Salut." },
       { type: "done", jetons: 42, solde: 20000 - 42 },
     ]);
-    expect(rattachements).toEqual([{ id: SESSION, entreprise_id: EXP, module: "cultima" }]);
+    expect(rattachements).toEqual([{ id: SESSION, entreprise_id: EXP, module: "gestion" }]);
     expect(credits.debits).toEqual([{ utilisateurId: "u1", jetons: 42 }]);
   });
 
   it("émet action_proposee telle quelle sur la nouvelle route", async () => {
     const { f } = fabrique([[appel("saisir_operation", { amount: 5000, type: "income", category: "Vente maïs" })]]);
-    const reponse = await traiterCultisia(requete({ module: "cultima", messages: question }), identite, { fabrique: f });
+    const reponse = await traiterCultisia(requete({ module: "gestion", messages: question }), identite, { fabrique: f });
     const evenements = await lireSSE(reponse.body!);
     expect(evenements[0]).toMatchObject({ type: "action_proposee", outil: "saisir_operation", arguments: { amount: 5000 } });
   });
 
-  it("garde le contrat de sortie Cultiplan v1.2 pendant la transition", async () => {
-    expect(contratTransitoire("cultiplan")).toContain("CultiPlan");
+  it("garde le contrat de sortie Projets v1.2 pendant la transition", async () => {
+    expect(contratTransitoire("projets")).toContain("CultiPlan");
     expect(contratTransitoire("cultisia")).toBeUndefined();
     const { f, modele } = fabrique([[texte("ok")]]);
-    await lireSSE((await traiterCultisia(requete({ module: "cultiplan", messages: question }), identite, { fabrique: f })).body!);
+    await lireSSE((await traiterCultisia(requete({ module: "projets", messages: question }), identite, { fabrique: f })).body!);
     expect(modele.requetes[0].messages[0].content).toContain("CONTRAT DE SORTIE DU MODULE");
   });
 });
 
 describe("adaptateur /api/chat", () => {
-  it("traduit l'ancien corps : toolContext, mode, message seul, modèle ignoré", () => {
+  it("traduit l'ancien corps vers les espaces courants : toolContext, mode, message seul, modèle ignoré", () => {
     expect(corpsHeriteVersCultisia({ messages: question, mode: "Chat", toolContext: "cultima", model: "openai/gpt-5" })).toEqual({
-      module: "cultima",
+      module: "gestion",
       messages: question,
     });
-    expect(corpsHeriteVersCultisia({ messages: question, mode: "cultiseil" })).toMatchObject({ module: "cultiseil" });
+    expect(corpsHeriteVersCultisia({ messages: question, mode: "cultiseil" })).toMatchObject({ module: "experts" });
+    expect(corpsHeriteVersCultisia({ messages: question, toolContext: "cultiplan" })).toMatchObject({ module: "projets" });
     expect(corpsHeriteVersCultisia({ message: "Salut" })).toEqual({ module: "cultisia", messages: [{ role: "user", content: "Salut" }] });
     expect(corpsHeriteVersCultisia({ messages: question, toolContext: "cultishop" })).toMatchObject({ module: "cours-des-prix" });
   });
@@ -121,8 +122,8 @@ describe("adaptateur /api/chat", () => {
     ]);
   });
 
-  it("émet exactement les anciens événements : route_to_tool", async () => {
-    const { f } = fabrique([[texte("Je t'oriente. "), appel("ouvrir_module", { module: "cultiplan", raison: "Cultiplan calcule ton budget." }), usage(10)]]);
+  it("émet exactement les anciens événements : route_to_tool (avec conversion d'espace)", async () => {
+    const { f } = fabrique([[texte("Je t'oriente. "), appel("ouvrir_module", { module: "projets", raison: "Projets calcule ton budget." }), usage(10)]]);
     const reponse = await traiterCultisia(requete({ messages: question, mode: "Chat", toolContext: "cultisia" }), corpsHeriteVersCultisia, {
       fabrique: f,
       transformer: fluxHerite,
@@ -130,11 +131,11 @@ describe("adaptateur /api/chat", () => {
     const evenements = await lireSSE(reponse.body!);
     expect(evenements).toEqual([
       { type: "token", content: "Je t'oriente. " },
-      { type: "tool_call_start", name: "route_to_tool", arguments: JSON.stringify({ target_tool: "cultiplan", reason: "Cultiplan calcule ton budget." }) },
+      { type: "tool_call_start", name: "route_to_tool", arguments: JSON.stringify({ target_tool: "projets", reason: "Projets calcule ton budget." }) },
       { type: "done", jetons: 10, solde: 20000 - 10 },
     ]);
     const args = JSON.parse(evenements[1].arguments as string);
-    expect(args).toEqual({ target_tool: "cultiplan", reason: "Cultiplan calcule ton budget." });
+    expect(args).toEqual({ target_tool: "projets", reason: "Projets calcule ton budget." });
   });
 
   it("émet exactement les anciens événements : prepare_transaction, montant calculé par le code", async () => {

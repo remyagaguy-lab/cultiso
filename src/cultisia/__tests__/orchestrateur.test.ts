@@ -62,7 +62,7 @@ describe("orchestrateur Cultisia", () => {
       [appel("saisir_operation", { quantity: 4, unit_price: 18000, type: "expense", category: "Engrais" }), usage(40)],
     ]);
     const evenements = await collecter(
-      await lancerCultisia(requete({ module: "cultima", messages: [{ role: "user", content: "J'ai acheté 4 sacs d'engrais à 18 000" }] }), dependances),
+      await lancerCultisia(requete({ module: "gestion", messages: [{ role: "user", content: "J'ai acheté 4 sacs d'engrais à 18 000" }] }), dependances),
     );
 
     expect(evenements).toContainEqual({
@@ -76,9 +76,9 @@ describe("orchestrateur Cultisia", () => {
   });
 
   it("transforme ouvrir_module en orientation", async () => {
-    const { dependances } = preparer([[appel("ouvrir_module", { module: "cultiplan", raison: "Cultiplan calcule ton budget." })]]);
+    const { dependances } = preparer([[appel("ouvrir_module", { module: "projets", raison: "Projets calcule ton budget." })]]);
     const evenements = await collecter(await lancerCultisia(requete(), dependances));
-    expect(evenements).toContainEqual({ type: "orientation", module: "cultiplan", raison: "Cultiplan calcule ton budget." });
+    expect(evenements).toContainEqual({ type: "orientation", module: "projets", raison: "Projets calcule ton budget." });
   });
 
   it("renvoie au modèle l'erreur d'un outil non permis, sans l'exécuter", async () => {
@@ -100,12 +100,12 @@ describe("orchestrateur Cultisia", () => {
   it("assemble les arguments d'un appel d'outil reçus en plusieurs morceaux", async () => {
     const { dependances } = preparer([
       [
-        { type: "appel_outil", index: 0, id: "c1", nom: "ouvrir_module", arguments: '{"module":"cult' },
-        { type: "appel_outil", index: 0, arguments: 'ima","raison":"Pour ta trésorerie."}' },
+        { type: "appel_outil", index: 0, id: "c1", nom: "ouvrir_module", arguments: '{"module":"gest' },
+        { type: "appel_outil", index: 0, arguments: 'ion","raison":"Pour ta trésorerie."}' },
       ],
     ]);
     const evenements = await collecter(await lancerCultisia(requete(), dependances));
-    expect(evenements).toContainEqual({ type: "orientation", module: "cultima", raison: "Pour ta trésorerie." });
+    expect(evenements).toContainEqual({ type: "orientation", module: "gestion", raison: "Pour ta trésorerie." });
   });
 
   it("s'arrête au plafond de tours", async () => {

@@ -35,7 +35,7 @@ export default function AProposPage() {
       titre="L'agrobusiness africain, sans improvisation"
       sousTitre="Cultiso est un logiciel intégré conçu par le Startup Studio Orkedio pour outiller les entrepreneurs agricoles d'Afrique de l'Ouest de l'étude de rentabilité jusqu'à la vente."
       actions={[
-        { label: "Tester le simulateur Projets", href: "/cultiplan", variante: "primary" },
+        { label: "Tester le simulateur Projets", href: "/projets/nouveau", variante: "primary" },
         { label: "Visiter l'exploitation démo", href: "/accueil", variante: "secondary" },
       ]}
     >

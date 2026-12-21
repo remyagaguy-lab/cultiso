@@ -1,4 +1,4 @@
-// Liens d'un projet réel vers les pages Cultiplan existantes. Ces pages ne sont pas modifiées : on ne fait que les relier.
+// Liens d'un projet réel vers les pages de l'espace Projets.
 // Le test vérifie que chaque lien correspond à une page qui existe, pour qu'un renommage ne casse pas le lien en silence.
 
 export interface LienProjet {
@@ -15,8 +15,8 @@ export interface GroupeLiens {
 
 /** `planId` : le plan chiffré. `exploitationId` : le dossier du porteur (consultation, faisabilité, débouchés...). */
 export function liensProjetReel(planId: string, exploitationId: string): GroupeLiens[] {
-  const plan = `/cultiplan/plans/${planId}`;
-  const porteur = `/cultiplan/projets/${exploitationId}`;
+  const plan = `/projets/plans/${planId}`;
+  const porteur = `/projets/dossier/${exploitationId}`;
   return [
     {
       titre: "Le plan chiffré",

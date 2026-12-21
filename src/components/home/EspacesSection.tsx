@@ -24,17 +24,17 @@ const PILIERS_BENTO = [
     icone: "accueil",
   },
   {
-    eyebrow: "ESPACE 02 · CULTIPLAN",
+    eyebrow: "ESPACE 02 · PROJETS",
     titre: "Simulation & Financement",
     description:
       "Modèles par filière pré-remplis, 3 scénarios en FCFA, BFR et dossier bancable SYSCOHADA.",
-    href: "/cultiplan",
+    href: "/projets/nouveau",
     cta: "Simuler",
     teinte: "bg-[var(--ork-use-background-action-subtle)]/55",
     icone: "projets",
   },
   {
-    eyebrow: "ESPACE 03 · CULTIMA",
+    eyebrow: "ESPACE 03 · GESTION",
     titre: "Gestion & Terrain",
     description:
       "Cycles, tâches, journal dépenses/recettes, plan contre réel, équipe, parcelles et météo.",
@@ -57,7 +57,7 @@ const PILIERS_BENTO = [
 
 const CAPACITES_GRILLE = [
   { label: "Cultisia IA (5 rôles)", href: "/cultisia", icone: "ai" },
-  { label: "Experts Cultiso", href: "/experts", icone: "experts" },
+  { label: "Experts Cultiso", href: "/cultisia/experts", icone: "experts" },
   { label: "Cours des prix live", href: "/cours-des-prix", icone: "prix" },
 ] as const;
 

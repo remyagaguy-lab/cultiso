@@ -17,7 +17,7 @@ const essai: VarianteElevage = {
   statut: "brouillon_ia",
 };
 const contexte = (surcharges: Partial<AccesDonnees> = {}): ContexteOutil => ({
-  module: "cultiplan",
+  module: "projets",
   utilisateurId: "u1",
   donnees: fausseBase({
     listerSpeculations: async () => [

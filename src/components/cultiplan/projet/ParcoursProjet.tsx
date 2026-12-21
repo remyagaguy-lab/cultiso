@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 /** Navigation des écrans d'un projet (avant le plan) : consultation, faisabilité, proposition, atelier animal. */
 export function ParcoursProjet({ exploitationId, children }: { exploitationId: string; children: ReactNode }) {
   const chemin = usePathname();
-  const base = `/cultiplan/projets/${exploitationId}`;
+  const base = `/projets/dossier/${exploitationId}`;
   const etapes = [
     { libelle: "Consultation", href: `${base}/consultation` },
     { libelle: "Faisabilité", href: `${base}/faisabilite` },

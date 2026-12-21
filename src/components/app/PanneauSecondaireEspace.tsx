@@ -42,7 +42,7 @@ import type { BusinessPlanSummary } from "./AppWorkspaceContext";
 import { ArbreGestion } from "./ArbreGestion";
 import type { CleEspace } from "./navigation";
 import { useRubriques } from "@/components/ui/Rubriques";
-export type ClePanneauSecondaire = CleEspace | "compte" | "cultisia";
+export type ClePanneauSecondaire = CleEspace | "compte";
 
 function abonnerRechercheUrl(rappel: () => void): () => void {
   if (typeof window === "undefined") return () => {};
@@ -87,12 +87,11 @@ interface LienSecondaire {
 
 const INFO_ESPACE: Record<ClePanneauSecondaire, { titre: string; ajoutHref?: string; ajoutLabel?: string }> = {
   accueil: { titre: "Accueil", ajoutHref: "/accueil/creation", ajoutLabel: "Créer mon entreprise" },
-  projets: { titre: "Projets", ajoutHref: "/projets/nouveau", ajoutLabel: "Simuler un projet" },
   gestion: { titre: "Gestion", ajoutHref: "/gestion/journal", ajoutLabel: "Nouvelle opération" },
+  cultisia: { titre: "Cultisia", ajoutHref: "/cultisia/experts/nouvelle", ajoutLabel: "Demander un expert" },
+  projets: { titre: "Projets", ajoutHref: "/projets/nouveau", ajoutLabel: "Simuler un projet" },
   marche: { titre: "Marché", ajoutHref: "/marche/prix/proposer", ajoutLabel: "Proposer un prix" },
-  experts: { titre: "Experts", ajoutHref: "/experts/nouvelle", ajoutLabel: "Demander un expert" },
   compte: { titre: "Mon compte" },
-  cultisia: { titre: "Cultisia IA", ajoutHref: "/cultisia", ajoutLabel: "Ouvrir en plein écran" },
 };
 
 function LienItem({
@@ -160,7 +159,7 @@ function LienItem({
 
 /**
  * Seconde barre latérale rétractable et contextuelle (architecture double-rail ClickUp).
- * S'adapte automatiquement à l'espace actif (Accueil, Projets, Gestion, Marché, Experts).
+ * S'adapte automatiquement à l'espace actif (Accueil, Gestion, Cultisia, Projets, Marché).
  */
 export function PanneauSecondaireEspace({
   espace,
@@ -214,14 +213,13 @@ export function PanneauSecondaireEspace({
 
   const liensCultisia: LienSecondaire[] = [
     { href: "/cultisia", libelle: "Conversation plein écran", exact: true, icone: StarsIcon },
-    { href: "/accueil", libelle: "Tableau de bord", exact: true, icone: Home2Icon },
-    { href: "/projets/nouveau", libelle: "Simuler un projet", exact: true, icone: Chart2Icon },
-    { href: "/experts/nouvelle", libelle: "Demander un expert", exact: true, icone: UserCheckIcon },
+    { href: "/cultisia/experts", libelle: "Mes demandes d'expert", exact: true, icone: UserCheckIcon },
+    { href: "/cultisia/experts/nouvelle", libelle: "Demander un expert", icone: AddCircleIcon },
   ];
 
   const liensProjets: LienSecondaire[] = [
     { href: "/projets", libelle: "Mes projets", exact: true, icone: Chart2Icon },
-    { href: "/explorer", libelle: "Explorer les filières", icone: MagnifierIcon },
+    { href: "/projets/explorer", libelle: "Explorer les filières", icone: MagnifierIcon },
     { href: "/projets/nouveau", libelle: "Simuler un projet", icone: AddCircleIcon },
   ];
 
@@ -265,11 +263,6 @@ export function PanneauSecondaireEspace({
     { href: "/marche/prix", libelle: "Cours des prix", exact: true, icone: GraphNewUpIcon },
     ...(estPrete ? [{ href: "/marche/prix/proposer", libelle: "Proposer un prix", icone: AddCircleIcon }] : []),
   ] as LienSecondaire[]).filter((l) => ouvert(l.href));
-
-  const liensExperts: LienSecondaire[] = [
-    { href: "/experts", libelle: "Mes demandes", exact: true, icone: UserCheckIcon },
-    { href: "/experts/nouvelle", libelle: "Demander un expert", icone: AddCircleIcon },
-  ];
 
   const afficherAjout = Boolean(
     info.ajoutHref && (espace !== "marche" || estPrete),
@@ -423,7 +416,7 @@ export function PanneauSecondaireEspace({
                   businessPlans.slice(0, 6).map((plan) => (
                     <li key={plan.id}>
                       <Link
-                        href="/cultiplan"
+                        href="/projets/nouveau"
                         onClick={onNavigate}
                         className="cul-focus flex items-center gap-2 min-h-9 px-2.5 rounded-[var(--ork-use-radius-control)] text-[12.5px] text-foreground/85 hover:text-foreground hover:bg-sunken no-underline"
                       >
@@ -477,18 +470,40 @@ export function PanneauSecondaireEspace({
           </>
         )}
 
-        {espace === "experts" && (
+        {espace === "cultisia" && (
           <>
             <div>
               <p className="m-0 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-                Vues
+                Copilote &amp; expertise
               </p>
               <ul className="list-none m-0 p-0 space-y-0.5">
-                {liensExperts.map((item) => (
+                {liensCultisia.map((item) => (
                   <LienItem key={item.href} item={item} chemin={chemin} onNavigate={onNavigate} />
                 ))}
               </ul>
             </div>
+
+            {cyclesActifs.length > 0 && (
+              <div className="border-t border-border pt-3">
+                <p className="m-0 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
+                  Cycles analysables
+                </p>
+                <ul className="list-none m-0 p-0 space-y-0.5">
+                  {cyclesActifs.slice(0, 5).map((c) => (
+                    <li key={c.id}>
+                      <Link
+                        href={`/gestion/cycles/${c.id}`}
+                        onClick={onNavigate}
+                        className="cul-focus flex items-center gap-2 min-h-8 px-2.5 rounded-[var(--ork-use-radius-control)] text-[12.5px] text-muted hover:text-foreground hover:bg-sunken no-underline transition-colors"
+                      >
+                        <ClipboardListIcon className="w-3.5 h-3.5 shrink-0 text-t-brand" />
+                        <span className="truncate">{activite(c.activite_id)?.nom ?? c.nom}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {estPrete && ent.experts.demandes.length > 0 && (
               <div className="border-t border-border pt-3">
@@ -499,7 +514,7 @@ export function PanneauSecondaireEspace({
                   {ent.experts.demandes.map((d) => (
                     <li key={d.id}>
                       <Link
-                        href="/experts"
+                        href="/cultisia/experts"
                         onClick={onNavigate}
                         className="cul-focus flex flex-col gap-0.5 px-2.5 py-2 rounded-[var(--ork-use-radius-control)] hover:bg-sunken no-underline transition-colors"
                       >
@@ -553,42 +568,6 @@ export function PanneauSecondaireEspace({
           </>
         )}
 
-        {espace === "cultisia" && (
-          <>
-            <div>
-              <p className="m-0 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-                Copilote &amp; expertise
-              </p>
-              <ul className="list-none m-0 p-0 space-y-0.5">
-                {liensCultisia.map((item) => (
-                  <LienItem key={item.href} item={item} chemin={chemin} onNavigate={onNavigate} />
-                ))}
-              </ul>
-            </div>
-
-            {cyclesActifs.length > 0 && (
-              <div className="border-t border-border pt-3">
-                <p className="m-0 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-                  Cycles analysables
-                </p>
-                <ul className="list-none m-0 p-0 space-y-0.5">
-                  {cyclesActifs.slice(0, 5).map((c) => (
-                    <li key={c.id}>
-                      <Link
-                        href={`/gestion/cycles/${c.id}`}
-                        onClick={onNavigate}
-                        className="cul-focus flex items-center gap-2 min-h-8 px-2.5 rounded-[var(--ork-use-radius-control)] text-[12.5px] text-muted hover:text-foreground hover:bg-sunken no-underline transition-colors"
-                      >
-                        <ClipboardListIcon className="w-3.5 h-3.5 shrink-0 text-t-brand" />
-                        <span className="truncate">{activite(c.activite_id)?.nom ?? c.nom}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </>
-        )}
       </div>
     </div>
   );

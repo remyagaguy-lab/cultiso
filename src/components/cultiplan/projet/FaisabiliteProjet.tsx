@@ -11,7 +11,7 @@ import { Carte, Section } from "../commun";
 /** Faisabilité : un feu par dimension, une phrase, et ce qu'il faut faire. Aucun chiffre d'argent ici : ils viennent du plan. */
 export function VueFaisabilite({ vue, exploitationId }: { vue: VueConsultation; exploitationId: string }) {
   const essentiels = vue.manques.filter((m) => m.question.essentielle);
-  const hrefConsultation = `/cultiplan/projets/${exploitationId}/consultation`;
+  const hrefConsultation = `/projets/dossier/${exploitationId}/consultation`;
   return (
     <>
       <PointFaisabilite point={vue.point} hrefConsultation={hrefConsultation} />
@@ -31,7 +31,7 @@ export function VueFaisabilite({ vue, exploitationId }: { vue: VueConsultation; 
         )}
         <div className="flex flex-wrap gap-4 text-sm font-semibold">
           <Link href={hrefConsultation}>Reprendre la consultation</Link>
-          <Link href={`/cultiplan/projets/${exploitationId}/proposition`}>Passer à la proposition de taille</Link>
+          <Link href={`/projets/dossier/${exploitationId}/proposition`}>Passer à la proposition de taille</Link>
         </div>
       </Section>
     </>

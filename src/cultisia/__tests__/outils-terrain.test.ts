@@ -4,10 +4,10 @@ import { registreParDefaut } from "../outils";
 describe("Outil Cultisia calculer_parametre_terrain", () => {
   const registre = registreParDefaut();
 
-  test("est disponible sur cultisia et cultima, absent de cultiplan", () => {
+  test("est disponible sur cultisia et gestion, absent de projets", () => {
     expect(registre.pour("cultisia").some((o) => o.nom === "calculer_parametre_terrain")).toBe(true);
-    expect(registre.pour("cultima").some((o) => o.nom === "calculer_parametre_terrain")).toBe(true);
-    expect(registre.pour("cultiplan").some((o) => o.nom === "calculer_parametre_terrain")).toBe(false);
+    expect(registre.pour("gestion").some((o) => o.nom === "calculer_parametre_terrain")).toBe(true);
+    expect(registre.pour("projets").some((o) => o.nom === "calculer_parametre_terrain")).toBe(false);
   });
 
   test("valide et exécute un calcul engrais et un contrôle HACCP", async () => {
@@ -22,7 +22,7 @@ describe("Outil Cultisia calculer_parametre_terrain", () => {
       expect(res.contenu).toContain("6 sac(s)");
     }
 
-    const v2 = registre.valider("calculer_parametre_terrain", JSON.stringify({ typeCalcul: "haccp_ph", ph: 5.1, tempTraitementC: 85, dureeMin: 10 }), "cultima");
+    const v2 = registre.valider("calculer_parametre_terrain", JSON.stringify({ typeCalcul: "haccp_ph", ph: 5.1, tempTraitementC: 85, dureeMin: 10 }), "gestion");
     expect(v2.ok).toBe(true);
     if (v2.ok && outil?.executer) {
       const res = await outil.executer(v2.args as never, {} as never);

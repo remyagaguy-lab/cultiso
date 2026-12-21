@@ -49,7 +49,7 @@ export default function PageNouvelleDemande() {
             signature="Experts · Sollicitation directe"
             titre="Demander un expert"
             etat={ecriture ? "Choisis une tâche pour joindre le cycle concerné à ta demande." : "Ton dossier d'exploitation est joint automatiquement."}
-            action={{ libelle: "Voir mes demandes", href: "/experts" }}
+            action={{ libelle: "Voir mes demandes", href: "/cultisia/experts" }}
           />
           {envoyee ? (
             <Carte className="space-y-3" role="status">
@@ -59,7 +59,7 @@ export default function PageNouvelleDemande() {
                   ? "Ta demande est gardée avec son dossier. Elle attend qu'un conseiller soit désigné."
                   : "Dans cette démo, rien n'est envoyé. Avec ton entreprise, un conseiller recevrait ta demande et son dossier."}
               </p>
-              <Link href="/experts" className="no-underline inline-block">
+              <Link href="/cultisia/experts" className="no-underline inline-block">
                 <Button type="primary">
                   Voir mes demandes
                 </Button>

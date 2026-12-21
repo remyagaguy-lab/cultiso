@@ -8,17 +8,21 @@ import { PROMPT_NOYAU } from "./prompt";
 
 export const EXPERTISE_PAR_MODULE: Record<Module, IdExpertise> = {
   cultisia: "agronome",
-  cultiplan: "agroeconomiste",
-  cultima: "pilotage",
-  cultiseil: "agronome",
+  accueil: "pilotage",
+  gestion: "pilotage",
+  projets: "agroeconomiste",
+  marche: "marche",
+  experts: "agronome",
   "cours-des-prix": "marche",
 };
 
 const NOM_MODULE: Record<Module, string> = {
   cultisia: "Cultisia (assistante générale)",
-  cultiplan: "Projets (concevoir et financer un projet)",
-  cultima: "Gestion (piloter son exploitation)",
-  cultiseil: "Experts Cultiso (diagnostic de terrain)",
+  accueil: "Accueil (vue d'ensemble)",
+  gestion: "Gestion (piloter son exploitation)",
+  projets: "Projets (concevoir et financer un projet)",
+  marche: "Marché (prix, achats et ventes)",
+  experts: "Experts (diagnostic de terrain)",
   "cours-des-prix": "Cours des prix",
 };
 

@@ -70,7 +70,7 @@ export const dimensionnerARebourOutil = definirOutil({
     "(ce que le porteur peut faire avec ce qu'il a, ce qui couvre son coût de vie, ce que le marché absorbe), plafonnées par son profil. Demande d'abord au porteur à qui il vend et combien, avec la source. " +
     "Les paramètres sans source (pertes après récolte, déclassement, coefficient de rendement, surface utile, durée d'un jour de travail, besoin en eau) ne se devinent pas : laisse-les vides, ils sont signalés comme manquants. Tu expliques, tu ne calcules rien.",
   famille: "calcul",
-  modules: ["cultisia", "cultiplan"],
+  modules: ["cultisia", "projets"],
   schema: schemaParametresDimensionnement.extend({ speculation: z.string().min(2).max(60).describe("Nom ou code de la spéculation, par exemple 'tomate'") }),
   executer: async (args, contexte): Promise<ResultatOutil> => {
     const { donnees, exploitationId } = contexte;

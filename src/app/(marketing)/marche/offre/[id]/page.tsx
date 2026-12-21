@@ -164,7 +164,7 @@ export default async function PageOffrePublique({
               <p className="text-[12.5px] text-muted m-0">
                 Vérifiez les doses recommandées, le Délai Avant Récolte (DAR) ou la conservation avant application.
               </p>
-              <Link href="/experts" className="text-[12.5px] font-semibold text-t-brand no-underline hover:underline inline-flex items-center gap-1">
+              <Link href="/cultisia/experts" className="text-[12.5px] font-semibold text-t-brand no-underline hover:underline inline-flex items-center gap-1">
                 <span>Vérifier avec un Expert / Vétérinaire Cultiso</span>
                 <ArrowRightIcon className="w-3.5 h-3.5" />
               </Link>

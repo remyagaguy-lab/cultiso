@@ -8,7 +8,7 @@ import type { ContexteOutil } from "../outils/registre";
 import { fausseBase, REFERENTIEL_TEST } from "../test-utils/fausse-base";
 
 const contexte = (surcharges: Partial<AccesDonnees>, exploitationId?: string): ContexteOutil => ({
-  module: "cultiplan",
+  module: "projets",
   utilisateurId: "u1",
   exploitationId,
   donnees: fausseBase(surcharges),

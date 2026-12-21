@@ -141,7 +141,7 @@ export function toutesLesAlertes(jour = 0): AlerteCalculee[] {
       message: `L'expert n'a pas répondu sur « ${t.titre.charAt(0).toLowerCase() + t.titre.slice(1)} », prévu ${jourRelatif(t.debut_jour)}.`,
       destinataires: [],
       feu: dans <= 2 ? "rouge" : "orange",
-      action: { libelle: "Voir la demande", href: "/experts" },
+      action: { libelle: "Voir la demande", href: "/cultisia/experts" },
       lien: d.id,
       activiteId: c.activite_id,
       postes: ["gerant"],

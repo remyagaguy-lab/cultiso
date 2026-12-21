@@ -11,7 +11,7 @@ import type { ContexteOutil } from "../outils/registre";
 import { fausseBase, REFERENTIEL_TEST, REGLES_FINANCEURS_TEST } from "../test-utils/fausse-base";
 import { collecter, texteDe } from "../test-utils/utilitaires";
 
-const contexte = (surcharges: Partial<AccesDonnees> = {}, exploitationId?: string, module: ContexteOutil["module"] = "cultiplan"): ContexteOutil => ({
+const contexte = (surcharges: Partial<AccesDonnees> = {}, exploitationId?: string, module: ContexteOutil["module"] = "projets"): ContexteOutil => ({
   module,
   utilisateurId: "u1",
   exploitationId,
@@ -55,7 +55,7 @@ describe("calculer_credit", () => {
   });
 
   it("le registre refuse un taux en pourcentage entier", () => {
-    const v = registreParDefaut().valider("calculer_credit", JSON.stringify({ montant: 1e6, tauxAnnuel: 24, dureeMois: 12 }), "cultima");
+    const v = registreParDefaut().valider("calculer_credit", JSON.stringify({ montant: 1e6, tauxAnnuel: 24, dureeMois: 12 }), "gestion");
     expect(v.ok).toBe(false);
   });
 });
@@ -130,11 +130,11 @@ describe("calculer_plan", () => {
     expect(panne.contenu).toMatch(/^ERREUR D'ACCÈS/);
   });
 
-  it("n'est permis que dans Cultisia et Cultiplan", () => {
+  it("n'est permis que dans Cultisia et Projets", () => {
     const registre = registreParDefaut();
-    expect(registre.pour("cultima").map((o) => o.nom)).toContain("calculer_credit");
-    expect(registre.pour("cultima").map((o) => o.nom)).not.toContain("calculer_plan");
-    expect(registre.pour("cultiplan").map((o) => o.nom)).toEqual(expect.arrayContaining(["calculer_plan", "comparer_filieres", "calculer_credit"]));
+    expect(registre.pour("gestion").map((o) => o.nom)).toContain("calculer_credit");
+    expect(registre.pour("gestion").map((o) => o.nom)).not.toContain("calculer_plan");
+    expect(registre.pour("projets").map((o) => o.nom)).toEqual(expect.arrayContaining(["calculer_plan", "comparer_filieres", "calculer_credit"]));
   });
 });
 
@@ -258,7 +258,7 @@ describe("orchestrateur avec un faux modèle : l'IA ne calcule jamais", () => {
     ]);
     const evenements = await collecter(
       await lancerCultisia(
-        { module: "cultiplan", utilisateurId: "u1", messages: [{ role: "user", content: "Combien rapportent 2 ha de tomate ?" }] },
+        { module: "projets", utilisateurId: "u1", messages: [{ role: "user", content: "Combien rapportent 2 ha de tomate ?" }] },
         { modele, registre: registreParDefaut(), credits: new CreditsEnMemoire(new Map()), donnees: fausseBase(), nomModele: "faux/modele" },
       ),
     );
@@ -280,7 +280,7 @@ describe("orchestrateur avec un faux modèle : l'IA ne calcule jamais", () => {
     const modele = new FauxModele([[texte("Dis-moi la taille de ton projet."), usage(10)]]);
     await collecter(
       await lancerCultisia(
-        { module: "cultiplan", utilisateurId: "u1", messages: [{ role: "user", content: "Mon projet de tomate est-il rentable ?" }] },
+        { module: "projets", utilisateurId: "u1", messages: [{ role: "user", content: "Mon projet de tomate est-il rentable ?" }] },
         { modele, registre: registreParDefaut(), credits: new CreditsEnMemoire(new Map()), donnees: fausseBase(), nomModele: "faux/modele" },
       ),
     );

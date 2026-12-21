@@ -54,7 +54,7 @@ export const confronterExistantOutil = definirOutil({
     "Compare ce que le porteur a déjà (terre, eau, temps, argent, matériel, d'après son profil) à ce que le référentiel dit que sa production demande : un écart nommé par dimension, avec un feu et une phrase simple. " +
     "Dit « non évalué » quand le référentiel ou le porteur n'a pas donné la donnée. À utiliser après la consultation, pour répondre à « est-ce que j'ai de quoi me lancer ? ». Sans `ateliers`, utilise ceux de l'exploitation active. Tu expliques, tu ne calcules rien.",
   famille: "calcul",
-  modules: ["cultisia", "cultiplan"],
+  modules: ["cultisia", "projets"],
   schema: z.object({
     ateliers: z
       .array(

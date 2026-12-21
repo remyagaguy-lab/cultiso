@@ -104,7 +104,7 @@ export const estimerRendementLieu = definirOutil({
     "Estime, pour une parcelle, l'effet de la pluie sur le rendement d'une culture selon le mois de semis (15 années passées, modèle AquaCrop de la FAO), " +
     "le besoin d'arrosage et le rendement attendu à partir de la référence locale. À utiliser pour choisir la date de semis ou décider d'irriguer.",
   famille: "calcul",
-  modules: ["cultisia", "cultiplan", "cultima"],
+  modules: ["cultisia", "projets", "gestion"],
   schema: z.object({
     culture: z.string().min(2).max(40).describe("Code de culture : mais, riz, sorgho, soja, haricot, niebe, coton, tomate, pomme_de_terre..."),
     mois_semis: z.number().int().min(1).max(12),

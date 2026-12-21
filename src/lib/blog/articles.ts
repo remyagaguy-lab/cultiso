@@ -94,7 +94,7 @@ export const ARTICLES_BLOG: ArticleBlog[] = [
       description:
         "Testez vos hypothèses de surface, d'irrigation et de prix de vente en FCFA avec le moteur Projets.",
       label: "Lancer une simulation",
-      href: "/cultiplan",
+      href: "/projets/nouveau",
     },
   },
   {
@@ -226,7 +226,7 @@ export const ARTICLES_BLOG: ArticleBlog[] = [
       description:
         "Générez vos 3 scénarios, votre plan de financement et vos contrôles de faisabilité.",
       label: "Simuler mon projet",
-      href: "/cultiplan",
+      href: "/projets/nouveau",
     },
   },
   {
@@ -268,7 +268,7 @@ export const ARTICLES_BLOG: ArticleBlog[] = [
       description:
         "Parcourez les modèles d'activités pré-paramétrés disponibles dans l'explorateur.",
       label: "Ouvrir l'explorateur",
-      href: "/explorer",
+      href: "/projets/explorer",
     },
   },
   {
@@ -385,7 +385,7 @@ export const ARTICLES_BLOG: ArticleBlog[] = [
       description:
         "Découvrez comment préparer une demande d'accompagnement ou de vérification de plan.",
       label: "Voir l'espace Experts",
-      href: "/experts",
+      href: "/cultisia/experts",
     },
   },
 ];

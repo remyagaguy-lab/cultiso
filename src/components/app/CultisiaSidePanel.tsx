@@ -125,7 +125,7 @@ function resoudreContexte(pathname: string | null, entCourante: EntrepriseDemo):
     };
   }
 
-  if (pathname.startsWith("/explorer") || pathname.startsWith("/projets") || pathname.startsWith("/cultiplan")) {
+  if (pathname.startsWith("/projets") || pathname.startsWith("/explorer") || pathname.startsWith("/cultiplan")) {
     return {
       label: "Projets & filières",
       greeting: "Conception de projets agricoles",
@@ -151,9 +151,9 @@ function resoudreContexte(pathname: string | null, entCourante: EntrepriseDemo):
     };
   }
 
-  if (pathname.startsWith("/experts")) {
+  if (pathname.startsWith("/cultisia/experts") || pathname.startsWith("/experts")) {
     return {
-      label: "Experts Cultiso",
+      label: "Experts",
       greeting: "Préparer un diagnostic expert",
       subtitle: "Agronomie, médecine vétérinaire, qualité agroalimentaire",
       suggestions: [

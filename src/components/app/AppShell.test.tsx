@@ -103,7 +103,7 @@ describe("AppShell : cinq espaces fixes", () => {
     monter();
     const nav = await screen.findByRole("navigation", { name: "Les espaces de Cultiso" });
     const noms = within(nav).getAllByRole("link").map((a) => a.textContent);
-    expect(noms).toEqual(["Accueil", "Projets", "Gestion", "Marché", "Experts"]);
+    expect(noms).toEqual(["Accueil", "Gestion", "Cultisia", "Projets", "Marché"]);
     expect(screen.queryByText("Cultima ERP")).not.toBeInTheDocument();
     expect(screen.queryByText("Prochainement")).not.toBeInTheDocument();
   });
@@ -162,11 +162,10 @@ describe("AppShell : cinq espaces fixes", () => {
     expect(items).toEqual([
       "Accueil",
       "À faire",
-      "Projets",
       "Gestion",
-      "Marché",
-      "Experts",
       "Cultisia",
+      "Projets",
+      "Marché",
       "Compte",
       "Paramètres",
       "Plus",
@@ -260,10 +259,10 @@ describe("AppShell : cinq espaces fixes", () => {
       const nav = screen.getByRole("navigation", { name: "Les espaces de Cultiso" });
       expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual([
         "Accueil",
-        "Projets",
         "Gestion",
+        "Cultisia",
+        "Projets",
         "Marché",
-        "Experts",
       ]);
 
       const erreursRender = spyErr.mock.calls.filter((c) =>

@@ -27,6 +27,7 @@ import {
   sauverEntreprisesLocales,
 } from "@/lib/entreprise/registre";
 import { creerEntrepriseEnBase } from "@/modules/exploitation/creation-entreprise";
+import { versModule, type Module } from "@/cultisia/modules";
 
 export interface CultisoWorkspace {
   id: string;
@@ -82,10 +83,10 @@ interface AppWorkspaceContextValue {
   openCommand: () => void;
   closeCommand: () => void;
   isCultisiaOpen: boolean;
-  cultisiaContext: "cultisia" | "cultiplan" | "cultima" | "cultiseil";
-  openCultisia: (context?: "cultisia" | "cultiplan" | "cultima" | "cultiseil") => void;
+  cultisiaContext: Module;
+  openCultisia: (context?: Module | string) => void;
   closeCultisia: () => void;
-  toggleCultisia: (context?: "cultisia" | "cultiplan" | "cultima" | "cultiseil") => void;
+  toggleCultisia: (context?: Module | string) => void;
 }
 
 /** Espace d'un compte sans entreprise : rien n'est inventé, les écrans disent quoi faire. */
@@ -150,9 +151,7 @@ export function AppWorkspaceProvider({
 
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [isCultisiaOpen, setIsCultisiaOpen] = useState(false);
-  const [cultisiaContext, setCultisiaContext] = useState<
-    "cultisia" | "cultiplan" | "cultima" | "cultiseil"
-  >("cultisia");
+  const [cultisiaContext, setCultisiaContext] = useState<Module>("cultisia");
 
   const fetchWorkspaceSnapshot = useCallback(async () => {
     const savedId =
@@ -425,16 +424,16 @@ export function AppWorkspaceProvider({
   const closeCommand = useCallback(() => setIsCommandOpen(false), []);
 
   const openCultisia = useCallback(
-    (context: "cultisia" | "cultiplan" | "cultima" | "cultiseil" = "cultisia") => {
-      setCultisiaContext(context);
+    (context: Module | string = "cultisia") => {
+      setCultisiaContext(versModule(context));
       setIsCultisiaOpen(true);
     },
     []
   );
   const closeCultisia = useCallback(() => setIsCultisiaOpen(false), []);
   const toggleCultisia = useCallback(
-    (context: "cultisia" | "cultiplan" | "cultima" | "cultiseil" = "cultisia") => {
-      setCultisiaContext(context);
+    (context: Module | string = "cultisia") => {
+      setCultisiaContext(versModule(context));
       setIsCultisiaOpen((prev) => !prev);
     },
     []

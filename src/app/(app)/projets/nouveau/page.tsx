@@ -73,7 +73,7 @@ export default function CultiPlanPage() {
           </h1>
         )}
         <SharedChat 
-          toolContext="cultiplan" 
+          toolContext="projets" 
           title="Modélisation de business agricole" 
           subtitle="(Étude de marché, technique, financière...)"
           isEmbedded={true}

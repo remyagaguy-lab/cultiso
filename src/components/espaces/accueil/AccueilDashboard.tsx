@@ -337,7 +337,7 @@ export function AccueilDashboard({ membre }: { membre: Membre }) {
             {comp.vue === "externe" ? "Tu vois seulement les dossiers qu'on te confie." : raisonSansAcces(membre.id).message}
           </p>
           {comp.vue === "externe" && (
-            <Link href="/experts" className="cul-focus dash-bouton">
+            <Link href="/cultisia/experts" className="cul-focus dash-bouton">
               Ouvrir mes dossiers
             </Link>
           )}

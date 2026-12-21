@@ -76,7 +76,7 @@ describe("libellés", () => {
     expect(libelleDelai({ ...f("poulet_chair"), delai_retour_ans: null })).toBe("Non récupéré");
     expect(libelleDelai({ ...f("poulet_chair"), delai_retour_ans: 2.46 })).toBe("2,5 ans");
   });
-  it("renvoie vers Cultiplan", () => {
-    expect(lienSimuler("poulet_chair")).toBe("/cultiplan?filiere=poulet_chair");
+  it("renvoie vers Projets", () => {
+    expect(lienSimuler("poulet_chair")).toBe("/projets/nouveau?filiere=poulet_chair");
   });
 });

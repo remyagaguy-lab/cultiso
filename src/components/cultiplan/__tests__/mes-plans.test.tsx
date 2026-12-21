@@ -20,7 +20,7 @@ describe("MesPlans", () => {
     appel.mockResolvedValue([plan, { ...plan, id: "p2", titre: "Et si le prix baisse ?", varianteDe: "p1" }]);
     render(<MesPlans />);
     const lien = await screen.findByRole("link", { name: /Tomate 2 ha/ });
-    expect(lien).toHaveAttribute("href", "/cultiplan/plans/p1");
+    expect(lien).toHaveAttribute("href", "/projets/plans/p1");
     expect(lien).toHaveTextContent("Ferme de Kara");
     expect(lien).toHaveTextContent("version 2");
     expect(screen.getByRole("link", { name: /Et si le prix baisse/ })).toHaveTextContent("Et si ?");

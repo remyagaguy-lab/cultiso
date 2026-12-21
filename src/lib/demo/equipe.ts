@@ -387,12 +387,12 @@ const FINANCES_DU_ROLE: Record<RoleMembre, Membre["finances"]> = {
 };
 
 const ESPACES_DU_ROLE: Record<RoleMembre, string[]> = {
-  proprietaire: ["accueil", "projets", "gestion", "marche", "experts"],
+  proprietaire: ["accueil", "gestion", "cultisia", "projets", "marche"],
   gerant: ["accueil", "gestion", "marche"],
   chef_equipe: ["accueil", "gestion"],
   ouvrier: ["accueil", "gestion"],
   comptable: ["gestion"],
-  conseiller: ["experts"],
+  conseiller: ["cultisia"],
 };
 
 /** Les membres connus : ceux de la démo, plus les personnes dont une invitation a été acceptée (compte créé pendant l'invitation). */

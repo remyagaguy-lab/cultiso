@@ -1,5 +1,6 @@
 "use client";
 import Logo from "@/components/ui/Logo";
+import { versModule, type Module } from "@/cultisia/modules";
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { message as antMessage, Tooltip, Dropdown, Drawer, Modal } from "antd";
@@ -41,12 +42,13 @@ async function getGreetingMessage(mode: string): Promise<string> {
     console.error("Error fetching user for greeting:", e);
   }
 
-  if (mode === "cultiplan") {
+  const m = versModule(mode);
+  if (m === "projets") {
     return `${greeting}${firstName} ! Je suis Cultisia. Mon rôle ici est de t'aider à bâtir le plan de ton futur business agricole. Pour commencer, parle-moi de ton idée (ex : culture de tomates, production de jus de fruits, élevage de 50 poulets à Kpalimé...).`;
-  } else if (mode === "cultima") {
-    return `${greeting}${firstName} ! Je suis Cultisia, votre assistant de configuration ERP. Parlez-moi de votre entreprise agricole. Quelle est votre activité principale ? (Ex: Elevage bovin, culture de maïs, etc.)`;
+  } else if (m === "gestion") {
+    return `${greeting}${firstName} ! Je suis Cultisia, ton assistant de configuration. Parle-moi de ton entreprise agricole. Quelle est ton activité principale ? (Ex: Élevage bovin, culture de maïs, etc.)`;
   }
-  return `${greeting}${firstName} ! Je suis Cultisia. Comment puis-je vous aider aujourd'hui ?`;
+  return `${greeting}${firstName} ! Je suis Cultisia. Comment puis-je t'aider aujourd'hui ?`;
 }
 
 /* â”€â”€â”€ Types â”€â”€â”€ */
@@ -293,7 +295,7 @@ const QuestionnaireWidget = ({
 
 
 interface SharedChatProps {
-  toolContext: "cultisia" | "cultiplan" | "cultiseil" | "cultima";
+  toolContext: Module;
   title?: string;
   subtitle?: string;
   icon?: React.ReactNode;
@@ -312,7 +314,7 @@ interface SharedChatProps {
 export function SharedChat({ toolContext, title = "Cultisia", subtitle = "Expert agricole, agroalimentaire & copilote Cultiso", icon,  isEmbedded = false,
   hideSidebar = false, headingLevel = "h1", contextualGreeting, contextualSuggestions, onSimulationComplete, onConfigComplete, onTransactionDraft, onNewDiscussion, triggerNewSession
 }: SharedChatProps) {
-  const [activeMode, setActiveMode] = useState<"cultisia" | "cultiplan" | "cultiseil" | "cultima">(toolContext);
+  const [activeMode, setActiveMode] = useState<Module>(() => versModule(toolContext));
   
 const extractSimulationData = (msgs: ChatMessage[]) => {
   if (!onSimulationComplete) return;
@@ -365,11 +367,11 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
   const recognitionRef = useRef<any>(null);
   useEffect(() => {
     if (messages.length <= 1 && !messages.some(m => m.role === 'user')) {
-      if (activeMode === "cultima") {
+      if (activeMode === "gestion") {
         getGreetingMessage(activeMode).then(msg => {
           setMessages([{ id: "welcome", role: "assistant", content: msg }]);
         });
-      } else if (activeMode !== "cultiplan") {
+      } else if (activeMode !== "projets") {
         setMessages([]);
       }
     }
@@ -381,7 +383,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
 
   const hasAutoGreeted = useRef(false);
   useEffect(() => {
-    if (activeMode === "cultiplan" && messages.length === 0 && !sessionId && !isLoading && !hasAutoGreeted.current) {
+    if (activeMode === "projets" && messages.length === 0 && !sessionId && !isLoading && !hasAutoGreeted.current) {
       hasAutoGreeted.current = true;
       const runAutoGreeting = async () => {
         setIsThinking(true);
@@ -391,7 +393,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
         let msg1: ChatMessage = { id: "welcome-1", role: "assistant", content: "" };
         setMessages([msg1]);
         
-        const fullGreeting = await getGreetingMessage("cultiplan");
+        const fullGreeting = await getGreetingMessage("projets");
         
         for (let i = 0; i <= fullGreeting.length; i += 2) {
           msg1 = { ...msg1, content: fullGreeting.slice(0, i) };
@@ -454,7 +456,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
           .order("cree_le", { ascending: true });
 
         if (history && history.length > 0) {
-          if (activeMode === "cultiplan" && history[0].role !== "assistant") {
+          if (activeMode === "projets" && history[0].role !== "assistant") {
             const msg = await getGreetingMessage(activeMode);
             setMessages([
               { id: "welcome", role: "assistant", content: msg },
@@ -463,7 +465,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
           } else {
             setMessages(history as ChatMessage[]);
           }
-        } else if (activeMode === "cultiplan") {
+        } else if (activeMode === "projets") {
           const msg = await getGreetingMessage(activeMode);
           setMessages([{ id: "welcome", role: "assistant", content: msg }]);
         }
@@ -476,7 +478,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
     if (sessionId) {
       await ia().from("messages").delete().eq("conversation_id", sessionId);
     }
-    if (activeMode === "cultiplan" || activeMode === "cultima") {
+    if (activeMode === "projets" || activeMode === "gestion") {
       const msg = await getGreetingMessage(activeMode);
       setMessages([{ role: "assistant", content: msg }]);
     } else {
@@ -696,7 +698,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
                   assistantContent = redirectMsg;
                   assistantMsgAdded = true;
                   setTimeout(() => {
-                    setActiveMode(args.target_tool);
+                    setActiveMode(versModule(args.target_tool));
                   }, 2000);
                 } catch(e) {}
               } else if (toolCallName === "prepare_transaction") {
@@ -978,11 +980,11 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
     },
   ];
 
-  const CHAT_MODES: { id: "cultisia" | "cultiseil" | "cultiplan" | "cultima"; label: string }[] = [
+  const CHAT_MODES: { id: Module; label: string }[] = [
     { id: "cultisia", label: "Copilote" },
-    { id: "cultiseil", label: "Agronome" },
-    { id: "cultiplan", label: "Business" },
-    { id: "cultima", label: "ERP" },
+    { id: "experts", label: "Agronome" },
+    { id: "projets", label: "Projets" },
+    { id: "gestion", label: "Gestion" },
   ];
 
   const renderSidebarBody = () => (
@@ -1189,11 +1191,11 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
               </div>
               {headingLevel === "h2" ? (
                 <h2 className="text-[17px] sm:text-[19px] font-title text-foreground mb-1.5 text-center font-bold tracking-tight leading-snug max-w-xl px-2 text-balance">
-                  {contextualGreeting ?? (activeMode === "cultiplan" ? "Prêt à bâtir votre business plan agricole ?" : "Comment puis-je t'aider ?")}
+                  {contextualGreeting ?? (activeMode === "projets" ? "Prêt à bâtir ton business plan agricole ?" : "Comment puis-je t'aider ?")}
                 </h2>
               ) : (
                 <h1 className="text-2xl sm:text-[30px] font-title text-[var(--cul-ink-display)] mb-2 text-center font-bold tracking-tight leading-snug max-w-xl px-4 text-balance">
-                  {contextualGreeting ?? (activeMode === "cultiplan" ? "Prêt à bâtir votre business plan agricole ?" : "Comment puis-je vous aider aujourd'hui ?")}
+                  {contextualGreeting ?? (activeMode === "projets" ? "Prêt à bâtir ton business plan agricole ?" : "Comment puis-je t'aider aujourd'hui ?")}
                 </h1>
               )}
               {subtitle && (isEmbedded || subtitle !== "Expert agricole, agroalimentaire & copilote Cultiso") && (

@@ -8,7 +8,7 @@ import { useRubriques } from "@/components/ui/Rubriques";
 export const Footer = () => {
   const ouvert = useRubriques();
   const pathname = usePathname();
-  if (pathname === "/cultisia" || pathname === "/cultiplan" || pathname === "/cultiseil") {
+  if (pathname === "/cultisia" || pathname.startsWith("/projets") || pathname.startsWith("/cultisia/experts")) {
     return null;
   }
 

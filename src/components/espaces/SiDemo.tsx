@@ -53,7 +53,7 @@ export function SiDemo({ children }: { children: (membre: Membre) => React.React
         action={{ libelle: "Créer mon entreprise", href: "/accueil/creation" }}
       />
       <p className="m-0 text-center">
-        <Link href="/cultiplan" className="cul-focus inline-flex items-center min-h-11 text-[14px] font-semibold text-t-brand underline">
+        <Link href="/projets/nouveau" className="cul-focus inline-flex items-center min-h-11 text-[14px] font-semibold text-t-brand underline">
           Tu n&apos;as encore qu&apos;une idée ? Simule ton projet
         </Link>
       </p>

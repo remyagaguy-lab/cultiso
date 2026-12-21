@@ -18,7 +18,7 @@ function Contenu() {
         signature={plan.statut === "brouillon" ? "Brouillon" : "Projet lancé"}
         titre={plan.titre}
         etat={`Version ${plan.version}. Choisis l'écran du projet que tu veux ouvrir.`}
-        action={{ libelle: "Ouvrir le plan", href: `/cultiplan/plans/${plan.id}` }}
+        action={{ libelle: "Ouvrir le plan", href: `/projets/plans/${plan.id}` }}
       />
       {plan.moteurObsolete && <Bandeau ton="orange">Ce plan a été calculé avec un ancien moteur : recalcule-le depuis l&apos;accueil du plan avant de t&apos;y fier.</Bandeau>}
       {groupes.map((g, i) => (

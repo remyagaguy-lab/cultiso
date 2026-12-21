@@ -43,13 +43,13 @@
   },
 
   "membres": [
-    { "id": "m-akouvi", "nom": "Akouvi Mensah", "role": "proprietaire", "poste": "Directrice", "espaces": ["accueil", "projets", "gestion", "marche", "experts"], "activites": "toutes", "finances": "complet", "vue_accueil": "proprietaire" },
+    { "id": "m-akouvi", "nom": "Akouvi Mensah", "role": "proprietaire", "poste": "Directrice", "espaces": ["accueil", "gestion", "cultisia", "projets", "marche"], "activites": "toutes", "finances": "complet", "vue_accueil": "proprietaire" },
     { "id": "m-koffi", "nom": "Koffi Agbodjan", "role": "gerant", "poste": "Gérant de production", "espaces": ["accueil", "gestion", "marche"], "activites": "toutes", "finances": "par activité", "vue_accueil": "gerant" },
     { "id": "m-yao", "nom": "Yao Dogbé", "role": "chef_equipe", "poste": "Responsable élevage", "espaces": ["accueil", "gestion"], "activites": ["act-poulet"], "finances": "aucun", "vue_accueil": "chef_equipe" },
     { "id": "m-afi", "nom": "Afi Kpogo", "role": "chef_equipe", "poste": "Responsable transformation", "espaces": ["accueil", "gestion", "marche"], "activites": ["act-gari"], "finances": "aucun", "vue_accueil": "chef_equipe" },
     { "id": "m-mawuli", "nom": "Mawuli Tété", "role": "ouvrier", "poste": "Ouvrier saisonnier", "espaces": ["accueil", "gestion"], "activites": ["act-tomate", "act-labour"], "finances": "aucun", "vue_accueil": "ouvrier" },
     { "id": "m-edem", "nom": "Edem Folly", "role": "comptable", "poste": "Comptable externe", "espaces": ["gestion"], "activites": "toutes", "finances": "lecture seule", "vue_accueil": "comptable" },
-    { "id": "m-conseiller", "nom": "Conseiller Experts Cultiso", "role": "conseiller", "poste": "Expert invité, accès limité aux dossiers demandés", "espaces": ["experts"], "activites": "sur demande", "finances": "aucun", "vue_accueil": null }
+    { "id": "m-conseiller", "nom": "Conseiller Cultiso", "role": "conseiller", "poste": "Expert invité, accès limité aux dossiers demandés", "espaces": ["cultisia"], "activites": "sur demande", "finances": "aucun", "vue_accueil": null }
   ],
 
   "sites": [
