@@ -11,7 +11,6 @@ import {
   BellIcon,
   BoltIcon,
   SettingsIcon,
-  EyeIcon,
   Logout2Icon,
   CheckCircleIcon,
   ArrowRightIcon,
@@ -25,7 +24,6 @@ import { useAppWorkspace } from "@/components/app/AppWorkspaceContext";
 import { useDemo } from "@/components/app/DemoContext";
 import { viderPagesGardees } from "@/components/app/HorsLigne";
 import { getLocalItem, setLocalItem, subscribeLocalStore } from "@/components/app/localStore";
-import { lancerVisite } from "@/components/app/VisiteGuidee";
 
 type OngletCompte = "profil" | "apparence" | "notifications" | "abonnement" | "appareil";
 
@@ -254,15 +252,6 @@ function CompteContenu() {
                   <dd className="m-0 text-sm font-semibold text-foreground mt-1">{roleAffiche}</dd>
                 </div>
               </dl>
-
-              <button
-                type="button"
-                onClick={() => lancerVisite()}
-                className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] bg-surface border border-border hover:bg-sunken text-xs font-semibold text-foreground transition-colors"
-              >
-                <EyeIcon className="w-4 h-4 text-t-brand" aria-hidden="true" />
-                Refaire la visite guidée
-              </button>
 
               <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-muted m-0">

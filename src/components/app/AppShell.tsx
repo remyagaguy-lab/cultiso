@@ -55,7 +55,6 @@ import { CommandPaletteDialog } from "./CommandPaletteDialog";
 import { CultisiaSidePanel } from "./CultisiaSidePanel";
 import { PanneauSecondaireEspace, type ClePanneauSecondaire } from "./PanneauSecondaireEspace";
 import { BandeauHorsLigne, EnregistrerServiceWorker, viderPagesGardees } from "./HorsLigne";
-import { VisiteGuidee, lancerVisite } from "./VisiteGuidee";
 import { getLocalItem, setLocalItem, subscribeLocalStore } from "./localStore";
 import { ESPACES, espaceDeRoute, espacesVisibles, titreDeRoute, type CleEspace } from "./navigation";
 
@@ -510,12 +509,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             label: "Créer mon entreprise",
             onClick: () => router.push("/accueil/creation"),
           },
-          {
-            key: "plus-visite",
-            icon: <EyeIcon className="w-4 h-4 text-muted" />,
-            label: "Revoir la visite guidée",
-            onClick: () => lancerVisite(),
-          },
         ],
       },
     ],
@@ -701,7 +694,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ]
         : []),
       ...voirCommeItems,
-      { key: "visite", label: "Refaire la visite guidée", icon: <EyeIcon className="w-4 h-4" />, onClick: () => lancerVisite() },
       { type: "divider" as const },
       { key: "logout", label: "Se déconnecter", icon: <Logout2Icon className="w-4 h-4" />, onClick: handleLogout, danger: true },
     ],
@@ -1340,7 +1332,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      <VisiteGuidee />
       <CommandPaletteDialog />
     </div>
   );

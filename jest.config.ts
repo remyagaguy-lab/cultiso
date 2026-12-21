@@ -16,6 +16,7 @@ const dossiersHorsApplication = [
   '<rootDir>/Cloud/',
   '<rootDir>/terraform/',
   '<rootDir>/scripts/',
+  '<rootDir>/99_archives/',
   '<rootDir>/supabase/99_archives/',
   '<rootDir>/test.js',
 ]
@@ -27,7 +28,7 @@ const config: Config = {
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testPathIgnorePatterns: dossiersHorsApplication,
-  modulePathIgnorePatterns: ['<rootDir>/ui-ux-pro-max/', '<rootDir>/workers/', '<rootDir>/Cloud/'],
+  modulePathIgnorePatterns: ['<rootDir>/99_archives/', '<rootDir>/ui-ux-pro-max/', '<rootDir>/workers/', '<rootDir>/Cloud/'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@solar-icons/react/linear$': '<rootDir>/node_modules/@solar-icons/react/dist/icons/style/linear.mjs',

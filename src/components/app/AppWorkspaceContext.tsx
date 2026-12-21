@@ -27,8 +27,6 @@ import {
   sauverEntreprisesLocales,
 } from "@/lib/entreprise/registre";
 import { creerEntrepriseEnBase } from "@/modules/exploitation/creation-entreprise";
-import { useExempleActif } from "@/lib/visite/etat";
-import { entrepriseExemple } from "@/lib/visite/exemple";
 
 export interface CultisoWorkspace {
   id: string;
@@ -442,19 +440,15 @@ export function AppWorkspaceProvider({
     []
   );
 
-  // Pendant la visite guidée, les écrans montrent l'entreprise d'exemple : rien n'est écrit, et l'espace réel revient après.
-  const exemple = useExempleActif() ? entrepriseExemple() : null;
-  const espaceExemple = exemple ? mapEntrepriseLocaleVersWorkspace(exemple) : null;
-
   const value: AppWorkspaceContextValue = {
     user,
     userDisplayName,
     userInitials,
     userRole,
     tokensBalance,
-    workspaces: espaceExemple ? [espaceExemple] : workspaces,
-    localEnterprises: exemple ? [exemple] : localEnterprises,
-    activeWorkspace: espaceExemple ?? activeWorkspace,
+    workspaces,
+    localEnterprises,
+    activeWorkspace,
     setActiveWorkspaceId,
     createWorkspace,
     deleteLocalWorkspace,
