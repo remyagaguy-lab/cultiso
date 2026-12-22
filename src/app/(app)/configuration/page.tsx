@@ -14,6 +14,7 @@ import { Alert, Button, Input, Select } from "antd";
 import { useAppWorkspace } from "@/components/app/AppWorkspaceContext";
 import { createClient } from "@/lib/supabase/client";
 import { configurerActivite, enregistrerIntentions } from "@/domaines/entreprise/configuration-serveur";
+import { lirePhraseConfiguration } from "@/domaines/entreprise/phrase-configuration";
 import {
   FORMES_ENTREPRISE,
   GROUPES_INTENTIONS,
@@ -78,6 +79,8 @@ export default function PageConfiguration() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [resultat, setResultat] = useState<{ entrepriseId: string | null; modules: ModulePersonnel[] } | null>(null);
+  const [phrase, setPhrase] = useState("");
+  const [echoPhrase, setEchoPhrase] = useState<string | null>(null);
 
   const etape = etapes[index] ?? "intentions";
 
@@ -96,6 +99,21 @@ export default function PageConfiguration() {
   function basculerIntention(code: CodeIntention) {
     setErreur(null);
     setIntentions((precedent) => (precedent.includes(code) ? precedent.filter((c) => c !== code) : [...precedent, code]));
+  }
+
+  /** « Raconte-le en une phrase » : pré-remplit ce que la phrase dit clairement, sans rien enregistrer. */
+  function preRemplirParPhrase() {
+    setErreur(null);
+    const lecture = lirePhraseConfiguration(phrase);
+    if (lecture.intentions.length === 0 && lecture.filieres.length === 0) {
+      setEchoPhrase("Je n'ai rien reconnu dans cette phrase. Coche directement ce qui te correspond ci-dessous.");
+      return;
+    }
+    if (lecture.intentions.length > 0) setIntentions(lecture.intentions);
+    if (lecture.filieres.length > 0) setFilieres(lecture.filieres);
+    if (lecture.region) setRegion(lecture.region);
+    if (lecture.ville) setVille(lecture.ville);
+    setEchoPhrase(`J'ai reconnu : ${lecture.echos.join(", ")}. Vérifie et corrige ci-dessous.`);
   }
 
   async function continuerIntentions() {
@@ -212,6 +230,24 @@ export default function PageConfiguration() {
           <p className="text-muted m-0">
             Tu peux en cocher plusieurs. On commence par ce qui te sert tout de suite ; le reste peut s&apos;ajouter plus tard.
           </p>
+          <div className="rounded-2xl border border-border bg-surface p-4 space-y-2">
+            <label className="block space-y-1.5">
+              <span className="block text-sm font-semibold text-foreground">Raconte-le en une phrase (facultatif)</span>
+              <Input.TextArea
+                rows={2}
+                value={phrase}
+                onChange={(e) => setPhrase(e.target.value)}
+                maxLength={400}
+                placeholder="Ex. Je cultive de la tomate à Tsévié et j'élève des poules pondeuses."
+              />
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button onClick={preRemplirParPhrase} disabled={!phrase.trim() || enCours}>
+                Pré-remplir avec ma phrase
+              </Button>
+              {echoPhrase && <span className="text-xs text-muted">{echoPhrase}</span>}
+            </div>
+          </div>
           {GROUPES_INTENTIONS.map((groupe) => (
             <section key={groupe.cle} aria-labelledby={`groupe-${groupe.cle}`} className="space-y-2.5">
               <h2 id={`groupe-${groupe.cle}`} className="text-sm font-semibold text-muted uppercase tracking-wider m-0">
