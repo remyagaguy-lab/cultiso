@@ -23,6 +23,8 @@ import {
   LIBELLE_MODULE,
   LIBELLE_TYPE_ACTIVITE,
   TYPES_ACTIVITE,
+  UNITES_TAILLE,
+  UNITE_PAR_DEFAUT,
   contexteActiviteAConfigurer,
   erreursConfigurationActivite,
   intentionEnAttente,
@@ -422,16 +424,58 @@ export default function PageConfiguration() {
       {etape === "details" && (
         <div className="space-y-4 rounded-2xl border border-border bg-surface p-5 md:p-6">
           <p className="text-muted m-0">
-            Les filières sont prêtes. Leur taille, la date de début du cycle et leur budget se complètent dans Gestion, filière par filière : rien
-            n&apos;est inventé à ta place.
+            Pour chaque filière en cours, tu peux déjà donner la taille de son premier cycle (facultatif) : hectares, têtes, kilogrammes… La date
+            de début, le budget et les tâches se complètent ensuite dans Gestion. Rien n&apos;est inventé à ta place.
           </p>
-          <ul className="space-y-2 m-0 p-0 list-none">
+          <ul className="space-y-2.5 m-0 p-0 list-none">
             {filieres.map((f, i) => (
-              <li key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sunken px-3.5 py-2.5">
-                <span className="font-semibold text-foreground">{f.libelle}</span>
-                <span className="text-sm text-muted">
-                  {LIBELLE_TYPE_ACTIVITE[f.type_activite]} · {LIBELLE_ETAT_FILIERE[f.etat]}
-                </span>
+              <li key={i} className="rounded-xl bg-sunken px-3.5 py-3 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-foreground">{f.libelle}</span>
+                  <span className="text-sm text-muted">
+                    {LIBELLE_TYPE_ACTIVITE[f.type_activite]} · {LIBELLE_ETAT_FILIERE[f.etat]}
+                  </span>
+                </div>
+                {f.etat === "en_cours" && (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <LigneChamp label="Taille du premier cycle (facultatif)">
+                      <Input
+                        type="number"
+                        min={0}
+                        size="large"
+                        value={f.taille?.valeur ?? ""}
+                        placeholder="Ex. 2"
+                        onChange={(e) => {
+                          const brut = e.target.value;
+                          if (brut.trim() === "") {
+                            majFiliere(i, { taille: undefined });
+                            return;
+                          }
+                          const valeur = Number(brut);
+                          majFiliere(i, {
+                            taille: {
+                              valeur: Number.isFinite(valeur) ? valeur : 0,
+                              unite: f.taille?.unite ?? UNITE_PAR_DEFAUT[f.type_activite],
+                            },
+                          });
+                        }}
+                      />
+                    </LigneChamp>
+                    <LigneChamp label="Unité">
+                      <Select
+                        className="w-full"
+                        size="large"
+                        value={f.taille?.unite ?? UNITE_PAR_DEFAUT[f.type_activite]}
+                        options={UNITES_TAILLE.map((u) => ({ value: u.valeur, label: u.libelle }))}
+                        onChange={(u) =>
+                          majFiliere(i, {
+                            taille: { valeur: f.taille?.valeur ?? 0, unite: u as string },
+                          })
+                        }
+                      />
+                    </LigneChamp>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

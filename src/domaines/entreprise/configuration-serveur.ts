@@ -4,7 +4,7 @@
  * Rien d'inventé : ni tâches, ni stocks, ni argent — l'entreprise démarre avec ce que la personne a dit.
  */
 import { schema } from "@/core/schema-core";
-import { modulesPourIntentions, type CodeIntention, type ConfigurationActivite, type ModulePersonnel } from "./intentions";
+import { modulesPourIntentions, type CodeIntention, type ConfigurationActivite, type FiliereSaisie, type ModulePersonnel } from "./intentions";
 import { allumerModules, enregistrerProfil } from "./profil";
 
 interface Reponse<T> {
@@ -83,9 +83,9 @@ export async function configurerActivite(
       idsSites.push(verifier(r, `site ${nom}`).id);
     }
 
-    const filieres =
+    const filieres: FiliereSaisie[] =
       c.intentionPrincipale === "I3"
-        ? [{ type_activite: "negoce" as const, libelle: c.nom.trim() || "Boutique", etat: "en_cours" as const }]
+        ? [{ type_activite: "negoce", libelle: c.nom.trim() || "Boutique", etat: "en_cours" }]
         : c.intentionPrincipale === "I2"
           ? c.filieres
           : [];
@@ -106,7 +106,23 @@ export async function configurerActivite(
         })
         .select("id")
         .single<{ id: string }>();
-      verifier(r, `filière ${f.libelle}`);
+      const activiteId = verifier(r, `filière ${f.libelle}`).id;
+      // Détail facultatif de la filière : un premier cycle avec sa taille, seulement s'il est donné.
+      if (f.etat === "en_cours" && f.taille && Number.isFinite(f.taille.valeur) && f.taille.valeur > 0 && f.taille.unite) {
+        const cycle = await exp
+          .from("cycles")
+          .insert({
+            entreprise_id: id,
+            activite_id: activiteId,
+            nom: "Premier cycle",
+            statut: "en_cours",
+            taille_valeur: f.taille.valeur,
+            taille_unite: f.taille.unite,
+          })
+          .select("id")
+          .single<{ id: string }>();
+        verifier(cycle, `premier cycle de ${f.libelle}`);
+      }
     }
 
     await enregistrerIntentions(client, userId, intentions);

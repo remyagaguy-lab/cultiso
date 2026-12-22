@@ -140,9 +140,30 @@ export interface FiliereSaisie {
   type_activite: TypeActivite;
   libelle: string;
   etat: EtatFiliere;
-  /** Taille visée ou réelle, sans invention : laissée vide si la personne ne la donne pas. */
-  taille?: string;
+  /** Taille du premier cycle, sans invention : laissée vide si la personne ne la donne pas. */
+  taille?: { valeur: number; unite: string };
 }
+
+/** Unités proposées pour la taille d'un premier cycle (codes de `ref.unites`). */
+export const UNITES_TAILLE: ReadonlyArray<{ valeur: string; libelle: string }> = [
+  { valeur: "ha", libelle: "hectares" },
+  { valeur: "tete", libelle: "têtes" },
+  { valeur: "kg", libelle: "kilogrammes" },
+  { valeur: "t", libelle: "tonnes" },
+  { valeur: "l", libelle: "litres" },
+  { valeur: "unite", libelle: "unités" },
+  { valeur: "sac_50kg", libelle: "sacs de 50 kg" },
+  { valeur: "jour_homme", libelle: "journées de travail" },
+];
+
+export const UNITE_PAR_DEFAUT: Record<TypeActivite, string> = {
+  vegetal: "ha",
+  animal: "tete",
+  halieutique: "tete",
+  transformation: "kg",
+  services: "jour_homme",
+  negoce: "unite",
+};
 
 /** La configuration telle qu'elle part vers la base. */
 export interface ConfigurationActivite {
