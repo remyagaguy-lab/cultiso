@@ -14,6 +14,7 @@ import {
   WalletMoneyIcon,
 } from "@solar-icons/react/linear";
 import { MesPlans } from "@/components/cultiplan/MesPlans";
+import { FilieresEnProjet } from "@/components/espaces/projets/FilieresEnProjet";
 import { useDemo } from "@/components/app/DemoContext";
 import { BarrePrevuReel, Carte, EnTeteEcran, PageEspace } from "@/components/espaces/Structure";
 import { FeuPastille, feuDeControle } from "@/components/espaces/Pastilles";
@@ -95,6 +96,8 @@ export default function PageProjets() {
         }
         action={{ libelle: "Nouveau projet", href: "/projets/nouveau" }}
       />
+
+      <FilieresEnProjet />
 
       {/* Ruban Bento 4 indicateurs colorés */}
       <section aria-label="Synthèse du portefeuille de projets" className="grid gap-3 grid-cols-1 @md:grid-cols-2 @4xl:grid-cols-4">
