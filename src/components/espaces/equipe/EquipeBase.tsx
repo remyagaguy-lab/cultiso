@@ -7,6 +7,7 @@ import { Carte, EnTeteEcran, PageEspace, TitreSection } from "@/components/espac
 import type { Membre, PosteId, StatutTravail } from "@/lib/demo";
 import { AIDE_POSTE, LIBELLE_POSTE, POSTES_ACTIVABLES } from "@/lib/demo/equipe";
 import { createClient } from "@/lib/supabase/client";
+import { PartagesFinanceur } from "./PartagesFinanceur";
 import {
   POSTE_ECRAN,
   annulerInvitation,
@@ -145,6 +146,17 @@ export function EquipeBase({ membre }: { membre: Membre }) {
           ))}
         </ul>
       </section>
+
+      <PartagesFinanceur
+        client={supabase}
+        entrepriseId={entrepriseId}
+        activites={activites.map((a) => ({ id: a.id, nom: a.nom }))}
+        estProprio={estProprio}
+        nomDe={(id) => attributions.find((a) => a.membreId === id)?.nom ?? suivi?.contacts[id] ?? "Membre"}
+        surChangement={async () => {
+          setSuivi(await charger());
+        }}
+      />
 
       {suivi && suivi.invitations.length > 0 && (
         <section aria-labelledby="titre-attente" className="space-y-3">

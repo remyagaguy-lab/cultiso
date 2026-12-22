@@ -14,6 +14,7 @@ export const LIBELLE_POSTE: Record<PosteId, string> = {
   commercial: "Commercial et achats",
   stock: "Stock, matériel et logistique",
   administration: "Administration et finances",
+  observateur: "Observateur (financeur)",
 };
 
 /** Postes qu'un propriétaire peut activer (le dirigeant, lui, n'est pas activable). */
@@ -28,6 +29,7 @@ export const AIDE_POSTE: Record<PosteId, string> = {
   commercial: "Vend, encaisse, suit les prix. Occupe une place de pilotage.",
   stock: "Tient les stocks et le matériel.",
   administration: "Tient les écritures, les justificatifs et les échéances.",
+  observateur: "Suit ce que l'entrepreneur partage : lecture seule, aucune saisie.",
 };
 
 /** Libellé du poste selon le type d'activité (ROLES-ET-POSTES.md §6.2). */
@@ -65,6 +67,7 @@ export const ROLE_DU_POSTE: Record<PosteId, RoleMembre> = {
   commercial: "ouvrier",
   stock: "ouvrier",
   administration: "comptable",
+  observateur: "observateur",
 };
 
 export const DELEGATIONS_DU_POSTE: Record<PosteId, Delegation[]> = {
@@ -75,6 +78,7 @@ export const DELEGATIONS_DU_POSTE: Record<PosteId, Delegation[]> = {
   commercial: ["ventes"],
   stock: ["stocks"],
   administration: [],
+  observateur: [],
 };
 
 /** Chaîne de repli : si un poste n'est pas actif, ses tuiles vont au poste suivant (ROLES-ET-POSTES.md §4 bis.3). */
@@ -86,6 +90,7 @@ export const CHAINE_DE_REPLI: Record<PosteId, PosteId[]> = {
   administration: ["administration", "gerant", "dirigeant"],
   gerant: ["gerant", "dirigeant"],
   dirigeant: ["dirigeant"],
+  observateur: [],
 };
 
 /* ---------- Équipe de départ : celle de la démo ---------- */
@@ -384,6 +389,7 @@ const FINANCES_DU_ROLE: Record<RoleMembre, Membre["finances"]> = {
   ouvrier: "aucun",
   comptable: "lecture",
   conseiller: "aucun",
+  observateur: "lecture",
 };
 
 const ESPACES_DU_ROLE: Record<RoleMembre, string[]> = {
@@ -393,6 +399,7 @@ const ESPACES_DU_ROLE: Record<RoleMembre, string[]> = {
   ouvrier: ["accueil", "gestion"],
   comptable: ["gestion"],
   conseiller: ["cultisia"],
+  observateur: ["accueil", "projets", "cultisia"],
 };
 
 /** Les membres connus : ceux de la démo, plus les personnes dont une invitation a été acceptée (compte créé pendant l'invitation). */

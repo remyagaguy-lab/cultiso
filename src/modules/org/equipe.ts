@@ -6,7 +6,7 @@
 import { schema } from "@/core/schema-core";
 import type { Attribution, Delegation, PosteId, StatutTravail } from "@/lib/demo/types";
 
-export type PosteBase = "gerant" | "responsable_activite" | "operateur" | "commercial_achats" | "stock_materiel" | "administration";
+export type PosteBase = "gerant" | "responsable_activite" | "operateur" | "commercial_achats" | "stock_materiel" | "administration" | "observateur";
 
 export const POSTE_ECRAN: Record<PosteBase, PosteId> = {
   gerant: "gerant",
@@ -15,6 +15,7 @@ export const POSTE_ECRAN: Record<PosteBase, PosteId> = {
   commercial_achats: "commercial",
   stock_materiel: "stock",
   administration: "administration",
+  observateur: "observateur",
 };
 
 /** Un membre ajouté sans poste (avant les invitations) garde l'accès que son rôle lui donne. */
@@ -24,6 +25,7 @@ const POSTE_DU_ROLE: Record<string, PosteId | undefined> = {
   chef_equipe: "responsable_activite",
   ouvrier: "operateur",
   comptable: "administration",
+  observateur: "observateur",
 };
 
 export interface LigneMembreEquipe {

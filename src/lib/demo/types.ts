@@ -7,7 +7,8 @@ export type RoleMembre =
   | "chef_equipe"
   | "ouvrier"
   | "comptable"
-  | "conseiller";
+  | "conseiller"
+  | "observateur";
 
 export type TypeActivite = "vegetal" | "animal" | "transformation" | "services" | "halieutique" | "negoce";
 export type NiveauAccompagnement = "guide" | "assiste" | "autonome";
@@ -189,7 +190,7 @@ export interface Stock {
 
 /* ---------- Postes, équipe et places (ROLES-ET-POSTES.md §4 bis, PLACES-ET-ABONNEMENT.md) ---------- */
 
-export type PosteId = "dirigeant" | "gerant" | "responsable_activite" | "operateur" | "commercial" | "stock" | "administration";
+export type PosteId = "dirigeant" | "gerant" | "responsable_activite" | "operateur" | "commercial" | "stock" | "administration" | "observateur";
 /** « externe » : prestataire externe (comptable ou vétérinaire de cabinet), gratuit pour l'entrepreneur. */
 export type StatutTravail = "famille" | "salarie" | "saisonnier" | "externe";
 export type Delegation = "stocks" | "ventes" | "pointage";

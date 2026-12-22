@@ -29,6 +29,13 @@ import {
 import { creerEntrepriseEnBase } from "@/modules/exploitation/creation-entreprise";
 import { versModule, type Module } from "@/cultisia/modules";
 import { lireProfil, type ProfilPersonnel } from "@/domaines/entreprise/profil";
+import {
+  construireContextes,
+  selecteurVisible,
+  type Contexte,
+  type FamilleOrganisation,
+  type RoleOrganisation,
+} from "@/domaines/entreprise/contextes";
 
 export interface CultisoWorkspace {
   id: string;
@@ -40,6 +47,9 @@ export interface CultisoWorkspace {
   location: string | null;
   /** Toujours absent : la démonstration vit dans le compte qui lui est réservé, comme toute entreprise. */
   isDemo?: boolean;
+  /** Phase 2 : famille d'organisation et rôle de la personne dans cette organisation. */
+  famille?: FamilleOrganisation | null;
+  role?: RoleOrganisation | null;
 }
 
 export interface BusinessPlanSummary {
@@ -92,6 +102,10 @@ interface AppWorkspaceContextValue {
   profilPersonnel: ProfilPersonnel | null;
   /** Vrai lorsque le profil personnel a pu être lu (sinon : table absente ou erreur). */
   profilCharge: boolean;
+  /** Les contextes d'une personne : Moi (s'il est allumé), entreprises, postes, partenaires, Cultiso. */
+  contextes: Contexte[];
+  /** Le sélecteur de contexte n'apparaît qu'à partir de deux contextes. */
+  selecteurContextesVisible: boolean;
 }
 
 /** Espace d'un compte sans entreprise : rien n'est inventé, les écrans disent quoi faire. */
@@ -114,6 +128,8 @@ function mapEntrepriseLocaleVersWorkspace(e: EntrepriseEnregistree): CultisoWork
     surface_area: e.snapshot.sites[0]?.surface_ha ?? 1,
     surface_unit: "ha",
     location: `${e.ville}${e.region ? `, ${e.region}` : ""}`,
+    famille: "entreprise",
+    role: "proprietaire",
   };
 }
 
@@ -192,8 +208,8 @@ export function AppWorkspaceProvider({
     // La sécurité par ligne ne rend que les entreprises du compte (et celles qui lui sont ouvertes).
     let remoteRows: CultisoWorkspace[] = [];
     let plans: BusinessPlanSummary[] = [];
-    const [entreprises, versions, profilResultat] = await Promise.all([
-      supabase.schema("org").from("entreprises").select("id, nom, statut, ville").neq("statut", "archivee").order("maj_le", { ascending: false }),
+    const [entreprises, versions, profilResultat, membres] = await Promise.all([
+      supabase.schema("org").from("entreprises").select("id, nom, statut, ville, famille").neq("statut", "archivee").order("maj_le", { ascending: false }),
       supabase
         .schema("plan")
         .from("versions")
@@ -206,9 +222,22 @@ export function AppWorkspaceProvider({
           console.error("Profil personnel illisible :", e);
           return { ok: false as const, p: null as ProfilPersonnel | null };
         }),
+      supabase.schema("org").from("membres").select("entreprise_id, role").eq("user_id", authUser.id),
     ]);
     if (entreprises.error) console.error("Entreprises illisibles :", entreprises.error.message);
-    remoteRows = (entreprises.data ?? []).map((e) => ({
+    if (membres.error) console.error("Appartenances illisibles :", membres.error.message);
+    const rolesParEntreprise = new Map<string, RoleOrganisation>(
+      (membres.data ?? []).map((m) => [m.entreprise_id as string, m.role as RoleOrganisation]),
+    );
+    // `famille` vient de la migration 0017 : les types générés ne la connaissent pas encore.
+    const lignesEntreprises = (entreprises.data ?? []) as unknown as {
+      id: string;
+      nom: string;
+      statut: string;
+      ville: string | null;
+      famille?: string | null;
+    }[];
+    remoteRows = lignesEntreprises.map((e) => ({
       id: e.id,
       name: e.nom,
       domain: null,
@@ -216,6 +245,8 @@ export function AppWorkspaceProvider({
       surface_area: null,
       surface_unit: null,
       location: e.ville,
+      famille: (e.famille as FamilleOrganisation | undefined) ?? "entreprise",
+      role: rolesParEntreprise.get(e.id) ?? null,
     }));
     plans = (versions.data ?? []).map((v) => ({
       id: v.id,
@@ -456,6 +487,25 @@ export function AppWorkspaceProvider({
     []
   );
 
+  // Les contextes d'une personne (Phase 2) : Moi n'apparaît qu'à partir de son premier module allumé.
+  const contextes = useMemo(
+    () =>
+      construireContextes(
+        profilPersonnel?.modules ?? [],
+        workspaces
+          .filter((w) => w.id !== ESPACE_VIDE.id)
+          .map((w) => ({
+            entrepriseId: w.id,
+            nom: w.name,
+            famille: w.famille ?? "entreprise",
+            role: w.role ?? "proprietaire",
+            ville: w.location,
+          })),
+      ),
+    [profilPersonnel, workspaces],
+  );
+  const selecteurContextesVisible = selecteurVisible(contextes);
+
   const value: AppWorkspaceContextValue = {
     user,
     userDisplayName,
@@ -482,6 +532,8 @@ export function AppWorkspaceProvider({
     toggleCultisia,
     profilPersonnel,
     profilCharge,
+    contextes,
+    selecteurContextesVisible,
   };
 
   return (

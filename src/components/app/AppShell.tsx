@@ -46,6 +46,12 @@ import { Dropdown } from "antd";
 import Logo from "@/components/ui/Logo";
 import { setCultisoTheme, type CultisoThemeMode } from "@/components/ui/DsThemeProvider";
 import { createClient } from "@/lib/supabase/client";
+import {
+  LIBELLE_SECTION,
+  ORDRE_SECTIONS,
+  sectionDuContexte,
+} from "@/domaines/entreprise/contextes";
+import { LIBELLE_MODULE } from "@/domaines/entreprise/intentions";
 import { entrepriseActive, LIBELLE_ROLE, alertesPour, cycle, jourRelatif, tacheParId } from "@/lib/demo";
 import { aUnAcces } from "@/lib/demo/equipe";
 import { useEnLigne } from "@/lib/local/hooks";
@@ -130,6 +136,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     toggleCultisia,
     profilPersonnel,
     profilCharge,
+    contextes,
   } = useAppWorkspace();
   const {
     estDemo,
@@ -372,33 +379,74 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   /* ---------- Menus ---------- */
 
+  // Le sélecteur de contextes (Phase 2) : Moi, Mes entreprises, Mes postes, Partenaires, Cultiso.
+  const groupesContextes = ORDRE_SECTIONS.flatMap((section) => {
+    const liste = contextes.filter((c) => sectionDuContexte(c) === section);
+    if (liste.length === 0) return [];
+    return [
+      {
+        key: `ctx-${section}`,
+        type: "group" as const,
+        label: <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">{LIBELLE_SECTION[section]}</span>,
+        children: liste.map((c) => {
+          if (c.genre === "moi") {
+            const actif = pathname === "/moi" || pathname.startsWith("/moi/");
+            return {
+              key: "ctx-moi",
+              onClick: () => router.push("/moi"),
+              label: (
+                <div className="flex items-center justify-between gap-4 py-0.5 min-w-[230px]">
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-foreground">Moi</div>
+                    <div className="text-[12px] text-muted truncate">
+                      {c.modules.map((m) => LIBELLE_MODULE[m]).join(" · ") || "Mon espace personnel"}
+                    </div>
+                  </div>
+                  {actif && <CheckCircleIcon className="w-4 h-4 text-t-brand shrink-0" aria-label="Contexte actif" />}
+                </div>
+              ),
+            };
+          }
+          const ws = workspaces.find((w) => w.id === c.id);
+          const actif = c.id === activeWorkspace.id && !(pathname === "/moi" || pathname.startsWith("/moi/"));
+          return {
+            key: c.id,
+            onClick: () => {
+              setActiveWorkspaceId(c.id);
+              if (pathname === "/moi" || pathname.startsWith("/moi/")) router.push("/accueil");
+            },
+            label: (
+              <div className="flex items-center justify-between gap-4 py-0.5 min-w-[230px]">
+                <div className="min-w-0">
+                  <div className="text-[14px] font-semibold text-foreground flex items-center gap-1.5">
+                    <span className="truncate">{c.nom}</span>
+                    {ws?.isDemo && (
+                      <span className="text-[11px] font-semibold px-1.5 rounded-[var(--ork-use-radius-badge)] bg-sunken text-muted border border-border">
+                        Démo
+                      </span>
+                    )}
+                    {c.role === "observateur" && (
+                      <span className="text-[11px] font-semibold px-1.5 rounded-[var(--ork-use-radius-badge)] bg-sunken text-muted border border-border">
+                        Observateur
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[12px] text-muted truncate">
+                    {ws?.location || ws?.domain || (c.role === "observateur" ? "Lecture seule" : "Entreprise agricole")}
+                  </div>
+                </div>
+                {actif && <CheckCircleIcon className="w-4 h-4 text-t-brand shrink-0" aria-label="Entreprise active" />}
+              </div>
+            ),
+          };
+        }),
+      },
+    ];
+  });
+
   const workspaceMenu = {
     items: [
-      {
-        key: "header",
-        type: "group" as const,
-        label: <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">Mes entreprises</span>,
-        children: workspaces.map((ws) => ({
-          key: ws.id,
-          onClick: () => setActiveWorkspaceId(ws.id),
-          label: (
-            <div className="flex items-center justify-between gap-4 py-0.5 min-w-[230px]">
-              <div className="min-w-0">
-                <div className="text-[14px] font-semibold text-foreground flex items-center gap-1.5">
-                  <span className="truncate">{ws.name}</span>
-                  {ws.isDemo && (
-                    <span className="text-[11px] font-semibold px-1.5 rounded-[var(--ork-use-radius-badge)] bg-sunken text-muted border border-border">
-                      Démo
-                    </span>
-                  )}
-                </div>
-                <div className="text-[12px] text-muted truncate">{ws.location || ws.domain || "Entreprise agricole"}</div>
-              </div>
-              {ws.id === activeWorkspace.id && <CheckCircleIcon className="w-4 h-4 text-t-brand shrink-0" aria-label="Entreprise active" />}
-            </div>
-          ),
-        })),
-      },
+      ...groupesContextes,
       ...(peutAdministrer
         ? [
             { type: "divider" as const },
