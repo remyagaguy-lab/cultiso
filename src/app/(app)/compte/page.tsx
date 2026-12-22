@@ -24,6 +24,7 @@ import { useAppWorkspace } from "@/components/app/AppWorkspaceContext";
 import { useDemo } from "@/components/app/DemoContext";
 import { viderPagesGardees } from "@/components/app/HorsLigne";
 import { getLocalItem, setLocalItem, subscribeLocalStore } from "@/components/app/localStore";
+import { BaremeCredits } from "@/components/compte/BaremeCredits";
 
 type OngletCompte = "profil" | "apparence" | "notifications" | "abonnement" | "appareil";
 
@@ -463,6 +464,8 @@ function CompteContenu() {
                   <div className="text-xs text-muted mt-0.5 truncate">{activeWorkspace.name}</div>
                 </div>
               </div>
+
+              <BaremeCredits />
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <Link
