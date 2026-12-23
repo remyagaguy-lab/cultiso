@@ -107,21 +107,21 @@ function PartenaireDrawerContenu({
         <div className="flex flex-wrap gap-2">
           {partenaire.contact.type === "veterinaire" && (
             <Link href="/cultisia/experts/nouvelle" className="no-underline">
-              <Button type="primary" size="large">
+              <Button type="primary">
                 Ouvrir une demande d&apos;expert
               </Button>
             </Link>
           )}
           {partenaire.pertinenceStockBas && (
             <Link href="/gestion/ressources" className="no-underline">
-              <Button size="large">
+              <Button>
                 Voir les stocks sous seuil <ArrowRightIcon className="w-3.5 h-3.5 ml-1 inline" aria-hidden="true" />
               </Button>
             </Link>
           )}
           {partenaire.contact.type === "operateur_drone" && (
             <Link href="/gestion/terrain" className="no-underline">
-              <Button size="large">
+              <Button>
                 Voir l&apos;onglet Terrain <ArrowRightIcon className="w-3.5 h-3.5 ml-1 inline" aria-hidden="true" />
               </Button>
             </Link>
@@ -143,7 +143,7 @@ function PartenaireDrawerContenu({
           onChange={(e) => setBesoin(e.target.value)}
           aria-label="Message de demande de devis ou de contact"
         />
-        <Button size="large" icon={<CopyIcon className="w-4 h-4" />} onClick={copierMessage}>
+        <Button icon={<CopyIcon className="w-4 h-4" />} onClick={copierMessage}>
           Copier la demande
         </Button>
         {copie && (

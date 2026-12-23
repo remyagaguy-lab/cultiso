@@ -60,7 +60,7 @@ function Statut({ a }: { a: Attribution }) {
 
 function Bouton({ children, onClick, primaire = false, danger = false }: { children: React.ReactNode; onClick: () => void; primaire?: boolean; danger?: boolean }) {
   return (
-    <Button size="large" type={primaire ? "primary" : "default"} danger={danger} onClick={onClick} className="min-h-11">
+    <Button type={primaire ? "primary" : "default"} danger={danger} onClick={onClick} className="min-h-(--cible-tactile)">
       {children}
     </Button>
   );
@@ -292,7 +292,7 @@ export function EquipePage({ membre }: { membre: Membre }) {
           <p className="m-0 text-[15px] leading-6 text-foreground">
             Toi seul actives les postes de direction et d&apos;appui. Le gérant peut inviter des opérateurs (gratuits) si tu l&apos;autorises.
           </p>
-          <label className="flex items-center gap-3 min-h-11 text-[15px] leading-6 text-foreground cursor-pointer">
+          <label className="flex items-center gap-3 min-h-(--cible-tactile) text-[15px] leading-6 text-foreground cursor-pointer">
             <input
               type="checkbox"
               className="w-5 h-5 cul-focus"

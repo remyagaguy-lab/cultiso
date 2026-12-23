@@ -32,6 +32,7 @@ const config: Config = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@solar-icons/react/linear$': '<rootDir>/node_modules/@solar-icons/react/dist/icons/style/linear.mjs',
+    '^@solar-icons/react/bold$': '<rootDir>/node_modules/@solar-icons/react/dist/icons/style/bold.mjs',
     '^@solar-icons/react/bold-duotone$': '<rootDir>/node_modules/@solar-icons/react/dist/icons/style/bold-duotone.mjs',
   },
 }

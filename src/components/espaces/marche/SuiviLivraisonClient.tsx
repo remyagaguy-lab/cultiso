@@ -442,7 +442,7 @@ function SuiviContenu({ membre }: { membre: Membre }) {
                   type="button"
                   aria-pressed={courant}
                   onClick={() => setFiltreStatut(tab.id)}
-                  className="cul-focus cul-pill-tab !min-h-9 !px-3.5 !text-[12.5px]"
+                  className="cul-focus cul-pill-tab !min-h-(--cible-min) !px-3.5 !text-[12.5px]"
                 >
                   {tab.label}
                 </button>

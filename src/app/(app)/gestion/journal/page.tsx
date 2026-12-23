@@ -27,7 +27,10 @@ function Journal({ membre }: { membre: Membre }) {
   const ids = useMemo(() => new Set(activitesVisibles(membre).map((a) => a.id)), [membre, etatLocal]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const cycles = useMemo(() => cyclesEnCours().filter((c) => ids.has(c.activite_id)), [ids, etatLocal]);
-  const [type, setType] = useState<TypeOp>("depense");
+  const [type, setType] = useState<TypeOp>(() => {
+    const demande = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("type") : null;
+    return demande === "recette" || demande === "observation" ? demande : "depense";
+  });
   const [cycleId, setCycleId] = useState<string | undefined>(cycles[0]?.id);
   const [ligne, setLigne] = useState<string | undefined>();
   const [libelle, setLibelle] = useState(

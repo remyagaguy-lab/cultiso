@@ -155,7 +155,7 @@ export function PartagesFinanceur({
       )}
 
       {estProprio && (
-        <Button type="primary" className="!rounded-full" onClick={() => setOuvert(true)}>
+        <Button type="primary" className="mt-3" onClick={() => setOuvert(true)}>
           Inviter un financeur
         </Button>
       )}

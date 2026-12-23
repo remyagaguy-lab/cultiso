@@ -318,7 +318,6 @@ export default function PageCreation() {
                   </label>
                   <Input
                     id="ent-nom-modele"
-                    size="large"
                     placeholder="Ex. Ferme Agbélouvé"
                     value={nom}
                     onChange={(e) => setNom(e.target.value)}
@@ -373,7 +372,6 @@ export default function PageCreation() {
 
               <Button
                 type="primary"
-                size="large"
                 block
                 loading={enCours}
                 onClick={() => void lancerCreation("modele")}
@@ -437,7 +435,6 @@ export default function PageCreation() {
                   </label>
                   <Input
                     id="ent-nom-ia"
-                    size="large"
                     placeholder="Ex. Coopérative Akposso"
                     value={nom}
                     onChange={(e) => setNom(e.target.value)}

@@ -45,7 +45,7 @@
 .ds-gamme { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); border-radius: var(--radius-control); overflow: hidden; border: 1px solid var(--outline-variant); }
 .ds-gamme span { display: grid; align-content: end; min-height: 56px; padding: var(--space-1); font: 600 11px/14px var(--font-sans); font-variant-numeric: tabular-nums; }
 .ds-role { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-3); align-items: center; }
-.ds-role-pastille { width: 56px; height: 40px; border-radius: var(--radius-tag); border: 1px solid var(--outline-variant); }
+.ds-role-pastille { width: 56px; height: 32px; border-radius: var(--radius-tag); border: 1px solid var(--outline-variant); }
 .ds-role b { font: 600 14px/20px var(--font-sans); color: var(--on-surface); }
 .ds-role small { display: block; font: 400 13px/18px var(--font-sans); color: var(--on-surface-muted); }
 .ds-theme { padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface); color: var(--on-surface); border: 1px solid var(--outline-variant); display: grid; gap: var(--space-3); min-width: 0; }

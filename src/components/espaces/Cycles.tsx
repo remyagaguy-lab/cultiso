@@ -139,7 +139,7 @@ export function LigneTache({
   }`;
 
   return (
-    <li className="cul-carte-lien relative flex items-center gap-3 min-h-14 px-3.5 py-2.5 border-b border-border last:border-b-0 hover:bg-sunken/40 transition-colors">
+    <li className="cul-carte-lien relative flex items-center gap-3 min-h-12 px-3.5 py-2.5 border-b border-border last:border-b-0 hover:bg-sunken/40 transition-colors">
       {onBasculer ? (
         <button
           type="button"

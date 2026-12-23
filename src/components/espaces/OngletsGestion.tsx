@@ -7,6 +7,7 @@ import {
   Book2Icon,
   BoxIcon,
   ChartSquareIcon,
+  CheckCircleIcon,
   ClipboardListIcon,
   LayersMinimalisticIcon,
   MapPointIcon,
@@ -28,7 +29,8 @@ interface OngletGestion {
 
 const ONGLETS_GESTION: OngletGestion[] = [
   { cle: "apercu", href: "/gestion", libelle: "Vue d'ensemble", exact: true, icone: LayersMinimalisticIcon },
-  { cle: "cycles", href: "/gestion/cycles", libelle: "Cycles & tâches", icone: ClipboardListIcon },
+  { cle: "taches", href: "/gestion/taches", libelle: "Tâches", icone: CheckCircleIcon },
+  { cle: "cycles", href: "/gestion/cycles", libelle: "Cycles", icone: ClipboardListIcon },
   { cle: "journal", href: "/gestion/journal", libelle: "Journal", icone: Book2Icon },
   { cle: "ressources", href: "/gestion/ressources", libelle: "Ressources", icone: BoxIcon },
   { cle: "equipe", href: "/gestion/equipe", libelle: "Équipe", icone: UsersGroupTwoRoundedIcon },
@@ -80,7 +82,7 @@ export function OngletsGestion() {
 
   const estActif = (o: OngletGestion) => {
     if (o.exact) return chemin === o.href;
-    if (o.cle === "cycles") return chemin.startsWith("/gestion/cycles") || chemin.startsWith("/gestion/taches");
+    if (o.cle === "cycles") return chemin.startsWith("/gestion/cycles");
     return chemin === o.href || chemin.startsWith(`${o.href}/`);
   };
 
@@ -100,7 +102,7 @@ export function OngletsGestion() {
                 key={o.cle}
                 href={cible}
                 aria-current={actif ? "page" : undefined}
-                className={`cul-focus relative shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border text-[13px] whitespace-nowrap no-underline transition-colors ${
+                className={`cul-focus relative shrink-0 inline-flex items-center gap-1.5 min-h-(--cible-min) px-2.5 rounded-full border text-[13px] whitespace-nowrap no-underline transition-colors ${
                   actif
                     ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                     : "border-transparent bg-sunken/70 text-muted font-medium hover:text-foreground hover:bg-sunken"

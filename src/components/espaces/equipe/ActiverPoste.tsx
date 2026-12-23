@@ -99,11 +99,11 @@ export function ActiverPoste({
               <legend className="mb-1 text-[14px] leading-5 font-semibold text-foreground">Choisis une personne</legend>
               <Radio.Group value={choix} onChange={(e) => setChoix(e.target.value)} className="flex flex-col gap-1">
                 {comptes.map((c) => (
-                  <Radio key={c.id} value={c.id} className="min-h-11 flex items-center">
+                  <Radio key={c.id} value={c.id} className="min-h-(--cible-tactile) flex items-center">
                     {c.nom} <span className="text-muted">(compte existant)</span>
                   </Radio>
                 ))}
-                <Radio value={NOUVELLE} className="min-h-11 flex items-center">
+                <Radio value={NOUVELLE} className="min-h-(--cible-tactile) flex items-center">
                   Inviter quelqu&apos;un de nouveau
                 </Radio>
               </Radio.Group>
@@ -126,7 +126,7 @@ export function ActiverPoste({
                 <legend className="mb-1 text-[14px] leading-5 font-semibold text-foreground">{poste === "responsable_activite" ? "Quelle activité ?" : "Quelles activités ?"}</legend>
                 <Checkbox.Group value={cochees} onChange={(v) => setCochees(v as string[])} className="flex flex-col gap-1">
                   {activites.map((a) => (
-                    <Checkbox key={a.id} value={a.id} className="min-h-10 flex items-center">
+                    <Checkbox key={a.id} value={a.id} className="min-h-(--cible-tactile) flex items-center">
                       {a.nom}
                     </Checkbox>
                   ))}
@@ -137,7 +137,7 @@ export function ActiverPoste({
               <legend className="mb-1 text-[14px] leading-5 font-semibold text-foreground">Statut de travail</legend>
               <Radio.Group value={statut} onChange={(e) => setStatut(e.target.value)} className="flex flex-col gap-1">
                 {STATUTS.map((s) => (
-                  <Radio key={s.v} value={s.v} className="min-h-10 flex items-center">
+                  <Radio key={s.v} value={s.v} className="min-h-(--cible-tactile) flex items-center">
                     {s.l}
                   </Radio>
                 ))}

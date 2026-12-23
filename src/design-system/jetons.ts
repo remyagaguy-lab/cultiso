@@ -416,11 +416,33 @@ export const courbes = {
   "courbe-sortie": "cubic-bezier(0.3, 0, 0.8, 0.15)"
 } as const;
 export const tailles = {
-  "cible-tactile": "48px",
-  "cible-min": "44px",
+  "cible-tactile": "44px",
+  "cible-min": "36px",
+  "cible-grande": "48px",
+  "texte-controle": "16px",
+  "texte-petit": "14px",
+  "icone-controle": "20px",
+  "icone-nav": "22px",
+  "case-icone": "36px",
+  "coche": "22px",
+  "barre-espaces": "56px",
+  "barre-haute": "52px",
   "contenu-max": "1152px",
   "lecture-max": "70ch",
   "focus-largeur": "2px"
+} as const;
+/** Mêmes tailles à la souris (écran d'au moins 768 px) : seules celles qui changent. */
+export const taillesSouris = {
+  "cible-tactile": "32px",
+  "cible-min": "28px",
+  "cible-grande": "40px",
+  "texte-controle": "14px",
+  "texte-petit": "13px",
+  "icone-controle": "16px",
+  "icone-nav": "20px",
+  "case-icone": "32px",
+  "coche": "18px",
+  "barre-haute": "48px"
 } as const;
 export const logoJetons = {
   "logo-epaisseur": "22",

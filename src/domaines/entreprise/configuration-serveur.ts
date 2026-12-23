@@ -22,7 +22,7 @@ export interface ResultatConfiguration {
   modules: ModulePersonnel[];
 }
 
-/** Enregistre les intentions, le profil (ce qui a été donné) et allume les modules personnels. */
+/** Enregistre les intentions, le profil (ce qui a été donné), allume les modules personnels et note que la configuration est terminée. */
 export async function enregistrerIntentions(
   client: object,
   userId: string,
@@ -37,6 +37,8 @@ export async function enregistrerIntentions(
     intentions: [...intentions],
   });
   await allumerModules(client, userId, modulesPourIntentions(intentions));
+  // En dernier : si une écriture échoue avant, la configuration reste à terminer.
+  await enregistrerProfil(client, userId, { configurationLe: new Date().toISOString() });
 }
 
 /**
@@ -49,15 +51,22 @@ export async function configurerActivite(
   userId: string,
   intentions: readonly CodeIntention[],
   c: ConfigurationActivite,
+  /** Identifiant choisi par l'appareil : si le réseau coupe et qu'on recommence, l'essai précédent est remplacé, jamais doublé. */
+  idReserve?: string,
 ): Promise<ResultatConfiguration> {
   const org = schema(client, "org");
   const exp = schema(client, "exploitation");
   const aUneFiliereEnCours = c.filieres.some((f) => f.etat === "en_cours");
   const statut = c.intentionPrincipale === "I5" ? "en_projet" : aUneFiliereEnCours || c.intentionPrincipale === "I3" ? "active" : "en_projet";
 
+  if (idReserve) {
+    const { error } = await org.from("entreprises").delete().eq("id", idReserve).eq("cree_par", userId);
+    if (error) throw new Error(`entreprise : ${error.message}`);
+  }
   const cree = await org
     .from("entreprises")
     .insert({
+      ...(idReserve ? { id: idReserve } : {}),
       nom: c.nom.trim().slice(0, 160),
       statut,
       famille: "entreprise",

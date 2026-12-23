@@ -33,13 +33,16 @@ export interface EntreeMenu {
 
 export const WHATSAPP_CONTACT_URL = COMMUNAUTES_WHATSAPP_DEFAUT.chaineOfficielle.lienInvitation;
 
-/** Le seul appel du site public : le même bouton partout. */
+/** Le premier appel du site public : le même bouton partout. */
 export const APPEL = {
   label: "Commencer gratuitement",
   court: "Commencer",
   href: "/register",
   note: "Compte gratuit, première simulation offerte.",
 } as const;
+
+/** Le second bouton, partout à côté du premier : poser une question à Cultisia. */
+export const DISCUTER = { label: "Discuter avec Cultisia", href: "/discuter" } as const;
 
 export const MENUS: EntreeMenu[] = [
   {
@@ -91,6 +94,7 @@ export const MENUS: EntreeMenu[] = [
         titre: "Vendre",
         liens: [
           { titre: "Marché", description: "Les prix, puis l'achat et la vente", href: "/produits/marche", icone: "marche" },
+          { titre: "Travailler en équipe", description: "Un accès par poste, plusieurs sites", href: "/travailler-en-equipe", icone: "accueil" },
         ],
       },
       {
@@ -161,8 +165,8 @@ export const MENUS: EntreeMenu[] = [
 ];
 
 export const LIENS_DIRECTS = [
+  { label: "Marché", href: "/catalogue" },
   { label: "Tarifs", href: "/tarifs" },
-  { label: "Entreprise", href: "/entreprises" },
 ] as const;
 
 export const COLONNES_PIED: ColonneMenu[] = [
@@ -175,6 +179,7 @@ export const COLONNES_PIED: ColonneMenu[] = [
       { titre: "Projets", href: "/produits/projets" },
       { titre: "Marché", href: "/produits/marche" },
       { titre: "Experts", href: "/produits/experts" },
+      { titre: "Travailler en équipe", href: "/travailler-en-equipe" },
       { titre: "Fonctionnalités", href: "/fonctionnalites" },
       { titre: "Visite guidée", href: "/visite-guidee" },
       { titre: "Sur ton téléphone", href: "/application-mobile" },
@@ -199,6 +204,7 @@ export const COLONNES_PIED: ColonneMenu[] = [
     liens: [
       { titre: "Guides", href: "/guides" },
       { titre: "Blog", href: "/blog" },
+      { titre: "Le marché", href: "/catalogue" },
       { titre: "Cours des prix", href: "/cours-des-prix" },
       { titre: "Comparer", href: "/comparer" },
       { titre: "Centre d'aide", href: "/centre-daide" },
@@ -208,7 +214,6 @@ export const COLONNES_PIED: ColonneMenu[] = [
     titre: "Cultiso",
     liens: [
       { titre: "À propos", href: "/a-propos" },
-      { titre: "Entreprise", href: "/entreprises" },
       { titre: "Partenaires", href: "/partenaires" },
       { titre: "Nous rejoindre", href: "/carrieres" },
       { titre: "Contact", href: "/contact" },

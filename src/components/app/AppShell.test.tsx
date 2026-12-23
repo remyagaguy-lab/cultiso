@@ -154,26 +154,16 @@ describe("AppShell : cinq espaces fixes", () => {
     expect(screen.getByText("Désherber entre les lignes")).toBeInTheDocument();
   });
 
-  it("affiche À faire, Paramètres puis Plus en dernier dans le rail principal ainsi que les initiales AM", async () => {
+  it("ne garde que les cinq espaces dans le rail principal, avec les initiales AM", async () => {
     monter();
     const rail = await screen.findByRole("complementary", { name: "Navigation principale" });
     const liste = within(rail).getByRole("list");
     const items = within(liste).getAllByRole("listitem").map((li) => li.textContent);
-    expect(items).toEqual([
-      "Accueil",
-      "À faire",
-      "Gestion",
-      "Cultisia",
-      "Projets",
-      "Marché",
-      "Compte",
-      "Paramètres",
-      "Plus",
-    ]);
+    expect(items).toEqual(["Accueil", "Gestion", "Cultisia", "Projets", "Marché"]);
     expect(screen.getByText("AM")).toBeInTheDocument();
   });
 
-  it("affiche le panneau Mon compte sur /compte et n'active que Paramètres sur /gestion/parametres", async () => {
+  it("affiche le panneau Mon compte sur /compte et les Paramètres de l'entreprise restent dans Gestion", async () => {
     mockPathname = "/compte";
     const { rerender } = monter();
     const barre2 = await screen.findByRole("complementary", { name: "Navigation de l'espace actif" });
@@ -191,8 +181,9 @@ describe("AppShell : cinq espaces fixes", () => {
       </AppWorkspaceProvider>,
     );
     const rail = screen.getByRole("complementary", { name: "Navigation principale" });
-    expect(within(rail).getByRole("link", { name: "Paramètres" })).toHaveAttribute("aria-current", "page");
-    expect(within(rail).getByRole("link", { name: "Gestion" })).not.toHaveAttribute("aria-current");
+    expect(within(rail).getByRole("link", { name: "Gestion" })).toHaveAttribute("aria-current", "page");
+    const panneau = screen.getByRole("complementary", { name: "Navigation de l'espace actif" });
+    expect(within(panneau).getByRole("link", { name: "Paramètres" })).toHaveAttribute("aria-current", "page");
   });
 
   it("un compte neuf n'a aucune démonstration : l'espace est vide et dit quoi faire", async () => {

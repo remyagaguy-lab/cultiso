@@ -151,7 +151,6 @@ export function NoteRapideImportModal({
             </label>
             <Input
               id="note-rapide-titre"
-              size="large"
               value={libelle}
               onChange={(e) => setLibelle(e.target.value)}
             />
@@ -162,7 +161,6 @@ export function NoteRapideImportModal({
               Rayon / Catégorie
             </label>
             <Select
-              size="large"
               className="w-full"
               value={categorie}
               onChange={(v) => setCategorie(v as Exclude<CategorieMarcheId, "toutes">)}
@@ -176,7 +174,6 @@ export function NoteRapideImportModal({
           <div>
             <label className="block text-[12px] font-semibold text-foreground mb-1">Pays</label>
             <Select
-              size="large"
               className="w-full"
               value={pays}
               onChange={(v) => setPays(v as PaysUemoa)}
@@ -188,14 +185,14 @@ export function NoteRapideImportModal({
             <label className="block text-[12px] font-semibold text-foreground mb-1">
               Ville / Quartier
             </label>
-            <Input size="large" value={ville} onChange={(e) => setVille(e.target.value)} />
+            <Input value={ville} onChange={(e) => setVille(e.target.value)} />
           </div>
 
           <div>
             <label className="block text-[12px] font-semibold text-foreground mb-1">
               Délai &amp; disponibilité
             </label>
-            <Input size="large" value={delai} onChange={(e) => setDelai(e.target.value)} />
+            <Input value={delai} onChange={(e) => setDelai(e.target.value)} />
           </div>
 
           <div>
@@ -204,7 +201,6 @@ export function NoteRapideImportModal({
             </label>
             <Space.Compact className="w-full">
               <InputNumber
-                size="large"
                 min={1}
                 className="w-full"
                 value={stockKg}
@@ -221,7 +217,6 @@ export function NoteRapideImportModal({
               Tarif Détail (FCFA/kg)
             </label>
             <InputNumber
-              size="large"
               min={50}
               className="w-full"
               value={prixKg}
@@ -234,7 +229,6 @@ export function NoteRapideImportModal({
               Tarif HORECA récurrent
             </label>
             <InputNumber
-              size="large"
               min={50}
               className="w-full"
               value={prixHorecaKg}
@@ -247,7 +241,6 @@ export function NoteRapideImportModal({
               Tarif Gros / Enlèvement
             </label>
             <InputNumber
-              size="large"
               min={50}
               className="w-full"
               value={prixGrosKg}
@@ -283,12 +276,11 @@ export function NoteRapideImportModal({
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <Button size="large" onClick={onFermer}>
+          <Button onClick={onFermer}>
             Annuler
           </Button>
           <Button
             type="primary"
-            size="large"
             disabled={!libelle.trim()}
             onClick={validerPublication}
             className="font-semibold"

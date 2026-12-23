@@ -36,6 +36,7 @@ import {
   cyclesEnCours,
   entrepriseActive,
   formatFcfa,
+  nbAFaireAujourdhui,
   type Membre,
 } from "@/lib/demo";
 import { MODULES_DEFAUT_COMPLET, type ModulesEntreprise } from "@/lib/entreprise/options";
@@ -83,11 +84,13 @@ interface LienSecondaire {
   exact?: boolean;
   ongletAttendu?: string;
   badge?: string | number;
+  /** Un simple compte, sans l'alerte du rouge. */
+  badgeDoux?: boolean;
   icone: React.ComponentType<{ className?: string }>;
 }
 
 const INFO_ESPACE: Record<ClePanneauSecondaire, { titre: string; ajoutHref?: string; ajoutLabel?: string }> = {
-  accueil: { titre: "Accueil", ajoutHref: "/accueil/creation", ajoutLabel: "Créer mon entreprise" },
+  accueil: { titre: "Accueil", ajoutHref: "/gestion/taches?ajouter=1", ajoutLabel: "Ajouter une tâche" },
   gestion: { titre: "Gestion", ajoutHref: "/gestion/journal", ajoutLabel: "Nouvelle opération" },
   cultisia: { titre: "Cultisia", ajoutHref: "/cultisia/experts/nouvelle", ajoutLabel: "Demander un expert" },
   projets: { titre: "Projets", ajoutHref: "/projets/nouveau", ajoutLabel: "Simuler un projet" },
@@ -147,7 +150,9 @@ function LienItem({
             className={`shrink-0 min-w-[18px] h-[18px] px-1 rounded-full text-[10.5px] font-bold flex items-center justify-center tabular-nums ${
               actif
                 ? "bg-[var(--cul-brand-solid)] text-[var(--ork-use-text-on-brand-bold)]"
-                : "bg-danger text-on-danger"
+                : item.badgeDoux
+                  ? "bg-sunken text-foreground"
+                  : "bg-danger text-on-danger"
             }`}
           >
             {item.badge}
@@ -187,11 +192,12 @@ export function PanneauSecondaireEspace({
   const visiblesIds = new Set(activitesVisibles(membre).map((a) => a.id));
   const cyclesActifs = estPrete ? cyclesEnCours().filter((c) => visiblesIds.has(c.activite_id)) : [];
 
+  const nbAFaire = estPrete ? nbAFaireAujourdhui(membre) : 0;
   const liensAccueil: LienSecondaire[] = [
     { href: "/accueil", libelle: "Vue d'ensemble", exact: true, icone: Home2Icon },
     ...(estPrete
       ? [
-          { href: "/accueil/aujourdhui", libelle: "À faire", icone: CheckCircleIcon },
+          { href: "/accueil/aujourdhui", libelle: "À faire", icone: CheckCircleIcon, badge: nbAFaire > 0 ? nbAFaire : undefined, badgeDoux: true },
           { href: "/accueil/point", libelle: "Le point avec toi", icone: ChartSquareIcon },
           {
             href: "/accueil/alertes",
@@ -199,9 +205,8 @@ export function PanneauSecondaireEspace({
             icone: BellIcon,
             badge: nbAlertesImportantes > 0 ? nbAlertesImportantes : undefined,
           },
-          { href: "/accueil/creation", libelle: "Créer mon entreprise", icone: AddCircleIcon },
         ]
-      : []),
+      : [{ href: "/accueil/creation", libelle: "Créer mon entreprise", icone: AddCircleIcon }]),
   ];
 
   const liensCompte: LienSecondaire[] = [
@@ -227,6 +232,7 @@ export function PanneauSecondaireEspace({
 
   const liensGestion: LienSecondaire[] = [
     { href: "/gestion", libelle: "Vue d'ensemble", exact: true, icone: LayersMinimalisticIcon },
+    ...(estPrete ? [{ href: "/gestion/taches", libelle: "Tâches", icone: CheckCircleIcon }] : []),
     { href: "/gestion/journal", libelle: "Journal", icone: Book2Icon },
     { href: "/gestion/ressources", libelle: "Ressources", icone: BoxIcon },
     ...(modules.equipeTemps
@@ -267,12 +273,12 @@ export function PanneauSecondaireEspace({
   ] as LienSecondaire[]).filter((l) => ouvert(l.href));
 
   const afficherAjout = Boolean(
-    info.ajoutHref && (espace !== "marche" || estPrete),
+    info.ajoutHref && ((espace !== "marche" && espace !== "accueil") || estPrete),
   );
 
   return (
     <div className="flex flex-col h-full bg-surface text-foreground min-w-0">
-      <div className="h-12 shrink-0 px-3.5 border-b border-border flex items-center justify-between gap-2">
+      <div className="h-(--barre-haute) shrink-0 px-3 border-b border-border flex items-center justify-between gap-2">
         <span className="font-title font-bold text-[14px] text-foreground truncate">
           {info.titre}
         </span>
@@ -389,21 +395,21 @@ export function PanneauSecondaireEspace({
                           href={href}
                           onClick={onNavigate}
                           aria-current={actif ? "page" : undefined}
-                          className={`cul-focus cul-rail-item flex items-center justify-between gap-2 min-h-9 px-3 text-[12.5px] no-underline ${
+                          className={`cul-focus cul-rail-item flex items-center justify-between gap-2 min-h-(--cible-min) px-3 text-[12.5px] no-underline ${
                             actif ? "" : "text-muted hover:text-foreground font-medium"
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
                             <ClipboardListIcon
                               className={`w-3.5 h-3.5 shrink-0 ${
-                                actif ? "text-[var(--cul-amber-on-solid)]" : "text-muted"
+                                actif ? "text-t-brand" : "text-muted"
                               }`}
                             />
                             <span className="truncate">{p.nom}</span>
                           </span>
                           <span
                             className={`text-[10.5px] shrink-0 ${
-                              actif ? "text-[var(--cul-amber-on-solid)]/80 font-semibold" : "text-muted"
+                              actif ? "text-foreground font-semibold" : "text-muted"
                             }`}
                           >
                             {p.statut === "lance" ? "Lancé" : "Brouillon"}
@@ -420,7 +426,7 @@ export function PanneauSecondaireEspace({
                       <Link
                         href="/projets/nouveau"
                         onClick={onNavigate}
-                        className="cul-focus flex items-center gap-2 min-h-9 px-2.5 rounded-[var(--ork-use-radius-control)] text-[12.5px] text-foreground/85 hover:text-foreground hover:bg-sunken no-underline"
+                        className="cul-focus flex items-center gap-2 min-h-(--cible-min) px-2.5 rounded-[var(--ork-use-radius-control)] text-[12.5px] text-foreground/85 hover:text-foreground hover:bg-sunken no-underline"
                       >
                         <ClipboardListIcon className="w-3.5 h-3.5 shrink-0 text-muted" />
                         <span className="truncate">{plan.title}</span>

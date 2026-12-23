@@ -75,7 +75,10 @@ export function CycleWorkspace({
   const router = useRouter();
   const { etatLocal, optionsEntreprise, ecriture } = useDemo();
   const clos = c.statut === "cloture";
-  const [vue, setVue] = useState<VueCycle>(clos ? "bilan" : "liste");
+  const [vue, setVue] = useState<VueCycle>(() => {
+    if (clos) return "bilan";
+    return typeof window !== "undefined" && new URLSearchParams(window.location.search).get("onglet") === "budget" ? "budget" : "liste";
+  });
   const [recherche, setRecherche] = useState("");
   const [filtreStatut, setFiltreStatut] = useState<FiltreStatut>("toutes");
   const [afficherTerminees, setAfficherTerminees] = useState(true);
@@ -314,7 +317,7 @@ export function CycleWorkspace({
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Link
               href="/gestion/journal"
-              className="cul-focus min-h-10 px-3.5 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[13px] font-semibold text-foreground no-underline inline-flex items-center gap-1.5 hover:bg-sunken"
+              className="cul-focus min-h-(--cible-tactile) px-3.5 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[13px] font-semibold text-foreground no-underline inline-flex items-center gap-1.5 hover:bg-sunken"
             >
               Noter une opération
             </Link>
@@ -324,7 +327,7 @@ export function CycleWorkspace({
                   type="button"
                   onClick={clonerCycle}
                   title="Créer le cycle suivant en reprenant tâches et budget"
-                  className="cul-focus min-h-10 px-3 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[12.5px] font-semibold text-foreground inline-flex items-center gap-1.5 hover:bg-sunken cursor-pointer"
+                  className="cul-focus min-h-(--cible-tactile) px-3 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[12.5px] font-semibold text-foreground inline-flex items-center gap-1.5 hover:bg-sunken cursor-pointer"
                 >
                   <CopyIcon className="w-4 h-4 text-t-brand" aria-hidden="true" />
                   Nouvelle campagne
@@ -333,7 +336,7 @@ export function CycleWorkspace({
                   type="button"
                   onClick={sauverEnModele}
                   title="Enregistrer ce cycle comme modèle réutilisable"
-                  className="cul-focus min-h-10 px-3 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[12.5px] font-medium text-muted hover:text-foreground inline-flex items-center gap-1.5 hover:bg-sunken cursor-pointer"
+                  className="cul-focus min-h-(--cible-tactile) px-3 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[12.5px] font-medium text-muted hover:text-foreground inline-flex items-center gap-1.5 hover:bg-sunken cursor-pointer"
                 >
                   Sauver modèle
                 </button>
@@ -341,7 +344,7 @@ export function CycleWorkspace({
                   type="button"
                   onClick={() => setModalModeleOuverte(true)}
                   title="Appliquer un modèle avec aperçu et remappage des dates"
-                  className="cul-focus min-h-10 px-3 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[12.5px] font-medium text-muted hover:text-foreground inline-flex items-center gap-1.5 hover:bg-sunken cursor-pointer"
+                  className="cul-focus min-h-(--cible-tactile) px-3 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[12.5px] font-medium text-muted hover:text-foreground inline-flex items-center gap-1.5 hover:bg-sunken cursor-pointer"
                 >
                   Appliquer un modèle
                 </button>
@@ -350,7 +353,7 @@ export function CycleWorkspace({
             {!clos && membre.finances !== "aucun" && (
               <Link
                 href={`/gestion/cycles/${c.id}/budget`}
-                className="cul-focus min-h-10 px-3.5 rounded-[var(--ork-use-radius-control)] bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary text-[13px] font-semibold no-underline inline-flex items-center gap-1.5"
+                className="cul-focus min-h-(--cible-tactile) px-3.5 rounded-[var(--ork-use-radius-control)] bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary text-[13px] font-semibold no-underline inline-flex items-center gap-1.5"
               >
                 Budget détaillé
               </Link>
@@ -483,7 +486,7 @@ export function CycleWorkspace({
                   role="tab"
                   aria-selected={actif}
                   onClick={() => setVue(o.cle)}
-                  className={`cul-focus relative shrink-0 min-h-10 px-3 rounded-t-[var(--ork-use-radius-control)] border-0 inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors ${
+                  className={`cul-focus relative shrink-0 min-h-(--cible-tactile) px-3 rounded-t-[var(--ork-use-radius-control)] border-0 inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors ${
                     actif
                       ? "bg-selected/50 text-t-brand font-semibold after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2.5px] after:bg-primary"
                       : "bg-transparent text-muted font-medium hover:text-foreground hover:bg-sunken/60"

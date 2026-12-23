@@ -125,7 +125,7 @@ export function CarteProduitMarche({
                 ? `Retirer ${offre.titre} de ma liste`
                 : `Ajouter ${offre.titre} à ma liste`
             }
-            className={`cul-focus absolute top-3 right-3 w-9 h-9 rounded-full border flex items-center justify-center transition-colors shadow-xs cursor-pointer ${
+            className={`cul-focus absolute top-3 right-3 w-(--cible-tactile) h-(--cible-tactile) rounded-full border flex items-center justify-center transition-colors shadow-xs cursor-pointer ${
               estFavori
                 ? "bg-[var(--cul-amber-subtle)] text-[var(--cul-amber-fg)] border-[var(--cul-star-gold)]"
                 : "bg-surface/95 text-muted hover:text-foreground border-border"
@@ -225,7 +225,7 @@ export function CarteProduitMarche({
           <button
             type="button"
             onClick={onOuvrirDetail}
-            className="cul-focus shrink-0 min-h-9 px-3.5 rounded-full border border-border bg-surface hover:bg-sunken text-foreground text-[12.5px] font-semibold cursor-pointer transition-colors"
+            className="cul-focus shrink-0 min-h-(--cible-min) px-3.5 rounded-full border border-border bg-surface hover:bg-sunken text-foreground text-[12.5px] font-semibold cursor-pointer transition-colors"
           >
             Détails
           </button>

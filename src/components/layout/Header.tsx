@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AltArrowDownIcon, AltArrowLeftIcon, AltArrowRightIcon, ArrowRightIcon, CloseIcon, HamburgerMenuIcon } from "@solar-icons/react/linear";
 import { Logo } from "@/components/ui/Logo";
-import { APPEL, LIENS_DIRECTS, MENUS, type EntreeMenu, type LienNavigation } from "./marketing-nav";
+import { APPEL, DISCUTER, LIENS_DIRECTS, MENUS, type EntreeMenu, type LienNavigation } from "./marketing-nav";
 import { IconeNav } from "./IconeNav";
 import { Photo } from "@/components/site/Photo";
 
@@ -141,6 +141,7 @@ export const Header = () => {
 
         <div className="sp-entete-actions">
           <Link href="/login" className="sp-entete-lien sp-large" onClick={fermer}>Se connecter</Link>
+          <Link href={DISCUTER.href} className="cs-btn cs-btn-sm cs-btn-outline sp-tres-large" onClick={fermer}>{DISCUTER.label}</Link>
           <Link href={APPEL.href} className="cs-btn cs-btn-sm cs-btn-primary" onClick={() => { fermer(); fermerTiroir(); }}>{APPEL.court}</Link>
           <button
             ref={boutonTiroir}
@@ -213,6 +214,7 @@ export const Header = () => {
           )}
           <div className="sp-tiroir-pied">
             <Link href={APPEL.href} onClick={fermerTiroir} className="cs-btn cs-btn-primary cs-btn-plein">{APPEL.label}</Link>
+            <Link href={DISCUTER.href} onClick={fermerTiroir} className="cs-btn cs-btn-outline cs-btn-plein">{DISCUTER.label}</Link>
             <Link href="/login" onClick={fermerTiroir} className="cs-btn cs-btn-text cs-btn-plein">Se connecter</Link>
           </div>
         </div>

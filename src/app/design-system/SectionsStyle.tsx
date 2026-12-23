@@ -1,4 +1,4 @@
-import { contraste, durees, courbes, espacement, gammes, marque, ombres, rayons, roles, styles, tailles, usages, type RoleCouleur } from "@/design-system/jetons";
+import { contraste, durees, courbes, espacement, gammes, marque, ombres, rayons, roles, styles, tailles, taillesSouris, usages, type RoleCouleur } from "@/design-system/jetons";
 import { formatNombre } from "@/components/ds/format";
 
 const f1 = (n: number) => formatNombre(n, 1);
@@ -160,13 +160,13 @@ export function SectionMiseEnPage() {
           {rows.map(([nom, val]) => (
             <div key={nom} className="ds-espace"><span className="ds-code" style={{ minWidth: 72 }}>{nom}</span><i style={{ width: val as string }} /><span className="cs-num">{String(val).replace("px", " px")}</span></div>
           ))}
-          <p className="ds-legende">Marge interne d’une carte : 16 sur téléphone, 20 sur ordinateur. Entre blocs : 24. Entre sections : 40 puis 48. Gouttière : 16.</p>
+          <p className="ds-legende">Marge interne d’une carte : 16. Entre blocs : 24. Entre sections : 40 puis 48. Gouttière : 16.</p>
         </div>
         <div className="ds-banc">
           <h3>Grille</h3>
           <p className="ds-legende">Téléphone : 4 colonnes. Tablette (≥ 768) : 8. Ordinateur (≥ 1024) : 12, contenu centré, {tailles["contenu-max"]} au plus.</p>
           <div className="ds-colonnes" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <span key={i} />)}</div>
-          <p className="ds-legende">Cibles tactiles : {tailles["cible-tactile"]} ({tailles["cible-min"]} au minimum), 8 px entre deux cibles. Texte : {tailles["lecture-max"]} de large au plus.</p>
+          <p className="ds-legende">Hauteur d’une commande : {taillesSouris["cible-tactile"]} à la souris, {tailles["cible-tactile"]} au doigt. Petite : {taillesSouris["cible-min"]} et {tailles["cible-min"]}. Action principale : {taillesSouris["cible-grande"]} et {tailles["cible-grande"]}. L’espace gagné aère, il n’agrandit pas. Texte : {tailles["lecture-max"]} de large au plus.</p>
         </div>
       </div>
 

@@ -166,7 +166,7 @@ function CorpsDrawer({
             autoFocus
             onClick={onClose}
             aria-label="Fermer le panneau de tâche"
-            className="cul-focus w-9 h-9 inline-flex items-center justify-center rounded-[var(--ork-use-radius-control)] border-0 bg-transparent text-muted hover:text-foreground hover:bg-sunken cursor-pointer"
+            className="cul-focus w-(--cible-tactile) h-(--cible-tactile) inline-flex items-center justify-center rounded-[var(--ork-use-radius-control)] border-0 bg-transparent text-muted hover:text-foreground hover:bg-sunken cursor-pointer"
           >
             <CloseCircleIcon className="w-5 h-5" aria-hidden="true" />
           </button>

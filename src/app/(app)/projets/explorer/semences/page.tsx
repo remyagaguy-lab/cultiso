@@ -89,7 +89,6 @@ export default function PageSemences() {
             <Select
               id="choix-canton"
               className="w-full"
-              size="large"
               allowClear
               showSearch={{ filterOption: (saisie, option) => sansAccent(String(option?.label ?? "")).includes(sansAccent(saisie)) }}
               placeholder="Écris le nom de ton canton"

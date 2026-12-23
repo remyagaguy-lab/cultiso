@@ -118,7 +118,7 @@ export default function RegisterPage() {
                 <AntiRobot key={essai} action="signup" onJeton={setJeton} />
 
                 <Form.Item className="mb-0 mt-6">
-                  <Button type="primary" htmlType="submit" className="w-full !h-[44px] text-[14.5px] font-semibold !rounded-full !shadow-none" loading={loading}>
+                  <Button type="primary" htmlType="submit" className="w-full !h-[44px] text-[14.5px] font-semibold !shadow-none" loading={loading}>
                     Créer mon compte
                   </Button>
                 </Form.Item>

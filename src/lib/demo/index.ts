@@ -234,7 +234,8 @@ export function planContreReel(c: Cycle): LigneContreReel[] {
 /** Jours de retard à J0 (0 si pas en retard). Une tâche récurrente n'est jamais en retard. */
 export function retardJours(t: Tache, jour = 0): number {
   if (t.etat === "terminee" || t.recurrence) return 0;
-  const fin = t.debut_jour + t.duree_jours;
+  // Dernier jour prévu : une tâche d'un jour commence et finit le même jour, elle est en retard dès le lendemain.
+  const fin = t.debut_jour + Math.max(1, t.duree_jours) - 1;
   return Math.max(0, jour - fin);
 }
 

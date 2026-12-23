@@ -19,7 +19,7 @@ export function AccesCoupe({ membre }: { membre: Membre }) {
           {TITRE[r.etat]}
         </h2>
         <p className="m-0 text-[15px] leading-6 text-foreground">{r.message}</p>
-        <Link href="/gestion/equipe" className="cul-focus inline-flex items-center min-h-11 text-[14px] font-semibold text-t-brand no-underline">
+        <Link href="/gestion/equipe" className="cul-focus inline-flex items-center min-h-(--cible-tactile) text-[14px] font-semibold text-t-brand no-underline">
           Ouvrir la page Équipe
         </Link>
       </Carte>

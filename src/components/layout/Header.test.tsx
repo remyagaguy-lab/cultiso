@@ -31,7 +31,8 @@ describe("Composant Header", () => {
       expect(screen.getByRole("button", { name: nom })).toHaveAttribute("aria-expanded", "false");
     }
     expect(screen.getByRole("link", { name: "Tarifs" })).toHaveAttribute("href", "/tarifs");
-    expect(screen.getByRole("link", { name: "Entreprise" })).toHaveAttribute("href", "/entreprises");
+    expect(screen.getByRole("link", { name: "Marché" })).toHaveAttribute("href", "/catalogue");
+    expect(screen.getByRole("link", { name: "Discuter avec Cultisia" })).toHaveAttribute("href", "/discuter");
     // La Place du Marché reste cachée tant que son drapeau est fermé.
     expect(screen.queryByRole("link", { name: /place du marché/i })).not.toBeInTheDocument();
   });

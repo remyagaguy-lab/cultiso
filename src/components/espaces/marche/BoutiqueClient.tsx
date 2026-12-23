@@ -838,7 +838,7 @@ function BoutiqueContenu({ membre }: { membre: Membre }) {
                         type="button"
                         aria-pressed={filtreCmd === f.id}
                         onClick={() => setFiltreCmd(f.id)}
-                        className="cul-focus cul-pill-tab !min-h-9 !px-3.5 !text-[12.5px]"
+                        className="cul-focus cul-pill-tab !min-h-(--cible-min) !px-3.5 !text-[12.5px]"
                       >
                         {f.label}
                       </button>

@@ -198,7 +198,7 @@ export function FicheTache({ tache, cycle, repliee = false }: { tache: Tache; cy
             </Bandeau>
           )}
           {!ouverte ? (
-            <Button onClick={() => setOuverte(true)} size="large">Voir la fiche</Button>
+            <Button onClick={() => setOuverte(true)}>Voir la fiche</Button>
           ) : (
             <>
               <Bloc titre="Quoi faire">{fiche.action}</Bloc>

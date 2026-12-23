@@ -75,7 +75,7 @@ export function SuiviPublicClient({ referenceInitiale = "" }: { referenceInitial
             onChange={(e) => setReference(e.target.value)}
             required
             placeholder="#CLT-2026-084"
-            className="w-full min-h-11 px-3 rounded-xl border border-border bg-background text-[14px] text-foreground"
+            className="w-full min-h-(--cible-tactile) px-3 rounded-xl border border-border bg-background text-[14px] text-foreground"
           />
         </div>
         <div className="sm:col-span-4 space-y-1">
@@ -88,13 +88,13 @@ export function SuiviPublicClient({ referenceInitiale = "" }: { referenceInitial
             onChange={(e) => setContact(e.target.value)}
             required
             placeholder="+228 90 11 22 33"
-            className="w-full min-h-11 px-3 rounded-xl border border-border bg-background text-[14px] text-foreground"
+            className="w-full min-h-(--cible-tactile) px-3 rounded-xl border border-border bg-background text-[14px] text-foreground"
           />
         </div>
         <button
           type="submit"
           disabled={chargement}
-          className="sm:col-span-3 cul-focus cul-btn-primary min-h-11 justify-center cursor-pointer"
+          className="sm:col-span-3 cul-focus cul-btn-primary min-h-(--cible-tactile) justify-center cursor-pointer"
         >
           <span>{chargement ? "Recherche..." : "Suivre"}</span>
           <ArrowRightIcon className="w-4 h-4" />

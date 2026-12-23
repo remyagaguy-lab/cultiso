@@ -49,7 +49,7 @@ export function ListeJour({ membre, limite = 4, grand = false, avatars = false }
       <li key={e.cle}>
         <Link
           href={lien}
-          className={`acc-ligne cul-focus flex items-center gap-2.5 px-2 rounded-[8px] no-underline text-foreground ${grand ? "min-h-[60px] py-2.5" : "min-h-10 py-1.5"}`}
+          className={`acc-ligne cul-focus flex items-center gap-2.5 px-2 rounded-[8px] no-underline text-foreground ${grand ? "min-h-[60px] py-2.5" : "min-h-(--cible-tactile) py-1.5"}`}
         >
           <span
             aria-hidden="true"
@@ -116,7 +116,7 @@ export function ListeAlertes({ membre, limite = 4 }: { membre: Membre; limite?: 
           <li key={a.id}>
             <Link
               href={a.action.href}
-              className="acc-ligne cul-focus flex items-start gap-3 px-2 py-2.5 min-h-14 rounded-[var(--ork-use-radius-control)] no-underline text-foreground"
+              className="acc-ligne cul-focus flex items-start gap-3 px-2 py-2.5 min-h-12 rounded-[var(--ork-use-radius-control)] no-underline text-foreground"
             >
               <Icone className="w-5 h-5 mt-0.5 shrink-0" style={{ color: importante ? "var(--cul-feu-orange-fg)" : "var(--ork-use-text-subtle)" }} aria-hidden="true" />
               <span className="min-w-0 flex-1">

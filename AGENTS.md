@@ -68,5 +68,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Tailles : précises, jamais grossies (règle de Remyaga, 23/12/2026)
+
+* La hauteur d'un bouton, d'un champ, d'un onglet ou d'un filtre vient toujours d'un jeton : `--cible-min`, `--cible-tactile`, `--cible-grande` (28, 32, 40 px à la souris ; 36, 44, 48 px au doigt). Texte `--texte-controle`, icône `--icone-controle`. Source : `src/design-system/tokens.json`, puis `npm run ds:jetons`.
+* En Tailwind : `min-h-(--cible-tactile)`, jamais `min-h-11` ni `h-10`.
+* Un seul signe pour l'état actif. Aucun cadre autour d'une icône déjà colorée, aucun contour ajouté au clic. L'espace gagné aère, il n'agrandit pas.
+* Avant de montrer un écran : captures à 1440, 820 et 390 px et mesure des hauteurs. Le test `src/design-system/__tests__/tailles.test.ts` refuse les écarts ; une exception s'écrit en commentaire « taille : raison » sur la même ligne.
+* Règle complète : `REGLES-DE-MARQUE.md`, partie 6 (dossier du projet).
+
 ## Emplacement du projet
 Ce dépôt a été déplacé le 2026-11-18 de `Carrière/Business/Cultiso` vers `Carrière/Business/Orkedio/Projets/Cultiso/3_Execution/cultiso.com` (racine de ce dépôt) (dossier `Professionnel`). Historique des déplacements : `Professionnel/README.md` et `Professionnel/Brain/00 Système/Journal des déplacements.md`.

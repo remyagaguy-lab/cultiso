@@ -207,7 +207,7 @@ export function KitWhatsAppModal({
                       type="button"
                       aria-pressed={actif}
                       onClick={() => setFormat(cle)}
-                      className={`cul-focus min-h-9 px-3 py-1 rounded-full text-[12px] border cursor-pointer transition-colors ${
+                      className={`cul-focus min-h-(--cible-min) px-3 py-1 rounded-full text-[12px] border cursor-pointer transition-colors ${
                         actif
                           ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                           : "bg-surface border-border text-muted hover:text-foreground"
@@ -234,7 +234,7 @@ export function KitWhatsAppModal({
                       type="button"
                       aria-pressed={actif}
                       onClick={() => setStyle(cle)}
-                      className={`cul-focus min-h-9 px-3 py-1 rounded-full text-[12px] border cursor-pointer transition-colors ${
+                      className={`cul-focus min-h-(--cible-min) px-3 py-1 rounded-full text-[12px] border cursor-pointer transition-colors ${
                         actif
                           ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                           : "bg-surface border-border text-muted hover:text-foreground"
@@ -258,7 +258,6 @@ export function KitWhatsAppModal({
             <div className="flex flex-wrap gap-2">
               <Button
                 type="primary"
-                size="large"
                 icon={<CopyIcon className="w-4 h-4" />}
                 onClick={() =>
                   copierAvecFeedback(
@@ -266,7 +265,7 @@ export function KitWhatsAppModal({
                     "Prompt Affiche Pro copié : collez-le directement dans ChatGPT ou Gemini.",
                   )
                 }
-                className="min-h-11 font-semibold"
+                className="min-h-(--cible-tactile) font-semibold"
               >
                 Copier le prompt ChatGPT / Gemini
               </Button>
@@ -301,7 +300,6 @@ export function KitWhatsAppModal({
 
             <div className="flex flex-col sm:flex-row gap-2">
               <Button
-                size="large"
                 icon={<CopyIcon className="w-4 h-4" />}
                 onClick={() =>
                   copierAvecFeedback(
@@ -309,7 +307,7 @@ export function KitWhatsAppModal({
                     "Annonce WhatsApp copiée : prête à coller dans BIFERA ou votre statut.",
                   )
                 }
-                className="min-h-11 font-semibold"
+                className="min-h-(--cible-tactile) font-semibold"
               >
                 Copier le texte WhatsApp
               </Button>
@@ -318,7 +316,7 @@ export function KitWhatsAppModal({
                 href={lienWaMe}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cul-focus cul-btn-primary flex-1 justify-center no-underline min-h-11"
+                className="cul-focus cul-btn-primary flex-1 justify-center no-underline min-h-(--cible-tactile)"
               >
                 <span>Publier via WhatsApp (wa.me)</span>
                 <ArrowRightIcon className="w-4 h-4" />

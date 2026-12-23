@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Morceau } from "@/components/site/Ecrans";
 import type { Question, Rangee } from "@/components/site/Blocs";
-import type { CleEcran } from "@/components/site/Ecrans";
+import type { CleEcran } from "@/components/site/Vitrine";
 
 export interface PageProduit {
   slug: string; nom: string; titre: string; texte: string; description: string;
@@ -67,7 +67,7 @@ export const PRODUITS: PageProduit[] = [
     texte: "Compare les prix relevés sur les marchés, ville par ville. L'achat et la vente en ligne ouvriront ensuite.",
     description: "Les prix agricoles relevés par produit et par ville, et bientôt l'achat et la vente.",
     rangees: [
-      { titre: "Des prix relevés, datés, localisés", texte: "Un prix sans date ni lieu ne sert à rien. Ici, chaque relevé dit où, quand et dans quelle unité.", visuel: <Morceau cle="prix" />, lien: { href: "/cours-des-prix", label: "Voir les prix" } },
+      { titre: "Des prix relevés, datés, localisés", texte: "Un prix sans date ni lieu ne sert à rien. Ici, chaque relevé dit où, quand et dans quelle unité.", visuel: <Morceau cle="prix" />, lien: { href: "/catalogue", label: "Ouvrir le marché" } },
       { titre: "Ton prix minimum, calculé", texte: "Tu sais à partir de quel niveau de vente tes dépenses sont couvertes. En dessous, tu perds de l'argent.", visuel: <Morceau cle="seuil" /> },
     ],
     plus: ["Bientôt : vendre ta récolte", "Bientôt : acheter tes semences, ton engrais ou ton aliment", "Bientôt : se faire livrer par nos partenaires"],

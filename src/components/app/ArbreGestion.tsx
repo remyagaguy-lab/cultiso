@@ -48,7 +48,7 @@ export function ArbreGestion({ membre, onNavigate }: { membre: Membre; onNavigat
                 href={href}
                 onClick={onNavigate}
                 aria-current={actif ? "page" : undefined}
-                className={`cul-focus flex items-center gap-2 min-h-9 px-2.5 rounded-[var(--ork-use-radius-control)] border text-[13px] no-underline transition-colors ${
+                className={`cul-focus flex items-center gap-2 min-h-(--cible-min) px-2.5 rounded-[var(--ork-use-radius-control)] border text-[13px] no-underline transition-colors ${
                   actif
                     ? "bg-[var(--ork-use-background-selected)] border-[var(--ork-use-border-selected)]/25 text-[var(--ork-use-text-selected)] font-semibold"
                     : "border-transparent text-muted hover:bg-sunken hover:text-foreground"
@@ -87,7 +87,7 @@ export function ArbreGestion({ membre, onNavigate }: { membre: Membre; onNavigat
     return (
       <li key={site.id}>
         <details open className="group">
-          <summary className="cul-focus flex items-center gap-1.5 min-h-9 px-2 rounded-[var(--ork-use-radius-control)] cursor-pointer list-none text-[13px] font-medium text-foreground hover:bg-sunken [&::-webkit-details-marker]:hidden">
+          <summary className="cul-focus flex items-center gap-1.5 min-h-(--cible-min) px-2 rounded-[var(--ork-use-radius-control)] cursor-pointer list-none text-[13px] font-medium text-foreground hover:bg-sunken [&::-webkit-details-marker]:hidden">
             <AltArrowRightIcon className="w-3 h-3 text-muted shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
             <span className="truncate">{site.nom.replace(/ \(siège\)$/, "")}</span>
           </summary>

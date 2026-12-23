@@ -71,6 +71,14 @@ ${echelle("logo")}
 ${echelle("motif")}
 }
 
+/* Deux densités : les valeurs ci-dessus sont pour le doigt ; à la souris, les commandes se resserrent. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  :root,
+  [data-theme] {
+${t.taille.tokens.filter((x) => x.souris).map((x) => `    --${x.name}: ${x.souris};`).join("\n")}
+  }
+}
+
 [data-theme="dark"] {
   color-scheme: dark;
 ${lignes(variables, "dark")}
@@ -129,6 +137,8 @@ export const ombres = ${JSON.stringify(nomme("shadow"), null, 2)} as const;
 export const durees = ${JSON.stringify(nomme("duree"), null, 2)} as const;
 export const courbes = ${JSON.stringify(nomme("courbe"), null, 2)} as const;
 export const tailles = ${JSON.stringify(nomme("taille"), null, 2)} as const;
+/** Mêmes tailles à la souris (écran d'au moins 768 px) : seules celles qui changent. */
+export const taillesSouris = ${JSON.stringify(Object.fromEntries(t.taille.tokens.filter((x) => x.souris).map((x) => [x.name, x.souris])), null, 2)} as const;
 export const logoJetons = ${JSON.stringify(nomme("logo"), null, 2)} as const;
 export const motifJetons = ${JSON.stringify(nomme("motif"), null, 2)} as const;
 

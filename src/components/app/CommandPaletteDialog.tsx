@@ -152,13 +152,13 @@ export function CommandPaletteDialog() {
         id: "nav-parametres",
         group: "Aller à",
         label: "Paramètres de l'entreprise",
-        hint: "Entreprise, sites, modules actifs, automatismes et suivis JSONB",
+        hint: "Entreprise, sites, modules actifs, automatismes et suivis",
         renderIcon: () => <SettingsIcon className="w-4 h-4 text-t-brand" />,
         onSelect: () => router.push("/gestion/parametres"),
       },
       lien("nav-modules", "Modules actifs de l'entreprise", "Activer ou masquer météo, équipe, boutique, suivis", "/gestion/parametres?onglet=modules"),
       lien("nav-automatismes", "Automatismes métier", "Règles Quand → Alors et déclencheurs", "/gestion/parametres?onglet=automatismes"),
-      lien("nav-champs", "Suivis sur mesure (JSONB)", "Champs personnalisés de l'entreprise", "/gestion/parametres?onglet=champs"),
+      lien("nav-champs", "Suivis sur mesure", "Champs personnalisés de l'entreprise", "/gestion/parametres?onglet=champs"),
     ];
 
     const quickActions: CommandItem[] = [

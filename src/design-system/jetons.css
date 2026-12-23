@@ -251,8 +251,17 @@
   --courbe-entree: cubic-bezier(0.05, 0.7, 0.1, 1);
   --courbe-sortie: cubic-bezier(0.3, 0, 0.8, 0.15);
   /* Mise en page, logo, motif */
-  --cible-tactile: 48px;
-  --cible-min: 44px;
+  --cible-tactile: 44px;
+  --cible-min: 36px;
+  --cible-grande: 48px;
+  --texte-controle: 16px;
+  --texte-petit: 14px;
+  --icone-controle: 20px;
+  --icone-nav: 22px;
+  --case-icone: 36px;
+  --coche: 22px;
+  --barre-espaces: 56px;
+  --barre-haute: 52px;
   --contenu-max: 1152px;
   --lecture-max: 70ch;
   --focus-largeur: 2px;
@@ -270,6 +279,23 @@
   --motif-taille-ecran: 64px;
   --motif-taille-affiche: 110px;
   --motif-trait: 1.6px;
+}
+
+/* Deux densités : les valeurs ci-dessus sont pour le doigt ; à la souris, les commandes se resserrent. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  :root,
+  [data-theme] {
+    --cible-tactile: 32px;
+    --cible-min: 28px;
+    --cible-grande: 40px;
+    --texte-controle: 14px;
+    --texte-petit: 13px;
+    --icone-controle: 16px;
+    --icone-nav: 20px;
+    --case-icone: 32px;
+    --coche: 18px;
+    --barre-haute: 48px;
+  }
 }
 
 [data-theme="dark"] {

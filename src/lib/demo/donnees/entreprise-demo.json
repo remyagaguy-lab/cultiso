@@ -102,7 +102,7 @@
         { "id": "tom-05", "ordre": 5, "titre": "Premier apport d'engrais NPK", "categorie": "entretien", "debut_jour": -9, "duree_jours": 1, "etat": "terminee", "assigne_a": "m-mawuli", "criticite": "important" },
         { "id": "tom-06", "ordre": 6, "titre": "Poser les tuteurs et les ficelles", "categorie": "entretien", "debut_jour": -7, "duree_jours": 2, "etat": "terminee", "assigne_a": "m-mawuli", "criticite": "normale" },
         {
-          "id": "tom-07", "ordre": 7, "titre": "Désherber entre les lignes", "categorie": "entretien", "debut_jour": -4, "duree_jours": 2, "etat": "a_faire", "assigne_a": "m-mawuli", "criticite": "important",
+          "id": "tom-07", "ordre": 7, "titre": "Désherber entre les lignes", "categorie": "entretien", "debut_jour": -4, "duree_jours": 3, "etat": "a_faire", "assigne_a": "m-mawuli", "criticite": "important",
           "fiche": {
             "statut_contenu": "brouillon_ia",
             "action": "Désherber entre les lignes à la houe ou à la binette, sans toucher aux racines, puis arroser légèrement.",

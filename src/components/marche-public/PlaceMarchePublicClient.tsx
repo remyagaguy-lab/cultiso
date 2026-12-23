@@ -90,7 +90,7 @@ export function PlaceMarchePublicClient() {
 
           {/* Barre recherche + sélecteur pays */}
           <div className="rounded-2xl border border-border bg-background p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-            <label className="md:col-span-4 flex items-center gap-2 bg-surface border border-border rounded-xl px-3 min-h-11">
+            <label className="md:col-span-4 flex items-center gap-2 bg-surface border border-border rounded-xl px-3 min-h-(--cible-tactile)">
               <MapPointIcon className="w-4 h-4 text-t-brand shrink-0" />
               <select
                 aria-label="Filtrer par pays"
@@ -106,7 +106,7 @@ export function PlaceMarchePublicClient() {
               </select>
             </label>
 
-            <label className="md:col-span-5 flex items-center gap-2 bg-surface border border-border rounded-xl px-3 min-h-11">
+            <label className="md:col-span-5 flex items-center gap-2 bg-surface border border-border rounded-xl px-3 min-h-(--cible-tactile)">
               <MagnifierIcon className="w-4 h-4 text-muted shrink-0" />
               <input
                 type="search"
@@ -121,7 +121,7 @@ export function PlaceMarchePublicClient() {
               type="button"
               onClick={() => setUniquementPreventeOuUrgent((v) => !v)}
               aria-pressed={uniquementPreventeOuUrgent}
-              className={`md:col-span-3 min-h-11 px-3.5 rounded-xl border text-[13px] font-semibold cursor-pointer transition-colors ${
+              className={`md:col-span-3 min-h-(--cible-tactile) px-3.5 rounded-xl border text-[13px] font-semibold cursor-pointer transition-colors ${
                 uniquementPreventeOuUrgent
                   ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-t-brand"
                   : "bg-surface border-border text-foreground hover:bg-sunken"

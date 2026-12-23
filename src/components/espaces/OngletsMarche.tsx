@@ -87,7 +87,7 @@ export function OngletsMarche({ children }: { children: React.ReactNode }) {
                     <Link
                       href={o.href}
                       aria-current={courant ? "page" : undefined}
-                      className={`cul-focus relative shrink-0 inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 rounded-full border text-[13px] no-underline whitespace-nowrap transition-colors ${
+                      className={`cul-focus relative shrink-0 inline-flex items-center gap-1.5 min-h-(--cible-min) px-3.5 rounded-full border text-[13px] no-underline whitespace-nowrap transition-colors ${
                         courant
                           ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                           : "border-transparent bg-sunken/70 text-muted hover:text-foreground hover:bg-sunken font-medium"

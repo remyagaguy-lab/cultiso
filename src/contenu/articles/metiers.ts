@@ -512,6 +512,47 @@ Fais relire ta feuille par quelqu'un qui a déjà mené ce type d'activité. Éc
 
 Tu cherches un prêt ? Lis ensuite [ce que la banque regarde](/blog/dossier-financement-agricole-ce-que-la-banque-regarde).
 
+## Un plan fait devant toi
+
+:::exemple
+Afi veut cultiver 1 000 m² d'oignon et vendre à trois boutiques de Tsévié.
+
+**L'acheteur.** Les boutiques prennent 200 kg par semaine, à 250, 270 et 300 FCFA le kilo. Afi garde le plus bas : 250.
+
+**Ce qu'elle achète une fois.** Un tuyau et deux arrosoirs, 40 000 FCFA, pour quatre ans. Part de l'année : 10 000 FCFA.
+
+**La saison.** Semence 9 000, engrais et fumier 18 000, soins 6 000, journées 55 000, eau 12 000, sacs et transport 15 000. Total : 115 000 FCFA.
+
+**Ce qui rentre.** Les voisins obtiennent 900, 1 100 et 1 400 kg sur cette surface. Elle garde 1 100 et enlève 100 kg de pertes : 1 000 kg × 250 = 250 000 FCFA.
+
+**Résultat ordinaire.** 250 000 moins 125 000, soit 125 000 FCFA.
+
+**Mauvaise année.** 667 kg × 200 FCFA = 133 400 FCFA. Il reste 8 400 FCFA. Le projet ne rapporte presque rien, mais il ne la ruine pas.
+:::
+
+Remarque l'ordre : Afi a demandé les prix avant d'acheter la semence, et elle a choisi chaque fois le chiffre le moins flatteur.
+
+## Le calendrier de l'argent
+
+Recopie ce tableau et remplis une colonne par mois. La dernière ligne ne doit jamais descendre sous zéro.
+
+| | Mois 1 | Mois 2 | Mois 3 | Mois 4 |
+|---|---|---|---|---|
+| J'ai au début | 130 000 | 82 000 | 47 000 | 25 000 |
+| Je dépense | 48 000 | 35 000 | 22 000 | 20 000 |
+| Je vends | 0 | 0 | 0 | 250 000 |
+| Il me reste | 82 000 | 47 000 | 25 000 | 255 000 |
+
+Au troisième mois, il ne reste que 25 000 FCFA. Un imprévu de 30 000, et la récolte est en danger. Afi doit donc partir avec un peu plus, ou réduire la surface.
+
+## Les cinq oublis les plus fréquents
+
+1. Son propre travail et celui de la famille.
+2. Les frais de la maison pendant l'attente.
+3. Le transport jusqu'à l'acheteur.
+4. Les pertes entre le champ et la vente.
+5. Une réserve pour l'imprévu : garde au moins un dixième des dépenses.
+
 ## Sources
 
 Méthode : équipe Cultiso. Les montants sont des exemples.
@@ -581,6 +622,37 @@ Compte dans la semaine qui suit la dernière vente. Trois chiffres suffisent.
 Ici, il reste 45 000 FCFA au lieu de 135 000. Cherche la plus grosse différence et écris pourquoi. Une seule leçon par saison, mais une vraie : « Semé trop tard, perdu 300 kg. »
 
 C'est cette phrase que tu relis avant de recommencer.
+
+## Une semaine de cahier, pour voir
+
+:::exemple
+**Lundi.** Sarclage, planches 1 à 4, deux personnes, 4 000 FCFA.
+
+**Mercredi.** Vendu 3 caisses à Mme Adjo, 24 000 FCFA, payé 15 000. Reste 9 000.
+
+**Jeudi.** Acheté un sac d'engrais, 18 000 FCFA. Magasin : 2 sacs.
+
+**Samedi.** Vu des taches brunes sur la planche 3. Photo prise.
+
+**Dimanche.** Sorti 22 000, entré 15 000, à recevoir 9 000. À faire : relancer Mme Adjo, montrer la photo à un technicien, prévoir les caisses de la semaine prochaine.
+:::
+
+Cinq lignes. Pourtant, tu y trouves une dette à réclamer, une maladie prise à temps et un achat à préparer. Sans le cahier, les trois seraient passés.
+
+## Le crédit : une page à part
+
+Écris le nom, la date, le montant et le jour promis. Raye quand c'est payé. Fais le total chaque dimanche. Si l'argent dehors dépasse une semaine de ventes, arrête de vendre à crédit jusqu'au retour d'une partie.
+
+## Tenir quand on est fatigué
+
+- Attache le cahier et le stylo là où tu poses tes chaussures.
+- Une journée sautée ? Écris « rien noté » et continue. Ne reconstruis pas tout.
+- Fais lire le total à quelqu'un de la maison chaque dimanche. On tient mieux à deux.
+- Tu n'aimes pas écrire ? Dicte, ou confie le cahier à la personne de la famille qui aime ça.
+
+## À toi de jouer
+
+Prends la dernière semaine, de mémoire. Écris tout ce qui est sorti et tout ce qui est entré. Compte ensuite l'argent que tu as vraiment. L'écart entre les deux, c'est ce que ta mémoire a perdu en sept jours. Multiplie-le par le nombre de semaines de ta saison.
 
 ## Sources
 
@@ -656,6 +728,26 @@ Demande aussi quatre choses avant de raccrocher :
 ## Après
 
 Note ce que tu as fait et la date. Reprends les mêmes trois photos trois jours plus tard, au même endroit. Tu sauras si ça marche, et la prochaine fois tu reconnaîtras le problème tout de suite.
+
+## Le même appel, deux fois
+
+| Ce qu'on entend souvent | Ce qui permet de répondre |
+|---|---|
+| « Mes tomates jaunissent. » | « Depuis quatre jours, les feuilles du bas jaunissent sur une planche de tomate sur six. Le haut reste vert. J'ai arrosé tous les soirs. » |
+| « Mes poules meurent. » | « J'ai 150 pondeuses de 30 semaines. Deux mortes hier, cinq ce matin. Fientes vertes. Dernier vaccin il y a quatre mois. » |
+| « Les poissons sont bizarres. » | « À six heures, ils avalent l'air en surface. À midi, ils vont bien. J'ai mis du fumier lundi. » |
+
+Dans la colonne de droite, une personne du métier a déjà deux ou trois pistes. Elle sait quoi te demander ensuite.
+
+## En attendant la réponse
+
+**Tu peux** séparer les malades, retirer les plants les plus touchés, garder l'eau propre, noter chaque jour le nombre de cas.
+
+**Évite** de mélanger des produits, de donner un reste de médicament, de déplacer des bêtes vers un autre village, de composter des plants malades.
+
+## À toi de jouer
+
+Choisis une plante ou une bête en bonne santé. Remplis la fiche et prends les trois photos. Cela prend dix minutes. Le jour où tu en auras besoin, tu auras déjà fait le geste, et tu auras une photo « avant » à montrer.
 
 ## Sources
 

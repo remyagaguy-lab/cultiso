@@ -10,7 +10,7 @@ import { LIBELLE_POSTE, libellePoste, raisonSansAcces } from "@/lib/demo/equipe"
 import { argentPourFinir, phraseEtat, santeActivite, santesPour, type CarteSante } from "@/lib/demo/metriques";
 import { composerVue, type CarteDemandee, type Composition, type TuileId } from "@/lib/demo/vues";
 import { friseCycles, cyclesVisibles } from "@/lib/demo/accueil";
-import { activitesActuelles, activitesVisibles } from "@/lib/demo";
+import { activitesActuelles, activitesVisibles, cyclesActuels, entrepriseActive } from "@/lib/demo";
 import { useAppWorkspaceOptionnel } from "@/components/app/AppWorkspaceContext";
 import { CarteAstuce } from "@/components/espaces/dashboard/Cartes";
 import {
@@ -31,6 +31,7 @@ import { BentoMacro, HeroSante } from "./Hero";
 import { ListeJour, ListeOperations } from "./Listes";
 import { Origine } from "./Origine";
 import { Panneau } from "./Panneau";
+import { PremiersPas, demarrage } from "./PremiersPas";
 import { CarteSanteActivite, ListeADecider } from "./Sante";
 import { MembreCourant } from "./SaisieMesure";
 import { AccueilSqueleton } from "./Squelette";
@@ -346,6 +347,20 @@ export function AccueilDashboard({ membre }: { membre: Membre }) {
     );
   }
 
+  // Une entreprise toute neuve n'a aucun chiffre à montrer : on dit par où commencer, au lieu d'afficher des zéros.
+  const debut = demarrage(activitesVisibles(membre), cyclesActuels(), entrepriseActive().membres.length, membre.role === "proprietaire" || membre.role === "gerant");
+  const pilote = membre.role === "proprietaire" || membre.role === "gerant";
+  if (pilote && debut.vierge && activitesActuelles().length > 0) {
+    return (
+      <Cadre>
+        <div className="flex flex-col gap-6">
+          <Entete membre={membre} poste={libellePosteAffiche(membre, comp)} phrase="Ton espace est prêt. Voici par où commencer." />
+          <PremiersPas membre={membre} demarrage={debut} />
+        </div>
+      </Cadre>
+    );
+  }
+
   const enRail = comp.vue === "exploitant" || comp.vue === "proprietaire" || comp.vue === "gerant";
   const aBentoHaut = afficheCartes && comp.tuiles.includes("decider");
   const aBandeActivites = afficheCartes && cartes.length > 1;
@@ -492,6 +507,8 @@ export function AccueilDashboard({ membre }: { membre: Membre }) {
         <div className="flex flex-col gap-6">
           <Entete membre={membre} poste={libellePosteAffiche(membre, comp)} phrase={activitesActuelles().length === 0 ? "Ton entreprise est prête : ajoute une première activité ou simule un projet." : phrasePour(membre, comp, cartes)} rapides={enRail} />
 
+          {pilote && activitesActuelles().length > 0 && <PremiersPas membre={membre} demarrage={debut} />}
+
           {activitesActuelles().length === 0 && (
             <section className="dash-carte p-5 sm:p-6 space-y-4">
               <div className="space-y-1">
@@ -499,7 +516,7 @@ export function AccueilDashboard({ membre }: { membre: Membre }) {
                   Démarrer sur cette entreprise
                 </h2>
                 <p className="m-0 text-[14.5px] leading-6 text-muted">
-                  Aucune activité active pour l&apos;instant. Tu peux créer une activité libre, simuler un business plan chiffré ou charger un modèle clé en main.
+                  Aucune activité pour l&apos;instant. Ajoute ce que tu fais déjà, ou calcule d&apos;abord un projet.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2.5">
@@ -510,13 +527,13 @@ export function AccueilDashboard({ membre }: { membre: Membre }) {
                   href="/projets/nouveau"
                   className="cul-focus cul-btn-secondary"
                 >
-                  Simuler un projet Projets
+                  Calculer un projet
                 </Link>
                 <Link
                   href="/gestion/parametres?onglet=modules"
                   className="cul-focus cul-btn-secondary text-t-brand"
                 >
-                  Régler les modules actifs
+                  Choisir les outils visibles
                 </Link>
               </div>
             </section>

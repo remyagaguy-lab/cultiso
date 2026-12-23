@@ -24,12 +24,7 @@ export function ChampsJsonbSection({
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">{titre}</span>
-        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-sunken border border-border text-muted">
-          JSONB
-        </span>
-      </div>
+      <span className="block text-[14px] font-semibold text-foreground">{titre}</span>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {champs.map((ch) => {
           const val = valeurs[ch.id];

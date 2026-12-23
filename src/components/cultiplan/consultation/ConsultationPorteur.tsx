@@ -71,13 +71,13 @@ function FormulaireQuestion({
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button type="primary" htmlType="submit" size="large" loading={enCours}>
+        <Button type="primary" htmlType="submit" loading={enCours}>
           Valider
         </Button>
-        <Button size="large" disabled={enCours} onClick={onNePasSavoir}>
+        <Button disabled={enCours} onClick={onNePasSavoir}>
           Je ne sais pas
         </Button>
-        <Button type="text" size="large" disabled={enCours} onClick={onPlusTard}>
+        <Button type="text" disabled={enCours} onClick={onPlusTard}>
           Plus tard
         </Button>
       </div>
@@ -220,11 +220,11 @@ export function ConsultationPorteur({ exploitationId, api = appelerParDefaut }: 
           <h2 className="m-0 text-lg font-semibold">Tu as répondu à tout ce qu&apos;on peut te demander pour l&apos;instant</h2>
           <p className="mb-4 mt-2 text-sm text-muted">Regarde le point sur ton projet, ou reviens modifier une réponse dans « Mes réponses ».</p>
           <div className="flex flex-wrap gap-2">
-            <Button type="primary" size="large" onClick={() => setOnglet("point")}>
+            <Button type="primary" onClick={() => setOnglet("point")}>
               Voir le point sur mon projet
             </Button>
             {reportees.length > 0 && (
-              <Button size="large" onClick={reprendre} loading={enCours}>
+              <Button onClick={reprendre} loading={enCours}>
                 Reprendre les {reportees.length} question{reportees.length > 1 ? "s" : ""} laissée{reportees.length > 1 ? "s" : ""} de côté
               </Button>
             )}

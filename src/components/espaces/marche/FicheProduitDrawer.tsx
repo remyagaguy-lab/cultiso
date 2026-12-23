@@ -313,7 +313,7 @@ function ContenuFicheProduit({
                     type="button"
                     aria-pressed={actif}
                     onClick={() => setVarianteId(v.id)}
-                    className={`cul-focus min-h-10 px-3.5 py-1.5 rounded-full border text-left transition-colors cursor-pointer inline-flex items-center gap-2 ${
+                    className={`cul-focus min-h-(--cible-tactile) px-3.5 py-1.5 rounded-full border text-left transition-colors cursor-pointer inline-flex items-center gap-2 ${
                       actif
                         ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                         : "bg-surface border-border text-foreground hover:bg-sunken"
@@ -337,7 +337,7 @@ function ContenuFicheProduit({
                   type="button"
                   onClick={() => setQuantite((q) => Math.max(1, q - 1))}
                   aria-label="Diminuer la quantité"
-                  className="cul-focus w-9 h-9 rounded-full flex items-center justify-center text-foreground hover:bg-surface border-0 bg-transparent cursor-pointer"
+                  className="cul-focus w-(--cible-tactile) h-(--cible-tactile) rounded-full flex items-center justify-center text-foreground hover:bg-surface border-0 bg-transparent cursor-pointer"
                 >
                   <MinusIcon className="w-4 h-4" />
                 </button>
@@ -348,7 +348,7 @@ function ContenuFicheProduit({
                   type="button"
                   onClick={() => setQuantite((q) => q + 1)}
                   aria-label="Augmenter la quantité"
-                  className="cul-focus w-9 h-9 rounded-full flex items-center justify-center text-foreground hover:bg-surface border-0 bg-transparent cursor-pointer"
+                  className="cul-focus w-(--cible-tactile) h-(--cible-tactile) rounded-full flex items-center justify-center text-foreground hover:bg-surface border-0 bg-transparent cursor-pointer"
                 >
                   <AddCircleIcon className="w-4 h-4" />
                 </button>
@@ -356,12 +356,11 @@ function ContenuFicheProduit({
 
               <Button
                 type="primary"
-                size="large"
                 disabled={estIndisponible || !variante}
                 onClick={() => {
                   if (variante) onAjouterPanier(offre, variante, quantite);
                 }}
-                className="flex-1 min-h-11 font-semibold"
+                className="flex-1 min-h-(--cible-tactile) font-semibold"
                 icon={<BagCheckIcon className="w-4 h-4" />}
               >
                 {estIndisponible ? "Indisponible" : `Ajouter (${formatFcfa(prixTotal)})`}
@@ -369,12 +368,11 @@ function ContenuFicheProduit({
 
               {!estIndisponible && variante && (
                 <Button
-                  size="large"
                   onClick={() => {
                     onCommanderDirect(offre, variante, quantite);
                     onFermer();
                   }}
-                  className="min-h-11 font-semibold !bg-[var(--cul-amber-subtle)] !text-[var(--cul-amber-fg)] !border-[var(--ork-use-border-default)]"
+                  className="min-h-(--cible-tactile) font-semibold !bg-[var(--cul-amber-subtle)] !text-[var(--cul-amber-fg)] !border-[var(--ork-use-border-default)]"
                 >
                   Commander
                 </Button>
@@ -384,7 +382,7 @@ function ContenuFicheProduit({
                 type="button"
                 onClick={() => onBasculerFavori(offre.id)}
                 aria-label={estFavori ? "Retirer de ma liste d'achats" : "Ajouter à ma liste d'achats"}
-                className={`cul-focus w-11 h-11 rounded-full border flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
+                className={`cul-focus w-(--cible-tactile) h-(--cible-tactile) rounded-full border flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
                   estFavori
                     ? "bg-[var(--cul-amber-subtle)] text-[var(--cul-amber-fg)] border-[var(--cul-star-gold)]"
                     : "bg-surface text-foreground border-border hover:bg-sunken"
@@ -419,7 +417,7 @@ function ContenuFicheProduit({
                 })}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cul-focus min-h-9 px-3 rounded-full border border-[var(--cul-pill-active-border)] bg-[var(--cul-pill-active-bg)] text-[var(--cul-pill-active-fg)] text-[12px] font-semibold inline-flex items-center gap-1.5 no-underline hover:opacity-90"
+                className="cul-focus min-h-(--cible-min) px-3 rounded-full border border-[var(--cul-pill-active-border)] bg-[var(--cul-pill-active-bg)] text-[var(--cul-pill-active-fg)] text-[12px] font-semibold inline-flex items-center gap-1.5 no-underline hover:opacity-90"
               >
                 <span>Commander / négocier sur WhatsApp (wa.me)</span>
               </a>

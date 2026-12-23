@@ -36,7 +36,7 @@ describe("navigation à cinq espaces", () => {
   });
 
   it("donne un titre lisible à chaque écran", () => {
-    expect(titreDeRoute("/accueil/aujourdhui")).toBe("Aujourd'hui");
+    expect(titreDeRoute("/accueil/aujourdhui")).toBe("À faire");
     expect(titreDeRoute("/gestion/ressources")).toBe("Ressources");
     expect(titreDeRoute("/marche/prix/proposer")).toBe("Proposer un prix");
     expect(titreDeRoute("/marche/prix")).toBe("Cours des prix");

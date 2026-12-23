@@ -230,7 +230,6 @@ function ProduitDrawerContenu({
         <div className="flex flex-wrap items-center gap-2">
           <Space.Compact className="flex-1 min-w-[180px]">
             <InputNumber<number>
-              size="large"
               min={1}
               step={25}
               value={prixSaisi}
@@ -242,7 +241,7 @@ function ProduitDrawerContenu({
               FCFA / kg
             </span>
           </Space.Compact>
-          <Button size="large" onClick={sauvegarderPrix} disabled={!prixSaisi || prixSaisi <= 0}>
+          <Button onClick={sauvegarderPrix} disabled={!prixSaisi || prixSaisi <= 0}>
             Appliquer
           </Button>
         </div>
@@ -255,7 +254,6 @@ function ProduitDrawerContenu({
                   Remise vitrine
                 </label>
                 <Select
-                  size="large"
                   className="w-full"
                   value={remisePct}
                   onChange={(v) => onChangerRemise(produit.produit.id, v)}
@@ -336,7 +334,6 @@ function ProduitDrawerContenu({
           <div>
             <label className="block text-[12px] font-semibold text-muted mb-1">Client / Acheteur</label>
             <Input
-              size="large"
               placeholder="Ex. Restaurant de la colline"
               value={client}
               onChange={(e) => setClient(e.target.value)}
@@ -362,7 +359,6 @@ function ProduitDrawerContenu({
               Quantité {uniteSac25 && estSac25 ? "(sacs de 25 kg)" : "(kg)"}
             </label>
             <InputNumber<number>
-              size="large"
               min={1}
               className="!w-full"
               value={quantite}
@@ -379,7 +375,6 @@ function ProduitDrawerContenu({
                 setQuantite(versSac ? Math.max(1, Math.round((quantite || 25) / 25)) : Math.max(1, (quantite || 1) * 25));
               }}
               optionType="button"
-              size="large"
               options={[
                 { label: "Sacs 25 kg", value: "sac" },
                 { label: "En kg", value: "kg" },
@@ -414,10 +409,10 @@ function ProduitDrawerContenu({
         )}
 
         <div className="flex flex-col sm:flex-row gap-2">
-          <Button type="primary" size="large" onClick={creerBon} className="flex-1">
+          <Button type="primary" onClick={creerBon} className="flex-1">
             {modeBon === "devis" ? "Enregistrer le devis" : "Enregistrer la commande"}
           </Button>
-          <Button size="large" icon={<CopyIcon className="w-4 h-4" />} onClick={copierRecap}>
+          <Button icon={<CopyIcon className="w-4 h-4" />} onClick={copierRecap}>
             Copier
           </Button>
         </div>

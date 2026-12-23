@@ -206,7 +206,7 @@ function LivreurContenu({ membre }: { membre: Membre }) {
             type="button"
             aria-pressed={onglet === t.id}
             onClick={() => setOnglet(t.id)}
-            className={`cul-focus min-h-10 px-3.5 rounded-full text-[13px] border cursor-pointer ${
+            className={`cul-focus min-h-(--cible-tactile) px-3.5 rounded-full text-[13px] border cursor-pointer ${
               onglet === t.id
                 ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-t-brand font-semibold"
                 : "bg-surface border-border text-muted hover:text-foreground"

@@ -1,6 +1,6 @@
 // État local de la démo : tout ce que l'utilisateur saisit sur son appareil (aucune écriture en base).
 // Code pur et testé. Chaque saisie ajoute aussi un élément à la file de synchronisation (envoi simulé dans la démo).
-import type { Activite, Attribution, Cycle, EquipeEtat, NiveauAccompagnement, Operation, Site, Tache } from "@/lib/demo/types";
+import type { Activite, Attribution, Cycle, EquipeEtat, EtatTache, NiveauAccompagnement, Operation, Site, Tache } from "@/lib/demo/types";
 import type { MesureSaisie } from "@/lib/demo/metriques";
 import type {
   DonneesJsonbParEntite,
@@ -298,7 +298,9 @@ export interface MarketplaceEtatLocal {
 export interface EtatLocal {
   niveaux: Record<string, NiveauAccompagnement>;
   /** État explicite d'une tâche, seulement quand il diffère de la démo. */
-  taches: Record<string, "terminee" | "a_faire">;
+  taches: Record<string, EtatTache>;
+  /** Date ou responsable changés sur cet appareil. */
+  tachesModifiees?: Record<string, { debut_jour?: number; assigne_a?: string }>;
   notes: Record<string, string>;
   journal: SaisieJournal[];
   prix: PrixLocal[];
@@ -360,7 +362,7 @@ export function estEtatLocal(v: unknown): v is EtatLocal {
   if (!estObjet(v)) return false;
   return (
     recordDe(v.niveaux, (x) => typeof x === "string" && NIVEAUX.includes(x)) &&
-    recordDe(v.taches, (x) => x === "terminee" || x === "a_faire") &&
+    recordDe(v.taches, (x) => x === "terminee" || x === "a_faire" || x === "en_cours") &&
     recordDe(v.notes, (x) => typeof x === "string") &&
     tableauDe(v.journal, (x) => estObjet(x) && typeof x.id === "string" && typeof x.cycleId === "string" && typeof x.libelle === "string") &&
     tableauDe(v.prix, (x) => estObjet(x) && typeof x.id === "string" && typeof x.prixFcfaKg === "number") &&
@@ -375,6 +377,7 @@ export function estEtatLocal(v: unknown): v is EtatLocal {
     (v.sitesAjoutes === undefined || tableauDe(v.sitesAjoutes, (x) => estObjet(x) && typeof x.id === "string")) &&
     (v.activitesAjoutees === undefined || tableauDe(v.activitesAjoutees, (x) => estObjet(x) && typeof x.id === "string")) &&
     (v.cyclesAjoutes === undefined || tableauDe(v.cyclesAjoutes, (x) => estObjet(x) && typeof x.id === "string")) &&
+    (v.tachesModifiees === undefined || estObjet(v.tachesModifiees)) &&
     (v.tachesAjoutees === undefined || estObjet(v.tachesAjoutees)) &&
     tableauDe(v.file, estElementFile) &&
     (v.derniereSynchro === null || typeof v.derniereSynchro === "string")
@@ -413,6 +416,7 @@ export function appliquerEtat(base: Base, etat: EtatLocal): Base {
     (etat.activitesAjoutees?.length ?? 0) === 0 &&
     (etat.cyclesAjoutes?.length ?? 0) === 0 &&
     (etat.sitesAjoutes?.length ?? 0) === 0 &&
+    Object.keys(etat.tachesModifiees ?? {}).length === 0 &&
     nbTachesAjoutees === 0;
   if (rien) return base;
 
@@ -429,7 +433,10 @@ export function appliquerEtat(base: Base, etat: EtatLocal): Base {
   ].map((c) => {
     const suppl = etat.tachesAjoutees?.[c.id] ?? [];
     const baseTaches = c.taches ? [...c.taches, ...suppl] : suppl.length > 0 ? [...suppl] : undefined;
-    const taches = baseTaches?.map((t) => (etat.taches[t.id] ? { ...t, etat: etat.taches[t.id] } : t));
+    const taches = baseTaches?.map((t) => {
+      const change = etat.tachesModifiees?.[t.id];
+      return etat.taches[t.id] || change ? { ...t, ...change, etat: etat.taches[t.id] ?? t.etat } : t;
+    });
     const ajouts = etat.journal.filter((s) => s.cycleId === c.id).map(operationDe);
     if (!taches && ajouts.length === 0) return c;
     return { ...c, taches, operations: [...ajouts, ...(c.operations ?? [])] };
@@ -467,6 +474,17 @@ export function definirTacheFaite(
   if ((etatDemo === "terminee") === faite) delete taches[tacheId];
   else taches[tacheId] = cible;
   return avecFile({ ...etat, taches }, "tache", `tache-${tacheId}`, `${faite ? "Faite" : "À refaire"} : ${titre}`, { tache_id: tacheId, faite }, creeLe);
+}
+
+/** Change l'état, la date ou le responsable d'une tâche sur l'appareil. */
+export function modifierTacheLocale(etat: EtatLocal, tache: Tache, c: { etat?: EtatTache; debut_jour?: number; assigne_a?: string }, creeLe: string): EtatLocal {
+  const { etat: nouvelEtat, ...reste } = c;
+  const suivant: EtatLocal = {
+    ...etat,
+    ...(nouvelEtat ? { taches: { ...etat.taches, [tache.id]: nouvelEtat } } : {}),
+    ...(Object.keys(reste).length > 0 ? { tachesModifiees: { ...etat.tachesModifiees, [tache.id]: { ...etat.tachesModifiees?.[tache.id], ...reste } } } : {}),
+  };
+  return avecFile(suivant, "tache", `tache-${tache.id}`, `Tâche modifiée : ${tache.titre}`, { tache_id: tache.id, ...c }, creeLe);
 }
 
 export function definirNote(etat: EtatLocal, tacheId: string, note: string): EtatLocal {

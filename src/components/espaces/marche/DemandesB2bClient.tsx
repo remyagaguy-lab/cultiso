@@ -186,7 +186,7 @@ function DemandesB2bContenu({ membre }: { membre: Membre }) {
               type="button"
               aria-pressed={filtreType === t.id}
               onClick={() => setFiltreType(t.id)}
-              className={`cul-focus min-h-9 px-3.5 rounded-full text-[12.5px] border cursor-pointer ${
+              className={`cul-focus min-h-(--cible-min) px-3.5 rounded-full text-[12.5px] border cursor-pointer ${
                 filtreType === t.id
                   ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-t-brand font-semibold"
                   : "bg-surface border-border text-muted hover:text-foreground"

@@ -86,15 +86,3 @@ export async function allumerModules(client: object, userId: string, modules: re
   });
   if (error) throw new Error(`Modules personnels : ${error.message}`);
 }
-
-/** Termine la configuration : les intentions, les modules allumés et la date. */
-export async function terminerConfiguration(
-  client: object,
-  userId: string,
-  intentions: readonly CodeIntention[],
-  modules: readonly ModulePersonnel[],
-  aujourdhui: Date = new Date(),
-): Promise<void> {
-  await enregistrerProfil(client, userId, { intentions: [...intentions], configurationLe: aujourdhui.toISOString() });
-  await allumerModules(client, userId, modules);
-}

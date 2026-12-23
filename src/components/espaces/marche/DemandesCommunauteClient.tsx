@@ -277,7 +277,7 @@ function DemandesContenu() {
               type="button"
               aria-pressed={paysFiltre === "tous"}
               onClick={() => setPaysFiltre("tous")}
-              className={`cul-focus min-h-9 px-3 rounded-full text-[12px] border cursor-pointer ${
+              className={`cul-focus min-h-(--cible-min) px-3 rounded-full text-[12px] border cursor-pointer ${
                 paysFiltre === "tous"
                   ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                   : "bg-surface border-border text-muted hover:text-foreground"
@@ -291,7 +291,7 @@ function DemandesContenu() {
                 type="button"
                 aria-pressed={paysFiltre === p.code}
                 onClick={() => setPaysFiltre(p.code)}
-                className={`cul-focus min-h-9 px-3 rounded-full text-[12px] border cursor-pointer ${
+                className={`cul-focus min-h-(--cible-min) px-3 rounded-full text-[12px] border cursor-pointer ${
                   paysFiltre === p.code
                     ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                     : "bg-surface border-border text-muted hover:text-foreground"
@@ -481,7 +481,6 @@ function DemandesContenu() {
             </label>
             <Input
               id="dem-titre"
-              size="large"
               value={titre}
               onChange={(e) => setTitre(e.target.value)}
               placeholder="Ex. 500 kg maïs jaune sec ou 100 poulets plumés vendredi"
@@ -492,7 +491,6 @@ function DemandesContenu() {
             <div>
               <label className="block text-[12px] font-semibold text-foreground mb-1">Catégorie</label>
               <Select
-                size="large"
                 className="w-full"
                 value={catNouvelle}
                 onChange={(v) => setCatNouvelle(v as CategorieProduitLocal)}
@@ -506,7 +504,6 @@ function DemandesContenu() {
             <div>
               <label className="block text-[12px] font-semibold text-foreground mb-1">Pays</label>
               <Select
-                size="large"
                 className="w-full"
                 value={paysNouvelle}
                 onChange={(v) => setPaysNouvelle(v as PaysUemoa)}
@@ -516,7 +513,7 @@ function DemandesContenu() {
 
             <div>
               <label className="block text-[12px] font-semibold text-foreground mb-1">Ville</label>
-              <Input size="large" value={villeNouvelle} onChange={(e) => setVilleNouvelle(e.target.value)} />
+              <Input value={villeNouvelle} onChange={(e) => setVilleNouvelle(e.target.value)} />
             </div>
 
             <div>
@@ -524,7 +521,6 @@ function DemandesContenu() {
                 Profil acheteur
               </label>
               <Select
-                size="large"
                 className="w-full"
                 value={typeAcheteur}
                 onChange={(v) => setTypeAcheteur(v as DemandeMarche["typeAcheteur"])}
@@ -542,7 +538,6 @@ function DemandesContenu() {
                 Volume total (kg)
               </label>
               <InputNumber
-                size="large"
                 min={10}
                 className="!w-full"
                 value={volumeKg}
@@ -555,7 +550,6 @@ function DemandesContenu() {
                 Budget plafond (FCFA/kg)
               </label>
               <InputNumber
-                size="large"
                 min={50}
                 className="!w-full"
                 value={budgetFcfaKg}
@@ -569,13 +563,13 @@ function DemandesContenu() {
               <label className="block text-[12px] font-semibold text-foreground mb-1">
                 Nom / Structure
               </label>
-              <Input size="large" value={acheteurNom} onChange={(e) => setAcheteurNom(e.target.value)} />
+              <Input value={acheteurNom} onChange={(e) => setAcheteurNom(e.target.value)} />
             </div>
             <div>
               <label className="block text-[12px] font-semibold text-foreground mb-1">
                 Délai souhaité
               </label>
-              <Input size="large" value={delaiSouhaite} onChange={(e) => setDelaiSouhaite(e.target.value)} />
+              <Input value={delaiSouhaite} onChange={(e) => setDelaiSouhaite(e.target.value)} />
             </div>
           </div>
 
@@ -592,12 +586,11 @@ function DemandesContenu() {
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button size="large" onClick={() => setNouvelleOuverte(false)}>
+            <Button onClick={() => setNouvelleOuverte(false)}>
               Annuler
             </Button>
             <Button
               type="primary"
-              size="large"
               disabled={!titre.trim()}
               onClick={publierDemande}
               className="font-semibold"
@@ -644,7 +637,6 @@ function DemandesContenu() {
                   Votre volume disponible
                 </label>
                 <Input
-                  size="large"
                   value={volumePropose}
                   onChange={(e) => setVolumePropose(e.target.value)}
                 />
@@ -654,7 +646,6 @@ function DemandesContenu() {
                   Votre prix proposé (FCFA/kg)
                 </label>
                 <InputNumber
-                  size="large"
                   min={50}
                   className="!w-full"
                   value={prixPropose}
@@ -671,14 +662,14 @@ function DemandesContenu() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2">
-              <Button size="large" icon={<CopyIcon className="w-4 h-4" />} onClick={copierReponse}>
+              <Button icon={<CopyIcon className="w-4 h-4" />} onClick={copierReponse}>
                 Copier la réponse
               </Button>
               <a
                 href={lienWaReponse}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cul-focus cul-btn-primary flex-1 justify-center no-underline min-h-11"
+                className="cul-focus cul-btn-primary flex-1 justify-center no-underline min-h-(--cible-tactile)"
               >
                 <span>Envoyer sur WhatsApp (wa.me)</span>
                 <ArrowRightIcon className="w-4 h-4" />

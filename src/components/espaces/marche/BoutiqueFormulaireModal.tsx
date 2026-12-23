@@ -145,7 +145,6 @@ function FormulaireNouveauProduit({
           Nom du produit / lot
         </label>
         <Input
-          size="large"
           value={libelle}
           onChange={(e) => setLibelle(e.target.value)}
           placeholder="Ex. Ananas Pain de Sucre bio, Tomates cerises…"
@@ -158,7 +157,6 @@ function FormulaireNouveauProduit({
             Rayon / Catégorie
           </label>
           <Select
-            size="large"
             className="w-full"
             value={categorie}
             onChange={(v) => setCategorie(v as Exclude<CategorieMarcheId, "toutes">)}
@@ -173,7 +171,6 @@ function FormulaireNouveauProduit({
             Délai d&apos;expédition
           </label>
           <Select
-            size="large"
             className="w-full"
             value={delai}
             onChange={setDelai}
@@ -216,7 +213,6 @@ function FormulaireNouveauProduit({
           </label>
           <Space.Compact className="w-full">
             <InputNumber
-              size="large"
               className="w-full"
               min={50}
               step={25}
@@ -234,7 +230,6 @@ function FormulaireNouveauProduit({
           </label>
           <Space.Compact className="w-full">
             <InputNumber
-              size="large"
               className="w-full"
               min={1}
               step={10}
@@ -251,7 +246,6 @@ function FormulaireNouveauProduit({
             Remise promo
           </label>
           <Select
-            size="large"
             className="w-full"
             value={remisePct}
             onChange={setRemisePct}
@@ -336,12 +330,11 @@ function FormulaireNouveauProduit({
       </div>
 
       <div className="flex justify-end gap-2 pt-2">
-        <Button size="large" onClick={onAnnuler}>
+        <Button onClick={onAnnuler}>
           Annuler
         </Button>
         <Button
           type="primary"
-          size="large"
           disabled={!libelle.trim()}
           onClick={soumettre}
           className="font-semibold"

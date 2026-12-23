@@ -182,7 +182,7 @@ function CompteContenu() {
           </span>
           <Link
             href="/gestion/parametres"
-            className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] border border-border bg-surface hover:bg-sunken text-xs font-semibold text-foreground no-underline transition-colors"
+            className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-(--cible-tactile) rounded-[var(--ork-use-radius-button)] border border-border bg-surface hover:bg-sunken text-xs font-semibold text-foreground no-underline transition-colors"
           >
             <SettingsIcon className="w-4 h-4 text-t-brand" aria-hidden="true" />
             Paramètres de l&apos;entreprise
@@ -261,7 +261,7 @@ function CompteContenu() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="cul-focus inline-flex items-center gap-2 px-4 h-10 rounded-[var(--ork-use-radius-button)] border border-border text-xs font-semibold text-foreground hover:bg-sunken transition-colors"
+                  className="cul-focus inline-flex items-center gap-2 px-4 h-(--cible-tactile) rounded-[var(--ork-use-radius-button)] border border-border text-xs font-semibold text-foreground hover:bg-sunken transition-colors"
                 >
                   <Logout2Icon className="w-4 h-4" aria-hidden="true" />
                   Se déconnecter
@@ -470,7 +470,7 @@ function CompteContenu() {
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <Link
                   href="/cultisia"
-                  className="cul-focus inline-flex items-center gap-2 px-4 h-10 rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary text-xs font-semibold no-underline hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
+                  className="cul-focus inline-flex items-center gap-2 px-4 h-(--cible-tactile) rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary text-xs font-semibold no-underline hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
                 >
                   Ouvrir Cultisia (plein écran)
                   <ArrowRightIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -544,7 +544,7 @@ function CompteContenu() {
                     viderPagesGardees();
                     setFeedbackAppareil("Les pages mises en cache hors ligne ont été nettoyées.");
                   }}
-                  className="cul-focus px-4 h-10 rounded-[var(--ork-use-radius-button)] border border-border bg-surface hover:bg-sunken text-xs font-semibold text-foreground transition-colors"
+                  className="cul-focus px-4 h-(--cible-tactile) rounded-[var(--ork-use-radius-button)] border border-border bg-surface hover:bg-sunken text-xs font-semibold text-foreground transition-colors"
                 >
                   Vider le cache des pages
                 </button>

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { AddCircleIcon, ArrowRightIcon, CheckIcon } from "@solar-icons/react/linear";
-import { APPEL } from "@/components/layout/marketing-nav";
+import { APPEL, DISCUTER } from "@/components/layout/marketing-nav";
 import { fr } from "@/lib/site/typo";
 
 const dire = (x: ReactNode) => (typeof x === "string" ? fr(x) : x);
@@ -10,6 +10,7 @@ export function BoutonAppel({ dore, note }: { dore?: boolean; note?: boolean }) 
   return (
     <div className="sp-appel">
       <Link href={APPEL.href} className={`cs-btn sp-btn-grand ${dore ? "cs-btn-cta" : "cs-btn-primary"}`}>{APPEL.label}</Link>
+      <Link href={DISCUTER.href} className="cs-btn sp-btn-grand sp-btn-second">{DISCUTER.label}</Link>
       {note ? <p>{APPEL.note}</p> : null}
     </div>
   );

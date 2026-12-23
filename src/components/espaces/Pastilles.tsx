@@ -139,7 +139,7 @@ export function NiveauPastille({ niveau, className = "", explique = false }: { n
   if (explique) {
     return (
       <Popover trigger={["click"]} placement="topRight" content={<span className="block max-w-[240px] text-[14px] leading-5">{aide}</span>} title={`Niveau d'aide : ${libelle}`}>
-        <button type="button" aria-label={`Niveau d'aide : ${libelle}. Toucher pour comprendre`} className="cul-focus relative z-10 min-h-11 px-1 -my-2 bg-transparent border-0 cursor-pointer">
+        <button type="button" aria-label={`Niveau d'aide : ${libelle}. Toucher pour comprendre`} className="cul-focus relative z-10 min-h-(--cible-tactile) px-1 -my-2 bg-transparent border-0 cursor-pointer">
           <span className={`cul-pastille cul-teinte-${niveau} ${className}`} data-niveau={niveau}>
             {libelle}
           </span>

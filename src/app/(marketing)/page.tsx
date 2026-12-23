@@ -27,6 +27,10 @@ export default async function PageAccueil() {
         </div>
       </section>
 
+      <Section ton="marque" titre="Une semaine à la ferme, sous tes yeux." texte="Un message part, une tâche arrive, le stock remonte, le budget suit. Regarde l'équipe travailler, ou choisis un espace.">
+        <Vitrine depart="gestion" />
+      </Section>
+
       <Section titre="Cultiso t'accompagne du début à la fin." texte="Avant de te lancer, pendant le travail, quand un problème arrive et le jour de la vente.">
         <Champs items={[
           { photo: "carnet-champ", titre: "Préparer", texte: "Tu as une idée ? Choisis l'activité et la taille. Tu vois ce qu'il faut réunir, le temps que ça prend et ce qui peut mal tourner.", href: "/produits/projets", position: "78% 50%" },
@@ -34,10 +38,6 @@ export default async function PageAccueil() {
           { photo: "laboratoire-tomate", titre: "Demander conseil", texte: "Une bête malade, une feuille tachée, un doute ? Cultisia te répond tout de suite. Si c'est sérieux, un expert prend le relais.", href: "/intelligence", position: "78% 40%" },
           { photo: "commercant-legumes", titre: "Vendre", texte: "Regarde les prix relevés dans les villes avant de te déplacer. Tu choisis où vendre, et quand.", href: "/produits/marche", position: "35% 40%" },
         ]} />
-      </Section>
-
-      <Section ton="marque" titre="Ouvre-le, touche-le." texte="Les cinq espaces de Cultiso, remplis avec une ferme d'exemple. Passe de l'un à l'autre.">
-        <Vitrine />
       </Section>
 
       <Section titre="Tu notes une fois. Tout le reste suit." texte="Kodjo achète deux sacs d'aliment. Le magasin est à jour, la dépense est notée et l'équipe sait qu'elle peut nourrir les poulets demain.">

@@ -63,7 +63,7 @@ function AlertesContenu({ membre }: { membre: Membre }) {
                   type="button"
                   onClick={() => setFiltre(opt.id)}
                   aria-pressed={actif}
-                  className="cul-focus cul-pill-tab !min-h-9 !px-3.5 !text-xs"
+                  className="cul-focus cul-pill-tab !min-h-(--cible-min) !px-3.5 !text-xs"
                 >
                   {opt.label}
                 </button>

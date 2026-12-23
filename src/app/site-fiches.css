@@ -1,0 +1,64 @@
+/* Fiches par activité (fi-). Rôles du design system uniquement. */
+.fi-sommaire { position: sticky; top: 72px; z-index: 4; border-bottom: 1px solid var(--outline-variant); background: var(--surface); }
+.fi-sommaire ul { display: flex; gap: var(--space-6); overflow-x: auto; scrollbar-width: none; }
+.fi-sommaire a { display: flex; align-items: center; min-height: 44px; color: var(--on-surface); font: 600 14px/20px var(--font-sans); text-decoration: none; white-space: nowrap; }
+.fi-sommaire a:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 6px; }
+#comprendre, #etapes, #reconnaitre, #compter, #decider { scroll-margin-top: 120px; }
+.fi-comprendre { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-16); align-items: start; }
+.fi-comprendre > div { display: grid; gap: var(--space-4); max-width: 62ch; font: 400 17px/28px var(--font-sans); }
+.fi-comprendre h2 { font: 700 32px/40px var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+.fi-chapeau { font: 500 18px/28px var(--font-sans); }
+.fi-etapes { display: grid; }
+.fi-etapes > li { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-6); padding-block: var(--space-6); border-top: 1px solid var(--outline-variant); }
+.fi-quand { color: var(--primary); font: 700 17px/26px var(--font-display); text-wrap: balance; }
+.fi-etapes h3 { margin-bottom: var(--space-2); font: 600 20px/28px var(--font-display); }
+.fi-etapes li > div > p { max-width: 68ch; font: 400 16px/26px var(--font-sans); }
+.fi-etapes dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-top: var(--space-5); }
+.fi-etapes dt, .fi-ennemis dt { font: 600 15px/24px var(--font-sans); }
+.fi-etapes dd, .fi-ennemis dd { color: var(--on-surface-variant); font: 400 16px/25px var(--font-sans); }
+.fi-etapes dl > div:last-child dt { color: var(--primary); }
+.fi-ennemis details { border-top: 1px solid var(--outline-variant); }
+.fi-ennemis details:last-child { border-bottom: 1px solid var(--outline-variant); }
+.fi-ennemis summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-4); cursor: pointer; list-style: none; }
+.fi-ennemis summary::-webkit-details-marker { display: none; }
+.fi-ennemis summary > span { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); flex: 1; gap: var(--space-2) var(--space-8); font: 400 15px/24px var(--font-sans); }
+.fi-ennemis summary b { font: 600 17px/26px var(--font-display); }
+.fi-ennemis summary svg { flex: none; width: 18px; height: 18px; transition: transform var(--duree-etat) var(--courbe-standard); }
+.fi-ennemis [open] summary svg { transform: rotate(180deg); }
+.fi-ennemis dl { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-8); padding: 0 38px var(--space-6) 0; }
+.fi-doute { max-width: 72ch; margin-top: var(--space-6) !important; font: 400 16px/26px var(--font-sans); }
+.fi-compter { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); align-items: start; }
+.fi-budget li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(40px, 1fr) 84px; align-items: center; gap: var(--space-4); min-height: 36px; font: 400 15px/21px var(--font-sans); }
+.fi-budget li + li { border-top: 1px solid var(--outline-variant); }
+.fi-budget i { display: block; height: 10px; }
+.fi-budget i b { display: block; height: 100%; border-radius: 3px; background: var(--data-prevu); }
+.fi-budget strong { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fi-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: var(--space-4); border-top: 2px solid var(--on-surface); font: 600 17px/26px var(--font-sans); }
+.fi-total strong { font: 700 22px/30px var(--font-display); font-variant-numeric: tabular-nums; }
+.fi-durables { margin-top: var(--space-3) !important; color: var(--on-surface-variant); font: 400 15px/24px var(--font-sans); }
+.fi-calcul { display: grid; gap: var(--space-6); padding: var(--space-6); border-radius: var(--radius-panel); background: var(--surface-container-lowest); box-shadow: var(--elev-2); }
+.fi-calcul > div:first-child { display: grid; gap: var(--space-4); }
+.fi-calcul label { display: grid; gap: 6px; font: 600 15px/22px var(--font-sans); }
+.fi-calcul input { width: 100%; height: var(--cible-grande); padding: 0 var(--space-4); border: 1px solid var(--outline); border-radius: var(--radius-control); background: var(--surface); color: var(--on-surface); font: 600 17px/24px var(--font-sans); font-variant-numeric: tabular-nums; }
+.fi-calcul input:focus-visible { outline: var(--focus-largeur) solid var(--focus-ring); outline-offset: 2px; }
+.fi-calcul dl > div { padding-block: var(--space-3); border-top: 1px solid var(--outline-variant); }
+.fi-calcul dt { color: var(--on-surface-variant); font: 400 15px/22px var(--font-sans); }
+.fi-calcul dd { font: 700 18px/26px var(--font-display); font-variant-numeric: tabular-nums; }
+.fi-perte dd { color: var(--data-defavorable); } .fi-gain dd { color: var(--primary); }
+.fi-calcul p { font: 400 16px/26px var(--font-sans); }
+.fi-erreurs li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2) var(--space-12); padding-block: var(--space-4); border-top: 1px solid var(--outline-variant); }
+.fi-erreurs p:first-child { color: var(--on-surface-variant); font: 600 17px/26px var(--font-display); text-decoration: line-through; text-decoration-color: var(--data-defavorable); text-decoration-thickness: 2px; }
+.fi-erreurs p:last-child { font: 400 16px/26px var(--font-sans); }
+.fi-avant { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); align-items: start; }
+.fi-avant h3 { margin-bottom: var(--space-4); font: 600 18px/26px var(--font-display); }
+.fi-pied { display: grid; grid-template-columns: 7fr 5fr; gap: var(--space-16); font: 400 16px/26px var(--font-sans); }
+.fi-pied h2 { margin-bottom: var(--space-3); font: 600 22px/30px var(--font-display); }
+.fi-pied > div:first-child ul { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+@media (max-width: 899px) {
+  .fi-comprendre, .fi-compter, .fi-avant, .fi-pied { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .fi-comprendre h2 { font-size: 32px; line-height: 38px; }
+  .fi-etapes > li, .fi-etapes dl, .fi-erreurs li, .fi-ennemis dl, .fi-ennemis summary > span { grid-template-columns: minmax(0, 1fr); }
+  .fi-etapes > li { gap: var(--space-2); } .fi-etapes dl, .fi-ennemis dl { gap: var(--space-3); padding-right: 0; }
+  .fi-calcul { padding: var(--space-5); }
+}
+.sp-ton-marque .sp-numeros li::before { color: var(--accent-sun); }

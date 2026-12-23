@@ -138,7 +138,7 @@ function Fiche({ id }: { id: string }) {
               role="tab"
               aria-selected={actif}
               onClick={() => setOnglet(o.cle)}
-              className={`cul-focus relative shrink-0 min-h-10 px-3 rounded-t-[var(--ork-use-radius-control)] border-0 inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors ${
+              className={`cul-focus relative shrink-0 min-h-(--cible-tactile) px-3 rounded-t-[var(--ork-use-radius-control)] border-0 inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors ${
                 actif
                   ? "bg-selected/50 text-t-brand font-semibold after:content-[''] after:absolute after:inset-x-2 after:bottom-0 after:h-[2.5px] after:bg-primary"
                   : "bg-transparent text-muted font-medium hover:text-foreground hover:bg-sunken/60"

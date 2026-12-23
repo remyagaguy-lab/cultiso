@@ -64,4 +64,4 @@ Contrairement à un outil de gestion générique qui démarre vide, Cultiso arri
 
 ## Accessibility & Inclusion
 
-- Conformité visée WCAG AA en modes clair et sombre, cibles tactiles confortables (`>= 44 px`) pour l'usage smartphone sur le terrain, textes courts et saisie guidée adaptée à des niveaux variés d'aisance numérique.
+- Conformité visée WCAG AA en modes clair et sombre, commandes de 44 px au doigt (36 px pour les petites) et de 32 px à la souris, jamais plus grosses que nécessaire pour l'usage smartphone sur le terrain, textes courts et saisie guidée adaptée à des niveaux variés d'aisance numérique.

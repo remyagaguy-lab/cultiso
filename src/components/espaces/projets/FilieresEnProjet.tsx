@@ -103,7 +103,7 @@ export function FilieresEnProjet() {
               </p>
             </div>
             {peutLancer ? (
-              <Button type="primary" className="!rounded-full" loading={enCours === f.id} onClick={() => lancer(f.id)}>
+              <Button type="primary" loading={enCours === f.id} onClick={() => lancer(f.id)}>
                 Lancer dans Gestion
               </Button>
             ) : (

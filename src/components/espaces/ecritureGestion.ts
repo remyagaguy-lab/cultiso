@@ -5,9 +5,10 @@
 import { useCallback } from "react";
 import { useDemo } from "@/components/app/DemoContext";
 import { nouvelId } from "@/lib/local/file-synchro";
-import { appliquerTacheFaiteAvecAutomatismes, definirNote, enregistrerExecutionAutomatisation } from "@/lib/local/etat";
+import { ajouterTacheCycleLocal, appliquerTacheFaiteAvecAutomatismes, definirNote, enregistrerExecutionAutomatisation, modifierTacheLocale } from "@/lib/local/etat";
 import { useModifierEtat } from "@/lib/local/hooks";
 import { etatTacheDemo, type Cycle, type Tache } from "@/lib/demo";
+import type { ChangementTache } from "@/modules/exploitation/ecriture-entreprise";
 import type { EffetAutomatisation } from "@/lib/entreprise/options";
 
 const PHRASE_APPAREIL = "Mémoire du navigateur saturée : impossible d'enregistrer.";
@@ -74,6 +75,43 @@ export function useBasculerTache() {
       return null;
     },
     [ecriture, modifier, membreActif.id, optionsEntreprise],
+  );
+}
+
+/** Change l'état, la date ou le responsable d'une tâche. */
+export function useModifierTache() {
+  const { ecriture } = useDemo();
+  const modifier = useModifierEtat();
+  return useCallback(
+    async (tache: Tache, changement: ChangementTache): Promise<string | null> => {
+      if (!ecriture) return modifier((e) => modifierTacheLocale(e, tache, changement, new Date().toISOString())) ? null : PHRASE_APPAREIL;
+      try {
+        await ecriture.modifierTache(tache.id, changement);
+        return null;
+      } catch (erreur) {
+        return phraseBase(erreur);
+      }
+    },
+    [ecriture, modifier],
+  );
+}
+
+/** Ajoute une tâche à un cycle. */
+export function useAjouterTache() {
+  const { ecriture } = useDemo();
+  const modifier = useModifierEtat();
+  return useCallback(
+    async (cycle: Cycle, t: Pick<Tache, "titre" | "debut_jour" | "duree_jours" | "assigne_a">): Promise<string | null> => {
+      const tache: Tache = { ...t, id: nouvelId("t"), ordre: (cycle.taches?.length ?? 0) + 1, categorie: "", etat: "a_faire" };
+      if (!ecriture) return modifier((e) => ajouterTacheCycleLocal(e, cycle.id, tache, new Date().toISOString())) ? null : PHRASE_APPAREIL;
+      try {
+        await ecriture.ajouterTache(cycle.activite_id, cycle.id, tache);
+        return null;
+      } catch (erreur) {
+        return phraseBase(erreur);
+      }
+    },
+    [ecriture, modifier],
   );
 }
 

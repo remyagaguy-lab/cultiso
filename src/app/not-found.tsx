@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "@/design-system/composants.css";
 import "@/app/site.css";
 import "@/app/site-grille.css";
+import "@/app/site-scene.css";
+import "@/app/site-marche.css";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";

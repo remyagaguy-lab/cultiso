@@ -12,6 +12,7 @@ import {
   depenseReelle,
   feuCycle,
   margePrevue,
+  retardJours,
   tresorerieTotale,
   type Cycle,
   type Feu,
@@ -227,7 +228,7 @@ export function kpiTaches(m: Membre): KpiTaches {
   return {
     // OPE-01 : seulement ce dont le moment est venu (ni annonce, ni alerte d'argent).
     aujourdhui: elements.filter((e) => e.tache && e.affichage !== "annonce").length,
-    enRetard: elements.filter((e) => e.affichage === "alerte_retard").length,
+    enRetard: elements.filter((e) => e.tache && retardJours(e.tache) > 0).length,
     faites,
     total,
   };

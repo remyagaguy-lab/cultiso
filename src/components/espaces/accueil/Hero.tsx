@@ -118,9 +118,24 @@ export function BentoMacro({ membre, montreFinances }: { membre: Membre; montreF
   const depenseTotaleActif = cycles.reduce((s, c) => s + depenseReelle(c), 0);
   const ratioBudget = budgetTotalActif > 0 ? Math.min(100, Math.round((depenseTotaleActif / budgetTotalActif) * 100)) : budgetPct;
 
+  // Sans budget écrit, un « 0 % » ou une marge de « +0 FCFA » ne veut rien dire : on montre ce qui est vrai, la dépense.
+  const sansBudget = budget.prevu === 0;
+  const montreMarge = montreFinances && (revenusPrevus > 0 || !sansBudget);
+
   return (
-    <div className={`@container grid grid-cols-1 gap-4 flex-1 items-stretch ${montreFinances ? "@lg:grid-cols-3" : "@md:grid-cols-2"}`}>
-      {montreFinances && (
+    <div className={`@container grid grid-cols-1 gap-4 flex-1 items-stretch ${montreMarge ? "@lg:grid-cols-3" : "@md:grid-cols-2"}`}>
+      {montreFinances && sansBudget && (
+        <article className="dash-carte dash-carte-vive relative p-4 flex flex-col justify-between gap-3 min-w-0">
+          <p className="m-0 text-[12.5px] leading-4 font-medium text-muted">
+            <Link href="/gestion/journal" className="cul-focus text-muted no-underline after:absolute after:inset-0 after:content-[''] after:rounded-[inherit]">
+              Dépensé jusqu&apos;ici
+            </Link>
+          </p>
+          <p className="m-0 font-title font-bold text-foreground tabular-nums tracking-normal text-[22px] leading-7">{fcfa(budget.reel)}</p>
+          <p className="m-0 text-[12px] leading-4 text-muted">Aucun budget prévu pour l&apos;instant.</p>
+        </article>
+      )}
+      {montreFinances && !sansBudget && (
         <article className="dash-carte dash-carte-vive relative p-4 flex flex-col justify-between gap-3 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <p className="m-0 text-[12.5px] leading-4 font-medium text-muted">
@@ -163,7 +178,7 @@ export function BentoMacro({ membre, montreFinances }: { membre: Membre; montreF
         </article>
       )}
 
-      {montreFinances && (
+      {montreMarge && (
         <article className="dash-carte dash-carte-vive relative p-4 flex flex-col justify-between gap-3 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <p className="m-0 text-[12.5px] leading-4 font-medium text-muted">

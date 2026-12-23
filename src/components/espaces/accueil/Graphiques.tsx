@@ -37,7 +37,7 @@ export function PrevuReel({ lignes }: { lignes: LigneCycleBudget[] }) {
           <li key={l.id}>
             <div className="flex items-baseline justify-between gap-3">
               <p className="m-0 min-w-0 text-[14px] leading-5 font-semibold text-foreground truncate">
-                <Link href={`/gestion/cycles/${l.id}/budget`} className="cul-focus inline-flex items-center min-h-11 -my-3 text-foreground no-underline hover:underline">
+                <Link href={`/gestion/cycles/${l.id}/budget`} className="cul-focus inline-flex items-center min-h-(--cible-tactile) -my-3 text-foreground no-underline hover:underline">
                   {l.activite}
                 </Link>
               </p>

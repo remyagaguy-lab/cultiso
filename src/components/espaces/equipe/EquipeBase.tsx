@@ -187,7 +187,6 @@ export function EquipeBase({ membre }: { membre: Membre }) {
         <div>
           <Button
             type="primary"
-            size="large"
             onClick={() => {
               setPoste(postesPermis.includes("operateur") ? "operateur" : postesPermis[0]);
               setErreur(null);

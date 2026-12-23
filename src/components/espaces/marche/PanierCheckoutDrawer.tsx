@@ -493,10 +493,9 @@ function ContenuPanierCheckout({
                 {carteRecapitulatif}
                 <Button
                   type="primary"
-                  size="large"
                   block
                   onClick={() => setEtape(1)}
-                  className="min-h-11 font-semibold"
+                  className="min-h-(--cible-tactile) font-semibold"
                   icon={<ArrowRightIcon className="w-4 h-4" />}
                   iconPlacement="end"
                 >
@@ -595,13 +594,11 @@ function ContenuPanierCheckout({
               </div>
 
               <Input
-                size="large"
                 value={adresse}
                 onChange={(e) => setAdresse(e.target.value)}
                 placeholder="Site, quartier ou adresse précise"
               />
               <Input
-                size="large"
                 value={telephoneNote}
                 onChange={(e) => setTelephoneNote(e.target.value)}
                 placeholder="Consigne au chauffeur (ex. portail nord, entre 9 h et 12 h)"
@@ -713,21 +710,19 @@ function ContenuPanierCheckout({
             {carteRecapitulatif}
             <Button
               type="primary"
-              size="large"
               block
               loading={soumissionEnCours}
               onClick={confirmerCommande}
-              className="min-h-11 font-semibold"
+              className="min-h-(--cible-tactile) font-semibold"
               icon={<BagCheckIcon className="w-4 h-4" />}
             >
               Confirmer la commande
             </Button>
             <Button
-              size="large"
               block
               onClick={() => setEtape(0)}
               icon={<ArrowLeftIcon className="w-4 h-4" />}
-              className="min-h-11"
+              className="min-h-(--cible-tactile)"
             >
               Retour au panier
             </Button>
@@ -901,23 +896,22 @@ function ContenuPanierCheckout({
               })}
               target="_blank"
               rel="noopener noreferrer"
-              className="cul-focus cul-btn-secondary flex-1 justify-center no-underline min-h-11"
+              className="cul-focus cul-btn-secondary flex-1 justify-center no-underline min-h-(--cible-tactile)"
             >
               <span>Envoyer sur WhatsApp (wa.me)</span>
             </a>
             <Button
               type="primary"
-              size="large"
               icon={<MapPointIcon className="w-4 h-4" />}
               onClick={() => {
                 onFermer();
                 router.push("/marche/commandes");
               }}
-              className="flex-1 min-h-11 font-semibold"
+              className="flex-1 min-h-(--cible-tactile) font-semibold"
             >
               Suivre ma livraison en direct
             </Button>
-            <Button size="large" onClick={onFermer} className="min-h-11">
+            <Button onClick={onFermer} className="min-h-(--cible-tactile)">
               Continuer mes achats
             </Button>
           </div>

@@ -14,7 +14,7 @@ import { alertesPour } from "@/lib/demo";
 
 export const ONGLETS_ACCUEIL = [
   { href: "/accueil", libelle: "Vue d'ensemble", exact: true, icone: Home2Icon },
-  { href: "/accueil/aujourdhui", libelle: "Aujourd'hui", exact: false, icone: CheckCircleIcon },
+  { href: "/accueil/aujourdhui", libelle: "À faire", exact: false, icone: CheckCircleIcon },
   { href: "/accueil/point", libelle: "Le point avec toi", exact: false, icone: ChartSquareIcon },
   { href: "/accueil/alertes", libelle: "Alertes", exact: false, icone: BellIcon },
 ] as const;
@@ -41,7 +41,7 @@ export function OngletsAccueil({ children }: { children: React.ReactNode }) {
                     <Link
                       href={o.href}
                       aria-current={actif ? "page" : undefined}
-                      className={`cul-focus relative shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border text-[13px] no-underline whitespace-nowrap transition-colors ${
+                      className={`cul-focus relative shrink-0 inline-flex items-center gap-1.5 min-h-(--cible-min) px-2.5 rounded-full border text-[13px] no-underline whitespace-nowrap transition-colors ${
                         actif
                           ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                           : "border-transparent bg-sunken/70 text-muted hover:text-foreground hover:bg-sunken font-medium"

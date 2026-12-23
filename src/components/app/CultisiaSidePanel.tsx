@@ -208,7 +208,7 @@ export function CultisiaSidePanel({ barreEpinglee = false }: { barreEpinglee?: b
           : "lg:static lg:z-auto lg:w-[348px] xl:w-[376px] lg:shadow-none"
       }`}
     >
-      <div className="min-h-[52px] shrink-0 px-3.5 py-2 border-b border-border bg-sunken/70 flex items-center justify-between gap-2">
+      <div className="h-(--barre-haute) shrink-0 px-3 border-b border-border bg-sunken/70 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span
             className="ork-avatar ork-avatar--ai w-8 h-8 flex items-center justify-center shrink-0"

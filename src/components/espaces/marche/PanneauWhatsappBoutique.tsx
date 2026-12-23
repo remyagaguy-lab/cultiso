@@ -177,7 +177,6 @@ export function PanneauWhatsappBoutique({
             </label>
             <InputNumber
               id="budget-booster-fcfa"
-              size="large"
               min={2000}
               step={2500}
               className="!w-full"

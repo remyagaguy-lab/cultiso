@@ -36,7 +36,7 @@ function unDesMots(texte: string, mots: readonly string[]): string | null {
   return mots.find((m) => motPresent(texte, m)) ?? null;
 }
 
-const REGIONS: ReadonlyArray<{ mot: string; libelle: string }> = [
+export const REGIONS: ReadonlyArray<{ mot: string; libelle: string }> = [
   { mot: "maritime", libelle: "Maritime" },
   { mot: "plateaux", libelle: "Plateaux" },
   { mot: "centrale", libelle: "Centrale" },
@@ -44,7 +44,7 @@ const REGIONS: ReadonlyArray<{ mot: string; libelle: string }> = [
   { mot: "savanes", libelle: "Savanes" },
 ];
 
-const VILLES: ReadonlyArray<{ mot: string; libelle: string }> = [
+export const VILLES: ReadonlyArray<{ mot: string; libelle: string }> = [
   { mot: "lome", libelle: "Lomé" },
   { mot: "tsevie", libelle: "Tsévié" },
   { mot: "kpalime", libelle: "Kpalimé" },
@@ -57,7 +57,7 @@ const VILLES: ReadonlyArray<{ mot: string; libelle: string }> = [
 ];
 
 /** Cultures reconnues → libellé de filière. Le premier mot trouvé dans chaque ligne suffit. */
-const CULTURES: ReadonlyArray<{ mots: readonly string[]; libelle: string }> = [
+export const CULTURES: ReadonlyArray<{ mots: readonly string[]; libelle: string }> = [
   { mots: ["tomate"], libelle: "Tomate" },
   { mots: ["mais"], libelle: "Maïs" },
   { mots: ["manioc"], libelle: "Manioc" },
@@ -79,7 +79,7 @@ const CULTURES: ReadonlyArray<{ mots: readonly string[]; libelle: string }> = [
   { mots: ["cereale", "cereales"], libelle: "Céréales" },
 ];
 
-const ELEVAGES: ReadonlyArray<{ mots: readonly string[]; libelle: string }> = [
+export const ELEVAGES: ReadonlyArray<{ mots: readonly string[]; libelle: string }> = [
   { mots: ["poule", "poules", "pondeuse", "pondeuses", "oeufs", "oeuf"], libelle: "Poules pondeuses" },
   { mots: ["poulet", "poulets", "volaille", "volailles"], libelle: "Poulet de chair" },
   { mots: ["porc", "porcs", "cochon", "cochons"], libelle: "Porc" },
@@ -90,13 +90,13 @@ const ELEVAGES: ReadonlyArray<{ mots: readonly string[]; libelle: string }> = [
   { mots: ["dinde", "dindes"], libelle: "Dindes" },
 ];
 
-const PISCICULTURE: ReadonlyArray<{ mots: readonly string[]; libelle: string }> = [
+export const PISCICULTURE: ReadonlyArray<{ mots: readonly string[]; libelle: string }> = [
   { mots: ["tilapia", "tilapias"], libelle: "Tilapia" },
   { mots: ["poisson", "poissons"], libelle: "Poissons" },
   { mots: ["pisciculture", "etang", "etangs", "bassin", "bassins"], libelle: "Pisciculture" },
 ];
 
-const TRANSFORMATION: ReadonlyArray<{ mots: readonly string[]; libelle: string }> = [
+export const TRANSFORMATION: ReadonlyArray<{ mots: readonly string[]; libelle: string }> = [
   { mots: ["gari"], libelle: "Gari" },
   { mots: ["attieke"], libelle: "Attiéké" },
   { mots: ["huile"], libelle: "Huile" },

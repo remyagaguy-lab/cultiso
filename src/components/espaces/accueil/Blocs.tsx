@@ -34,7 +34,7 @@ const pluriel = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? "s" : 
 
 function Lien({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="acc-ligne cul-focus flex items-center justify-between gap-3 min-h-11 px-2 -mx-2 py-2 rounded-[var(--ork-use-radius-control)] no-underline text-foreground">
+    <Link href={href} className="acc-ligne cul-focus flex items-center justify-between gap-3 min-h-(--cible-tactile) px-2 -mx-2 py-2 rounded-[var(--ork-use-radius-control)] no-underline text-foreground">
       <span className="min-w-0 flex-1">{children}</span>
       <ArrowRightIcon className="w-4 h-4 shrink-0 text-muted" aria-hidden="true" />
     </Link>
@@ -115,7 +115,7 @@ export function BlocProchaine({ membre: m }: { membre: Membre }) {
         const jours = prochaineEcheance(c)?.jours ?? 0;
         return (
           <li key={c.id}>
-            <Link href={`/gestion/cycles/${c.id}`} className="acc-ligne cul-focus relative flex items-center gap-3 min-h-12 py-2.5 px-2 -mx-2 rounded-[12px] no-underline text-foreground">
+            <Link href={`/gestion/cycles/${c.id}`} className="acc-ligne cul-focus relative flex items-center gap-3 min-h-(--cible-tactile) py-2.5 px-2 -mx-2 rounded-[12px] no-underline text-foreground">
               <span aria-hidden="true" className="shrink-0 min-w-[44px] h-7 px-2 rounded-full bg-sunken text-foreground text-[12px] font-semibold tabular-nums flex items-center justify-center">
                 {jours}&nbsp;j
               </span>
@@ -231,7 +231,7 @@ export function BlocSaisieEquipe() {
         <h3 className="m-0 mb-1 text-[13px] leading-5 font-semibold text-muted">Tu notes régulièrement ? (7 derniers jours)</h3>
         <ul className="m-0 p-0 list-none divide-y divide-[var(--ork-use-border-default)]">
           {parActivite.map(({ c, nom, s }) => (
-            <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5 min-h-11">
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5 min-h-(--cible-tactile)">
               <span className="text-[15px] leading-5 text-foreground">
                 {nom?.nom} : {s.jours} jour{s.jours > 1 ? "s" : ""} sur {s.fenetre}
               </span>
@@ -247,7 +247,7 @@ export function BlocSaisieEquipe() {
         ) : (
           <ul className="m-0 p-0 list-none">
             {aRetard.map(([id, n]) => (
-              <li key={id} className="flex items-center gap-2.5 min-h-11 text-[15px] leading-6 text-foreground">
+              <li key={id} className="flex items-center gap-2.5 min-h-(--cible-tactile) text-[15px] leading-6 text-foreground">
                 <AvatarMembre membreId={id} taille={28} />
                 {membre(id)?.nom.split(" ")[0] ?? id} : {pluriel(n, "tâche")} en retard
               </li>
@@ -270,7 +270,7 @@ export function BlocSansJustificatif() {
     <div className="flex flex-col gap-2">
       <p className="m-0 font-title font-semibold text-foreground text-[22px] leading-8">{n === 0 ? "Aucune" : n}</p>
       <p className="m-0 text-[15px] leading-6 text-foreground">{n === 0 ? "Toutes les dépenses sont reliées à une ligne du budget." : `${pluriel(n, "dépense")} ne sont reliées à aucune ligne du budget.`}</p>
-      <Link href="/gestion/journal" className="cul-focus inline-flex items-center min-h-11 text-[14px] font-semibold text-t-brand no-underline">
+      <Link href="/gestion/journal" className="cul-focus inline-flex items-center min-h-(--cible-tactile) text-[14px] font-semibold text-t-brand no-underline">
         Ouvrir le journal
       </Link>
       <p className="m-0 text-[12px] leading-4 text-muted">Les justificatifs (photos de factures) arrivent plus tard : pour l&apos;instant, on compte les dépenses sans ligne de budget.</p>

@@ -81,7 +81,7 @@ export default function PagePoint() {
                     </div>
                     <Link
                       href={`/gestion/cycles/${s.cycleId}`}
-                      className="cul-focus inline-flex items-center min-h-10 text-[13.5px] font-semibold text-t-brand no-underline hover:underline"
+                      className="cul-focus inline-flex items-center min-h-(--cible-tactile) text-[13.5px] font-semibold text-t-brand no-underline hover:underline"
                     >
                       Ouvrir le cycle →
                     </Link>

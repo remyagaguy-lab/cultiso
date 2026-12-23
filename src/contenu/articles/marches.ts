@@ -292,6 +292,28 @@ Tu as maintenant un prix au kilo, daté, sur un marché connu. Il te reste à le
 
 Sept lignes, une minute. Au bout de trois mois, tu auras l'historique de prix que personne d'autre n'a dans ton village.
 
+## Un cas suivi jusqu'au bout
+
+:::exemple
+Yao, près de Sokodé, reçoit trois prix pour son soja le même jour.
+
+- Un voisin : « 1 100 le bol. » Le bol de son marché pèse 2,4 kg, donc 458 FCFA le kilo. C'est un prix de détail.
+- Un collecteur : « 38 000 le sac. » Yao pèse le sac : 104 kg. Cela fait 365 FCFA le kilo, payé tout de suite, au champ.
+- Une usine : « 420 le kilo, rendu chez nous, payé à quinze jours. » Le transport coûte 30 FCFA le kilo. Il lui reste 390 FCFA.
+
+Le plus gros chiffre, 458, est celui de la vente au bol. Pour toucher ce prix, il faut passer des journées au marché. Entre les deux autres, l'usine donne 25 FCFA de plus par kilo, mais il faut attendre quinze jours. Sur une tonne, c'est 25 000 FCFA. À Yao de voir s'il peut attendre.
+:::
+
+## À toi de jouer
+
+On te propose 24 000 FCFA pour un sac de haricots de 50 kg, et une vendeuse t'offre 1 250 FCFA le bol de 2,5 kg. Qui paie le mieux ? Que dois-tu encore demander ?
+
+:::deplier Voir la réponse
+Le sac : 24 000 ÷ 50 = 480 FCFA le kilo. Le bol : 1 250 ÷ 2,5 = 500 FCFA le kilo.
+
+La vendeuse paie 20 FCFA de plus par kilo. Mais demande-lui combien de bols elle prend, quand elle paie, et qui transporte. Si elle n'en prend que dix, elle achète 25 kg. Le reste sera à vendre ailleurs.
+:::
+
 ## Sources
 
 Écarts entre régions calculés sur les relevés du [Programme alimentaire mondial au Togo](https://data.humdata.org/dataset/wfp-food-prices-for-togo), de janvier 2024 à octobre 2026, licence CC BY-IGO. Les montants des exemples servent à montrer le calcul.

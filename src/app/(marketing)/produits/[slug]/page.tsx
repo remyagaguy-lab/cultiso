@@ -35,7 +35,7 @@ export default async function PageProduit({ params }: Props) {
     <>
       <OuverturePage cle={`produits/${slug}`} position={s.position} ecran={<Morceau cle={s.ecran} />} />
       <Section ton="creux"><Rangees items={p.rangees} /></Section>
-      {p.ecran ? <Section ton="marque" titre={`${p.nom}, en vrai.`} texte="Touche l'aperçu : il réagit comme l'application."><Vitrine depart={p.ecran} /></Section> : null}
+      {p.ecran ? <Section ton="marque" titre={`${p.nom}, en vrai.`} texte="La ferme d'exemple au travail. Choisis un autre espace si tu veux comparer."><Vitrine depart={p.ecran} seul /></Section> : null}
       {p.plus ? <Section titre="Et aussi."><ul className="sp-plus">{p.plus.map((x) => <li key={x}>{x}</li>)}</ul><div className="sp-hero-lien"><LienFleche href="/fonctionnalites">Voir toutes les fonctionnalités</LienFleche></div></Section> : null}
       <Questions items={p.questions} />
       <Fin photo={s.fin} position={s.finPosition} titre={p.fin} />

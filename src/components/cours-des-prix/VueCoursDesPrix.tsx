@@ -1,50 +1,20 @@
-import { Suspense } from "react";
 import { EnTeteEcran, PageEspace } from "@/components/espaces/Structure";
 import { MesProduitsMarche } from "@/components/espaces/accueil/MesProduitsMarche";
-import type { PriceRecord, Product } from "@/types/prices";
-import PriceDashboard from "./PriceDashboard";
+import { TableauCours } from "@/components/marche-public/TableauCours";
+import type { DonneesMarche } from "@/lib/marche/lire-cours";
+import "@/app/site-marche.css";
 
-interface VueCoursDesPrixProps {
-  initialProducts: Product[];
-  initialLocations: string[];
-  initialData: PriceRecord[];
-  avecComparatifBoutique?: boolean;
-}
-
-export function VueCoursDesPrix({
-  initialProducts,
-  initialLocations,
-  initialData,
-  avecComparatifBoutique = false,
-}: VueCoursDesPrixProps) {
+/** Les cours des prix dans l'application : le même tableau que sur le site, avec les produits de l'entreprise au-dessus. */
+export function VueCoursDesPrix({ marche, avecComparatifBoutique = false }: { marche: DonneesMarche; avecComparatifBoutique?: boolean }) {
   return (
     <PageEspace large>
       <EnTeteEcran
-        signature="Marché · Observatoire national"
-        titre="Cours des prix agricoles"
-        etat="Comparez vos tarifs aux relevés des marchés locaux pour ajuster vos ventes et marges."
-        action={
-          avecComparatifBoutique
-            ? { libelle: "Proposer un prix", href: "/marche/prix/proposer" }
-            : undefined
-        }
+        titre="Cours des prix"
+        etat="Compare tes prix à ceux relevés sur les marchés."
+        action={avecComparatifBoutique ? { libelle: "Proposer un prix", href: "/marche/prix/proposer" } : undefined}
       />
-
       {avecComparatifBoutique && <MesProduitsMarche integre />}
-
-      <Suspense
-        fallback={
-          <div className="h-64 rounded-[var(--ork-use-radius-card)] bg-surface border border-border flex items-center justify-center text-sm text-muted">
-            Chargement des données du marché...
-          </div>
-        }
-      >
-        <PriceDashboard
-          initialProducts={initialProducts}
-          initialLocations={initialLocations}
-          initialData={initialData}
-        />
-      </Suspense>
+      <TableauCours lignes={marche.lignes} autres={marche.autres} panne={marche.panne} interne />
     </PageEspace>
   );
 }

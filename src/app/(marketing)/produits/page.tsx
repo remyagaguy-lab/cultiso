@@ -11,7 +11,7 @@ export default function PageProduits() {
   return (
     <>
       <OuverturePage cle="produits" position="50% 35%" ecran={<Morceau cle="lecture" />} />
-      <Section ton="marque" titre="Fais le tour." texte="Touche un espace pour l'ouvrir. Les chiffres sont ceux d'une ferme d'exemple."><Vitrine depart="gestion" /></Section>
+      <Section ton="marque" titre="Fais le tour." texte="Les cinq espaces travaillent ensemble. Les chiffres sont ceux d'une ferme d'exemple."><Vitrine depart="gestion" /></Section>
       <Section titre="Chaque espace répond à une question.">
         <Champs colonnes={3} format="3x2" items={[
           { photo: "carnet-champ", titre: "Projets", texte: "Est-ce que je me lance ? Simule, compare, prépare ton dossier.", href: "/produits/projets", position: "70% 50%" },

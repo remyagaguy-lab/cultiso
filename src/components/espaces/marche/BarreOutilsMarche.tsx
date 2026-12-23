@@ -79,7 +79,6 @@ export function BarreOutilsMarche<T extends string>({
       <div className="flex flex-wrap items-center gap-2.5 min-w-0">
         <div className="flex-1 basis-[210px] min-w-0">
           <Input
-            size="large"
             allowClear
             value={recherche}
             onChange={(e) => onRecherche(e.target.value)}
@@ -92,7 +91,6 @@ export function BarreOutilsMarche<T extends string>({
         <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           {selectSecondaire && (
             <Select
-              size="large"
               value={selectSecondaire.valeur}
               onChange={selectSecondaire.onChange}
               options={selectSecondaire.options}
@@ -103,7 +101,6 @@ export function BarreOutilsMarche<T extends string>({
 
           {tri && (
             <Select
-              size="large"
               value={tri.valeur}
               onChange={tri.onChange}
               options={tri.options}
@@ -144,7 +141,7 @@ export function BarreOutilsMarche<T extends string>({
               type="button"
               aria-pressed={afficherKpis}
               onClick={onToggleKpis}
-              className={`cul-focus inline-flex items-center gap-1.5 min-h-9 px-3 rounded-full border text-[12.5px] font-semibold cursor-pointer transition-colors shrink-0 ${
+              className={`cul-focus inline-flex items-center gap-1.5 min-h-(--cible-min) px-3 rounded-full border text-[12.5px] font-semibold cursor-pointer transition-colors shrink-0 ${
                 afficherKpis
                   ? "border-border bg-surface text-foreground hover:bg-sunken"
                   : "border-[var(--cul-pill-active-border)] bg-[var(--cul-pill-active-bg)] text-[var(--cul-pill-active-fg)]"
@@ -169,7 +166,7 @@ export function BarreOutilsMarche<T extends string>({
                 type="button"
                 aria-pressed={actif}
                 onClick={() => onFacette(f.cle)}
-                className="cul-focus cul-pill-tab !min-h-9 !px-3.5 !text-[12.5px]"
+                className="cul-focus cul-pill-tab !min-h-(--cible-min) !px-3.5 !text-[12.5px]"
               >
                 <span>{f.libelle}</span>
                 <span
@@ -190,7 +187,7 @@ export function BarreOutilsMarche<T extends string>({
           <button
             type="button"
             onClick={onReinitialiser}
-            className="cul-focus inline-flex items-center gap-1 min-h-9 px-2.5 rounded-[var(--ork-use-radius-control)] border-0 bg-transparent text-[12.5px] font-semibold text-t-brand hover:bg-sunken cursor-pointer transition-colors"
+            className="cul-focus inline-flex items-center gap-1 min-h-(--cible-min) px-2.5 rounded-[var(--ork-use-radius-control)] border-0 bg-transparent text-[12.5px] font-semibold text-t-brand hover:bg-sunken cursor-pointer transition-colors"
           >
             <RestartIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Réinitialiser</span>

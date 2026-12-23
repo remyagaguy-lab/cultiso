@@ -26,6 +26,7 @@ import {
   sitePath,
   sitesActuels,
 } from "@/lib/demo";
+import { libelleTaille } from "@/lib/demo/taille";
 import { aUnAcces } from "@/lib/demo/equipe";
 import type { Membre } from "@/lib/demo/types";
 import {
@@ -114,7 +115,7 @@ const ONGLETS_PARAMETRES: {
   { id: "activites", label: "Activités", sousTitre: "Cultures, élevage et services", icon: ChecklistMinimalisticIcon },
   { id: "modules", label: "Modules actifs", sousTitre: "Apps et affichage par profil", icon: Tuning2Icon },
   { id: "automatismes", label: "Automatismes", sousTitre: "Règles Quand → Alors", icon: BoltIcon },
-  { id: "champs", label: "Suivis sur mesure", sousTitre: "Champs dynamiques JSONB", icon: ChecklistMinimalisticIcon },
+  { id: "champs", label: "Suivis sur mesure", sousTitre: "Ce que tu veux noter en plus", icon: ChecklistMinimalisticIcon },
   { id: "applications", label: "Centre d'applications", sousTitre: "Google Calendar, Sheets, WhatsApp, n8n", icon: LinkRoundIcon },
 ];
 
@@ -420,19 +421,19 @@ export default function ParametresPage() {
         <div>
           <h1 className="text-2xl font-bold font-title text-foreground m-0">Paramètres de l&apos;entreprise</h1>
           <p className="text-sm text-muted mt-1 mb-0">
-            Organisation de {activeWorkspace.name}, modules actifs, automatismes métier et suivis sur mesure (JSONB).
+            Organisation de {activeWorkspace.name}, modules actifs, automatismes métier et suivis sur mesure.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/compte"
-            className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] border border-border bg-surface hover:bg-sunken text-xs font-semibold text-foreground no-underline transition-colors"
+            className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-(--cible-tactile) rounded-[var(--ork-use-radius-button)] border border-border bg-surface hover:bg-sunken text-xs font-semibold text-foreground no-underline transition-colors"
           >
             Mon compte personnel
           </Link>
           <Link
             href="/gestion/equipe"
-            className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-xs font-semibold no-underline transition-colors"
+            className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-(--cible-tactile) rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-xs font-semibold no-underline transition-colors"
           >
             Gérer l&apos;équipe
             <ArrowRightIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -454,16 +455,16 @@ export default function ParametresPage() {
                 type="button"
                 onClick={() => setOnglet(item.id)}
                 aria-current={actif ? "page" : undefined}
-                className={`cul-focus cul-rail-item shrink-0 flex items-center gap-3 px-3.5 py-2.5 text-left min-h-11 ${
+                className={`cul-focus cul-rail-item !justify-start !gap-2.5 shrink-0 text-left min-h-(--cible-tactile) ${
                   actif ? "" : "text-foreground"
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${actif ? "text-[var(--cul-amber-on-solid)]" : "text-muted"}`} aria-hidden="true" />
+                <Icon className={`w-4 h-4 shrink-0 ${actif ? "" : "text-muted"}`} aria-hidden="true" />
                 <div className="min-w-0">
-                  <div className={`text-[13.5px] leading-5 truncate ${actif ? "font-semibold" : "font-medium"}`}>
+                  <div className={`text-[13.5px] leading-[18px] truncate ${actif ? "font-semibold" : "font-medium"}`}>
                     {item.label}
                   </div>
-                  <div className={`hidden @4xl:block text-[11.5px] truncate ${actif ? "text-[var(--cul-amber-on-solid)]/80" : "text-muted"}`}>{item.sousTitre}</div>
+                  <div className={`hidden @4xl:block text-[11.5px] leading-4 font-normal truncate ${actif ? "" : "text-muted"}`}>{item.sousTitre}</div>
                 </div>
               </button>
             );
@@ -556,7 +557,7 @@ export default function ParametresPage() {
                 </div>
                 <Link
                   href="/gestion/equipe"
-                  className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary text-xs font-semibold no-underline hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
+                  className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-(--cible-tactile) rounded-[var(--ork-use-radius-button)] bg-primary text-on-primary text-xs font-semibold no-underline hover:bg-[var(--ork-use-background-brand-bold-hover)] transition-colors"
                 >
                   Ouvrir le module Équipe
                   <ArrowRightIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -643,7 +644,7 @@ export default function ParametresPage() {
                 </div>
                 <Link
                   href="/gestion/activites"
-                  className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[var(--ork-use-radius-button)] border border-border bg-surface hover:bg-sunken text-xs font-semibold text-foreground no-underline transition-colors"
+                  className="cul-focus inline-flex items-center gap-1.5 px-3.5 h-(--cible-tactile) rounded-[var(--ork-use-radius-button)] border border-border bg-surface hover:bg-sunken text-xs font-semibold text-foreground no-underline transition-colors"
                 >
                   Gérer et ajouter des activités
                   <ArrowRightIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -669,7 +670,7 @@ export default function ParametresPage() {
                           </div>
                         </div>
                         <span className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface border border-border text-t-brand">
-                          {a.taille.valeur} {a.taille.unite}
+                          {libelleTaille(a.taille) || "Taille à préciser"}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-border/60">
@@ -885,7 +886,7 @@ export default function ParametresPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold font-title text-foreground m-0">
-                    Suivis &amp; champs sur mesure (JSONB)
+                    Suivis &amp; champs sur mesure
                   </h2>
                   <p className="text-xs text-muted mt-0.5 mb-0">
                     Stockage dynamique sans aucune colonne SQL rigide : visibles uniquement dans les écrans choisis (tâches ou Journal).
@@ -1062,7 +1063,7 @@ export default function ParametresPage() {
                 <button
                   type="button"
                   onClick={() => setFiltreCatApp("toutes")}
-                  className={`cul-focus min-h-9 px-3 rounded-[var(--ork-use-radius-control)] border text-xs font-semibold cursor-pointer ${
+                  className={`cul-focus min-h-(--cible-min) px-3 rounded-[var(--ork-use-radius-control)] border text-xs font-semibold cursor-pointer ${
                     filtreCatApp === "toutes"
                       ? "border-[var(--ork-use-border-brand)] bg-[var(--ork-use-surface-selected)] text-[var(--ork-use-text-brand)]"
                       : "border-border bg-surface text-muted hover:text-foreground"
@@ -1076,7 +1077,7 @@ export default function ParametresPage() {
                       key={cat}
                       type="button"
                       onClick={() => setFiltreCatApp(cat)}
-                      className={`cul-focus min-h-9 px-3 rounded-[var(--ork-use-radius-control)] border text-xs font-semibold cursor-pointer ${
+                      className={`cul-focus min-h-(--cible-min) px-3 rounded-[var(--ork-use-radius-control)] border text-xs font-semibold cursor-pointer ${
                         filtreCatApp === cat
                           ? "border-[var(--ork-use-border-brand)] bg-[var(--ork-use-surface-selected)] text-[var(--ork-use-text-brand)]"
                           : "border-border bg-surface text-muted hover:text-foreground"

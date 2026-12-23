@@ -135,7 +135,6 @@ export function ChampReponse(props: Props) {
       return (
         <InputNumber
           style={{ width: "100%", maxWidth: 384 }}
-          size="large"
           min={0}
           value={typeof valeur === "number" ? valeur : null}
           disabled={desactive}

@@ -76,7 +76,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 44px;
+  min-height: var(--cible-tactile);
   padding: 10px 14px;
   border-radius: 12px;
   border: 1px solid var(--ork-use-border-default);

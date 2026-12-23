@@ -48,7 +48,7 @@ export function SelecteurCycle() {
         id="selecteur-cycle"
         value={connu ? valeur : ""}
         onChange={(e) => router.push(e.target.value ? `/gestion/cycles/${e.target.value}` : "/gestion")}
-        className="cul-focus w-full min-h-11 px-3 rounded-[var(--ork-use-radius-control)] border border-border-strong bg-surface text-foreground text-[15px]"
+        className="cul-focus w-full min-h-(--cible-tactile) px-3 rounded-[var(--ork-use-radius-control)] border border-border-strong bg-surface text-foreground text-[15px]"
       >
         <option value="">Tous les cycles</option>
         {options.map((o) => (

@@ -1,266 +1,211 @@
-import { fr } from "@/lib/site/typo";
 import type { ReactNode } from "react";
-import { CheckIcon, MicrophoneIcon, ArrowRightIcon } from "@solar-icons/react/linear";
-import { Badge, Origine, PlanReel } from "@/components/ds/Composants";
-import { formatNombre } from "@/components/ds/format";
+import { CheckIcon, DocumentTextIcon, MapPointIcon, PaperclipIcon, UserCheckIcon, WalletMoneyIcon } from "@solar-icons/react/linear";
+import { Origine } from "@/components/ds/Composants";
 import { IconeCultisia } from "@/components/layout/IconeNav";
+import { fr } from "@/lib/site/typo";
+import { Cadre } from "./scene/Cadre";
+import { PERSONNES, Visage, type Personne } from "./scene/Personnes";
+import { f, Jauge, Puce, type Activite } from "./scene/Vues";
 
 /*
- * Les écrans d'illustration du site public : une ferme inventée, dite comme telle sous chaque écran.
- * Tomate, 1 ha : les montants sont ceux du moteur Projets (src/lib/demo/donnees/explorateur.json, statut « brouillon_ia »),
- * donc toujours marqués « Estimation ». Rien ici ne vient d'un vrai client ni du compte de démonstration privé.
+ * Les morceaux d'interface du site public, chacun attaché à une idée d'une page. Une ferme inventée, dite comme telle.
+ * Montants : moteur Projets (src/lib/demo/donnees/explorateur.json, « brouillon_ia »), donc toujours marqués « Estimation ».
+ * Rien ici ne vient d'un vrai client ni du compte de démonstration privé.
  */
-export type CleEcran = "accueil" | "gestion" | "cultisia" | "projets" | "marche";
-
-const F = ({ n, u = "FCFA" }: { n: number; u?: string }) => <span className="cs-num sp-nb">{formatNombre(n)}<small>{` ${u}`}</small></span>;
-
-function Tete({ titre, texte, droite }: { titre: string; texte: string; droite?: ReactNode }) {
+type LigneTache = [nom: string, qui: Personne, quand: string, fait?: boolean];
+function Taches({ vue, act, lignes }: { vue: string; act: Activite; lignes: LigneTache[] }) {
+  const faits = lignes.filter((l) => l[3]).length;
   return (
-    <div className="sp-e-tete">
-      <div><p className="sp-e-titre">{titre}</p><p className="sp-e-texte">{texte}</p></div>
-      {droite}
-    </div>
-  );
-}
-
-export function Taches({ lignes }: { lignes: [string, string, boolean?][] }) {
-  return (
-    <ul className="sp-taches">
-      {lignes.map(([t, d, fait]) => (
-        <li key={t} className={fait ? "sp-fait" : undefined}>
-          <span className="sp-rond">{fait ? <CheckIcon aria-hidden="true" /> : null}</span>
-          <span><b>{t}</b><small>{d}</small></span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const SCENARIOS = [
-  { nom: "Mauvaise année", valeur: 115000 },
-  { nom: "Année réaliste", valeur: 565000 },
-  { nom: "Bonne année", valeur: 1165000 },
-];
-
-export function Scenarios() {
-  const max = 1165000;
-  return (
-    <div className="sp-scen">
-      {SCENARIOS.map((s, i) => (
-        <div key={s.nom} className={`sp-scen-ligne${i === 1 ? " sp-scen-fort" : ""}`}>
-          <span>{s.nom}</span>
-          <span className="sp-scen-piste"><i style={{ width: `${(s.valeur / max) * 100}%` }} /></span>
-          <F n={s.valeur} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function Prix({ lignes }: { lignes: [string, string, number, string][] }) {
-  return (
-    <ul className="sp-prix">
-      {lignes.map(([p, m, v, u]) => (
-        <li key={p + m}><span><b>{p}</b><small>{m}</small></span><F n={v} u={u} /></li>
-      ))}
-    </ul>
-  );
-}
-
-export function Echange({ question, children, sources }: { question: string; children: ReactNode; sources?: string[] }) {
-  return (
-    <div className="sp-echange">
-      <p className="sp-bulle-moi">{fr(question)}</p>
-      <div className="sp-reponse">
-        <IconeCultisia className="sp-ic" />
-        <div>
-          {children}
-          {sources ? <p className="sp-sources"><span>Sources</span>{sources.map((s) => <span key={s} className="sp-source">{s}</span>)}</p> : null}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function Confirmation({ titre, lignes }: { titre: string; lignes: [string, string][] }) {
-  return (
-    <div className="sp-confirm">
-      <p>{titre}</p>
-      <dl>{lignes.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
-      <span className="sp-confirm-actions" aria-hidden="true"><b>Confirmer</b><i>Modifier</i></span>
-    </div>
-  );
-}
-
-function EcranAccueil() {
-  return (
-    <>
-      <Tete titre="Bonjour Afi" texte="La tomate suit le plan. Une dépense attend ton accord." droite={<Badge tone="vert" dot>Campagne en cours</Badge>} />
-      <div className="sp-e-chiffres">
-        <div><small>Dépensé</small><F n={412000} /></div>
-        <div><small>Budget prévu</small><F n={635000} /></div>
-        <div><small>Tâches du jour</small><F n={3} u="à faire" /></div>
-      </div>
-      <div className="sp-e-duo">
-        <div className="sp-e-bloc">
-          <p className="sp-e-sous">À faire aujourd&apos;hui</p>
-          <Taches lignes={[["Arroser la parcelle nord", "Avant 9 h", true], ["Désherber entre les lignes", "Parcelle nord"], ["Relever les plants malades", "Avec photo"]]} />
-        </div>
-        <div className="sp-e-bloc">
-          <p className="sp-e-sous">À décider</p>
-          <Confirmation titre="Kodjo a noté une dépense" lignes={[["Objet", "Engrais, 2 sacs"], ["Montant", "36 000 FCFA"]]} />
-        </div>
-      </div>
-    </>
-  );
-}
-
-function EcranGestion() {
-  return (
-    <>
-      <Tete titre="Tomate, parcelle nord" texte="Campagne de saison sèche, jour 42 sur 70" droite={<Badge tone="vert" dot>Dans les temps</Badge>} />
-      <ol className="sp-frise">
-        {["Pépinière", "Repiquage", "Entretien", "Récolte", "Vente"].map((e, i) => (
-          <li key={e} className={i < 2 ? "sp-passe" : i === 2 ? "sp-present" : undefined}><i>{i < 2 ? <CheckIcon aria-hidden="true" /> : i + 1}</i>{e}</li>
+    <Cadre espace="gestion" vue={vue} droite={<span className="sc-m-compte">{faits} sur {lignes.length}</span>}>
+      <Jauge v={faits / lignes.length} />
+      <ul className="sc-liste sc-m-taches">
+        {lignes.map(([n, q, h, ok]) => (
+          <li key={n} className={ok ? "sc-fait" : undefined}>
+            <span className="sc-coche">{ok ? <CheckIcon aria-hidden="true" /> : null}</span>
+            <span><b>{n}</b><small>{PERSONNES[q].nom}, {h}</small></span><Visage qui={q} taille={28} />
+          </li>
         ))}
-      </ol>
-      <div className="sp-e-duo sp-e-duo-egal">
-        <PlanReel label="Semences et engrais" prevu={210000} reel={196000} unit="FCFA" />
-        <PlanReel label="Main-d'œuvre" prevu={180000} reel={204000} unit="FCFA" />
-      </div>
-      <p className="sp-note-ecran">La main-d&apos;œuvre dépasse le prévu. Le désherbage a pris deux jours de plus.</p>
-    </>
-  );
-}
-
-function EcranCultisia() {
-  return (
-    <div className="sp-e-chat">
-      <Echange question="J'ai payé 36 000 francs d'engrais ce matin." sources={undefined}>
-        <p>C&apos;est noté, je te prépare la dépense. Vérifie avant d&apos;enregistrer.</p>
-        <Confirmation titre="Ajouter une dépense" lignes={[["Catégorie", "Semences et engrais"], ["Montant", "36 000 FCFA"], ["Campagne", "Tomate, parcelle nord"]]} />
-      </Echange>
-      <Echange question="Pourquoi les feuilles du bas jaunissent ?" sources={["Fiche tomate", "Guide de fertilisation"]}>
-        <p>Souvent un manque d&apos;azote, ou un excès d&apos;eau. Regarde si le sol reste mouillé le soir. Si oui, espace les arrosages avant de rajouter de l&apos;engrais.</p>
-      </Echange>
-      <p className="sp-saisie" aria-hidden="true">Pose ta question<MicrophoneIcon /></p>
-    </div>
-  );
-}
-
-function EcranProjets() {
-  return (
-    <>
-      <Tete titre="Tomate, 1 hectare" texte="Une campagne de 70 jours" droite={<Origine kind="estimation" />} />
-      <div className="sp-e-chiffres">
-        <div><small>À réunir au départ</small><F n={382667} /></div>
-        <div><small>Ventes prévues</small><F n={1200000} /></div>
-        <div><small>Risque</small><span className="sp-nb">Moyen</span></div>
-      </div>
-      <div className="sp-e-bloc">
-        <p className="sp-e-sous">Ce qu&apos;il te reste après une année</p>
-        <Scenarios />
-      </div>
-      <p className="sp-note-ecran">Même une mauvaise année laisse un gain, à condition de tenir les charges prévues.</p>
-    </>
-  );
-}
-
-function EcranMarche() {
-  return (
-    <>
-      <Tete titre="Cours des prix" texte="Relevés du 31 août 2026" droite={<Badge tone="neutre">Accès libre</Badge>} />
-      <div className="sp-e-duo sp-e-duo-egal">
-        <div className="sp-e-bloc">
-          <p className="sp-e-sous">Maïs nouveau et ancien</p>
-          <Prix lignes={[["Maïs nouveau", "Wahala", 250, "FCFA / bol"], ["Maïs ancien", "Wahala", 325, "FCFA / bol"], ["Maïs ancien", "Asrama", 350, "FCFA / bol"], ["Maïs", "Mango", 400, "FCFA / bol"]]} />
-        </div>
-        <div className="sp-e-bloc">
-          <p className="sp-e-sous">Haricot, mil et soja</p>
-          <Prix lignes={[["Haricot", "Wahala", 1500, "FCFA / bol"], ["Haricot", "Mango", 1800, "FCFA / bol"], ["Mil", "Asrama", 700, "FCFA / bol"], ["Soja", "Mango", 1200, "FCFA / bol"]]} />
-        </div>
-      </div>
-      <p className="sp-note-ecran">Le même jour, le haricot se vendait 300&nbsp;FCFA de plus le bol à Mango qu&apos;à Wahala.</p>
-    </>
-  );
-}
-
-export const ECRANS: Record<CleEcran, () => ReactNode> = {
-  accueil: EcranAccueil, gestion: EcranGestion, cultisia: EcranCultisia, projets: EcranProjets, marche: EcranMarche,
-};
-
-function Equipe({ lignes }: { lignes: [string, string, string][] }) {
-  return (
-    <div className="sp-m">
-      <p className="sp-e-sous">Qui voit quoi</p>
-      <ul className="sp-equipe">
-        {lignes.map(([n, p, v]) => <li key={n}><span className="sp-init">{n[0]}</span><span><b>{n}</b><small>{p}</small></span><span className="sp-voit">{v}</span></li>)}
       </ul>
+      <p className="sc-m-pied"><Puce act={act} /></p>
+    </Cadre>
+  );
+}
+
+type Niveau = "ok" | "bas" | "moyen";
+const DIT = { ok: "Suffisant", bas: "À racheter", moyen: "À surveiller" } as const;
+const TON = { ok: "vert", bas: "rouge", moyen: "or" } as const;
+function Stocks({ vue = "Stocks", lignes }: { vue?: string; lignes: [nom: string, n: number, max: number, unite: string, dit: string, etat: Niveau][] }) {
+  return (
+    <Cadre espace="gestion" vue={vue}>
+      <ul className="sc-m-stock">
+        {lignes.map(([n, v, max, u, d, e]) => (
+          <li key={n}><span><b>{n}</b><small>{d}</small></span><span className="sc-m-nb"><b>{f(v)}</b> {u}</span><Jauge v={v / max} ton={TON[e]} /><span className={`sc-etat sc-etat-${TON[e]}`}>{DIT[e]}</span></li>
+        ))}
+      </ul>
+    </Cadre>
+  );
+}
+
+function Equipe({ lignes }: { lignes: [Personne, string, string][] }) {
+  return (
+    <Cadre espace="gestion" vue="Équipe" droite={<span className="sc-m-compte">{lignes.length} personnes</span>}>
+      <ul className="sc-liste sc-m-equipe">
+        {lignes.map(([q, poste, voit]) => <li key={q}><Visage qui={q} taille={36} /><span><b>{PERSONNES[q].nom}</b><small>{poste}</small></span><span className="sc-m-acces">{voit}</span></li>)}
+      </ul>
+    </Cadre>
+  );
+}
+
+function Echange({ qui = "afi", question, sources, children, vue = "Conversation" }: { qui?: Personne; question: string; sources?: string[]; children: ReactNode; vue?: string }) {
+  return (
+    <Cadre espace="cultisia" vue={vue}>
+      <div className="sc-m-dit"><Visage qui={qui} taille={32} /><div><b>{PERSONNES[qui].nom}</b><p>{fr(question)}</p></div></div>
+      <div className="sc-m-dit sc-m-reponse">
+        <Visage qui="cultisia" taille={32} />
+        <div>
+          <b>Cultisia</b>{children}
+          {sources ? <p className="sc-m-sources"><span>Documents lus</span>{sources.map((s) => <span key={s}><DocumentTextIcon aria-hidden="true" />{s}</span>)}</p> : null}
+        </div>
+      </div>
+    </Cadre>
+  );
+}
+
+function Confirmation({ titre, qui, lignes, piece }: { titre: string; qui?: Personne; lignes: [string, string][]; piece?: string }) {
+  return (
+    <div className="sc-m-confirm">
+      <p>{qui ? <Visage qui={qui} taille={28} /> : <IconeCultisia className="sp-ic" />}<b>{titre}</b></p>
+      <dl>{lignes.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+      {piece ? <span className="sc-m-piece"><PaperclipIcon aria-hidden="true" />{piece}</span> : null}
+      <span className="sc-fiche-actions" aria-hidden="true"><i>Confirmer</i><em>Modifier</em></span>
     </div>
   );
 }
 
-/** Petits morceaux d'interface, chacun attaché à une idée d'une page. */
+const ANNEES: [string, number][] = [["Mauvaise année", 115000], ["Année normale", 565000], ["Bonne année", 1165000]];
+function Scenarios() {
+  return (
+    <Cadre espace="projets" vue="Tomate, 1 hectare" droite={<Origine kind="estimation" />}>
+      <p className="sc-m-question">Ce qu&apos;il te reste après une année, en FCFA</p>
+      <div className="sc-annees sc-m-annees">
+        {ANNEES.map(([n, v]) => <div key={n}><span className="sc-colonne"><i style={{ transform: `scaleY(${v / 1165000})` }} /></span><b>{f(v)}</b><small>{n}</small></div>)}
+      </div>
+      <dl className="sc-m-reperes"><div><dt>À réunir au départ</dt><dd>{f(382667)}</dd></div><div><dt>Risque</dt><dd>Moyen</dd></div></dl>
+    </Cadre>
+  );
+}
+
+function PlanReel({ lignes }: { lignes: [string, number, number][] }) {
+  const max = Math.max(...lignes.flatMap((l) => [l[1], l[2]]));
+  return (
+    <Cadre espace="gestion" vue="Prévu et réel" droite={<span className="sc-m-compte">FCFA</span>}>
+      <ul className="sc-m-ecarts">
+        {lignes.map(([n, p, r]) => (
+          <li key={n}>
+            <p><b>{n}</b><span className={`sc-etat sc-etat-${r > p ? "rouge" : "vert"}`}>{r > p ? `${f(r - p)} de trop` : `${f(p - r)} de moins`}</span></p>
+            <span><small>Prévu</small><Jauge v={p / max} ton="doux" /><b>{f(p)}</b></span>
+            <span><small>Réel</small><Jauge v={r / max} ton={r > p ? "rouge" : "vert"} /><b>{f(r)}</b></span>
+          </li>
+        ))}
+      </ul>
+    </Cadre>
+  );
+}
+
 export const MORCEAUX = {
-  scenarios: () => <div className="sp-m"><p className="sp-e-sous">Tomate, 1 hectare</p><Scenarios /><Origine kind="estimation" /></div>,
+  scenarios: () => <Scenarios />,
   comparer: () => (
-    <div className="sp-m">
-      <table className="sp-comparer">
-        <thead><tr><td /><th scope="col">Tomate</th><th scope="col">Piment</th></tr></thead>
+    <Cadre espace="projets" vue="Comparer" droite={<Origine kind="estimation" />}>
+      <table className="sc-m-duel">
+        <thead><tr><td /><th scope="col"><Puce act="Tomate" /></th><th scope="col"><span className="sc-act sc-act-poulets">Piment</span></th></tr></thead>
         <tbody>
-          <tr><th scope="row">À réunir</th><td>382 667</td><td>373 333</td></tr>
-          <tr><th scope="row">Reste, an 1</th><td>565 000</td><td>722 000</td></tr>
-          <tr><th scope="row">Risque</th><td>Moyen</td><td>Moyen</td></tr>
+          {([["À réunir", 382667, 373333], ["Mauvaise année", 115000, 162000], ["Année normale", 565000, 722000], ["Bonne année", 1165000, 1562000]] as const).map(([n, a, b]) => <tr key={n}><th scope="row">{n}</th><td>{f(a)}</td><td>{f(b)}</td></tr>)}
+          <tr><th scope="row">Durée</th><td>70 jours</td><td>90 jours</td></tr>
+          <tr><th scope="row">Risque</th><td><span className="sc-etat sc-etat-or">Moyen</span></td><td><span className="sc-etat sc-etat-or">Moyen</span></td></tr>
         </tbody>
       </table>
-      <Origine kind="estimation">Estimation, 1 ha, en FCFA</Origine>
-    </div>
+    </Cadre>
   ),
   dossier: () => (
-    <div className="sp-m sp-feuille">
-      <p className="sp-feuille-titre">Plan d&apos;affaires</p>
-      <p className="sp-e-texte">Tomate de saison sèche, 1 hectare</p>
-      <ul>{["Le projet et le porteur", "Le marché visé", "Le plan de production", "Les dépenses et les ventes", "L'argent en caisse, mois par mois", "Le financement demandé"].map((l) => <li key={l}><CheckIcon aria-hidden="true" />{l}</li>)}</ul>
-    </div>
+    <Cadre espace="projets" vue="Dossier" droite={<span className="sc-etat sc-etat-vert">Prêt à relire</span>}>
+      <div className="sc-dossier sc-m-dossier">
+        <div className="sc-page"><small>Plan d&apos;affaires</small><b>Tomate de saison sèche</b><span /><span /><span /><i /><span /><span /></div>
+        <ul className="sc-liste">{["Le projet et le porteur", "Le marché visé", "Le plan de production", "Dépenses et ventes", "La caisse, mois par mois", "Le financement demandé"].map((l) => <li key={l}><span className="sc-coche sc-coche-f"><CheckIcon aria-hidden="true" /></span><span>{l}</span></li>)}</ul>
+      </div>
+    </Cadre>
   ),
-  planreel: () => <div className="sp-m sp-m-nu"><PlanReel label="Semences et engrais" prevu={210000} reel={196000} unit="FCFA" /><PlanReel label="Main-d'œuvre" prevu={180000} reel={204000} unit="FCFA" /></div>,
-  taches: () => <div className="sp-m"><p className="sp-e-sous">Aujourd&apos;hui, parcelle nord</p><Taches lignes={[["Arroser", "Fait par Yao à 7 h 40", true], ["Désherber entre les lignes", "Confié à Yao"], ["Relever les plants malades", "Confié à Afi"]]} /></div>,
-  stocks: () => <div className="sp-m"><p className="sp-e-sous">Stocks</p><Prix lignes={[["Engrais NPK", "Magasin, assez pour 3 semaines", 6, "sacs"], ["Semences de tomate", "Magasin", 2, "sachets"], ["Caisses de récolte", "Hangar", 40, "caisses"]]} /></div>,
-  equipe: () => <Equipe lignes={[["Afi", "Propriétaire", "Tout"], ["Koffi", "Responsable", "Sa campagne et son budget"], ["Yao", "Terrain", "Ses tâches du jour"], ["Edem", "Comptable", "Les finances"]]} />,
-  prix: () => <div className="sp-m"><p className="sp-e-sous">Haricot, 31 août 2026</p><Prix lignes={[["Mango", "Relevé", 1800, "FCFA / bol"], ["Wahala", "Relevé", 1500, "FCFA / bol"]]} /></div>,
+  planreel: () => <PlanReel lignes={[["Semences et engrais", 210000, 196000], ["Main-d'œuvre", 180000, 204000]]} />,
+  taches: () => <Taches vue="Parcelle nord, aujourd'hui" act="Tomate" lignes={[["Arroser", "yao", "fait à 7 h 40", true], ["Désherber entre les lignes", "yao", "avant 11 h"], ["Relever les plants malades", "afi", "avec photo"]]} />,
+  stocks: () => <Stocks lignes={[["Engrais NPK", 6, 8, "sacs", "Assez pour 3 semaines", "ok"], ["Semences de tomate", 2, 6, "sachets", "Une demi-parcelle", "moyen"], ["Caisses de récolte", 40, 60, "caisses", "Hangar", "ok"]]} />,
+  equipe: () => <Equipe lignes={[["afi", "Propriétaire", "Tout"], ["koffi", "Responsable", "Sa campagne, son budget"], ["yao", "Terrain", "Ses tâches du jour"], ["edem", "Comptable", "Les finances"]]} />,
+  prix: () => (
+    <Cadre espace="marche" vue="Haricot" droite={<span className="sc-m-compte">31 août 2026</span>}>
+      <div className="sc-villes sc-m-villes">
+        {([["Mango", 1800], ["Wahala", 1500]] as const).map(([v, p], i) => <div key={v} className={i ? undefined : "sc-choisi"}><span><MapPointIcon aria-hidden="true" />{v}</span><Jauge v={p / 1800} ton={i ? "doux" : "vert"} /><b>{f(p)}</b></div>)}
+      </div>
+      <p className="sc-m-note">FCFA le bol. 300 francs d&apos;écart, le même jour.</p>
+    </Cadre>
+  ),
   seuil: () => (
-    <div className="sp-m">
-      <p className="sp-e-sous">Ton prix minimum</p>
-      <div className="sp-seuil"><i style={{ width: "53%" }} /><b style={{ left: "53%" }}>Charges couvertes</b></div>
-      <p className="sp-e-texte">Avec 635&nbsp;000&nbsp;FCFA de dépenses pour 1&nbsp;200&nbsp;000&nbsp;FCFA de ventes prévues, tu rentres dans tes frais à 53&nbsp;% des ventes. Au-delà, tu gagnes de l&apos;argent.</p>
-      <Origine kind="estimation" />
-    </div>
+    <Cadre espace="projets" vue="Ton prix minimum" droite={<Origine kind="estimation" />}>
+      <div className="sc-m-seuil"><i /><span style={{ left: "53%" }}><b>53 %</b>des ventes : tes frais sont couverts</span></div>
+      <dl className="sc-m-reperes"><div><dt>Dépenses</dt><dd>{f(635000)}</dd></div><div><dt>Ventes prévues</dt><dd>{f(1200000)}</dd></div><div><dt>Reste</dt><dd>{f(565000)}</dd></div></dl>
+      <p className="sc-m-note">Pour 8&nbsp;000 kg, tes frais sont à 80 francs le kilo. En dessous, tu perds.</p>
+    </Cadre>
   ),
   expert: () => (
-    <div className="sp-m">
-      <p className="sp-e-sous">Demande envoyée</p>
-      <ol className="sp-etapes">
-        <li className="sp-passe"><b>Tu poses ta question</b><small>Cultisia prépare le résumé et joint tes chiffres</small></li>
-        <li className="sp-passe"><b>Tu relis et tu envoies</b><small>Rien ne part sans ton accord</small></li>
-        <li className="sp-present"><b>L&apos;expert étudie ton dossier</b><small>Il voit l&apos;activité, les montants, tes observations</small></li>
-        <li><b>Tu reçois son avis</b><small>Il reste attaché à ton projet</small></li>
+    <Cadre espace="cultisia" vue="Avis d'expert" droite={<span className="sc-etat sc-etat-or">En étude</span>}>
+      <ol className="sc-m-etapes">
+        {([["Question posée", "Cultisia joint tes chiffres et tes photos", 2], ["Relue et envoyée par toi", "Rien ne part sans ton accord", 2], ["L'expert étudie ton dossier", "Il voit l'activité, les montants, tes observations", 1], ["Tu reçois son avis", "Il reste attaché à ton projet", 0]] as const).map(([a, b, e]) => (
+          <li key={a} className={e === 1 ? "sc-m-ici" : e ? "sc-m-passe" : undefined}><span>{e === 2 ? <CheckIcon aria-hidden="true" /> : e ? <UserCheckIcon aria-hidden="true" /> : null}</span><div><b>{a}</b><small>{b}</small></div></li>
+        ))}
       </ol>
-    </div>
+    </Cadre>
   ),
-  question: () => <div className="sp-m sp-m-chat"><Echange question="Pourquoi les feuilles du bas jaunissent ?" sources={["Fiche tomate", "Guide de fertilisation"]}><p>Souvent un manque d&apos;azote, ou un excès d&apos;eau. Regarde si le sol reste mouillé le soir avant de rajouter de l&apos;engrais.</p></Echange></div>,
-  terrain: () => <div className="sp-m sp-m-chat"><Echange question="Mes poulets halètent à midi, que faire ?" sources={["Guide du poulet de chair"]}><p>Ils souffrent de la chaleur. Donne de l&apos;eau fraîche, fais circuler l&apos;air et évite de les nourrir aux heures chaudes. Si des morts surviennent, appelle un vétérinaire.</p></Echange></div>,
-  lecture: () => <div className="sp-m sp-m-chat"><Echange question="Est-ce que je tiens mon budget ?" sources={["Journal de ta campagne"]}><p>Oui, sur l&apos;ensemble. Tu as dépensé <b>412&nbsp;000&nbsp;FCFA</b> sur 635&nbsp;000 prévus. Une ligne dépasse : la main-d&apos;œuvre, de <b>24&nbsp;000&nbsp;FCFA</b>.</p></Echange></div>,
-  saisie: () => <div className="sp-m sp-m-chat"><Echange question="J'ai payé 36 000 francs d'engrais ce matin."><p>Je te prépare la dépense.</p><Confirmation titre="Ajouter une dépense" lignes={[["Catégorie", "Semences et engrais"], ["Montant", "36 000 FCFA"]]} /></Echange></div>,
-  accord: () => <div className="sp-m"><p className="sp-e-sous">À décider</p><Confirmation titre="Kodjo a noté une dépense" lignes={[["Objet", "Engrais, 2 sacs"], ["Montant", "36 000 FCFA"]]} /></div>,
-  sol: () => <div className="sp-m"><p className="sp-e-sous">Ton canton, ton sol</p><p className="sp-e-texte">Choisis ton canton. Cultiso affiche les caractéristiques du sol, puis les variétés conseillées au Togo et leur engrais.</p><p className="sp-lien-ligne">373 cantons du Togo<ArrowRightIcon aria-hidden="true" /></p><Origine kind="estimation">Doses en cours de validation</Origine></div>,
-  tachesVolaille: () => <div className="sp-m"><p className="sp-e-sous">Aujourd&apos;hui, bande de 500 poulets</p><Taches lignes={[["Donner l'aliment du matin", "Fait par Yao à 6 h 30", true], ["Nettoyer les abreuvoirs", "Confié à Yao"], ["Peser vingt poulets", "Confié à Afi"]]} /></div>,
-  stocksVolaille: () => <div className="sp-m"><p className="sp-e-sous">Stocks du poulailler</p><Prix lignes={[["Aliment croissance", "Assez pour 5 jours", 12, "sacs"], ["Litière", "Hangar", 8, "sacs"], ["Abreuvoirs de rechange", "Magasin", 4, "pièces"]]} /></div>,
-  tachesEtang: () => <div className="sp-m"><p className="sp-e-sous">Aujourd&apos;hui, étang 1</p><Taches lignes={[["Nourrir le matin", "Fait par Yao à 8 h", true], ["Noter la couleur de l'eau", "Confié à Yao"], ["Vérifier l'arrivée d'eau", "Confié à Afi"]]} /></div>,
-  stocksEtang: () => <div className="sp-m"><p className="sp-e-sous">Étang 1, tilapia</p><Prix lignes={[["Alevins mis en charge", "Début du cycle", 5000, "alevins"], ["Aliment restant", "Assez pour 9 jours", 7, "sacs"], ["Filets", "Hangar", 2, "pièces"]]} /></div>,
-  projetEtang: () => <div className="sp-m"><p className="sp-e-sous">Tilapia, un étang de 5 000 alevins</p><Prix lignes={[["À réunir au départ", "Avant la première vente", 1280333, "FCFA"], ["Durée d'un cycle", "De l'alevin à la pêche", 180, "jours"]]} /><Origine kind="estimation" /></div>,
-  lotGari: () => <div className="sp-m"><p className="sp-e-sous">Gari, fournée 12</p><Prix lignes={[["Manioc acheté", "Ce qui entre", 500, "kg"], ["Gari obtenu", "Ce qui sort", 110, "kg"], ["Rendement", "Pour 100 kg de manioc", 22, "kg"]]} /></div>,
-  equipeCoop: () => <Equipe lignes={[["Akossiwa", "Présidente", "L'ensemble"], ["Komi", "Magasinier", "Les stocks"], ["Essi", "Trésorière", "La caisse et le budget"], ["Yao", "Terrain", "Ses tâches du jour"]]} />,
-  provenance: () => <div className="sp-m sp-prov"><Origine kind="reference" /><Origine kind="estimation" /><Origine kind="ajustee" /><Origine kind="saisie" /><Origine kind="cultisia" /></div>,
+  question: () => <Echange question="Pourquoi les feuilles du bas jaunissent ?" sources={["Fiche tomate", "Guide de fertilisation"]}><p>Souvent un manque d&apos;azote, ou un excès d&apos;eau. Regarde si le sol reste mouillé le soir avant de rajouter de l&apos;engrais.</p></Echange>,
+  terrain: () => <Echange qui="yao" question="Mes poulets halètent à midi, que faire ?" sources={["Guide du poulet de chair"]}><p>Ils souffrent de la chaleur. Donne de l&apos;eau fraîche, fais circuler l&apos;air et évite de les nourrir aux heures chaudes. Si des morts surviennent, appelle un vétérinaire.</p></Echange>,
+  lecture: () => (
+    <Echange question="Est-ce que je tiens mon budget ?">
+      <p>Oui, sur l&apos;ensemble. Une ligne dépasse&nbsp;: la main-d&apos;œuvre, de <b>{f(24000)}&nbsp;FCFA</b>.</p>
+      <div className="sc-m-budget"><p><span>Dépensé</span><b>{f(412000)} sur {f(635000)}</b></p><Jauge v={412 / 635} /></div>
+      <p className="sc-m-sources"><span>Documents lus</span><span><WalletMoneyIcon aria-hidden="true" />Journal de ta campagne</span></p>
+    </Echange>
+  ),
+  saisie: () => <Echange qui="kodjo" question="J'ai payé 36 000 francs d'engrais ce matin."><p>Je te prépare la dépense.</p><Confirmation titre="Ajouter une dépense" lignes={[["Catégorie", "Semences et engrais"], ["Montant", "36 000 FCFA"], ["Pour", "Tomate, parcelle nord"]]} /></Echange>,
+  accord: () => <Cadre espace="accueil" vue="À décider" droite={<span className="sc-etat sc-etat-or">Attend ton accord</span>}><Confirmation qui="kodjo" titre="Kodjo a noté une dépense" lignes={[["Objet", "Engrais, 2 sacs"], ["Montant", "36 000 FCFA"], ["Budget restant", "223 000 FCFA"]]} piece="Photo du reçu" /></Cadre>,
+  sol: () => (
+    <Cadre espace="projets" vue="Ton canton, ton sol" droite={<span className="sc-m-compte">373 cantons</span>}>
+      <p className="sc-cherche"><MapPointIcon aria-hidden="true" />Choisis ton canton</p>
+      <ul className="sc-liste">{["Les caractéristiques du sol", "Les variétés conseillées au Togo", "L'engrais, sac par sac"].map((x) => <li key={x}><span className="sc-coche sc-coche-f"><CheckIcon aria-hidden="true" /></span><span>{x}</span></li>)}</ul>
+      <p className="sc-m-note">Doses en cours de validation par des spécialistes.</p>
+    </Cadre>
+  ),
+  tachesVolaille: () => <Taches vue="500 poulets, aujourd'hui" act="Poulets" lignes={[["Donner l'aliment du matin", "yao", "fait à 6 h 30", true], ["Nettoyer les abreuvoirs", "yao", "avant 10 h"], ["Peser vingt poulets", "koffi", "à 16 h"]]} />,
+  stocksVolaille: () => <Stocks vue="Magasin du poulailler" lignes={[["Aliment croissance", 5, 15, "sacs", "Assez pour 5 jours", "bas"], ["Litière", 8, 12, "sacs", "3 semaines", "ok"], ["Vaccins", 1, 2, "flacons", "Prochain rappel samedi", "moyen"]]} />,
+  tachesEtang: () => <Taches vue="Étang 1, aujourd'hui" act="Tilapia" lignes={[["Nourrir le matin", "yao", "fait à 8 h", true], ["Noter la couleur de l'eau", "yao", "à midi"], ["Vérifier l'arrivée d'eau", "koffi", "avant 17 h"]]} />,
+  stocksEtang: () => <Stocks vue="Étang 1, tilapia" lignes={[["Aliment restant", 7, 20, "sacs", "Assez pour 9 jours", "moyen"], ["Chaux agricole", 2, 4, "sacs", "Prochain vide", "ok"], ["Filets", 2, 2, "pièces", "Hangar", "ok"]]} />,
+  projetEtang: () => (
+    <Cadre espace="projets" vue="Tilapia, 5 000 alevins" droite={<Origine kind="estimation" />}>
+      <dl className="sc-m-reperes"><div><dt>À réunir au départ</dt><dd>{f(1280333)}</dd></div><div><dt>Un cycle</dt><dd>180 jours</dd></div></dl>
+      <p className="sc-m-question">L&apos;aliment, de loin la première dépense</p>
+      <ul className="sc-m-parts">{([["Aliment", 880000], ["Main-d'œuvre", 210000], ["Alevins", 175000], ["Pompe et filets", 165000], ["Chaux", 32000]] as const).map(([n, v], i) => <li key={n}><span>{n}</span><Jauge v={v / 880000} ton={i ? "doux" : "or"} /><b>{f(v)}</b></li>)}</ul>
+    </Cadre>
+  ),
+  lotGari: () => (
+    <Cadre espace="gestion" vue="Gari, fournée 12" droite={<span className="sc-etat sc-etat-vert">Terminée</span>}>
+      <ol className="sc-m-flux">{([["Manioc", "500 kg"], ["Râpé et pressé", "2 jours"], ["Gari", "110 kg"]] as const).map(([a, b]) => <li key={a}><b>{b}</b><small>{a}</small></li>)}</ol>
+      <div className="sc-m-budget"><p><span>Pour 100 kg de manioc</span><b>22 kg de gari</b></p><Jauge v={22 / 30} /></div>
+      <p className="sc-m-note">La fournée 11 avait donné 24 kg. Racines plus humides&nbsp;?</p>
+    </Cadre>
+  ),
+  equipeCoop: () => <Equipe lignes={[["akossiwa", "Présidente", "L'ensemble"], ["komi", "Magasinier", "Les stocks"], ["essi", "Trésorière", "La caisse et le budget"], ["yao", "Terrain", "Ses tâches du jour"]]} />,
+  provenance: () => (
+    <Cadre espace="projets" vue="D'où vient ce chiffre ?">
+      <ul className="sc-liste sc-m-prov">
+        {([["Prix de l'engrais", <Origine key="r" kind="reference" />], ["Rendement attendu", <Origine key="e" kind="estimation" />], ["Main-d'œuvre", <Origine key="a" kind="ajustee" />], ["Loyer du terrain", <Origine key="s" kind="saisie" />]] as [string, ReactNode][]).map(([a, o]) => <li key={a}><DocumentTextIcon aria-hidden="true" /><span>{a}</span>{o}</li>)}
+      </ul>
+    </Cadre>
+  ),
 } satisfies Record<string, () => ReactNode>;
 export type CleMorceau = keyof typeof MORCEAUX;
 export function Morceau({ cle }: { cle: CleMorceau }) {

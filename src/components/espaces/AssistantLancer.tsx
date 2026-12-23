@@ -176,8 +176,8 @@ export function AssistantLancer({
           <Bandeau>Dans la démo, le lancement reste sur cet appareil et n&apos;écrit rien en base. Il apparaît dans ta gestion, où tu peux le suivre.</Bandeau>
           {probleme && <Bandeau ton="orange">{probleme}</Bandeau>}
           <div className="flex flex-wrap gap-2">
-            <Button size="large" onClick={() => setEtape(1)}>Retour</Button>
-            <Button type="primary" size="large" onClick={confirmer}>Confirmer et lancer</Button>
+            <Button onClick={() => setEtape(1)}>Retour</Button>
+            <Button type="primary" onClick={confirmer}>Confirmer et lancer</Button>
           </div>
         </div>
       )}
@@ -189,10 +189,10 @@ export function AssistantLancer({
           </p>
           <div className="flex flex-wrap gap-2">
             <Link href={`/gestion/cycles/${lance.cycleId}`} className="no-underline">
-              <Button type="primary" size="large">Voir le cycle</Button>
+              <Button type="primary">Voir le cycle</Button>
             </Link>
             <Link href="/gestion" className="no-underline">
-              <Button size="large">Aller dans Gestion</Button>
+              <Button>Aller dans Gestion</Button>
             </Link>
           </div>
         </div>

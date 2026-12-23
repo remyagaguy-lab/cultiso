@@ -92,7 +92,7 @@ export function ListeAchatsDrawer({
                   key={o.id}
                   type="button"
                   onClick={() => onAjouterAuPanier(o)}
-                  className="cul-focus min-h-9 px-3 py-1 rounded-full border border-border bg-surface hover:bg-sunken text-[12.5px] font-medium text-foreground inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="cul-focus min-h-(--cible-min) px-3 py-1 rounded-full border border-border bg-surface hover:bg-sunken text-[12.5px] font-medium text-foreground inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <AddCircleIcon className="w-3.5 h-3.5 text-t-brand shrink-0" />
                   <span>{o.titre}</span>
@@ -253,18 +253,17 @@ export function ListeAchatsDrawer({
                   <CopyIcon className="w-4 h-4" />
                 )
               }
-              className="min-h-11"
+              className="min-h-(--cible-tactile)"
             >
               {lienCopie ? "Lien copié !" : "Partager la liste (gérant → propriétaire)"}
             </Button>
             <Button
               type="primary"
-              size="large"
               onClick={() => {
                 enStock.forEach((o) => onAjouterAuPanier(o));
                 onFermer();
               }}
-              className="min-h-11 font-semibold"
+              className="min-h-(--cible-tactile) font-semibold"
             >
               Tout ajouter au panier ({enStock.length} article{enStock.length > 1 ? "s" : ""})
             </Button>

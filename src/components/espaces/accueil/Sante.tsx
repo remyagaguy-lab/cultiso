@@ -49,7 +49,7 @@ export function AideChiffre({ mesure }: { mesure: Pick<Mesure, "libelle" | "aide
       <button
         type="button"
         aria-label={`Comprendre ce chiffre : ${mesure.libelle}`}
-        className="group cul-focus relative z-10 shrink-0 min-w-11 min-h-11 -m-3 md:min-w-7 md:min-h-7 md:-m-1.5 flex items-center justify-center bg-transparent border-0 cursor-pointer rounded-full"
+        className="group cul-focus relative z-10 shrink-0 min-w-(--cible-min) min-h-(--cible-min) -m-3 md:-m-1.5 flex items-center justify-center bg-transparent border-0 cursor-pointer rounded-full"
       >
         <span
           aria-hidden="true"

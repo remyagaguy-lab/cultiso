@@ -79,6 +79,10 @@ dialog::backdrop {
   outline-offset: var(--ork-use-focus-ring-offset);
 }
 
+/* Le repère du clavier entoure la case de l'icône, jamais l'icône et son nom. */
+.cul-focus-case:focus-visible { outline: none; }
+.cul-focus-case:focus-visible .cul-case { outline: var(--ork-use-focus-ring-width) solid var(--ork-use-border-focused); outline-offset: 1px; }
+
 /* Horizontal tab strip without scrollbar clutter */
 .tabstrip-scroll {
   scrollbar-width: none;

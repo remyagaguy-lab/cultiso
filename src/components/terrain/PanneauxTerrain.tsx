@@ -260,7 +260,7 @@ export function SimulateurRendement({ calculer }: { calculer: (culture: CultureM
 
   const r = etat.resultat;
   const annees = r?.modele.annees.map((a) => ({ annee: String(a.annee), eau: Math.round(a.indice_eau * 100) })) ?? [];
-  const champ = "cul-focus w-full min-h-11 px-3 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[14px] text-foreground";
+  const champ = "cul-focus w-full min-h-(--cible-tactile) px-3 rounded-[var(--ork-use-radius-control)] border border-border bg-surface text-[14px] text-foreground";
 
   return (
     <Carte className="space-y-3">
@@ -289,14 +289,14 @@ export function SimulateurRendement({ calculer }: { calculer: (culture: CultureM
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-2 min-h-11 text-[13.5px] text-foreground">
+        <label className="flex items-center gap-2 min-h-(--cible-tactile) text-[13.5px] text-foreground">
           <input type="checkbox" checked={irrigue} onChange={(e) => setIrrigue(e.target.checked)} className="cul-focus w-5 h-5 accent-[var(--primary)]" />
           Avec arrosage
         </label>
         <button
           type="submit"
           disabled={etat.chargement}
-          className="cul-focus @md:col-span-3 min-h-11 px-4 rounded-[var(--ork-use-radius-control)] bg-primary text-on-primary text-[14px] font-semibold border-0 cursor-pointer disabled:opacity-60 active:scale-[0.98] transition-transform"
+          className="cul-focus @md:col-span-3 min-h-(--cible-tactile) px-4 rounded-[var(--ork-use-radius-control)] bg-primary text-on-primary text-[14px] font-semibold border-0 cursor-pointer disabled:opacity-60 active:scale-[0.98] transition-transform"
         >
           {etat.chargement ? "Simulation des 15 années…" : "Simuler"}
         </button>

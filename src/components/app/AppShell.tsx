@@ -27,17 +27,14 @@ import {
   MoonIcon,
   EyeIcon,
   BoltIcon,
-  Grid3x3Icon,
-  CopyIcon,
-  Tuning2Icon,
+  CartLarge2Icon,
+  WalletMoneyIcon,
 } from "@solar-icons/react/linear";
 import {
   Home2Icon as Home2BoldDuotoneIcon,
   Chart2Icon as Chart2BoldDuotoneIcon,
   ChecklistMinimalisticIcon as ChecklistMinimalisticBoldDuotoneIcon,
   GraphNewUpIcon as GraphNewUpBoldDuotoneIcon,
-  CheckCircleIcon as CheckCircleBoldDuotoneIcon,
-  Grid3x3Icon as Grid3x3BoldDuotoneIcon,
 } from "@solar-icons/react/bold-duotone";
 import { Dropdown } from "antd";
 import Logo from "@/components/ui/Logo";
@@ -60,6 +57,7 @@ import { PanneauSecondaireEspace, type ClePanneauSecondaire } from "./PanneauSec
 import { BandeauHorsLigne, EnregistrerServiceWorker, viderPagesGardees } from "./HorsLigne";
 import { getLocalItem, setLocalItem, subscribeLocalStore } from "./localStore";
 import { IconeCultisia } from "@/components/layout/IconeNav";
+import { dejaEntreIci, noterConfigurationFaite } from "@/components/configuration/brouillon";
 import { ESPACES, espaceDeRoute, espacesVisibles, titreDeRoute, type CleEspace } from "./navigation";
 
 type Icone = React.ComponentType<{ className?: string }>;
@@ -71,6 +69,8 @@ const ICONES: Record<CleEspace, { icone: Icone; actif: Icone }> = {
   projets: { icone: Chart2Icon, actif: Chart2BoldDuotoneIcon },
   marche: { icone: GraphNewUpIcon, actif: GraphNewUpBoldDuotoneIcon },
 };
+
+const abonnerRien = () => () => {};
 
 function abonnerOrdinateur(rappel: () => void): () => void {
   const mq = window.matchMedia("(min-width: 1024px)");
@@ -134,6 +134,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     toggleCultisia,
     profilPersonnel,
     profilCharge,
+    loadingData,
+    refreshWorkspaceData,
     contextes,
   } = useAppWorkspace();
   const {
@@ -163,7 +165,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [espaceSurvole, setEspaceSurvole] = useState<ClePanneauSecondaire | null>(null);
   const [espaceMobileTiroir, setEspaceMobileTiroir] = useState<ClePanneauSecondaire | null>(null);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
-  const [isPlusOpen, setIsPlusOpen] = useState(false);
   const [themeMode, setThemeMode] = useState<CultisoThemeMode>("light");
   const [themePref, setThemePref] = useState<CultisoThemeMode | "system">("light");
   const enLigne = useEnLigne();
@@ -183,14 +184,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     dernierCheminRef.current = pathname;
   }, [pathname]);
 
-  // Configuration obligatoire juste après l'inscription (ARCHITECTURE-ESPACES.md §4) :
-  // un compte dont la configuration n'est pas terminée y est conduit, quel que soit l'écran demandé.
+  // Configuration obligatoire juste après l'inscription (ARCHITECTURE-ESPACES.md §4) : elle passe avant tout écran de l'application.
+  // Une personne qui a déjà une entreprise (la sienne ou celle qui l'a invitée) entre directement.
+  const aConfigurer = Boolean(user) && profilCharge && !profilPersonnel?.configurationLe && !workspaces.some((w) => w.role);
+  const dejaEntre = useSyncExternalStore(abonnerRien, dejaEntreIci, () => false);
+  // Tant qu'on ne sait pas si l'espace est configuré, on ne montre pas un tableau de bord vide.
+  const seuil = aConfigurer ? "configuration" : dejaEntre ? null : loadingData ? "ouverture" : user && !profilCharge ? "panne" : null;
   useEffect(() => {
-    if (!user || !profilCharge) return;
-    if (profilPersonnel?.configurationLe) return;
-    if (pathname === "/configuration") return;
-    router.replace("/configuration");
-  }, [user, profilCharge, profilPersonnel, pathname, router]);
+    if (aConfigurer) router.replace("/configuration");
+    else if (user && profilCharge) noterConfigurationFaite(user.id);
+  }, [aConfigurer, user, profilCharge, router]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -485,91 +488,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     ],
   };
 
+  const ajouterTache = () => {
+    if (pathname === "/gestion/taches") window.dispatchEvent(new Event("cultiso:ajouter-tache"));
+    else router.push("/gestion/taches?ajouter=1");
+  };
   const quickCreateMenu = {
     items: [
-      { key: "nv-projet", icon: <Chart2Icon className="w-4 h-4 text-t-brand" />, label: "Nouveau projet", onClick: () => router.push("/projets/nouveau") },
-      { key: "nv-depense", icon: <BoltIcon className="w-4 h-4 text-t-action" />, label: "Saisir une dépense ou une recette", onClick: () => router.push("/gestion/journal") },
-      { key: "nv-expert", icon: <UserCheckIcon className="w-4 h-4 text-t-brand" />, label: "Demander un expert", onClick: () => router.push("/cultisia/experts/nouvelle") },
-      { key: "nv-ia", icon: <IconeCultisia className="w-4 h-4" />, label: "Demander à Cultisia", onClick: () => toggleCultisia(contexteCultisia) },
-    ],
-  };
-
-  const plusRailMenu = {
-    items: [
-      {
-        key: "plus-outils",
-        type: "group" as const,
-        label: <span className="text-[11.5px] font-semibold uppercase tracking-wider text-muted">Outils &amp; modèles</span>,
-        children: [
-          {
-            key: "plus-explorer",
-            icon: <MagnifierIcon className="w-4 h-4 text-t-brand" />,
-            label: "Explorateur de filières",
-            onClick: () => router.push("/projets/explorer"),
-          },
-          {
-            key: "plus-modeles",
-            icon: <CopyIcon className="w-4 h-4 text-t-brand" />,
-            label: "Modèles clés en main",
-            onClick: () => router.push("/accueil/creation?tab=modeles"),
-          },
-          ...(peutAdministrer
-            ? [
-                {
-                  key: "plus-modules",
-                  icon: <Tuning2Icon className="w-4 h-4 text-muted" />,
-                  label: "Modules actifs (Apps)",
-                  onClick: () => {
-                    router.push("/gestion/parametres?onglet=modules");
-                    setTimeout(() => window.dispatchEvent(new CustomEvent("cultiso-params-change")), 40);
-                  },
-                },
-                {
-                  key: "plus-auto",
-                  icon: <BoltIcon className="w-4 h-4 text-t-action" />,
-                  label: "Automatismes métier",
-                  onClick: () => {
-                    router.push("/gestion/parametres?onglet=automatismes");
-                    setTimeout(() => window.dispatchEvent(new CustomEvent("cultiso-params-change")), 40);
-                  },
-                },
-                {
-                  key: "plus-champs",
-                  icon: <ChecklistMinimalisticIcon className="w-4 h-4 text-muted" />,
-                  label: "Suivis sur mesure (JSONB)",
-                  onClick: () => {
-                    router.push("/gestion/parametres?onglet=champs");
-                    setTimeout(() => window.dispatchEvent(new CustomEvent("cultiso-params-change")), 40);
-                  },
-                },
-              ]
-            : []),
-        ],
-      },
-      { type: "divider" as const },
-      {
-        key: "plus-terrain",
-        type: "group" as const,
-        label: <span className="text-[11.5px] font-semibold uppercase tracking-wider text-muted">Terrain &amp; aide</span>,
-        children: [
-          {
-            key: "plus-synchro",
-            icon: <CheckCircleIcon className={`w-4 h-4 ${enLigne ? "text-t-brand" : "text-t-action"}`} />,
-            label: enLigne
-              ? etatLocal.file.length > 0
-                ? `En ligne · ${etatLocal.file.length} à synchroniser`
-                : "En ligne · Tout est synchronisé"
-              : `Hors ligne · ${etatLocal.file.length} en attente`,
-            onClick: () => router.push(peutAdministrer ? "/gestion/parametres" : "/accueil/aujourdhui"),
-          },
-          {
-            key: "plus-creer-ent",
-            icon: <AddCircleIcon className="w-4 h-4 text-t-action" />,
-            label: "Créer mon entreprise",
-            onClick: () => router.push("/accueil/creation"),
-          },
-        ],
-      },
+      ...(estExploitationPrete && membreActif.espaces.includes("gestion")
+        ? [
+            { key: "nv-tache", icon: <CheckCircleIcon className="w-4 h-4 text-t-brand" />, label: "Une tâche", onClick: ajouterTache },
+            { key: "nv-depense", icon: <WalletMoneyIcon className="w-4 h-4 text-t-brand" />, label: "Une dépense", onClick: () => router.push("/gestion/journal?type=depense") },
+            { key: "nv-vente", icon: <CartLarge2Icon className="w-4 h-4 text-t-brand" />, label: "Une vente", onClick: () => router.push("/gestion/journal?type=recette") },
+            { key: "nv-observation", icon: <EyeIcon className="w-4 h-4 text-t-brand" />, label: "Une observation", onClick: () => router.push("/gestion/journal?type=observation") },
+            { type: "divider" as const },
+          ]
+        : []),
+      ...(espaces.some((e) => e.cle === "projets")
+        ? [{ key: "nv-projet", icon: <Chart2Icon className="w-4 h-4 text-t-brand" />, label: "Un projet", onClick: () => router.push("/projets/nouveau") }]
+        : []),
+      { key: "nv-ia", icon: <IconeCultisia className="w-4 h-4" />, label: "Une question à Cultisia", onClick: () => toggleCultisia(contexteCultisia) },
+      { key: "nv-expert", icon: <UserCheckIcon className="w-4 h-4 text-t-brand" />, label: "Une demande à un expert", onClick: () => router.push("/cultisia/experts/nouvelle") },
     ],
   };
 
@@ -760,12 +698,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   /* ---------- Double barre latérale façon ClickUp ---------- */
 
+  /** Une case de 32 px autour de l'icône active, le nom dessous. Aucun cadre autour des deux. */
   const classeItemRail = (actif: boolean) =>
-    `cul-focus flex flex-col items-center justify-center gap-0.5 py-1 px-1 h-[40px] [@media(min-height:740px)]:h-[44px] w-full rounded-[8px] no-underline transition-colors ${
-      actif
-        ? "bg-[var(--ork-use-background-brand-subtle)] text-t-brand font-semibold"
-        : "text-muted hover:text-foreground hover:bg-sunken font-medium"
-    }`;
+    `group cul-focus-case flex flex-col items-center gap-0.5 py-1 w-full no-underline ${actif ? "text-t-brand font-semibold" : "text-muted hover:text-foreground font-medium"}`;
+  const classeCaseRail = (actif: boolean) =>
+    `cul-case flex items-center justify-center w-(--case-icone) h-(--case-icone) rounded-[var(--ork-use-radius-control)] transition-colors ${actif ? "bg-[var(--ork-use-background-brand-subtle)]" : "group-hover:bg-sunken"}`;
 
   const hors = (e: React.PointerEvent<HTMLDialogElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -789,10 +726,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const espaceSecondaireCourant: ClePanneauSecondaire = espaceSurvole ?? espaceRouteCourante;
   const espaceMobileCourant: ClePanneauSecondaire = espaceMobileTiroir ?? espaceRouteCourante;
 
-  const estSurAujourdhui = pathname === "/accueil/aujourdhui" || Boolean(pathname?.startsWith("/accueil/aujourdhui/"));
-  const estSurParametres = pathname === "/gestion/parametres" || Boolean(pathname?.startsWith("/gestion/parametres/"));
-  const estSurCompte = Boolean(pathname?.startsWith("/compte"));
   const estSurCultisia = Boolean(pathname?.startsWith("/cultisia"));
+
+  if (seuil) {
+    return (
+      <div role="status" className="fixed inset-0 bg-surface text-foreground flex flex-col items-center justify-center gap-4 p-6 text-center">
+        {logo("symbol", "w-16")}
+        {seuil === "panne" ? (
+          <>
+            <p className="m-0 max-w-xs">La connexion est trop faible pour ouvrir ton espace.</p>
+            <button type="button" className="cul-btn-primary cul-btn-lg cul-btn-pill" onClick={() => void refreshWorkspaceData()}>Réessayer</button>
+          </>
+        ) : (
+          <p className="m-0 text-muted">{seuil === "configuration" ? "On prépare ta configuration." : "On ouvre ton espace."}</p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-background text-foreground flex">
@@ -808,129 +758,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Navigation principale"
         onMouseEnter={annulerFermeture}
         onMouseLeave={planifierFermetureSurvol}
-        className="hidden md:flex flex-col shrink-0 w-[74px] bg-surface border-r border-border h-full overflow-hidden z-30 select-none"
+        className="hidden md:flex flex-col shrink-0 w-(--barre-espaces) bg-surface border-r border-border h-full overflow-hidden z-30 select-none"
       >
-        <div className="h-12 shrink-0 px-1.5 flex items-center justify-center border-b border-border">
+        <div className="h-(--barre-haute) shrink-0 flex items-center justify-center border-b border-border">
           <Link
             href="/accueil"
             aria-label="Cultiso, aller à l'accueil"
             title="Cultiso"
-            className="cul-focus flex items-center justify-center w-11 h-11 rounded-[8px] no-underline hover:bg-sunken transition-colors"
+            className="cul-focus flex items-center justify-center w-(--cible-tactile) h-(--cible-tactile) rounded-[8px] no-underline hover:bg-sunken transition-colors"
           >
-            {logo("symbol", "w-9")}
+            {logo("symbol", "w-7")}
           </Link>
         </div>
 
-        <div className="flex-1 flex flex-col justify-start px-1.5 pt-2.5 pb-4 min-h-0 overflow-hidden">
-          <ul className="list-none m-0 p-0 flex flex-col gap-1 [@media(min-height:740px)]:gap-1.5">
+        <div className="flex-1 flex flex-col justify-start px-0.5 pt-2 pb-3 min-h-0 overflow-hidden">
+          <ul className="list-none m-0 p-0 flex flex-col gap-1.5">
             {espaces.map((e) => {
-              const actif =
-                e.cle === "accueil"
-                  ? espaceActif?.cle === "accueil" && !estSurAujourdhui
-                  : e.cle === "gestion"
-                    ? espaceActif?.cle === "gestion" && !estSurParametres
-                    : espaceActif?.cle === e.cle;
+              const actif = espaceActif?.cle === e.cle;
               const { icone, actif: iconeActive } = ICONES[e.cle];
               const Icone = actif ? iconeActive : icone;
-              const teinteIcone = actif ? "text-t-brand" : "text-muted";
               return (
-                <React.Fragment key={e.cle}>
-                  <li>
-                    <Link
-                      href={e.href}
-                      onMouseEnter={() => ouvrirSurvolEspace(e.cle)}
-                      onFocus={() => ouvrirSurvolEspace(e.cle)}
-                      onClick={() => setEspaceSurvole(null)}
-                      aria-current={actif ? "page" : undefined}
-                      title={e.nom}
-                      className={classeItemRail(actif)}
-                    >
-                      <Icone className={`w-[18px] h-[18px] shrink-0 ${teinteIcone}`} />
-                      <span className="text-[10px] leading-3 text-center truncate w-full">{e.nom}</span>
-                    </Link>
-                  </li>
-                  {e.cle === "accueil" && estExploitationPrete && (
-                    <li>
-                      <Link
-                        href="/accueil/aujourdhui"
-                        onMouseEnter={() => ouvrirSurvolEspace("accueil")}
-                        onFocus={() => ouvrirSurvolEspace("accueil")}
-                        onClick={() => setEspaceSurvole(null)}
-                        aria-current={estSurAujourdhui ? "page" : undefined}
-                        title="À faire — tâches et priorités du jour"
-                        className={classeItemRail(estSurAujourdhui)}
-                      >
-                        {estSurAujourdhui ? (
-                          <CheckCircleBoldDuotoneIcon className="w-[18px] h-[18px] shrink-0 text-t-brand" />
-                        ) : (
-                          <CheckCircleIcon className="w-[18px] h-[18px] shrink-0 text-[var(--cul-emerald-fg)]/80" />
-                        )}
-                        <span className="text-[10px] leading-3 text-center truncate w-full">À faire</span>
-                      </Link>
-                    </li>
-                  )}
-                </React.Fragment>
+                <li key={e.cle}>
+                  <Link
+                    href={e.href}
+                    onMouseEnter={() => ouvrirSurvolEspace(e.cle)}
+                    onFocus={() => ouvrirSurvolEspace(e.cle)}
+                    onClick={() => setEspaceSurvole(null)}
+                    aria-current={actif ? "page" : undefined}
+                    className={classeItemRail(actif)}
+                  >
+                    <span className={classeCaseRail(actif)}><Icone className="w-(--icone-nav) h-(--icone-nav) shrink-0" /></span>
+                    <span className="text-[11px] leading-[14px] text-center truncate w-full">{e.nom}</span>
+                  </Link>
+                </li>
               );
             })}
-            <li>
-              <Link
-                href="/compte"
-                onMouseEnter={() => ouvrirSurvolEspace("compte")}
-                onFocus={() => ouvrirSurvolEspace("compte")}
-                onClick={() => setEspaceSurvole(null)}
-                aria-current={estSurCompte ? "page" : undefined}
-                title="Mon compte"
-                className={classeItemRail(estSurCompte)}
-              >
-                <UserIcon className={`w-[18px] h-[18px] shrink-0 ${estSurCompte ? "text-t-brand" : "text-muted"}`} />
-                <span className="text-[10px] leading-3 text-center truncate w-full">Compte</span>
-              </Link>
-            </li>
-            {peutAdministrer && (
-              <li>
-                <Link
-                  href="/gestion/parametres"
-                  onMouseEnter={() => ouvrirSurvolEspace("gestion")}
-                  onFocus={() => ouvrirSurvolEspace("gestion")}
-                  onClick={() => setEspaceSurvole(null)}
-                  aria-current={estSurParametres ? "page" : undefined}
-                  title="Paramètres de l'entreprise"
-                  className={classeItemRail(estSurParametres)}
-                >
-                  <SettingsIcon className={`w-[18px] h-[18px] shrink-0 ${estSurParametres ? "text-t-brand" : "text-muted"}`} />
-                  <span className="text-[9.5px] leading-3 text-center tracking-[-0.025em] truncate w-full">Paramètres</span>
-                </Link>
-              </li>
-            )}
-            <li>
-              <Dropdown
-                menu={plusRailMenu}
-                open={isPlusOpen}
-                onOpenChange={(next) => {
-                  setIsPlusOpen(next);
-                  if (next) setEspaceSurvole(null);
-                }}
-                trigger={["click"]}
-                placement="rightBottom"
-                styles={{ root: { maxHeight: "calc(100dvh - 24px)", overflowY: "auto" } }}
-              >
-                <button
-                  type="button"
-                  onMouseEnter={() => setEspaceSurvole(null)}
-                  aria-expanded={isPlusOpen}
-                  aria-label="Plus d'outils et options"
-                  title="Plus — explorateur, modèles, modules et réglages"
-                  className={`${classeItemRail(isPlusOpen)} border-0 cursor-pointer`}
-                >
-                  {isPlusOpen ? (
-                    <Grid3x3BoldDuotoneIcon className="w-[18px] h-[18px] shrink-0 text-t-brand" />
-                  ) : (
-                    <Grid3x3Icon className="w-[18px] h-[18px] shrink-0 text-muted" />
-                  )}
-                  <span className="text-[10px] leading-3 text-center truncate w-full">Plus</span>
-                </button>
-              </Dropdown>
-            </li>
           </ul>
         </div>
       </aside>
@@ -964,7 +826,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Aperçu de l'espace survolé"
           onMouseEnter={annulerFermeture}
           onMouseLeave={planifierFermetureSurvol}
-          className="hidden md:flex flex-col fixed left-[78px] top-2 bottom-2 w-[248px] rounded-[var(--ork-use-radius-card)] border border-border bg-surface shadow-overlay z-40 overflow-hidden"
+          className="hidden md:flex flex-col fixed left-[60px] top-2 bottom-2 w-[248px] rounded-[var(--ork-use-radius-card)] border border-border bg-surface shadow-overlay z-40 overflow-hidden"
         >
           <PanneauSecondaireEspace
             espace={espaceSecondaireCourant}
@@ -1028,7 +890,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               autoFocus
               onClick={() => setIsMobileDrawerOpen(false)}
               aria-label="Fermer le menu"
-              className="cul-focus min-w-10 min-h-10 flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-muted hover:text-foreground hover:bg-sunken"
+              className="cul-focus min-w-(--cible-tactile) min-h-(--cible-tactile) flex items-center justify-center rounded-[var(--ork-use-radius-control)] text-muted hover:text-foreground hover:bg-sunken"
             >
               <CloseIcon className="w-5 h-5" />
             </button>
@@ -1038,7 +900,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex-1 flex min-h-0 overflow-hidden">
           {isMobileDrawerOpen && (
             <>
-              <div className="w-[64px] shrink-0 bg-sunken/70 border-r border-border py-2.5 px-1 flex flex-col justify-start items-center overflow-hidden">
+              <div className="w-16 shrink-0 bg-sunken/70 border-r border-border py-2.5 px-1 flex flex-col justify-start items-center overflow-hidden">
                 <ul className="list-none m-0 p-0 flex flex-col gap-1.5 w-full">
                   {espaces.map((e) => {
                     const actif = espaceMobileCourant === e.cle;
@@ -1052,56 +914,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           aria-pressed={actif}
                           className={`${classeItemRail(actif)} border-0 cursor-pointer ${actif ? "" : "bg-transparent"}`}
                         >
-                          <Icone className={`w-5 h-5 shrink-0 ${actif ? "text-t-brand" : "text-muted"}`} />
-                          <span className="text-[10px] leading-3 text-center truncate w-full">{e.nom}</span>
+                          <span className={classeCaseRail(actif)}><Icone className="w-(--icone-nav) h-(--icone-nav) shrink-0" /></span>
+                          <span className="text-[11px] leading-[14px] text-center truncate w-full">{e.nom}</span>
                         </button>
                       </li>
                     );
                   })}
-                  {estExploitationPrete && (
-                    <li>
-                      <Link
-                        href="/accueil/aujourdhui"
-                        onClick={() => setIsMobileDrawerOpen(false)}
-                        className={classeItemRail(pathname === "/accueil/aujourdhui")}
-                      >
-                        <CheckCircleIcon className="w-5 h-5 shrink-0 text-muted" />
-                        <span className="text-[10px] leading-3 text-center truncate w-full">À faire</span>
-                      </Link>
-                    </li>
-                  )}
-                  <li>
-                    <Link
-                      href="/projets/explorer"
-                      onClick={() => setIsMobileDrawerOpen(false)}
-                      className={classeItemRail(Boolean(pathname?.startsWith("/projets/explorer")))}
-                    >
-                      <MagnifierIcon className="w-5 h-5 shrink-0 text-muted" />
-                      <span className="text-[10px] leading-3 text-center truncate w-full">Filières</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/compte"
-                      onClick={() => setIsMobileDrawerOpen(false)}
-                      className={classeItemRail(estSurCompte)}
-                    >
-                      <UserIcon className="w-5 h-5 text-muted" />
-                      <span className="text-[10px] leading-3 truncate w-full text-center">Compte</span>
-                    </Link>
-                  </li>
-                  {peutAdministrer && (
-                    <li>
-                      <Link
-                        href="/gestion/parametres"
-                        onClick={() => setIsMobileDrawerOpen(false)}
-                        className={classeItemRail(estSurParametres)}
-                      >
-                        <SettingsIcon className="w-5 h-5 text-muted" />
-                        <span className="text-[10px] leading-3 truncate w-full text-center">Paramètres</span>
-                      </Link>
-                    </li>
-                  )}
                 </ul>
               </div>
               <div className="flex-1 min-w-0">
@@ -1128,14 +946,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* ══ Colonne principale ══ */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative pb-16 md:pb-0">
-        <header className="h-12 shrink-0 bg-surface border-b border-border px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-2.5 z-20">
+        <header className="h-(--barre-haute) shrink-0 bg-surface border-b border-border px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-2.5 z-20">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
             <button
               type="button"
               onClick={() => setIsMobileDrawerOpen(true)}
               aria-label="Ouvrir le menu de navigation"
               aria-expanded={isMobileDrawerOpen}
-              className="cul-focus md:hidden min-w-9 min-h-9 flex items-center justify-center rounded-[8px] text-foreground hover:bg-sunken shrink-0"
+              className="cul-focus md:hidden min-w-(--cible-tactile) min-h-(--cible-tactile) flex items-center justify-center rounded-[8px] text-foreground hover:bg-sunken shrink-0"
             >
               <HamburgerMenuIcon className="w-5 h-5" />
             </button>
@@ -1259,7 +1077,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 aria-label="Créer"
-                className="cul-focus hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-full bg-primary hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action text-[12.5px] font-semibold transition-colors"
+                className="cul-focus hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-[var(--ork-use-radius-control)] bg-primary hover:bg-[var(--ork-use-background-action-bold-hover)] text-on-action text-[12.5px] font-semibold transition-colors"
               >
                 <AddCircleIcon className="w-3.5 h-3.5" aria-hidden="true" />
                 Créer
@@ -1314,6 +1132,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {!estSurCultisia && <CultisiaSidePanel barreEpinglee={isPinned} />}
         </div>
       </div>
+
+      {/* ══ Créer, sous le pouce (téléphone) ══ */}
+      {estExploitationPrete && !estSurCultisia && pathname !== "/gestion/taches" && (
+        <Dropdown menu={quickCreateMenu} trigger={["click"]} placement="topRight">
+          <button type="button" aria-label="Créer" className="cul-focus sm:hidden fixed right-4 bottom-20 z-30 w-12 h-12 rounded-2xl bg-primary text-on-action shadow-overlay flex items-center justify-center border-0">
+            <AddCircleIcon className="w-7 h-7" aria-hidden="true" />
+          </button>
+        </Dropdown>
+      )}
 
       {/* ══ Barre du bas (téléphone) : les cinq espaces, Cultisia en bouton flottant ══ */}
       <nav

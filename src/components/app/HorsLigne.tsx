@@ -1,5 +1,6 @@
 "use client";
 
+import { oublierConfiguration } from "@/components/configuration/brouillon";
 import React, { useEffect } from "react";
 import { useSynchronisation } from "@/lib/local/hooks";
 import { cyclesEnCours } from "@/lib/demo";
@@ -35,6 +36,7 @@ export function EnregistrerServiceWorker({ actif }: { actif: boolean }) {
 
 /** Efface les pages gardées (à la déconnexion). */
 export function viderPagesGardees(): void {
+  oublierConfiguration();
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
   navigator.serviceWorker.controller?.postMessage({ type: "VIDER" });
 }

@@ -1,6 +1,7 @@
 "use client";
 import Logo from "@/components/ui/Logo";
 import { versModule, type Module } from "@/cultisia/modules";
+import { prendreQuestion } from "@/lib/question-en-attente";
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { message as antMessage, Tooltip, Dropdown, Drawer, Modal } from "antd";
@@ -561,6 +562,13 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
     return () => window.removeEventListener("cultisia:prefill", onPrefill);
   }, []);
 
+  // Une question écrite sur le site public avant d'avoir un compte attend ici, prête à être envoyée.
+  useEffect(() => {
+    if (toolContext !== "cultisia" || isEmbedded) return;
+    const question = prendreQuestion();
+    if (question) window.dispatchEvent(new CustomEvent("cultisia:prefill", { detail: question }));
+  }, [toolContext, isEmbedded]);
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isThinking]);
@@ -858,7 +866,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
           <button
             type="button"
             onClick={toggleRecording}
-            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 active:scale-[0.92] ${
+            className={`w-(--cible-tactile) h-(--cible-tactile) rounded-full flex items-center justify-center transition-all duration-200 active:scale-[0.92] ${
               isRecording 
                 ? "bg-[var(--ork-use-background-danger-subtle)] text-t-danger animate-pulse" 
                 : "bg-transparent hover:bg-sunken text-muted hover:text-foreground"
@@ -871,7 +879,7 @@ const extractSimulationData = (msgs: ChatMessage[]) => {
             type="button"
             onClick={handleSend}
             disabled={isLoading || !input.trim()}
-            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 active:scale-[0.92] ${
+            className={`w-(--cible-tactile) h-(--cible-tactile) rounded-full flex items-center justify-center transition-all duration-200 active:scale-[0.92] ${
               input.trim() 
                 ? "bg-primary hover:bg-[var(--ork-use-background-brand-bold-hover)] text-on-primary shadow-raised" 
                 : "bg-sunken text-muted opacity-50 cursor-not-allowed"

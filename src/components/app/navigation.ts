@@ -37,7 +37,7 @@ export function espacesVisibles(autorises: readonly string[]): Espace[] {
 
 /** Titres de page pour le fil d'Ariane. */
 export const TITRES_ROUTES: [string, string][] = [
-  ["/accueil/aujourdhui", "Aujourd'hui"],
+  ["/accueil/aujourdhui", "À faire"],
   ["/accueil/point", "Le point avec toi"],
   ["/accueil/alertes", "Alertes"],
   ["/accueil/creation", "Créer mon entreprise"],
@@ -53,6 +53,7 @@ export const TITRES_ROUTES: [string, string][] = [
   ["/cultiplan/mes-plans", "Projets"],
   ["/cultiplan", "Projets"],
   ["/explorer", "Explorateur de filières"],
+  ["/gestion/taches", "Tâches"],
   ["/gestion/journal", "Journal"],
   ["/gestion/ressources", "Ressources"],
   ["/gestion/equipe", "Équipe et temps"],
@@ -105,6 +106,7 @@ export const REDIRECTIONS: { source: string; destination: string }[] = [
   { source: "/cultiplan/lexique", destination: "/projets/lexique" },
   { source: "/cultiplan/plans/:path*", destination: "/projets/plans/:path*" },
   { source: "/cultiplan/projets/:path*", destination: "/projets/dossier/:path*" },
+  { source: "/entreprises", destination: "/travailler-en-equipe" },
   // La démo est privée : la page qui la montrait renvoie vers la demande de présentation.
   { source: "/cas-clients", destination: "/demander-une-demo" },
 ];

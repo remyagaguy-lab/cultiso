@@ -28,6 +28,7 @@ import {
   type NiveauAccompagnement,
   type TypeActivite,
 } from "@/lib/demo";
+import { libelleTaille } from "@/lib/demo/taille";
 
 function CarteActivite({ a, responsableId }: { a: Activite; responsableId: string }) {
   const router = useRouter();
@@ -71,7 +72,7 @@ function CarteActivite({ a, responsableId }: { a: Activite; responsableId: strin
           <div className="flex items-start justify-between gap-2">
             <h3 className="m-0 text-[17px] leading-6 font-bold text-foreground">{a.nom}</h3>
             <span className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sunken border border-border text-muted tabular-nums">
-              {a.taille.valeur} {a.taille.unite}
+              {libelleTaille(a.taille) || "Taille à préciser"}
             </span>
           </div>
           <p className="m-0 text-[13.5px] leading-5 text-muted mt-0.5">
@@ -112,7 +113,7 @@ function CarteActivite({ a, responsableId }: { a: Activite; responsableId: strin
         {cycleEnCours ? (
           <Link
             href={`/gestion/cycles/${cycleEnCours.id}`}
-            className="cul-focus text-[13.5px] font-semibold text-t-brand no-underline inline-flex min-h-10 items-center hover:underline"
+            className="cul-focus text-[13.5px] font-semibold text-t-brand no-underline inline-flex min-h-(--cible-tactile) items-center hover:underline"
           >
             Voir {cycleEnCours.nom} →
           </Link>

@@ -33,7 +33,7 @@ function Element({ e, compact }: { e: ElementAujourdhui; compact: boolean }) {
     <li className="list-none">
       <Link
         href={lien}
-        className="cul-focus cul-carte-lien flex items-start gap-3 p-3 min-h-14 rounded-[var(--ork-use-radius-card)] border border-border bg-surface no-underline text-foreground"
+        className="cul-focus cul-carte-lien flex items-start gap-3 p-3 min-h-12 rounded-[var(--ork-use-radius-card)] border border-border bg-surface no-underline text-foreground"
       >
         <Icone
           className={`w-5 h-5 mt-0.5 shrink-0 ${alerte ? "text-[var(--cul-feu-orange-fg)]" : "text-t-brand"}`}

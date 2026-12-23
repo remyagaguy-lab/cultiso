@@ -364,7 +364,7 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
                   setCategorie(cat.id);
                   setPage(1);
                 }}
-                className={`cul-focus w-full min-h-9 px-3 py-1.5 rounded-xl border text-left flex items-center justify-between gap-2 text-[13px] transition-colors cursor-pointer ${
+                className={`cul-focus w-full min-h-(--cible-min) px-3 py-1.5 rounded-xl border text-left flex items-center justify-between gap-2 text-[13px] transition-colors cursor-pointer ${
                   actif
                     ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                     : "border-transparent bg-transparent text-foreground hover:bg-sunken/70"
@@ -531,7 +531,7 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
                   setDispo(f.id);
                   setPage(1);
                 }}
-                className={`cul-focus w-full min-h-9 px-3 py-1.5 rounded-xl border text-left text-[13px] transition-colors cursor-pointer ${
+                className={`cul-focus w-full min-h-(--cible-min) px-3 py-1.5 rounded-xl border text-left text-[13px] transition-colors cursor-pointer ${
                   actif
                     ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                     : "border-transparent bg-transparent text-foreground hover:bg-sunken/70"
@@ -648,7 +648,6 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
               onChange={setSiteLivraisonSelectionne}
               options={sitesLivraison.map((s) => ({ label: s, value: s }))}
               className="min-w-0 flex-1 w-full"
-              size="large"
             />
           </div>
 
@@ -664,11 +663,9 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
                 }}
                 options={CATEGORIES_MARCHE.map((c) => ({ label: c.libelle, value: c.id }))}
                 className="marche-search-select w-[140px]"
-                size="large"
               />
             </div>
             <Input
-              size="large"
               allowClear
               value={recherche}
               onChange={(e) => {
@@ -685,20 +682,18 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
           {/* Actions acheteur : Liste & Panier */}
           <div className="flex items-center gap-2 shrink-0">
             <Button
-              size="large"
               onClick={() => setListeOuverte(true)}
               icon={<StarsIcon className="w-4 h-4 text-[var(--cul-amber-fg)]" />}
-              className="font-semibold flex-1 sm:flex-initial min-h-11"
+              className="font-semibold flex-1 sm:flex-initial min-h-(--cible-tactile)"
             >
               Ma liste ({mLocale.favoris.length})
             </Button>
 
             <Button
               type="primary"
-              size="large"
               onClick={() => setPanierOuvert(true)}
               icon={<BagCheckIcon className="w-4 h-4" />}
-              className="font-semibold flex-1 sm:flex-initial min-h-11"
+              className="font-semibold flex-1 sm:flex-initial min-h-(--cible-tactile)"
             >
               <span>Panier ({nbArticlesPanier})</span>
               {totalPanier > 0 && (
@@ -832,7 +827,7 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
                 setCategorie(cat.id);
                 setPage(1);
               }}
-              className={`cul-focus shrink-0 min-h-10 pl-1.5 pr-3 py-1 rounded-full border inline-flex items-center gap-2 text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
+              className={`cul-focus shrink-0 min-h-(--cible-tactile) pl-1.5 pr-3 py-1 rounded-full border inline-flex items-center gap-2 text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
                 actif
                   ? "bg-[var(--cul-pill-active-bg)] border-[var(--cul-pill-active-border)] text-[var(--cul-pill-active-fg)] font-semibold"
                   : "bg-surface border-border text-foreground hover:bg-sunken/70 font-medium"
@@ -888,7 +883,7 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
             <div className="flex flex-wrap items-center gap-2">
               <div className="lg:hidden">
                 <Button
-                  className="min-h-11 font-semibold"
+                  className="min-h-(--cible-tactile) font-semibold"
                   icon={<FilterIcon className="w-4 h-4" />}
                   onClick={() => setFiltresMobilesOuverts(true)}
                 >
@@ -1072,7 +1067,7 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
                     disabled={pageCourante <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     aria-label="Page précédente"
-                    className="cul-focus w-9 h-9 rounded-full border border-border bg-surface text-foreground flex items-center justify-center disabled:opacity-40 cursor-pointer hover:bg-sunken transition-colors"
+                    className="cul-focus w-(--cible-tactile) h-(--cible-tactile) rounded-full border border-border bg-surface text-foreground flex items-center justify-center disabled:opacity-40 cursor-pointer hover:bg-sunken transition-colors"
                   >
                     <AltArrowLeftIcon className="w-4 h-4" />
                   </button>
@@ -1085,7 +1080,7 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
                         type="button"
                         aria-current={actif ? "page" : undefined}
                         onClick={() => setPage(num)}
-                        className={`cul-focus w-9 h-9 rounded-full text-[13px] font-mono-numbers tabular-nums border flex items-center justify-center cursor-pointer transition-colors ${
+                        className={`cul-focus w-(--cible-tactile) h-(--cible-tactile) rounded-full text-[13px] font-mono-numbers tabular-nums border flex items-center justify-center cursor-pointer transition-colors ${
                           actif
                             ? "bg-[var(--cul-brand-solid)] border-[var(--cul-brand-solid)] text-[var(--ork-use-text-on-brand-bold)] font-bold"
                             : "bg-surface border-border text-foreground hover:bg-sunken font-medium"
@@ -1100,7 +1095,7 @@ function CatalogueContenu({ membre }: { membre: Membre }) {
                     disabled={pageCourante >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     aria-label="Page suivante"
-                    className="cul-focus w-9 h-9 rounded-full border border-border bg-surface text-foreground flex items-center justify-center disabled:opacity-40 cursor-pointer hover:bg-sunken transition-colors"
+                    className="cul-focus w-(--cible-tactile) h-(--cible-tactile) rounded-full border border-border bg-surface text-foreground flex items-center justify-center disabled:opacity-40 cursor-pointer hover:bg-sunken transition-colors"
                   >
                     <AltArrowRightIcon className="w-4 h-4" />
                   </button>

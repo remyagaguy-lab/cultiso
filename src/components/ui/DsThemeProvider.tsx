@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ConfigProvider } from "antd";
 import { antdThemes } from "@/lib/ds/antd-theme";
+import { taillesSouris } from "@/design-system/jetons";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -25,6 +26,16 @@ export function setCultisoTheme(mode: CultisoThemeMode | "system") {
   } catch {
     // Stockage indisponible
   }
+}
+
+/** La même règle que jetons.css : commandes de 32 px à la souris, de 44 px au doigt. */
+const SOURIS = "(min-width: 768px) and (hover: hover) and (pointer: fine)";
+const estSouris = () => typeof window.matchMedia !== "function" || window.matchMedia(SOURIS).matches;
+function suivreSouris(prevenir: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const m = window.matchMedia(SOURIS);
+  m.addEventListener?.("change", prevenir);
+  return () => m.removeEventListener?.("change", prevenir);
 }
 
 /**
@@ -85,5 +96,15 @@ export default function DsThemeProvider({ children }: { children: React.ReactNod
     };
   }, []);
 
-  return <ConfigProvider theme={antdThemes[mode]}>{children}</ConfigProvider>;
+  const souris = useSyncExternalStore(suivreSouris, estSouris, () => true);
+  const theme = useMemo(() => {
+    const base = antdThemes[mode];
+    if (!souris) return base;
+    return {
+      ...base,
+      token: { ...base.token, controlHeight: parseInt(taillesSouris["cible-tactile"]), controlHeightSM: parseInt(taillesSouris["cible-min"]), controlHeightLG: parseInt(taillesSouris["cible-grande"]) },
+    };
+  }, [mode, souris]);
+
+  return <ConfigProvider theme={theme}>{children}</ConfigProvider>;
 }

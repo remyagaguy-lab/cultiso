@@ -20,7 +20,7 @@ async function ecrire(corps: Record<string, string>): Promise<{ error: null | { 
   }
 }
 
-export function FormulaireContact({ demo, sujetDepart = "question" }: { demo?: boolean; sujetDepart?: string }) {
+export function FormulaireContact({ demo, sujetDepart = "question", messageDepart }: { demo?: boolean; sujetDepart?: string; messageDepart?: string }) {
   const supabase = useMemo(() => createClient(), []);
   const [etat, setEtat] = useState<"saisie" | "envoi" | "fait">("saisie");
   const [erreurs, setErreurs] = useState<Partial<Record<Champ | "envoi", string>>>({});
@@ -70,7 +70,7 @@ export function FormulaireContact({ demo, sujetDepart = "question" }: { demo?: b
       {demo
         ? <label>Ton activité<small>Facultatif. Par exemple : élevage de pondeuses à Tsévié</small><input name="entreprise" autoComplete="organization" maxLength={160} /></label>
         : <label>Sujet<select name="sujet" defaultValue={sujetDepart}>{SUJETS_CONTACT.map((s) => <option key={s.cle} value={s.cle}>{s.label}</option>)}</select></label>}
-      <label>{demo ? "Ce que tu veux voir" : "Ton message"}{demo ? <small>Facultatif</small> : null}<textarea name="message" maxLength={demo ? 1000 : 3000} {...aide("message")} />{dire("message")}</label>
+      <label>{demo ? "Ce que tu veux voir" : "Ton message"}{demo ? <small>Facultatif</small> : null}<textarea name="message" defaultValue={messageDepart} maxLength={demo ? 1000 : 3000} {...aide("message")} />{dire("message")}</label>
       <input name="site_web" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sp-piege" />
       {erreurs.envoi ? <p role="alert">{erreurs.envoi}</p> : null}
       <button type="submit" disabled={etat === "envoi"} className="cs-btn cs-btn-primary sp-btn-grand">{etat === "envoi" ? "Envoi en cours" : demo ? "Demander une démo" : "Envoyer le message"}</button>

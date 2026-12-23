@@ -1084,7 +1084,7 @@ export function phraseEtat(cartes: CarteSante[]): string {
   if (cartes.length === 0) return "Aucune activité en cours.";
   if (n === 0) return `Tes ${cartes.length} activités vont bien.`;
   if (cartes.length === 1) return "Ton activité demande ton attention.";
-  return `${n} de tes ${cartes.length} activités demandent ton attention.`;
+  return `${n} de tes ${cartes.length} activités demande${n > 1 ? "nt" : ""} ton attention.`;
 }
 
 /* ---------- Mes produits face à la référence (MAR-01 et MAR-03) ---------- */
