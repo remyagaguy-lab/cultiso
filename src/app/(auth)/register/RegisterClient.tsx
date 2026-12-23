@@ -23,7 +23,7 @@ export default function RegisterPage() {
   const suite = useSuite();
 
   const onFinish = async (values: { email: string; nom: string; password: string }) => {
-    if (antiRobotActif && !jeton) return setErrorMsg("Attendez la fin de la vérification anti-robot, puis réessayez.");
+    if (antiRobotActif && !jeton) return setErrorMsg("Attends la fin de la vérification anti-robot, puis réessaie.");
     setLoading(true);
     setErrorMsg("");
 
@@ -59,10 +59,10 @@ export default function RegisterPage() {
           {aConfirmer ? (
             <Result
               status="success"
-              title={<span className="font-title text-foreground">Vérifiez votre boîte e-mail</span>}
+              title={<span className="font-title text-foreground">Vérifie ta boîte e-mail</span>}
               subTitle={
                 <span className="font-sans text-muted">
-                  Ouvrez le lien envoyé à {aConfirmer} pour activer votre compte. Si vous aviez déjà un compte avec cette adresse, connectez-vous.
+                  Ouvre le lien envoyé à {aConfirmer} pour activer ton compte. Si tu avais déjà un compte avec cette adresse, connecte-toi.
                 </span>
               }
               extra={[
@@ -74,10 +74,10 @@ export default function RegisterPage() {
           ) : (
             <>
               <div className="text-center mb-7">
-                <Title level={2} className="!mb-2 !text-foreground !font-title">
+                <Title level={1} className="!mb-2 !text-foreground !font-title">
                   Créer un compte
                 </Title>
-                <Text className="text-muted text-[14.5px]">Votre espace démarre vide : rien n&apos;y est inventé.</Text>
+                <Text className="text-muted text-[14.5px]">Ton espace démarre vide : rien n&apos;y est inventé.</Text>
               </div>
 
               {errorMsg && <Alert title={errorMsg} type="error" showIcon className="mb-6 rounded-lg" />}
@@ -88,7 +88,7 @@ export default function RegisterPage() {
                 <Form.Item
                   label={<span className="font-semibold text-foreground">Nom complet</span>}
                   name="nom"
-                  rules={[{ required: true, whitespace: true, message: "Veuillez renseigner votre nom" }]}
+                  rules={[{ required: true, whitespace: true, message: "Indique ton nom" }]}
                 >
                   <Input prefix={<UserIcon className="w-4 h-4 text-muted" />} placeholder="Ex: Akouvi Mensah" autoComplete="name" maxLength={120} className="rounded-lg" />
                 </Form.Item>
@@ -97,18 +97,18 @@ export default function RegisterPage() {
                   label={<span className="font-semibold text-foreground">Adresse e-mail</span>}
                   name="email"
                   rules={[
-                    { required: true, message: "Veuillez renseigner votre email" },
+                    { required: true, message: "Indique ton adresse e-mail" },
                     { type: "email", message: "Email invalide" },
                   ]}
                 >
-                  <Input prefix={<LetterIcon className="w-4 h-4 text-muted" />} placeholder="vous@exemple.com" autoComplete="email" className="rounded-lg" />
+                  <Input prefix={<LetterIcon className="w-4 h-4 text-muted" />} placeholder="toi@exemple.com" autoComplete="email" className="rounded-lg" />
                 </Form.Item>
 
                 <Form.Item
                   label={<span className="font-semibold text-foreground">Mot de passe</span>}
                   name="password"
                   rules={[
-                    { required: true, message: "Veuillez choisir un mot de passe" },
+                    { required: true, message: "Choisis un mot de passe" },
                     { min: 8, message: "8 caractères au moins" },
                   ]}
                 >
@@ -125,7 +125,7 @@ export default function RegisterPage() {
               </Form>
 
               <p className="mt-3 mb-0 text-center text-xs text-muted">
-                En créant un compte, vous acceptez les{" "}
+                En créant un compte, tu acceptes les{" "}
                 <Link href="/cgv" className="text-muted underline">
                   conditions d&apos;utilisation
                 </Link>{" "}

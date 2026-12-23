@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Le barème indicatif des crédits Cultisia, lu dans `socle.parametres` (migration 0017).
+ * Le barème indicatif des crédits Cultisia, lu dans `socle.parametres` (migration socle_commun).
  * Affiché dans « Abonnement & crédits ». Silencieux si la base ne peut pas être lue
  * (migration non appliquée) : pas d'erreur gênante sur une page de compte.
  */

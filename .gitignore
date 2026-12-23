@@ -67,3 +67,10 @@ tree.txt
 # État local de la CLI Supabase (contient des secrets)
 supabase/.temp/
 supabase/.branches/
+
+# Base et fichiers du site en développement (remplacent D1 et R2)
+/.donnees-locales/
+
+# Donnees reservees a la phase de test (droits Geodata et avis ITRA attendus) : le depot est public.
+# Le fichier reste sur le PC et se regenere depuis 90_Ressources/Donnees/outils/.
+/supabase/migrations/20261222120000_ref_cantons_et_varietes.sql

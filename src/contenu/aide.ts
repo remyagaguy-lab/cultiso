@@ -1,0 +1,29 @@
+/** Centre d'aide, valeurs de départ. L'administration (« Centre d'aide ») peut les importer puis les modifier. */
+export interface QuestionAide { rubrique: string; question: string; reponse: string }
+export const RUBRIQUES_AIDE = ["Commencer", "Projets et calculs", "Gérer l'exploitation", "Cultisia", "Prix et marché", "Compte et données"] as const;
+
+export const AIDE: QuestionAide[] = [
+  { rubrique: "Commencer", question: "Puis-je essayer Cultiso sans compte ?", reponse: "Oui, en partie. Les [cours des prix](/cours-des-prix), les [articles](/blog) et la [visite guidée](/visite-guidee) sont libres. Pour simuler ton projet ou suivre ton exploitation, il faut un compte. Il est gratuit." },
+  { rubrique: "Commencer", question: "Comment créer mon compte ?", reponse: "Va sur [Créer un compte](/register). Donne ton nom, une adresse e-mail et un mot de passe d'au moins 8 caractères. Ton espace démarre vide : aucun chiffre inventé n'y est placé." },
+  { rubrique: "Commencer", question: "Par quoi commencer une fois connecté ?", reponse: "Si tu prépares une activité, lance une simulation. Si tu exploites déjà, crée ta première activité, puis note la dépense du jour. Le reste se remplit au fil des semaines." },
+  { rubrique: "Commencer", question: "Quel téléphone faut-il ?", reponse: "Un téléphone avec un navigateur récent et une connexion. Rien à installer. Tout est expliqué sur la page [Sur ton téléphone](/application-mobile)." },
+  { rubrique: "Commencer", question: "Combien coûte Cultiso ?", reponse: "Le compte et la première simulation sont gratuits. La suite passe par un abonnement, expliqué sur la page [Tarifs](/tarifs)." },
+  { rubrique: "Projets et calculs", question: "D'où viennent les montants d'une simulation ?", reponse: "D'un moteur de calcul qui part de références par activité et de tes propres prix. Chaque ligne indique d'où elle vient. L'intelligence artificielle n'invente aucun total." },
+  { rubrique: "Projets et calculs", question: "Puis-je changer un prix ou un rendement ?", reponse: "Oui, et c'est conseillé. Remplace une référence par ton devis ou par le prix de ton marché : le résultat se recalcule." },
+  { rubrique: "Projets et calculs", question: "La simulation garantit-elle un bénéfice ?", reponse: "Non. Elle montre ce qui se passe si tes chiffres de départ sont justes, et ce que tu risques si elles ne le sont pas." },
+  { rubrique: "Projets et calculs", question: "Puis-je présenter le document à une banque ?", reponse: "Oui, après l'avoir relu et complété avec tes devis. Cultiso prépare le dossier, la décision appartient à la banque. Lis d'abord [ce que la banque regarde](/blog/dossier-financement-agricole-ce-que-la-banque-regarde)." },
+  { rubrique: "Gérer l'exploitation", question: "Comment noter une dépense ?", reponse: "Dans Gestion, ajoute une dépense avec son montant et son activité. Tu peux aussi la dicter à Cultisia : elle la prépare, tu confirmes." },
+  { rubrique: "Gérer l'exploitation", question: "Puis-je suivre plusieurs activités ?", reponse: "Oui. Tomate, poulets et gari peuvent vivre dans la même entreprise, chacun avec ses étapes et son résultat." },
+  { rubrique: "Gérer l'exploitation", question: "Comment inviter mon équipe ?", reponse: "Depuis Gestion, rubrique Équipe. Choisis le poste de la personne avant de l'inviter : c'est lui qui décide de ce qu'elle voit." },
+  { rubrique: "Gérer l'exploitation", question: "Mon équipe voit-elle mes finances ?", reponse: "Non, sauf si son poste le demande. Une personne de terrain voit ses tâches, un comptable voit les finances." },
+  { rubrique: "Cultisia", question: "Cultisia peut-elle se tromper ?", reponse: "Oui, comme toute intelligence artificielle. C'est pour cela qu'elle montre ses sources. Pour un traitement, un vaccin ou une grosse dépense, demande l'avis d'un professionnel." },
+  { rubrique: "Cultisia", question: "Remplace-t-elle un agronome ou un vétérinaire ?", reponse: "Non. Elle t'aide à décrire le problème et prépare ta demande. Le diagnostic reste un métier. Voir [Experts](/produits/experts)." },
+  { rubrique: "Cultisia", question: "Que se passe-t-il quand je lui dicte une dépense ?", reponse: "Elle prépare la ligne : objet, montant, activité. Rien n'est enregistré tant que tu n'as pas confirmé." },
+  { rubrique: "Cultisia", question: "Pourquoi utilise-t-elle des crédits ?", reponse: "Chaque réponse a un coût de calcul. Tu vois ton solde dans ton compte. Le reste de Cultiso n'en consomme pas." },
+  { rubrique: "Prix et marché", question: "Comment les prix sont-ils relevés ?", reponse: "Chaque relevé porte un produit, un marché, une unité et une date. Ils sont donnés à titre indicatif : vérifie toujours sur place avant une grosse vente." },
+  { rubrique: "Prix et marché", question: "Pourquoi un produit n'a-t-il pas de prix dans ma ville ?", reponse: "Parce que personne ne l'a encore relevé. Nous préférons une case vide à un chiffre inventé." },
+  { rubrique: "Prix et marché", question: "Puis-je vendre ma récolte sur Cultiso ?", reponse: "Pas encore. L'achat et la vente sont prévus pour 2027. Les prix, eux, sont déjà consultables." },
+  { rubrique: "Compte et données", question: "J'ai oublié mon mot de passe. Que faire ?", reponse: "Sur la page [Se connecter](/login), choisis la récupération du mot de passe. Si tu ne reçois rien, [écris-nous](/contact) en précisant l'adresse du compte." },
+  { rubrique: "Compte et données", question: "Qui peut voir mes chiffres ?", reponse: "Toi, et les personnes que tu invites, selon leur poste. Tes données ne sont ni vendues ni publiées. Tout est détaillé sur la page [Sécurité et données](/securite)." },
+  { rubrique: "Compte et données", question: "Comment faire supprimer mes données ?", reponse: "[Écris-nous](/contact) en choisissant le sujet « Mes données personnelles ». Nous vérifions que la demande vient bien de toi avant d'agir." },
+];

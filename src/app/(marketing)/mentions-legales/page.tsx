@@ -1,56 +1,18 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { PageEditoriale } from "@/components/marketing/PageEditoriale";
-import { WHATSAPP_CONTACT_URL } from "@/components/layout/marketing-nav";
 
-
-// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
 export const revalidate = 3600;
-export const metadata = {
-  title: "Mentions légales | Cultiso",
-  description: "Informations légales relatives à la plateforme Cultiso, éditée par Orkedio (Lomé, Togo).",
-};
+export const metadata: Metadata = { title: "Mentions légales | Cultiso", description: "Informations légales sur le site Cultiso, édité par Orkedio à Lomé, au Togo.", alternates: { canonical: "/mentions-legales" } };
 
-export default function MentionsLegalesPage() {
+export default function Page() {
   return (
-    <PageEditoriale
-      badge="Informations réglementaires"
-      titre="Mentions légales"
-      sousTitre="Informations relatives à l'édition, la responsabilité éditoriale et l'hébergement de la plateforme Cultiso."
-    >
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 space-y-6 text-[14.5px] leading-relaxed text-foreground/90">
-        <section className="space-y-2">
-          <h2 className="font-title font-bold text-[18px] text-foreground m-0">1. Éditeur</h2>
-          <p className="m-0 text-muted">
-            La plateforme <strong className="text-foreground">Cultiso</strong> est un produit édité par{" "}
-            <strong className="text-foreground">Orkedio</strong> (Startup Studio), basé à Lomé, Togo.
-            <br />
-            Direction de publication : Remyaga Guy.
-            <br />
-            Canal d&apos;information officiel :{" "}
-            <a
-              href={WHATSAPP_CONTACT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-t-brand font-semibold hover:underline"
-            >
-              Chaîne officielle Cultiso sur WhatsApp
-            </a>
-            .
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="font-title font-bold text-[18px] text-foreground m-0">2. Propriété intellectuelle</h2>
-          <p className="m-0 text-muted">
-            Les marques Cultiso, Projets, Gestion, Cultisia, Stockage, Experts et Orkedio, ainsi que les modèles de calcul, interfaces, textes et éléments graphiques associés, sont la propriété exclusive d&apos;Orkedio. Toute reproduction sans autorisation préalable est interdite.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="font-title font-bold text-[18px] text-foreground m-0">3. Nature des simulations et contenus</h2>
-          <p className="m-0 text-muted">
-            Les simulations financières, relevés de prix et démonstrations (menées sur des exploitations fictives) sont fournis à titre d&apos;aide à la décision. Ils ne constituent ni un engagement de financement ni une prescription agronomique ou vétérinaire se substituant à l&apos;avis d&apos;un professionnel habilité.
-          </p>
-        </section>
+    <PageEditoriale titre="Mentions légales" sousTitre="Qui édite ce site, et qui en répond.">
+      <div className="sp-prose">
+        <section><h2>Éditeur</h2><p>Cultiso est édité par Orkedio, un studio basé à Lomé, au Togo. Direction de la publication : Remyaga Guy. <Link href="/contact">Écris-nous</Link>.</p></section>
+        <section><h2>Hébergement</h2><p>Le site, ses textes et les messages reçus sont hébergés par Cloudflare. Les données des comptes le sont par Supabase.</p></section>
+        <section><h2>Propriété</h2><p>Les marques Cultiso, Cultisia et Orkedio, les modèles de calcul, les écrans et les textes appartiennent à Orkedio. Ne les reproduis pas sans notre accord. Les photos appartiennent à leurs auteurs, cités dans les <Link href="/credits-photos">crédits photos</Link>.</p></section>
+        <section><h2>Simulations et contenus</h2><p>Les simulations, les prix et les articles aident à décider. Ils ne sont ni une promesse de résultat, ni un accord de financement, ni une prescription. Pour un traitement, demande l’avis d’un professionnel.</p></section>
       </div>
     </PageEditoriale>
   );

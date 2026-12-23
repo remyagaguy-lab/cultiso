@@ -1,66 +1,35 @@
-import { PageEditoriale } from "@/components/marketing/PageEditoriale";
+import Link from "next/link";
+import { Section } from "@/components/site/Blocs";
+import { Champs, Fin, OuverturePage } from "@/components/site/Compositions";
 import { COMMUNAUTES_WHATSAPP_DEFAUT } from "@/lib/marche/whatsapp-kit";
+import { metaPage } from "@/lib/site/pages";
 
-
-// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
-export const revalidate = 3600;
-export const metadata = {
-  title: "Partenaires & Écosystème | Cultiso",
-  description:
-    "Coopératives, institutions financières, fournisseurs d'intrants et communautés agricoles partenaires de Cultiso en Afrique de l'Ouest.",
-};
-
-const PARTENAIRES = [
-  {
-    categorie: "Communauté & Marchés",
-    nom: COMMUNAUTES_WHATSAPP_DEFAUT.partenaireBifera.nom,
-    detail: COMMUNAUTES_WHATSAPP_DEFAUT.partenaireBifera.relation,
-    note: COMMUNAUTES_WHATSAPP_DEFAUT.partenaireBifera.noteGouvernance,
-  },
-  {
-    categorie: "Coopératives & Groupements",
-    nom: "Coopératives de production et de transformation",
-    detail: "Pilotage multi-membres, consolidation de volumes pour acheteurs B2B et partage de matériels.",
-    note: "Déploiement progressif via le programme bêta Cultiso.",
-  },
-  {
-    categorie: "Finance & Accompagnement",
-    nom: "Institutions de microfinance, banques & structures d'appui",
-    detail: "Lecture standardisée des plans Projets (SYSCOHADA, 3 scénarios, origine des données) pour accélérer l'instruction des dossiers.",
-    note: "Accès conseiller / vérificateur dédié.",
-  },
-] as const;
+export const revalidate = 300;
+export const generateMetadata = () => metaPage("partenaires");
+const bifera = COMMUNAUTES_WHATSAPP_DEFAUT.partenaireBifera;
+const ecrire = <Link href="/contact" className="cs-btn cs-btn-cta sp-btn-grand">Proposer un partenariat</Link>;
 
 export default function PartenairesPage() {
   return (
-    <PageEditoriale
-      badge="Écosystème Afrique de l'Ouest"
-      titre="Partenaires de la chaîne de valeur"
-      sousTitre="Cultiso collabore avec des groupements agricoles, réseaux de marchés, experts techniques et acteurs du financement pour rendre chaque projet plus lisible et plus sûr."
-      actions={[
-        { label: "Créer un compte", href: "/register", variante: "primary" },
-        { label: "Voir les cours des prix", href: "/cours-des-prix", variante: "secondary" },
-      ]}
-    >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {PARTENAIRES.map((p) => (
-          <section
-            key={p.nom}
-            className="rounded-2xl border border-border bg-surface p-6 space-y-3"
-          >
-            <span className="px-2.5 py-0.5 rounded-full bg-[var(--cul-pill-active-bg)] text-t-brand text-[11.5px] font-semibold">
-              {p.categorie}
-            </span>
-            <h2 className="font-title font-bold text-[18px] text-foreground m-0">
-              {p.nom}
-            </h2>
-            <p className="text-[14px] text-muted leading-relaxed m-0">{p.detail}</p>
-            <p className="text-[12.5px] text-foreground/80 m-0 pt-2 border-t border-border/70">
-              {p.note}
-            </p>
-          </section>
-        ))}
-      </div>
-    </PageEditoriale>
+    <>
+      <OuverturePage cle="partenaires" forme="affiche" position="50% 50%">{ecrire}</OuverturePage>
+      <Section titre="Ce que nous pouvons faire ensemble.">
+        <Champs items={[
+          { photo: "laboratoire-tomate", titre: "Recherche et conseil", texte: "Des références de rendement, de sol ou de fumure, relues par vous et signées de votre nom.", position: "60% 40%" },
+          { photo: "equipe-labour", titre: "Organisations paysannes", texte: "Aider les membres, le magasin et le bureau à travailler ensemble. Et nous dire ce qui manque." },
+          { photo: "parcelles-ciel", titre: "Finance", texte: "Recevoir des dossiers lisibles, avec l'origine de chaque montant, puis suivre ce que l'entrepreneur partage." },
+          { photo: "commercant-legumes", titre: "Fournisseurs et transport", texte: "Préparer l'ouverture de l'achat, de la vente et de la livraison, prévue en 2027.", position: "40% 40%" },
+        ]} />
+      </Section>
+      <Section ton="creux" titre={bifera.nom} texte={bifera.relation} />
+      <Section titre="Comment ça se passe.">
+        <ol className="sp-numeros">
+          <li><span><b>Tu nous écris</b>Ce que fait ta structure, où, et ce que tu aimerais construire.</span></li>
+          <li><span><b>Nous en parlons</b>Une réunion pour vérifier que l&apos;idée sert d&apos;abord les exploitants.</span></li>
+          <li><span><b>Nous posons les règles par écrit</b>Qui fournit quoi, à qui appartiennent les données, comment chacun est cité.</span></li>
+        </ol>
+      </Section>
+      <Fin photo="agricultrice-labour" position="70% 50%" titre="Une bonne référence évite des centaines d'erreurs.">{ecrire}</Fin>
+    </>
   );
 }

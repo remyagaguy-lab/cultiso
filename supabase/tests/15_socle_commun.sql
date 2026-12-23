@@ -1,4 +1,4 @@
--- Scénario de la Phase 2 « socle commun » (migration 0017).
+-- Scénario de la Phase 2 « socle commun » (migration socle_commun).
 -- Acteurs : S (propriétaire), F (financeur invité en Observateur), T (tiers étranger).
 -- Chaque bloc lève une exception si la règle n'est pas tenue.
 \set ON_ERROR_STOP on
@@ -101,7 +101,7 @@ DO $$ BEGIN
   IF (SELECT count(*) FROM partage.autorisations WHERE beneficiaire_id = '99999999-0000-0000-0000-000000000002' AND retire_le IS NULL) <> 1 THEN
     RAISE EXCEPTION 'ÉCHEC O5 : le partage n''est pas créé à l''acceptation';
   END IF;
-  IF NOT ('avancement' = ANY (SELECT portees FROM partage.autorisations WHERE beneficiaire_id = '99999999-0000-0000-0000-000000000002')) THEN
+  IF NOT EXISTS (SELECT 1 FROM partage.autorisations WHERE beneficiaire_id = '99999999-0000-0000-0000-000000000002' AND 'avancement' = ANY (portees)) THEN
     RAISE EXCEPTION 'ÉCHEC O6 : les portées du partage sont perdues';
   END IF;
 END $$;

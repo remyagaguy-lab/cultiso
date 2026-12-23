@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-27",
+  "version": "2026-12-22",
   "avertissement": "Données de départ reprises des brouillons archivés (Agripilot, Cultiso Brouillon, Stimulateur), générées par IA à l'origine. Toutes en statut brouillon_ia : à valider par un expert avant d'être montrées comme références. Les hypothèses ajoutées par Cultiso sont signalées dans la source de chaque donnée.",
   "speculations": [
     {
@@ -88,7 +88,7 @@
       "duree_cycle_jours": 90,
       "cycles_par_an": 1,
       "zones": ["maritime", "plateaux", "centrale", "kara", "savanes"],
-      "source": "Agripilot, filieres.json (cultures-vivrieres-mais). Semences à 600 FCFA/kg dans Agripilot, 1 500 à 2 000 FCFA/kg dans le Stimulateur : à trancher. Mois : hypothèse Cultiso.",
+      "source": "Agripilot, filieres.json (cultures-vivrieres-mais). Semences à 600 FCFA/kg dans Agripilot, 1 500 à 2 000 FCFA/kg dans le Stimulateur : à trancher. Mois : hypothèse Cultiso. Rendement : 4 332 parcelles mesurées au GPS au Togo en 2017 et 2021 (GROW-Africa, CC BY 4.0) : médiane 0,86 t/ha, 3 sur 10 au-dessus de 1,27, 1 sur 10 au-dessus de 2,39.",
       "charges": [
         { "cle": "semences", "type_charge": "intrants", "libelle": "Semences certifiées de maïs", "unite": "kg", "quantite": 25, "prix_reference": 600, "nature": "variable", "classe": "exploitation", "mois_decaissement": [1] },
         { "cle": "engrais_npk", "type_charge": "intrants", "libelle": "Engrais NPK de fond", "unite": "kg", "quantite": 100, "prix_reference": 450, "nature": "variable", "classe": "exploitation", "mois_decaissement": [1] },
@@ -100,7 +100,7 @@
         { "cle": "transport", "type_charge": "logistique", "libelle": "Transport et conditionnement", "unite": "forfait", "quantite": 1, "prix_reference": 18000, "nature": "variable", "classe": "exploitation", "mois_decaissement": [3] }
       ],
       "revenus": [
-        { "cle": "vente", "type_revenu": "principal", "libelle": "Maïs grain", "unite": "kg", "quantite_pessimiste": 1500, "quantite_realiste": 2500, "quantite_optimiste": 4000, "pertes": 0, "prix_reference": 175, "mois_vente": [3, 4] }
+        { "cle": "vente", "type_revenu": "principal", "libelle": "Maïs grain", "unite": "kg", "quantite_pessimiste": 860, "quantite_realiste": 1250, "quantite_optimiste": 2400, "pertes": 0, "prix_reference": 175, "mois_vente": [3, 4] }
       ]
     },
     {
@@ -112,13 +112,13 @@
       "duree_cycle_jours": null,
       "cycles_par_an": 1,
       "zones": ["kara"],
-      "source": "Stimulateur, calculations.js (barème Soja : préparation 90 000, intrants 140 000 FCFA/ha, 1,2 t/ha) et countries.js (Togo : soja 300 à 500 FCFA/kg, moyenne 400). Scénarios : coefficients du Stimulateur (0,7 débutant, 1,5 bon). Détail des postes, durée du cycle et mois : à compléter.",
+      "source": "Stimulateur, calculations.js (barème Soja : préparation 90 000, intrants 140 000 FCFA/ha, 1,2 t/ha) et countries.js (Togo : soja 300 à 500 FCFA/kg, moyenne 400). Scénarios : coefficients du Stimulateur (0,7 débutant, 1,5 bon). Détail des postes, durée du cycle et mois : à compléter. Rendement : 1 430 parcelles mesurées au GPS au Togo en 2017 et 2021 (GROW-Africa, CC BY 4.0) : médiane 0,60 t/ha, 3 sur 10 au-dessus de 0,85, 1 sur 10 au-dessus de 1,46.",
       "charges": [
         { "cle": "preparation", "type_charge": "main_oeuvre", "libelle": "Préparation du sol", "unite": "forfait", "quantite": 1, "prix_reference": 90000, "nature": "variable", "classe": "exploitation", "mois_decaissement": [1] },
         { "cle": "intrants", "type_charge": "intrants", "libelle": "Semences et intrants", "unite": "forfait", "quantite": 1, "prix_reference": 140000, "nature": "variable", "classe": "exploitation", "mois_decaissement": [1, 2] }
       ],
       "revenus": [
-        { "cle": "vente", "type_revenu": "principal", "libelle": "Soja grain", "unite": "kg", "quantite_pessimiste": 840, "quantite_realiste": 1200, "quantite_optimiste": 1800, "pertes": 0, "prix_reference": 400, "mois_vente": [4] }
+        { "cle": "vente", "type_revenu": "principal", "libelle": "Soja grain", "unite": "kg", "quantite_pessimiste": 600, "quantite_realiste": 850, "quantite_optimiste": 1450, "pertes": 0, "prix_reference": 400, "mois_vente": [4] }
       ]
     },
     {

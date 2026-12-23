@@ -229,7 +229,7 @@ export function AppWorkspaceProvider({
     const rolesParEntreprise = new Map<string, RoleOrganisation>(
       (membres.data ?? []).map((m) => [m.entreprise_id as string, m.role as RoleOrganisation]),
     );
-    // `famille` vient de la migration 0017 : les types générés ne la connaissent pas encore.
+    // `famille` vient de la migration socle_commun : les types générés ne la connaissent pas encore.
     const lignesEntreprises = (entreprises.data ?? []) as unknown as {
       id: string;
       nom: string;

@@ -34,7 +34,6 @@ export function PanneauWhatsappBoutique({
   onOuvrirKit: (donnees: DonneesKitWhatsApp) => void;
   onOuvrirNoteRapide: () => void;
 }) {
-  const [lienCommunaute, setLienCommunaute] = useState(configWhatsapp.lienCultisoCommunaute);
   const [telephoneWa, setTelephoneWa] = useState(configWhatsapp.telephoneVendeurWhatsapp ?? "");
   const [biferaActif, setBiferaActif] = useState(configWhatsapp.partenaireBiferaActif);
   const [budgetBooster, setBudgetBooster] = useState<number>(10000);
@@ -45,8 +44,6 @@ export function PanneauWhatsappBoutique({
 
   function sauvegarderReglages() {
     onMajConfig({
-      lienCultisoCommunaute:
-        lienCommunaute.trim() || COMMUNAUTES_WHATSAPP_DEFAUT.cultisoCommunaute.lienInvitation,
       telephoneVendeurWhatsapp: telephoneWa.trim() || undefined,
       partenaireBiferaActif: biferaActif,
     });
@@ -103,32 +100,9 @@ export function PanneauWhatsappBoutique({
               {COMMUNAUTES_WHATSAPP_DEFAUT.partenaireBifera.relation} · Togo, Bénin, Côte
               d&apos;Ivoire, Sénégal, Guinée.
             </p>
-            <a
-              href={COMMUNAUTES_WHATSAPP_DEFAUT.partenaireBifera.lienInvitation}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-t-brand no-underline hover:underline"
-            >
-              <span>Rejoindre / ouvrir le groupe BIFERA</span>
-              <ArrowRightIcon className="w-3.5 h-3.5" />
-            </a>
           </div>
 
           <div className="rounded-[12px] border border-border bg-sunken/50 p-3.5 space-y-2.5">
-            <div>
-              <label
-                htmlFor="config-lien-cultiso-wa"
-                className="block text-[12px] font-semibold text-foreground mb-1"
-              >
-                Groupe Marché Agricole · Communauté Cultiso (échanges &amp; ventes)
-              </label>
-              <Input
-                id="config-lien-cultiso-wa"
-                value={lienCommunaute}
-                onChange={(e) => setLienCommunaute(e.target.value)}
-                placeholder="https://chat.whatsapp.com/..."
-              />
-            </div>
             <div className="rounded-[8px] border border-border/70 bg-surface px-3 py-2 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-[11.5px] font-semibold text-foreground">
@@ -167,7 +141,7 @@ export function PanneauWhatsappBoutique({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <Button type="primary" onClick={sauvegarderReglages}>
-                Enregistrer les liens WhatsApp
+                Enregistrer les réglages WhatsApp
               </Button>
               <Link
                 href="/marche/demandes"
@@ -263,7 +237,6 @@ export function PanneauWhatsappBoutique({
                       vendeurNom: entrepriseNom,
                       delaiLivraison: "Livraison 24–48 h",
                       poidsVariable: /poulet|volaille|poisson|tilapia/i.test(p.titreCourt),
-                      lienCommunauteWhatsapp: configWhatsapp.lienCultisoCommunaute,
                       telephoneVendeurWhatsapp: configWhatsapp.telephoneVendeurWhatsapp,
                     });
                   }}

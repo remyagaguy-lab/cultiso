@@ -44,6 +44,7 @@ describe("navigation à cinq espaces", () => {
     expect(titreDeRoute("/marche/boutique")).toBe("Ma boutique");
     expect(titreDeRoute("/marche/annuaire")).toBe("Annuaire");
     expect(titreDeRoute("/projets/explorer")).toBe("Explorateur de filières");
+    expect(titreDeRoute("/projets/explorer/semences")).toBe("Semences et engrais");
     expect(titreDeRoute("/cultisia/experts")).toBe("Experts");
     expect(titreDeRoute("/inconnu")).toBe("Espace Cultiso");
   });
@@ -56,6 +57,7 @@ describe("navigation à cinq espaces", () => {
     expect(table["/cultiseil"]).toBe("/cultisia/experts");
     expect(table["/experts"]).toBe("/cultisia/experts");
     expect(table["/explorer"]).toBe("/projets/explorer");
+    expect(table["/explorer/semences"]).toBe("/projets/explorer/semences");
     expect(table["/cultiplan"]).toBe("/projets/nouveau");
     expect(table["/cultiplan/mes-plans"]).toBe("/projets");
   });

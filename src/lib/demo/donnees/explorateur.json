@@ -2,7 +2,7 @@
  "meta": {
   "genere_par": "Entreprise-demo/outils/calculer-explorateur.mjs",
   "moteur": "2.2.0",
-  "referentiel_version": "2026-11-27",
+  "referentiel_version": "2026-12-22",
   "avertissement": "Fiches calculées par le moteur Projets sur les données de départ (brouillon_ia), à taille standard et sans financement : ce sont des ordres de grandeur, pas des références validées."
  },
  "fiches": [
@@ -101,21 +101,21 @@
    },
    "duree_cycle_jours": 90,
    "cycles_par_an": 1,
-   "capital_minimum_fcfa": 208500,
+   "capital_minimum_fcfa": 296000,
    "investissement_fcfa": 0,
-   "besoin_fonds_roulement_fcfa": 208500,
-   "roi_realiste": 0.667,
+   "besoin_fonds_roulement_fcfa": 296000,
+   "roi_realiste": -0.167,
    "delai_retour_ans": 0,
    "resultat_an1": {
-    "pessimiste": 0,
-    "realiste": 175000,
-    "optimiste": 437500
+    "pessimiste": -112000,
+    "realiste": -43750,
+    "optimiste": 157500
    },
-   "chiffre_affaires_an1": 437500,
-   "risque": "moyen",
-   "point_bas_caisse_fcfa": -208500,
+   "chiffre_affaires_an1": 218750,
+   "risque": "eleve",
+   "point_bas_caisse_fcfa": -296000,
    "avertissements": [],
-   "source": "Agripilot, filieres.json (cultures-vivrieres-mais). Semences à 600 FCFA/kg dans Agripilot, 1 500 à 2 000 FCFA/kg dans le Stimulateur : à trancher. Mois : hypothèse Cultiso.",
+   "source": "Agripilot, filieres.json (cultures-vivrieres-mais). Semences à 600 FCFA/kg dans Agripilot, 1 500 à 2 000 FCFA/kg dans le Stimulateur : à trancher. Mois : hypothèse Cultiso. Rendement : 4 332 parcelles mesurées au GPS au Togo en 2017 et 2021 (GROW-Africa, CC BY 4.0) : médiane 0,86 t/ha, 3 sur 10 au-dessus de 1,27, 1 sur 10 au-dessus de 2,39.",
    "statut_donnees": "brouillon_ia"
   },
   {
@@ -132,18 +132,18 @@
    "capital_minimum_fcfa": 230000,
    "investissement_fcfa": 0,
    "besoin_fonds_roulement_fcfa": 230000,
-   "roi_realiste": 1.087,
+   "roi_realiste": 0.478,
    "delai_retour_ans": 0,
    "resultat_an1": {
-    "pessimiste": 106000,
-    "realiste": 250000,
-    "optimiste": 490000
+    "pessimiste": 10000,
+    "realiste": 110000,
+    "optimiste": 350000
    },
-   "chiffre_affaires_an1": 480000,
-   "risque": "faible",
+   "chiffre_affaires_an1": 340000,
+   "risque": "moyen",
    "point_bas_caisse_fcfa": -230000,
    "avertissements": [],
-   "source": "Stimulateur, calculations.js (barème Soja : préparation 90 000, intrants 140 000 FCFA/ha, 1,2 t/ha) et countries.js (Togo : soja 300 à 500 FCFA/kg, moyenne 400). Scénarios : coefficients du Stimulateur (0,7 débutant, 1,5 bon). Détail des postes, durée du cycle et mois : à compléter.",
+   "source": "Stimulateur, calculations.js (barème Soja : préparation 90 000, intrants 140 000 FCFA/ha, 1,2 t/ha) et countries.js (Togo : soja 300 à 500 FCFA/kg, moyenne 400). Scénarios : coefficients du Stimulateur (0,7 débutant, 1,5 bon). Détail des postes, durée du cycle et mois : à compléter. Rendement : 1 430 parcelles mesurées au GPS au Togo en 2017 et 2021 (GROW-Africa, CC BY 4.0) : médiane 0,60 t/ha, 3 sur 10 au-dessus de 0,85, 1 sur 10 au-dessus de 1,46.",
    "statut_donnees": "brouillon_ia"
   },
   {

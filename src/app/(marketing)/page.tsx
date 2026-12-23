@@ -1,165 +1,105 @@
-﻿import React from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRightIcon, CalculatorIcon, EyeIcon } from "@solar-icons/react/linear";
-import { WorkflowSection } from "@/components/home/WorkflowSection";
-import { EspacesSection } from "@/components/home/EspacesSection";
-import { VitrinesProduit3D } from "@/components/home/VitrinesProduit3D";
-import { MarchePrixSection } from "@/components/home/MarchePrixSection";
+import { BoutonAppel, LienFleche, NoteExemple, RegleCultisia, Section } from "@/components/site/Blocs";
+import { BandePhoto, Champs, Fin, GrilleLecture, Metiers, SansAvec, ScenePhoto } from "@/components/site/Compositions";
+import { Morceau } from "@/components/site/Ecrans";
+import { Profils } from "@/components/site/Profils";
+import { Vitrine } from "@/components/site/Vitrine";
+import { lireArticles, lireCategories } from "@/lib/site/articles";
+import { lirePage, metaPage } from "@/lib/site/pages";
+import { enCarte } from "@/lib/site/types";
 
-export default function Home() {
+export const revalidate = 300;
+export const generateMetadata = () => metaPage("accueil");
+
+export default async function PageAccueil() {
+  const [page, articles, categories] = await Promise.all([lirePage("accueil"), lireArticles(), lireCategories()]);
   return (
-    <div className="w-full flex-grow flex flex-col items-center">
-      {/* --- 1. HERO SECTION --- */}
-      <section className="relative w-full px-4 sm:px-6 pt-14 pb-16 lg:pt-16 lg:pb-24 flex items-center bg-[var(--ork-ref-primary-15)] overflow-hidden">
-        {/* Image d'arrière-plan avec voile du bloc de marque */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-[var(--brand)]/80 z-10" />
-          <Image
-            src="/hero-bg.webp"
-            alt="Agriculteur dans une serre"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-right md:object-center"
-          />
-        </div>
-
-        <div className="max-w-[1200px] w-full mx-auto relative z-20">
-          <div className="max-w-[820px] flex flex-col items-start">
-            {/* Pastille en haut conservée et soignée façon ClickUp */}
-            <Link
-              href="#processus"
-              className="group mb-5 md:mb-6 inline-flex items-center gap-2 sm:gap-3 pr-3 sm:pr-5 pl-1.5 py-1.5 rounded-full border border-white/20 bg-white/10 hover:bg-white/15 hover:border-white/30 transition-all duration-300 w-fit max-w-full overflow-hidden no-underline"
-            >
-              <span className="bg-[var(--accent-leaf)] text-[var(--on-accent)] text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-2.5 sm:px-3 py-0.5 rounded-full shrink-0">
-                Cultiso
-              </span>
-              <span className="text-[11.5px] sm:text-[13.5px] text-white/95 font-medium tracking-wide truncate">
-                <span className="sm:hidden">Écosystème intelligent de gestion agrobusiness</span>
-                <span className="hidden sm:inline">
-                  L&apos;écosystème intelligent de gestion pour l&apos;agrobusiness
-                </span>
-              </span>
-              <ArrowRightIcon className="w-3.5 h-3.5 text-white/75 shrink-0 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-
-            {/* H1 inchangé comme demandé */}
-            <h1 className="mb-5 md:mb-6 text-[clamp(36px,6vw,66px)] font-title font-bold text-white leading-[1.05] tracking-[-0.03em]">
-              <span className="sm:whitespace-nowrap">L&apos;agrobusiness africain,</span>{" "}
-              <br className="hidden sm:block" />
-              <span className="text-[var(--on-brand)] sm:whitespace-nowrap">
-                sans improvisation.
-              </span>
-            </h1>
-
-            {/* Sous-titre amélioré : clair, lisible, sans surcharge visuelle */}
-            <p className="mb-7 md:mb-9 text-[16.5px] sm:text-[18.5px] leading-[1.55] text-white/90 font-sans max-w-2xl">
-              Repérez les meilleures opportunités, simulez la rentabilité de vos projets en FCFA avant d&apos;investir, pilotez votre exploitation au jour le jour et vendez vos récoltes au meilleur prix — dans un seul logiciel pensé pour le terrain.
-            </p>
-
-            {/* Deux boutons CTA complémentaires */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3.5 sm:gap-4 w-full sm:w-auto">
-              <div className="flex flex-col items-center sm:items-start gap-1.5">
-                <Link
-                  href="/projets/nouveau"
-                  className="group w-full sm:w-auto px-7 h-[52px] text-[15.5px] font-bold bg-[var(--cul-hero-sun)] hover:bg-[var(--cul-hero-sun-hover)] text-[var(--cul-hero-sun-fg)] rounded-full transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5 no-underline whitespace-nowrap"
-                >
-                  <CalculatorIcon className="w-5 h-5 shrink-0" />
-                  <span>Simuler mon projet</span>
-                  <ArrowRightIcon className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
-                <span className="text-[11.5px] text-white/70 font-medium pl-2">
-                  Compte gratuit · Une simulation offerte
-                </span>
-              </div>
-
-              <div className="flex flex-col items-center sm:items-start gap-1.5">
-                <Link
-                  href="/demander-une-demo"
-                  className="w-full sm:w-auto px-6 h-[52px] text-[15.5px] font-semibold border border-white/30 bg-white/10 hover:bg-white/15 text-white rounded-full transition-all duration-200 flex items-center justify-center gap-2 no-underline whitespace-nowrap"
-                >
-                  <EyeIcon className="w-5 h-5 shrink-0 text-[var(--on-brand)]" />
-                  <span>Demander une démo</span>
-                </Link>
-                <span className="text-[11.5px] text-white/70 font-medium pl-2">
-                  Présentation en réunion, à ta demande
-                </span>
-              </div>
-            </div>
-
-            {/* Repères factuels en pied de hero */}
-            <div className="mt-7 pt-5 border-t border-white/15 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-white/80">
-              <span>5 espaces reliés (Projets, Gestion, Marché, Experts, Accueil)</span>
-              <span className="hidden sm:inline opacity-40">•</span>
-              <Link
-                href="/cours-des-prix"
-                className="text-white/95 font-semibold hover:underline no-underline"
-              >
-                Cours des prix en direct
-              </Link>
-              <span className="hidden sm:inline opacity-40">•</span>
-              <Link
-                href="/register"
-                className="text-[var(--on-brand)] font-semibold hover:underline no-underline"
-              >
-                Créer un compte →
-              </Link>
-            </div>
+    <>
+      <section className="sp-accueil">
+        <div className="sp-int">
+          <div className="sp-accueil-texte">
+            <h1>{page.titre}</h1>
+            <p>{page.texte}</p>
+            <BoutonAppel note />
+            <LienFleche href="/visite-guidee">Faire la visite guidée</LienFleche>
           </div>
+          {page.photo ? <ScenePhoto photo={page.photo} prioritaire><Morceau cle="taches" /></ScenePhoto> : <Metiers />}
         </div>
       </section>
 
-      {/* --- 2. WORKFLOW « L'IMPROVISATION RUINE VOS INVESTISSEMENTS » (RESTAURÉ & AMÉLIORÉ) --- */}
-      <WorkflowSection />
+      <Section titre="Cultiso t'accompagne du début à la fin." texte="Avant de te lancer, pendant le travail, quand un problème arrive et le jour de la vente.">
+        <Champs items={[
+          { photo: "carnet-champ", titre: "Préparer", texte: "Tu as une idée ? Choisis l'activité et la taille. Tu vois ce qu'il faut réunir, le temps que ça prend et ce qui peut mal tourner.", href: "/produits/projets", position: "78% 50%" },
+          { photo: "maraicher", titre: "Produire", texte: "Nourrir, arroser, soigner, récolter : chaque journée a sa liste. Rien n'est oublié, même quand tu n'es pas là.", href: "/produits/gestion", position: "50% 50%" },
+          { photo: "laboratoire-tomate", titre: "Demander conseil", texte: "Une bête malade, une feuille tachée, un doute ? Cultisia te répond tout de suite. Si c'est sérieux, un expert prend le relais.", href: "/intelligence", position: "78% 40%" },
+          { photo: "commercant-legumes", titre: "Vendre", texte: "Regarde les prix relevés dans les villes avant de te déplacer. Tu choisis où vendre, et quand.", href: "/produits/marche", position: "35% 40%" },
+        ]} />
+      </Section>
 
-      {/* --- 3. MATRICE ARCHITECTURALE 1PX INSPIRÉE CLICKUP (5 ESPACES + COUCHES) --- */}
-      <EspacesSection />
+      <Section ton="marque" titre="Ouvre-le, touche-le." texte="Les cinq espaces de Cultiso, remplis avec une ferme d'exemple. Passe de l'un à l'autre.">
+        <Vitrine />
+      </Section>
 
-      {/* --- 4.1 -> 4.4 VITRINES PRODUITS AVEC MAQUETTES 3D INCLINÉES --- */}
-      <VitrinesProduit3D />
-
-      {/* --- 4.5 MARCHÉ : « SUIVEZ LES COURS DES PRIX, VENDEZ ET ACHETEZ MIEUX » (MAQUETTE 3D) --- */}
-      <MarchePrixSection />
-
-      {/* --- 5. CTA FINAL --- */}
-      <section className="w-full bg-background px-4 sm:px-6 py-20 lg:py-28 border-t border-border">
-        <div className="max-w-[960px] mx-auto text-center flex flex-col items-center">
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[var(--cul-pill-active-bg)] text-t-brand text-[12px] font-semibold mb-5">
-            Bêta privée ouverte · Outils publics en accès libre
-          </span>
-
-          <h2 className="text-[clamp(30px,5vw,52px)] font-title font-bold text-foreground leading-[1.1] mb-5 tracking-[-0.02em]">
-            Prêt à structurer votre projet agricole ?
-          </h2>
-
-          <p className="text-[16.5px] md:text-[18.5px] text-muted font-sans mb-10 max-w-[620px] leading-relaxed">
-            Créez votre compte, calculez votre rentabilité avec Projets et pilotez votre exploitation.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
-            <Link
-              href="/projets/nouveau"
-              className="group cul-focus cul-btn-primary cul-btn-lg cul-btn-pill !px-8 w-full sm:w-auto no-underline"
-            >
-              <span>Simuler mon projet</span>
-              <ArrowRightIcon className="w-4.5 h-4.5 transition-transform duration-200 group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="/demander-une-demo"
-              className="cul-focus cul-btn-secondary cul-btn-lg cul-btn-pill !px-7 w-full sm:w-auto no-underline"
-            >
-              Demander une démo
-            </Link>
-            <Link
-              href="/register"
-              className="cul-focus cul-btn-secondary cul-btn-lg cul-btn-pill !px-7 w-full sm:w-auto no-underline"
-            >
-              Créer un compte
-            </Link>
-          </div>
+      <Section titre="Tu notes une fois. Tout le reste suit." texte="Kodjo achète deux sacs d'aliment. Le magasin est à jour, la dépense est notée et l'équipe sait qu'elle peut nourrir les poulets demain.">
+        <div className="sp-bento">
+          <article className="sp-case sp-case-large">
+            <div className="sp-case-texte"><h3>Projets : vérifier avant de se lancer</h3><p>Une bonne année, une année normale, une mauvaise : regarde les trois avant de dépenser le premier franc.</p><LienFleche href="/produits/projets">Découvrir Projets</LienFleche></div>
+            <Morceau cle="scenarios" />
+          </article>
+          <article className="sp-case">
+            <div className="sp-case-texte"><h3>Accueil : la journée est prête</h3><p>Ce qui presse d&apos;abord. Le reste peut attendre.</p><LienFleche href="/produits/accueil">Découvrir Accueil</LienFleche></div>
+            <Morceau cle="tachesVolaille" />
+          </article>
+          <article className="sp-case">
+            <div className="sp-case-texte"><h3>Marché : le prix avant le camion</h3><p>Les relevés par produit et par ville, avec leur date.</p><LienFleche href="/produits/marche">Découvrir Marché</LienFleche></div>
+            <Morceau cle="prix" />
+          </article>
+          <article className="sp-case sp-case-large">
+            <div className="sp-case-texte"><h3>Gestion : le magasin ne ment plus</h3><p>Ce qui est entré, ce qui est sorti, ce qui reste. Et l&apos;alerte avant la rupture.</p><LienFleche href="/produits/gestion">Découvrir Gestion</LienFleche></div>
+            <Morceau cle="stocksVolaille" />
+          </article>
         </div>
-      </section>
-    </div>
+        <NoteExemple />
+      </Section>
+
+      <Section ton="creux" titre="Cultisia te répond, et te dit d'où elle le tient." texte="Tu parles ou tu écris, comme à un conseiller. Elle cherche dans ses documents, tient compte de ton activité, et attend ton accord avant de noter quoi que ce soit.">
+        <div className="sp-ia">
+          <ScenePhoto photo="poules-parcours" position="50% 50%"><Morceau cle="terrain" /></ScenePhoto>
+          <div><RegleCultisia /><div className="sp-hero-lien"><LienFleche href="/intelligence">Découvrir Cultisia</LienFleche></div></div>
+        </div>
+      </Section>
+
+      <Section titre="Par où commencer ? Ça dépend de toi.">
+        <Profils items={[
+          { cle: "projet", nom: "Je prépare un projet", phrase: "Tu as un terrain, une envie, un peu d'épargne. Vérifie que ça tient avant de te lancer.", href: "/solutions/porteurs-de-projet", lien: "Pour les porteurs de projet", scene: <ScenePhoto photo="portrait-houe" format="3x2" cote="droite"><Morceau cle="scenarios" /></ScenePhoto> },
+          { cle: "exploitant", nom: "Je dirige une exploitation", phrase: "Tu gères déjà une ferme, un élevage ou des étangs. Garde l'œil sur tout, même à distance.", href: "/solutions/exploitants", lien: "Pour les exploitants", scene: <ScenePhoto photo="pecheur" format="3x2" position="50% 12%" cote="droite"><Morceau cle="tachesEtang" /></ScenePhoto> },
+          { cle: "cooperative", nom: "Nous sommes une coopérative", phrase: "Le magasinier, le trésorier et le bureau voient enfin la même chose.", href: "/solutions/cooperatives", lien: "Pour les coopératives", scene: <ScenePhoto photo="equipe-labour" format="3x2" cote="droite"><Morceau cle="equipeCoop" /></ScenePhoto> },
+          { cle: "transformateur", nom: "Je transforme ma récolte", phrase: "Gari, jus, huile, farine : suis chaque fournée, de la matière au produit fini.", href: "/solutions/transformation", lien: "Pour la transformation", scene: <ScenePhoto photo="usine-carnet" format="3x2" cote="droite"><Morceau cle="lotGari" /></ScenePhoto> },
+          { cle: "financeur", nom: "Nous finançons l'agriculture", phrase: "Un dossier lisible, et un suivi que l'entrepreneur accepte de partager.", href: "/solutions/financeurs", lien: "Pour les financeurs", scene: <ScenePhoto photo="parcelles-ciel" format="3x2" cote="droite"><Morceau cle="provenance" /></ScenePhoto> },
+        ]} />
+      </Section>
+
+      <Section ton="creux" titre="Ton cahier t'a bien servi. Il a une limite.">
+        <SansAvec sans="Avec un cahier" avec="Avec Cultiso" lignes={[
+          { sujet: "Le travail du jour", sans: "Tu appelles chacun pour dire quoi faire, puis pour vérifier.", avec: "Chacun voit ses tâches sur son téléphone. Tu vois ce qui est fait." },
+          { sujet: "Le magasin", sans: "On va compter les sacs.", avec: "Le reste s'affiche, avec la date du prochain achat." },
+          { sujet: "Une maladie", sans: "On demande au voisin et on espère.", avec: "Tu décris le problème, tu as une première réponse et un expert à qui parler." },
+          { sujet: "Les dépenses", sans: "Elles sont notées, si le cahier est sous la main.", avec: "Tu les dictes. Elles se rangent dans la bonne activité." },
+          { sujet: "La vente", sans: "On prend le prix qu'on te propose.", avec: "Tu compares les prix des villes et tu connais ton minimum." },
+        ]} />
+        <div className="sp-hero-lien"><LienFleche href="/comparer">Voir la comparaison complète</LienFleche></div>
+      </Section>
+
+      <BandePhoto photo="marchande-commande" position="40% 40%" titre="Les prix des marchés, ouverts à tous." texte="Par produit, par ville, avec la date du relevé. Pas besoin de compte pour savoir ce que vaut ta récolte.">
+        <Link href="/cours-des-prix" className="cs-btn sp-btn-grand cs-btn-cta">Voir les prix</Link>
+      </BandePhoto>
+
+      <Section>
+        <div className="sp-tete-ligne"><h2>Lis avant de décider.</h2><LienFleche href="/blog">Tous les articles</LienFleche></div>
+        <GrilleLecture articles={articles.slice(0, 3).map(enCarte)} categories={categories} />
+      </Section>
+
+      <Fin photo="agricultrice-labour" position="70% 50%" titre="Ta ferme mérite un vrai outil de travail." />
+    </>
   );
 }

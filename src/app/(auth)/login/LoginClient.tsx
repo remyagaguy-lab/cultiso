@@ -16,9 +16,9 @@ import { createClient } from "@/lib/supabase/client";
 type Mode = "connexion" | "oubli" | "nouveau";
 
 const TITRES: Record<Mode, [string, string]> = {
-  connexion: ["Bon retour sur Cultiso", "Connectez-vous à votre espace."],
-  oubli: ["Réinitialiser le mot de passe", "Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation."],
-  nouveau: ["Nouveau mot de passe", "Choisissez le mot de passe de votre compte."],
+  connexion: ["Bon retour sur Cultiso", "Connecte-toi à ton espace."],
+  oubli: ["Réinitialiser le mot de passe", "Saisis ton adresse e-mail pour recevoir un lien de réinitialisation."],
+  nouveau: ["Nouveau mot de passe", "Choisis le mot de passe de ton compte."],
 };
 
 const lien = "text-sm font-semibold text-t-brand hover:underline bg-transparent border-0 p-0 cursor-pointer";
@@ -52,16 +52,16 @@ export default function LoginPage() {
     });
     supabase.auth.getSession().then(({ data }) => {
       if (erreurOAuth) {
-        setErrorMsg("La connexion avec Google n'a pas abouti. Réessayez ou utilisez votre e-mail.");
+        setErrorMsg("La connexion avec Google n'a pas abouti. Réessaie ou utilise ton e-mail.");
       } else if (nouveau) {
         setMode(data.session ? "nouveau" : "oubli");
         if (!data.session) setErrorMsg("Ce lien n'est plus valable : demandez-en un nouveau.");
       } else if (data.session) {
         router.replace(lireSuite());
       } else if (oauth) {
-        setErrorMsg("La session Google n'a pas pu être ouverte. Vérifiez l'adresse autorisée dans Supabase Auth.");
+        setErrorMsg("La session Google n'a pas pu être ouverte. Réessaie dans un instant ou utilise ton e-mail.");
       } else {
-        setInfo("Si votre adresse est confirmée, connectez-vous ci-dessous. Sinon le lien a expiré : recréez le compte avec la même adresse.");
+        setInfo("Si ton adresse est confirmée, connecte-toi ci-dessous. Sinon le lien a expiré : recrée le compte avec la même adresse.");
       }
     });
     return () => subscription.unsubscribe();
@@ -80,7 +80,7 @@ export default function LoginPage() {
   };
 
   const onFinish = async (values: { email?: string; password?: string }) => {
-    if (mode !== "nouveau" && antiRobotActif && !jeton) return setErrorMsg("Attendez la fin de la vérification anti-robot, puis réessayez.");
+    if (mode !== "nouveau" && antiRobotActif && !jeton) return setErrorMsg("Attends la fin de la vérification anti-robot, puis réessaie.");
     setLoading(true);
     setErrorMsg("");
     setInfo("");
@@ -136,11 +136,11 @@ export default function LoginPage() {
                 label={<span className="text-foreground font-semibold text-sm">Adresse email</span>}
                 name="email"
                 rules={[
-                  { required: true, message: "Veuillez renseigner votre email" },
+                  { required: true, message: "Indique ton adresse e-mail" },
                   { type: "email", message: "Email invalide" },
                 ]}
               >
-                <Input prefix={<UserIcon className="w-4 h-4 text-muted mr-1" />} placeholder="vous@exemple.com" autoComplete="email" className="rounded-lg transition-colors" />
+                <Input prefix={<UserIcon className="w-4 h-4 text-muted mr-1" />} placeholder="toi@exemple.com" autoComplete="email" className="rounded-lg transition-colors" />
               </Form.Item>
             )}
 
@@ -159,13 +159,13 @@ export default function LoginPage() {
                 }
                 name="password"
                 rules={[
-                  { required: true, message: "Veuillez renseigner votre mot de passe" },
+                  { required: true, message: "Indique ton mot de passe" },
                   ...(mode === "nouveau" ? [{ min: 8, message: "8 caractères au moins" }] : []),
                 ]}
               >
                 <Input.Password
                   prefix={<LockPasswordIcon className="w-4 h-4 text-muted mr-1" />}
-                  placeholder={mode === "nouveau" ? "8 caractères au moins" : "Votre mot de passe"}
+                  placeholder={mode === "nouveau" ? "8 caractères au moins" : "Ton mot de passe"}
                   autoComplete={mode === "nouveau" ? "new-password" : "current-password"}
                   className="rounded-lg transition-colors"
                 />
@@ -190,7 +190,7 @@ export default function LoginPage() {
           )}
 
           <div className="mt-6 pt-5 border-t border-border text-center text-sm text-muted font-medium">
-            Vous n&apos;avez pas encore de compte ?{" "}
+            Tu n&apos;as pas encore de compte ?{" "}
             <Link href={avecSuite("/register", suite)} className="font-semibold text-t-brand hover:underline">
               Créer un compte
             </Link>

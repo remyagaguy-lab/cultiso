@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Checkbox, Input } from "antd";
 import { DangerTriangleIcon, MagnifierIcon } from "@solar-icons/react/linear";
-import { OngletsProjets } from "@/components/espaces/OngletsProjets";
 import { Bandeau, Carte, EnTeteEcran, PageEspace, TitreSection } from "@/components/espaces/Structure";
 import { OrigineBadge } from "@/components/espaces/Pastilles";
 import { formatFcfa, formatNombre } from "@/lib/demo";
@@ -188,74 +187,72 @@ export default function PageExplorateur() {
   const comparees = selection.map((c) => ficheParCode(c)).filter((f): f is FicheFiliere => Boolean(f));
 
   return (
-    <OngletsProjets>
-      <PageEspace large>
-        <EnTeteEcran
-          signature="Projets"
-          titre="Explorateur de filières"
-          etat={`${visibles.length} filières · comparez jusqu'à ${MAX_COMPARAISON}`}
-        />
+    <PageEspace large>
+      <EnTeteEcran
+        signature="Projets"
+        titre="Explorateur de filières"
+        etat={`${visibles.length} filières · comparez jusqu'à ${MAX_COMPARAISON}`}
+      />
 
-        <Bandeau ton="orange">
-          <span>
-            {EXPLORATEUR.meta.avertissement} Estimation · Moteur {EXPLORATEUR.meta.moteur} ({EXPLORATEUR.meta.referentiel_version}).
-          </span>
-        </Bandeau>
+      <Bandeau ton="orange">
+        <span>
+          {EXPLORATEUR.meta.avertissement} Estimation · Moteur {EXPLORATEUR.meta.moteur} ({EXPLORATEUR.meta.referentiel_version}).
+        </span>
+      </Bandeau>
 
-        <div className="space-y-2.5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer les filières par type">
-              {[
-                { label: "Toutes", value: "tous" as FiltreSecteur },
-                ...secteursPresents(EXPLORATEUR.fiches).map((s) => ({ label: LIBELLE_SECTEUR[s], value: s as FiltreSecteur })),
-              ].map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  aria-pressed={secteur === opt.value}
-                  onClick={() => setSecteur(opt.value)}
-                  className="cul-focus cul-pill-tab"
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            <div className="w-full md:w-[250px] shrink-0">
-              <Input
-                size="middle"
-                allowClear
-                value={recherche}
-                onChange={(e) => setRecherche(e.target.value)}
-                prefix={<MagnifierIcon className="w-3.5 h-3.5 text-[var(--cul-ink-muted)]" aria-hidden="true" />}
-                placeholder="Chercher une filière…"
-                aria-label="Chercher une filière"
-              />
-            </div>
+      <div className="space-y-2.5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer les filières par type">
+            {[
+              { label: "Toutes", value: "tous" as FiltreSecteur },
+              ...secteursPresents(EXPLORATEUR.fiches).map((s) => ({ label: LIBELLE_SECTEUR[s], value: s as FiltreSecteur })),
+            ].map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={secteur === opt.value}
+                onClick={() => setSecteur(opt.value)}
+                className="cul-focus cul-pill-tab"
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
-          <p className="m-0 text-[12px] leading-4 text-[var(--cul-ink-muted)]" role="status">
-            {visibles.length} filière{visibles.length > 1 ? "s" : ""}
-            {selection.length > 0 ? ` · ${selection.length} sélectionnée${selection.length > 1 ? "s" : ""}` : " · cochez-en 2 ou 3 pour comparer"}
-          </p>
-        </div>
-
-        <ul className="m-0 p-0 list-none grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-          {visibles.map((f) => (
-            <CarteFiliere
-              key={f.code}
-              f={f}
-              comparee={selection.includes(f.code)}
-              complet={selection.length >= MAX_COMPARAISON}
-              onBasculer={() => setSelection((s) => basculerComparaison(s, f.code))}
+          <div className="w-full md:w-[250px] shrink-0">
+            <Input
+              size="middle"
+              allowClear
+              value={recherche}
+              onChange={(e) => setRecherche(e.target.value)}
+              prefix={<MagnifierIcon className="w-3.5 h-3.5 text-[var(--cul-ink-muted)]" aria-hidden="true" />}
+              placeholder="Chercher une filière…"
+              aria-label="Chercher une filière"
             />
-          ))}
-        </ul>
+          </div>
+        </div>
+        <p className="m-0 text-[12px] leading-4 text-[var(--cul-ink-muted)]" role="status">
+          {visibles.length} filière{visibles.length > 1 ? "s" : ""}
+          {selection.length > 0 ? ` · ${selection.length} sélectionnée${selection.length > 1 ? "s" : ""}` : " · cochez-en 2 ou 3 pour comparer"}
+        </p>
+      </div>
 
-        {comparees.length >= 2 ? (
-          <Comparaison fiches={comparees} />
-        ) : (
-          selection.length === 1 && <p className="m-0 text-[15px] leading-6 text-muted">Coche une deuxième filière pour afficher la comparaison.</p>
-        )}
-      </PageEspace>
-    </OngletsProjets>
+      <ul className="m-0 p-0 list-none grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+        {visibles.map((f) => (
+          <CarteFiliere
+            key={f.code}
+            f={f}
+            comparee={selection.includes(f.code)}
+            complet={selection.length >= MAX_COMPARAISON}
+            onBasculer={() => setSelection((s) => basculerComparaison(s, f.code))}
+          />
+        ))}
+      </ul>
+
+      {comparees.length >= 2 ? (
+        <Comparaison fiches={comparees} />
+      ) : (
+        selection.length === 1 && <p className="m-0 text-[15px] leading-6 text-muted">Coche une deuxième filière pour afficher la comparaison.</p>
+      )}
+    </PageEspace>
   );
 }

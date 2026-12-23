@@ -30,12 +30,8 @@ describe("moteur WhatsApp Point B & Prompt Affiche Pro", () => {
     expect(LISTE_PAYS_UEMOA.map((p) => p.code)).toEqual(["TG", "BJ", "CI", "SN", "GN"]);
     expect(PAYS_UEMOA_CONFIG.TG.operateursMobileMoney).toContain("Mixx by Yas (T-Money)");
     expect(PAYS_UEMOA_CONFIG.CI.operateursMobileMoney).toContain("Wave CI");
-    expect(COMMUNAUTES_WHATSAPP_DEFAUT.partenaireBifera.lienInvitation).toBe(
-      "https://chat.whatsapp.com/HHin0EAig7XBL3oM0RUOMa",
-    );
-    expect(COMMUNAUTES_WHATSAPP_DEFAUT.cultisoCommunaute.lienInvitation).toBe(
-      "https://chat.whatsapp.com/FCi0cFFFSBj6Tx8mHCIxbI?s=cl&p=a&iam=2",
-    );
+    // Aucun lien vers un groupe WhatsApp (demande de Remyaga, 22/12/2026) : seule la chaîne officielle reste.
+    expect(JSON.stringify(COMMUNAUTES_WHATSAPP_DEFAUT)).not.toContain("chat.whatsapp.com");
     expect(COMMUNAUTES_WHATSAPP_DEFAUT.chaineOfficielle.lienInvitation).toBe(
       "https://whatsapp.com/channel/0029VaB5rz57oQhm5fFmdi3h",
     );

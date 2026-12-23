@@ -243,11 +243,15 @@ export class DonneesSupabase implements AccesDonnees {
    */
   async chercherSavoir(question: string): Promise<ExtraitSavoir[]> {
     const vecteur = await this.embeddeur.requete(question);
-    const { data, error } = await schema(this.client, "ia").rpc("chercher_savoir", {
-      p_question: question,
-      p_embedding: vecteur ? `[${vecteur.join(",")}]` : null,
-      p_nombre: NOMBRE_EXTRAITS,
-    });
+    const chercher = () =>
+      schema(this.client, "ia").rpc("chercher_savoir", {
+        p_question: question,
+        p_embedding: vecteur ? `[${vecteur.join(",")}]` : null,
+        p_nombre: NOMBRE_EXTRAITS,
+      });
+    let { data, error } = await chercher();
+    // Après une longue pause, la première recherche peut dépasser le délai de la base (57014) ; la suivante répond vite.
+    if (error?.code === "57014") ({ data, error } = await chercher());
     if (error) throw error;
     return ((data ?? []) as LigneSavoir[]).map((d) => ({
       document: `${d.titre} (${d.annee ?? "année inconnue"})`,

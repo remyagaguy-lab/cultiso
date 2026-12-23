@@ -4,7 +4,7 @@
  * Les partages aux financeurs (rôle Observateur, Phase 2) : ouvrir un partage,
  * choisir ses portées et le retirer. Le financeur doit déjà avoir un compte Cultiso.
  * Les fonctions de la base (`partage.*`) font foi ; ici, on ne montre que ce qui existe.
- * Références : ARCHITECTURE-ESPACES.md §4.5, ROLES-ET-POSTES.md §6.1, migration 0017.
+ * Références : ARCHITECTURE-ESPACES.md §4.5, ROLES-ET-POSTES.md §6.1, migration socle_commun.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Button, Checkbox, Input, Modal, Select, Typography } from "antd";

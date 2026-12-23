@@ -1,72 +1,34 @@
-import { CheckCircleIcon } from "@solar-icons/react/linear";
-import { PageEditoriale } from "@/components/marketing/PageEditoriale";
+import { LienFleche, RegleCultisia, Section } from "@/components/site/Blocs";
+import { BandePhoto, Fin, OuverturePage } from "@/components/site/Compositions";
+import { metaPage } from "@/lib/site/pages";
 
-
-// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
-export const revalidate = 3600;
-export const metadata = {
-  title: "À propos de Cultiso | Une marque Orkedio",
-  description:
-    "Cultiso est l'écosystème agrobusiness d'Orkedio (Lomé, Togo) : concevoir son projet, le piloter au jour le jour, suivre les marchés et s'appuyer sur des experts.",
-};
-
-const PRINCIPES = [
-  {
-    titre: "Arriver rempli, pas devant une page blanche",
-    texte:
-      "Chaque filière agricole arrive avec son référentiel de charges, d'étapes, d'indicateurs et de scénarios financiers calculés en FCFA.",
-  },
-  {
-    titre: "L'IA propose, le code calcule, l'expert valide",
-    texte:
-      "Cultisia accompagne et explique à chaque étape, les chiffres sortent d'un moteur déterministe testé, et toute recommandation sanitaire sensible reste soumise aux experts humains.",
-  },
-  {
-    titre: "Relier conception, exécution et débouchés",
-    texte:
-      "Un projet simulé dans Projets devient une activité pilotée dans Gestion, puis ses récoltes trouvent des débouchés via les Cours des prix et la Place du Marché.",
-  },
-] as const;
+export const revalidate = 300;
+export const generateMetadata = () => metaPage("a-propos");
 
 export default function AProposPage() {
   return (
-    <PageEditoriale
-      badge="Orkedio · Lomé, Togo"
-      titre="L'agrobusiness africain, sans improvisation"
-      sousTitre="Cultiso est un logiciel intégré conçu par le Startup Studio Orkedio pour outiller les entrepreneurs agricoles d'Afrique de l'Ouest de l'étude de rentabilité jusqu'à la vente."
-      actions={[
-        { label: "Tester le simulateur Projets", href: "/projets/nouveau", variante: "primary" },
-        { label: "Visiter l'exploitation démo", href: "/accueil", variante: "secondary" },
-      ]}
-    >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {PRINCIPES.map((p) => (
-          <section
-            key={p.titre}
-            className="rounded-2xl border border-border bg-surface p-6 space-y-3"
-          >
-            <CheckCircleIcon className="w-6 h-6 text-t-brand" />
-            <h2 className="font-title font-bold text-[18px] text-foreground m-0">
-              {p.titre}
-            </h2>
-            <p className="text-[14px] text-muted leading-relaxed m-0">{p.texte}</p>
-          </section>
-        ))}
-      </div>
-
-      <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8 space-y-4">
-        <h2 className="font-title font-bold text-[22px] text-foreground m-0">
-          Un seul logiciel, cinq espaces complémentaires
-        </h2>
-        <p className="text-[15px] text-muted leading-relaxed m-0">
-          Cultiso s&apos;organise autour de la hiérarchie réelle de l&apos;entreprise agricole :{" "}
-          <strong className="text-foreground">Entreprise &gt; Site &gt; Activité &gt; Cycle &gt; Tâche</strong>.
-          Les cinq espaces — <strong>Accueil</strong>, <strong>Projets</strong>,{" "}
-          <strong>Gestion</strong>, <strong>Marché</strong> et <strong>Experts</strong> —
-          partagent la même mémoire opérationnelle, traversée par l&apos;assistant agricole{" "}
-          <strong>Cultisia</strong>.
-        </p>
-      </section>
-    </PageEditoriale>
+    <>
+      <OuverturePage cle="a-propos" forme="bandeau" position="50% 45%">{null}</OuverturePage>
+      <Section>
+        <div className="sp-deux">
+          <div className="sp-rangee-texte"><h2 className="sp-titre-3">Ce que nous voyons</h2><p>Beaucoup de projets agricoles démarrent sur un conseil entendu, un prix de l&apos;an passé, une moyenne trouvée quelque part. Le courage est là. Les chiffres, rarement. Et c&apos;est la famille qui paie l&apos;écart.</p></div>
+          <div className="sp-rangee-texte"><h2 className="sp-titre-3">Ce que nous faisons</h2><p>Nous mettons au même endroit le calcul avant de commencer, le suivi pendant la campagne et le prix au moment de vendre. À côté de chaque montant, nous écrivons d&apos;où il vient.</p></div>
+        </div>
+      </Section>
+      <BandePhoto photo="commercant-legumes" position="35% 40%" titre="Notre but tient en une phrase." texte="Qu'aucun projet agricole ne se décide plus à l'aveugle. Au Togo d'abord, puis partout où l'on cultive avec les mêmes questions." />
+      <Section titre="Quatre règles que nous nous imposons.">
+        <ol className="sp-numeros">
+          <li><span><b>Une case vide vaut mieux qu&apos;un chiffre inventé.</b>Quand nous ne savons pas, nous l&apos;écrivons.</span></li>
+          <li><span><b>Le mauvais cas s&apos;affiche en premier.</b>C&apos;est lui qui protège une famille, pas la bonne année.</span></li>
+          <li><span><b>Un mot simple bat un mot savant.</b>Si une page demande un dictionnaire, elle est à refaire.</span></li>
+          <li><span><b>Tes données restent les tiennes.</b>Nous vivons de l&apos;abonnement, pas de tes chiffres.</span></li>
+        </ol>
+      </Section>
+      <Section ton="creux" titre="Et l'intelligence artificielle ?" texte="Nous l'utilisons beaucoup, avec une frontière nette entre ce qu'elle dit et ce que le code calcule."><RegleCultisia /></Section>
+      <Section titre="Une marque Orkedio." texte="Cultiso est conçu à Lomé, au Togo, par Orkedio, un studio qui crée des produits numériques pour l'Afrique.">
+        <div className="sp-actions"><LienFleche href="/partenaires">Travailler avec nous</LienFleche><LienFleche href="/carrieres">Rejoindre l&apos;équipe</LienFleche><LienFleche href="/contact">Nous écrire</LienFleche></div>
+      </Section>
+      <Fin photo="usine-carnet" position="60% 40%" titre="Le plus parlant, c'est encore d'essayer." />
+    </>
   );
 }

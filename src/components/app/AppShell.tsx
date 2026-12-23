@@ -15,7 +15,6 @@ import {
   BellIcon,
   AddCircleIcon,
   CheckCircleIcon,
-  StarsIcon,
   HamburgerMenuIcon,
   CloseIcon,
   Logout2Icon,
@@ -37,8 +36,6 @@ import {
   Chart2Icon as Chart2BoldDuotoneIcon,
   ChecklistMinimalisticIcon as ChecklistMinimalisticBoldDuotoneIcon,
   GraphNewUpIcon as GraphNewUpBoldDuotoneIcon,
-  UserCheckIcon as UserCheckBoldDuotoneIcon,
-  StarsIcon as StarsBoldDuotoneIcon,
   CheckCircleIcon as CheckCircleBoldDuotoneIcon,
   Grid3x3Icon as Grid3x3BoldDuotoneIcon,
 } from "@solar-icons/react/bold-duotone";
@@ -62,6 +59,7 @@ import { CultisiaSidePanel } from "./CultisiaSidePanel";
 import { PanneauSecondaireEspace, type ClePanneauSecondaire } from "./PanneauSecondaireEspace";
 import { BandeauHorsLigne, EnregistrerServiceWorker, viderPagesGardees } from "./HorsLigne";
 import { getLocalItem, setLocalItem, subscribeLocalStore } from "./localStore";
+import { IconeCultisia } from "@/components/layout/IconeNav";
 import { ESPACES, espaceDeRoute, espacesVisibles, titreDeRoute, type CleEspace } from "./navigation";
 
 type Icone = React.ComponentType<{ className?: string }>;
@@ -69,7 +67,7 @@ type Icone = React.ComponentType<{ className?: string }>;
 const ICONES: Record<CleEspace, { icone: Icone; actif: Icone }> = {
   accueil: { icone: Home2Icon, actif: Home2BoldDuotoneIcon },
   gestion: { icone: ChecklistMinimalisticIcon, actif: ChecklistMinimalisticBoldDuotoneIcon },
-  cultisia: { icone: StarsIcon, actif: StarsBoldDuotoneIcon },
+  cultisia: { icone: IconeCultisia, actif: IconeCultisia },
   projets: { icone: Chart2Icon, actif: Chart2BoldDuotoneIcon },
   marche: { icone: GraphNewUpIcon, actif: GraphNewUpBoldDuotoneIcon },
 };
@@ -492,7 +490,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       { key: "nv-projet", icon: <Chart2Icon className="w-4 h-4 text-t-brand" />, label: "Nouveau projet", onClick: () => router.push("/projets/nouveau") },
       { key: "nv-depense", icon: <BoltIcon className="w-4 h-4 text-t-action" />, label: "Saisir une dépense ou une recette", onClick: () => router.push("/gestion/journal") },
       { key: "nv-expert", icon: <UserCheckIcon className="w-4 h-4 text-t-brand" />, label: "Demander un expert", onClick: () => router.push("/cultisia/experts/nouvelle") },
-      { key: "nv-ia", icon: <StarsIcon className="w-4 h-4 text-t-brand" />, label: "Demander à Cultisia", onClick: () => toggleCultisia(contexteCultisia) },
+      { key: "nv-ia", icon: <IconeCultisia className="w-4 h-4" />, label: "Demander à Cultisia", onClick: () => toggleCultisia(contexteCultisia) },
     ],
   };
 
@@ -817,9 +815,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href="/accueil"
             aria-label="Cultiso, aller à l'accueil"
             title="Cultiso"
-            className="cul-focus flex items-center justify-center w-9 h-9 rounded-[8px] no-underline hover:bg-sunken transition-colors"
+            className="cul-focus flex items-center justify-center w-11 h-11 rounded-[8px] no-underline hover:bg-sunken transition-colors"
           >
-            {logo("symbol", "w-6.5")}
+            {logo("symbol", "w-9")}
           </Link>
         </div>
 
@@ -834,17 +832,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     : espaceActif?.cle === e.cle;
               const { icone, actif: iconeActive } = ICONES[e.cle];
               const Icone = actif ? iconeActive : icone;
-              const teinteIcone = actif
-                ? "text-t-brand"
-                : e.cle === "projets"
-                  ? "text-[var(--cul-blue-fg)]/80"
-                  : e.cle === "gestion"
-                    ? "text-[var(--cul-amber-fg)]/80"
-                    : e.cle === "marche"
-                      ? "text-[var(--cul-emerald-fg)]/80"
-                      : e.cle === "cultisia"
-                        ? "text-[var(--cul-violet-fg)]/80"
-                        : "text-muted";
+              const teinteIcone = actif ? "text-t-brand" : "text-muted";
               return (
                 <React.Fragment key={e.cle}>
                   <li>
@@ -1251,14 +1239,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className={`cul-focus inline-flex items-center justify-center h-5 min-w-[24px] px-1.5 rounded-full text-[11px] font-semibold cursor-pointer border-0 transition-colors shrink-0 ${
                   isCultisiaOpen || estSurCultisia
                     ? "bg-[var(--tertiary-container)] text-[var(--on-tertiary-container)]"
-                    : "bg-surface text-[var(--cul-violet-fg)] hover:bg-[var(--cul-violet-bg)]"
+                    : "bg-surface hover:bg-sunken"
                 }`}
               >
-                {isCultisiaOpen || estSurCultisia ? (
-                  <StarsBoldDuotoneIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                ) : (
-                  <StarsIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                )}
+                <IconeCultisia className="w-4 h-4 shrink-0" />
               </button>
             </div>
 

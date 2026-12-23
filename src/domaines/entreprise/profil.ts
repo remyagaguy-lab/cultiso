@@ -1,7 +1,7 @@
 /**
  * Le profil personnel et la casquette « Moi » (schéma `compte`) : lecture et écriture
  * avec le client de l'utilisateur — la sécurité par ligne ne laisse chacun lire que le sien.
- * Références : migration 0017_socle_commun.sql, ARCHITECTURE-ESPACES.md §4.
+ * Références : migration 20261222130000_socle_commun.sql, ARCHITECTURE-ESPACES.md §4.
  */
 import { schema } from "@/core/schema-core";
 import type { CodeIntention, ModulePersonnel } from "./intentions";

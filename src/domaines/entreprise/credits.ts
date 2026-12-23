@@ -1,6 +1,6 @@
 /**
  * Les crédits simples (Phase 2, socle commun) : lecture du barème indicatif posé dans
- * `socle.parametres` par la migration 0017. Les montants ne sont pas fixés (décision du 20/12/2026) :
+ * `socle.parametres` par la migration socle_commun. Les montants ne sont pas fixés (décision du 20/12/2026) :
  * ce sont des valeurs de travail, affichées comme « indicatif » et jamais débitées ici.
  * Le débit réel reste celui de `compte.debiter` (consommation constatée).
  */

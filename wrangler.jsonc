@@ -19,6 +19,14 @@
   // Veille du terrain toutes les trois heures (cloudflare/worker.ts).
   "triggers": { "crons": ["0 */3 * * *"] },
   "observability": { "enabled": true },
+  // Le contenu du site public : textes dans D1, photos et PDF dans R2. Lus par src/lib/site/base/stockage.ts.
+  // Nouvelle migration : npx wrangler d1 migrations apply cultiso-site --remote
+  "d1_databases": [
+    { "binding": "SITE_DB", "database_name": "cultiso-site", "database_id": "e790eb1f-1d4e-48a1-b57a-9e57d6ff7291", "migrations_dir": "cloudflare/d1/migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "SITE_FICHIERS", "bucket_name": "cultiso-site" }
+  ],
   "assets": {
     "directory": "dist/client",
     "html_handling": "none",

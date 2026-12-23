@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Header } from "./Header";
 
 jest.mock("next/link", () => {
@@ -24,35 +24,47 @@ jest.mock("next/navigation", () => ({
 }));
 
 describe("Composant Header", () => {
-  it("affiche le logo Cultiso et les liens principaux", () => {
+  it("affiche le logo, les quatre menus et les liens directs", () => {
     render(<Header />);
-    expect(screen.getByRole("link", { name: /cultiso, accueil/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Produits$/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Solutions$/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Ressources$/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /cours des prix/i })).toHaveAttribute("href", "/cours-des-prix");
+    expect(screen.getByRole("link", { name: /cultiso, accueil/i })).toHaveAttribute("href", "/");
+    for (const nom of ["Cultisia IA", "Produit", "Solutions", "Apprendre"]) {
+      expect(screen.getByRole("button", { name: nom })).toHaveAttribute("aria-expanded", "false");
+    }
+    expect(screen.getByRole("link", { name: "Tarifs" })).toHaveAttribute("href", "/tarifs");
+    expect(screen.getByRole("link", { name: "Entreprise" })).toHaveAttribute("href", "/entreprises");
     // La Place du Marché reste cachée tant que son drapeau est fermé.
     expect(screen.queryByRole("link", { name: /place du marché/i })).not.toBeInTheDocument();
   });
 
-  it("affiche les CTA Se connecter et Créer un compte", () => {
+  it("n'a qu'un seul bouton d'appel, à côté de la connexion", () => {
     render(<Header />);
-    expect(screen.getByRole("link", { name: /se connecter/i })).toHaveAttribute("href", "/login");
-    expect(screen.getByRole("link", { name: /créer un compte/i })).toHaveAttribute("href", "/register");
+    expect(screen.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/login");
+    expect(screen.getAllByRole("link", { name: /commencer/i })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: /commencer/i })).toHaveAttribute("href", "/register");
   });
 
-  it("épingle et referme le méga-menu Produits au clic", () => {
+  it("épingle le menu Produit au clic, le referme au second clic et avec Échap", () => {
     render(<Header />);
-    const btnProduits = screen.getByRole("button", { name: /^Produits$/i });
-    expect(btnProduits).toHaveAttribute("aria-expanded", "false");
+    const bouton = screen.getByRole("button", { name: "Produit" });
+    fireEvent.click(bouton);
+    expect(bouton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("region", { name: /menu produit/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Projets/ })).toHaveAttribute("href", "/produits/projets");
+    fireEvent.click(bouton);
+    expect(screen.queryByRole("region", { name: /menu produit/i })).not.toBeInTheDocument();
+    fireEvent.click(bouton);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(bouton).toHaveAttribute("aria-expanded", "false");
+    expect(bouton).toHaveFocus();
+  });
 
-    fireEvent.click(btnProduits);
-    expect(btnProduits).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("region", { name: /menu produits/i })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /projets/i })[0]).toHaveAttribute("href", "/projets/nouveau");
-
-    fireEvent.click(btnProduits);
-    expect(btnProduits).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("region", { name: /menu produits/i })).not.toBeInTheDocument();
+  it("ouvre le menu du téléphone, entre dans une rubrique et revient", () => {
+    render(<Header />);
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
+    const menu = screen.getByRole("dialog", { name: "Menu" });
+    fireEvent.click(within(menu).getByRole("button", { name: "Solutions" }));
+    expect(within(menu).getByRole("link", { name: /^Élevage/ })).toHaveAttribute("href", "/solutions/elevage");
+    fireEvent.click(within(menu).getByRole("button", { name: "Menu" }));
+    expect(within(menu).getByRole("button", { name: "Apprendre" })).toBeInTheDocument();
   });
 });

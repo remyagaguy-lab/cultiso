@@ -76,14 +76,7 @@ export const COMMUNAUTES_WHATSAPP_DEFAUT = {
   partenaireBifera: {
     nom: "BIFERA · Marché des Produits Agricoles",
     relation: "Partenaire fondateur (> 500 membres sous-régionaux)",
-    lienInvitation: "https://chat.whatsapp.com/HHin0EAig7XBL3oM0RUOMa",
     noteGouvernance: "Marques partenaires distinctes — aucun fusionnement, prospection & flux partagés.",
-  },
-  cultisoCommunaute: {
-    nom: "Marché Agricole · Communauté Cultiso",
-    relation: "Espace d'échanges directs (#Vends, #JeCherche, commandes)",
-    lienInvitation: "https://chat.whatsapp.com/FCi0cFFFSBj6Tx8mHCIxbI?s=cl&p=a&iam=2",
-    noteGouvernance: "Groupe interactif d'annonces produits et mises en relation (Point B).",
   },
   chaineOfficielle: {
     nom: "Chaîne WhatsApp officielle Cultiso",

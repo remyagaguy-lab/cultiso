@@ -7,6 +7,7 @@
 *   **Frontend & Framework :** Next.js avec TypeScript strict.
 *   **UI / Design :** Librairie Ant Design (Design system v1 (Clair/Nuit) : rôles de couleur uniquement, jamais de valeur en dur ; source unique `src/design-system/tokens.json` (`npm run ds:jetons`) ; page `/design-system` ; polices : *Inter* et *Plus Jakarta Sans*).
 *   **Backend, BDD & Auth :** Supabase (PostgreSQL & Supabase Auth).
+*   **Contenu du site public :** Cloudflare D1 (articles, pages, aide, messages) et R2 (photos, PDF), décision de Remyaga du 23/12/2026. Schéma : `cloudflare/d1/migrations/` ; règles : `src/lib/site/base/executer.ts`. Jamais de contenu du site dans Supabase.
 *   **Communication API :** REST.
 *   **Hébergement & Déploiement :** Cloudflare Workers (vinext, `wrangler.jsonc`) ; service Python sur Cloudflare Containers (`cloudflare/perception/`). Vercel abandonné le 07/12/2026. Déployer : `npm run build:vinext` puis `npx wrangler deploy --config dist/server/wrangler.json`.
 *   **Infrastructure as Code (IaC) :** Terraform.
@@ -22,6 +23,8 @@
 *   **Sécurité :** Garantir un Mode Privé strict en V1 (Row Level Security sur Supabase). Les rôles avancés (Cultiseil) sont repoussés à la V2.
 *   **Navigation Globale :** Implémenter la navigation avec des Mega Menus pour "Produits" et "Solutions" (structure spécifique : 2 colonnes de texte + 1 Cadre visuel d'appel à l'action sur la droite), et un lien simple "Blog".
 
+*   **Règles de marque :** suivre `1_Gouvernance/01_Identite-et-marque/REGLES-DE-MARQUE.md` (dossier du projet) : aucun enfant visible, aucune photo faible, des mots simples, tous les métiers à égalité, aucun chiffre ni témoignage inventé.
+
 🟡 **TU DEVRAIS (SHOULD) :**
 *   Utiliser le SDK officiel `@supabase/supabase-js` pour communiquer avec la base de données.
 *   Séparer strictement la logique complexe des calculs financiers (rentabilité) de l'interface visuelle.
@@ -30,7 +33,7 @@
 
 ❌ **TU NE DOIS SOUS AUCUN PRÉTEXTE (MUST NOT) :**
 *   Stocker des "secrets" (Clés API, mots de passe) en clair dans le code. Utiliser systématiquement les variables d'environnement.
-*   Créer des pages "Tarifs", "Ressources" ou "Témoignages" (Non requis pour ce MVP).
+*   Créer une page "Témoignages" ou inventer un avis de client. Les pages Tarifs et Apprendre existent depuis le 22/12/2026 (décision de Remyaga) ; aucun montant tant qu'il n'est pas fixé.
 *   Modifier l'architecture validée sans demander l'autorisation expresse de l'utilisateur.
 
 ## 3. Exigences d'Excellence (Inspirées des Skills Pro Max)

@@ -1,264 +1,227 @@
+import type { ClePhoto } from "@/contenu/photos";
 import { COMMUNAUTES_WHATSAPP_DEFAUT } from "@/lib/marche/whatsapp-kit";
 
+/** Une seule source pour la barre du haut, les méga-menus, le menu du téléphone et le pied de page du site public. */
+export type IconeNav =
+  | "accueil" | "gestion" | "projets" | "marche" | "experts" | "cultisia"
+  | "culture" | "elevage" | "poisson" | "transformation"
+  | "prix" | "guides" | "blog" | "aide" | "demo";
+
 export interface LienNavigation {
-  id: string;
   titre: string;
-  description: string;
+  description?: string;
   href: string;
+  icone?: IconeNav;
   badge?: string;
   externe?: boolean;
 }
 
-export interface ColonneMegaMenu {
+export interface ColonneMenu {
   titre: string;
   liens: LienNavigation[];
 }
 
-export interface CarteVedetteMegaMenu {
-  etiquette: string;
-  titre: string;
-  sousTitre: string;
-  accroche: string;
-  description: string;
-  href: string;
-}
-
-export interface SectionMegaMenu {
-  cle: "produits" | "solutions" | "ressources";
+export interface EntreeMenu {
+  cle: "cultisia" | "produit" | "solutions" | "apprendre";
   label: string;
-  colonnes: ColonneMegaMenu[];
-  vedette: CarteVedetteMegaMenu;
+  /** Page d'ensemble de la rubrique. */
+  href: string;
+  lienEnsemble: string;
+  colonnes: ColonneMenu[];
+  vedette: { titre: string; texte: string; href: string; lien: string; photo: ClePhoto; position?: string };
 }
 
 export const WHATSAPP_CONTACT_URL = COMMUNAUTES_WHATSAPP_DEFAUT.chaineOfficielle.lienInvitation;
-export const WHATSAPP_MARCHE_URL = COMMUNAUTES_WHATSAPP_DEFAUT.cultisoCommunaute.lienInvitation;
 
-export const SECTIONS_MEGA_MENU: Record<"produits" | "solutions" | "ressources", SectionMegaMenu> = {
-  produits: {
-    cle: "produits",
-    label: "Produits",
+/** Le seul appel du site public : le même bouton partout. */
+export const APPEL = {
+  label: "Commencer gratuitement",
+  court: "Commencer",
+  href: "/register",
+  note: "Compte gratuit, première simulation offerte.",
+} as const;
+
+export const MENUS: EntreeMenu[] = [
+  {
+    cle: "cultisia",
+    label: "Cultisia IA",
+    href: "/intelligence",
+    lienEnsemble: "Découvrir Cultisia",
     colonnes: [
       {
-        titre: "Concevoir & Piloter",
+        titre: "Ce qu'elle fait",
         liens: [
-          {
-            id: "projets",
-            titre: "Projets",
-            description: "Business plan, 3 scénarios & financement FCFA",
-            href: "/projets/nouveau",
-            badge: "Compte gratuit",
-          },
-          {
-            id: "gestion",
-            titre: "Gestion",
-            description: "Suivi quotidien, cycles, finances & terrain",
-            href: "/accueil",
-          },
-          {
-            id: "cultisia",
-            titre: "Cultisia IA",
-            description: "Copilote agronome & analyste 24h/24",
-            href: "/cultisia",
-          },
-          {
-            id: "experts",
-            titre: "Experts",
-            description: "Vérification de plans & appui agronomique",
-            href: "/cultisia/experts",
-          },
+          { titre: "Répondre à tes questions", description: "Culture, élevage, sol, maladies, gestion", href: "/intelligence#repondre" },
+          { titre: "Faire le point", description: "Budget, tâches et prix de ton entreprise", href: "/intelligence#lire" },
+          { titre: "Préparer tes saisies", description: "Tu dictes, elle remplit, tu confirmes", href: "/intelligence#preparer" },
         ],
       },
       {
-        titre: "Marché & Logistique",
+        titre: "Ce qu'elle garantit",
         liens: [
-          {
-            id: "place-du-marche",
-            titre: "Place du Marché",
-            description: "Offres directes producteurs, intrants & B2B",
-            href: "/place-du-marche",
-            badge: "En direct",
-          },
-          {
-            id: "cours-des-prix",
-            titre: "Cours des prix",
-            description: "Relevés et tendances des marchés agricoles",
-            href: "/cours-des-prix",
-            badge: "En direct",
-          },
-          {
-            id: "suivi-marche",
-            titre: "Suivi de livraison",
-            description: "Traçabilité des commandes par référence",
-            href: "/marche/suivi",
-          },
-          {
-            id: "stockage",
-            titre: "Stockage",
-            description: "Gestion des stocks & conservation post-récolte",
-            href: "/stockage",
-          },
+          { titre: "Des sources affichées", href: "/intelligence#garanties" },
+          { titre: "Des calculs vérifiables", href: "/intelligence#garanties" },
+          { titre: "Un expert quand il le faut", href: "/produits/experts" },
         ],
       },
     ],
-    vedette: {
-      etiquette: "ACCÈS LIBRE",
-      titre: "Simulateur Projets",
-      sousTitre: "Moteur financier SYSCOHADA & FCFA",
-      accroche: "Modélisez la rentabilité avant d'investir",
-      description:
-        "Structurez vos coûts, votre trésorerie et vos scénarios.",
-      href: "/projets/nouveau",
-    },
+    vedette: { titre: "L'IA propose, le code calcule, l'expert valide.", texte: "La règle qui tient Cultisia, à chaque réponse.", href: "/intelligence", lien: "Découvrir Cultisia", photo: "laboratoire-tomate", position: "60% 40%" },
   },
-  solutions: {
-    cle: "solutions",
-    label: "Solutions",
+  {
+    cle: "produit",
+    label: "Produit",
+    href: "/produits",
+    lienEnsemble: "Voir tout le produit",
     colonnes: [
       {
-        titre: "Acteurs de terrain",
+        titre: "Décider",
         liens: [
-          {
-            id: "producteurs",
-            titre: "Producteurs & Maraîchers",
-            description: "Modèles de campagnes, itinéraires et marges",
-            href: "/projets/explorer",
-          },
-          {
-            id: "eleveurs",
-            titre: "Éleveurs",
-            description: "Suivi des bandes, mortalité et provendes",
-            href: "/projets/explorer",
-          },
-          {
-            id: "transformateurs",
-            titre: "Transformateurs & Coopératives",
-            description: "Fournées, stocks et pilotage multi-sites",
-            href: "/accueil",
-          },
+          { titre: "Projets", description: "Simuler, comparer, monter le dossier", href: "/produits/projets", icone: "projets" },
+          { titre: "Experts", description: "Faire vérifier par un humain", href: "/produits/experts", icone: "experts" },
         ],
       },
       {
-        titre: "Porteurs & Acheteurs",
+        titre: "Produire",
         liens: [
-          {
-            id: "porteurs",
-            titre: "Porteurs de projets",
-            description: "Dossier bancable et point de faisabilité",
-            href: "/projets/nouveau",
-          },
-          {
-            id: "acheteurs",
-            titre: "Acheteurs & HORECA",
-            description: "Approvisionnement direct et devis B2B",
-            href: "/place-du-marche",
-          },
-          {
-            id: "mercuriales",
-            titre: "Négociants & Analystes",
-            description: "Suivre les prix par marché et spéculation",
-            href: "/cours-des-prix",
-          },
+          { titre: "Accueil", description: "Ta journée en un coup d'œil", href: "/produits/accueil", icone: "accueil" },
+          { titre: "Gestion", description: "Campagnes, dépenses, stocks, équipe", href: "/produits/gestion", icone: "gestion" },
         ],
       },
-    ],
-    vedette: {
-      etiquette: "DÉJÀ DISPONIBLE",
-      titre: "Marché & Prix",
-      sousTitre: "Afrique de l'Ouest (UEMOA + Guinée)",
-      accroche: "Achetez, vendez et suivez les cours réels",
-      description:
-        "Consultez les mercuriales terrain et parcourez les lots vérifiés sur la Place du Marché.",
-      href: "/place-du-marche",
-    },
-  },
-  ressources: {
-    cle: "ressources",
-    label: "Ressources",
-    colonnes: [
       {
-        titre: "S'informer",
+        titre: "Vendre",
         liens: [
-          {
-            id: "blog",
-            titre: "Le Blog",
-            description: "Analyses de marché et dossiers techniques",
-            href: "/blog",
-          },
-          {
-            id: "guides",
-            titre: "Guides Agrobusiness",
-            description: "Méthodes, canevas financiers et fiches pratiques",
-            href: "/guides",
-          },
+          { titre: "Marché", description: "Les prix, puis l'achat et la vente", href: "/produits/marche", icone: "marche" },
         ],
       },
       {
         titre: "Découvrir",
         liens: [
-          {
-            id: "demander-une-demo",
-            titre: "Demander une démo",
-            description: "Une présentation de Cultiso avec notre équipe",
-            href: "/demander-une-demo",
-          },
-          {
-            id: "centre-aide",
-            titre: "Centre d'aide & FAQ",
-            description: "Prise en main, compte et questions fréquentes",
-            href: "/centre-daide",
-          },
-          {
-            id: "contact-whatsapp",
-            titre: "Chaîne WhatsApp",
-            description: "Alertes prix et annonces officielles Cultiso",
-            href: WHATSAPP_CONTACT_URL,
-            externe: true,
-          },
+          { titre: "Visite guidée", description: "Cinq minutes, sans compte", href: "/visite-guidee" },
+          { titre: "Fonctionnalités", href: "/fonctionnalites" },
+          { titre: "Sur ton téléphone", href: "/application-mobile" },
+          { titre: "Cahier, tableur ou Cultiso", href: "/comparer" },
+          { titre: "Sécurité et données", href: "/securite" },
         ],
       },
     ],
-    vedette: {
-      etiquette: "RESSOURCE CLÉ",
-      titre: "Guides Agrobusiness",
-      sousTitre: "Référentiel Afrique de l'Ouest",
-      accroche: "Structurer un projet agricole finançable",
-      description:
-        "Méthodologie complète pour bâtir vos hypothèses de rendement, BFR et trésorerie en FCFA.",
-      href: "/guides",
-    },
+    vedette: { titre: "Une idée ? Vérifie-la d'abord.", texte: "La première simulation est offerte. Trois années possibles, dont la mauvaise.", href: "/produits/projets", lien: "Voir Projets", photo: "carnet-champ", position: "70% 50%" },
   },
-};
+  {
+    cle: "solutions",
+    label: "Solutions",
+    href: "/solutions",
+    lienEnsemble: "Voir toutes les solutions",
+    colonnes: [
+      {
+        titre: "Par activité",
+        liens: [
+          { titre: "Cultures et maraîchage", href: "/solutions/cultures", icone: "culture" },
+          { titre: "Élevage", href: "/solutions/elevage", icone: "elevage" },
+          { titre: "Pisciculture", href: "/solutions/pisciculture", icone: "poisson" },
+          { titre: "Transformation", href: "/solutions/transformation", icone: "transformation" },
+        ],
+      },
+      {
+        titre: "Selon ta situation",
+        liens: [
+          { titre: "Je prépare un projet", description: "Savoir s'il tient avant d'investir", href: "/solutions/porteurs-de-projet" },
+          { titre: "Je dirige une exploitation", description: "Tenir la campagne et la caisse", href: "/solutions/exploitants" },
+          { titre: "Nous sommes une coopérative", description: "Voir clair, ensemble", href: "/solutions/cooperatives" },
+          { titre: "Nous finançons l'agriculture", description: "Lire et suivre un dossier", href: "/solutions/financeurs" },
+        ],
+      },
+    ],
+    vedette: { titre: "Tu hésites entre deux activités ?", texte: "Dix fiches : la durée, les risques, les questions à poser avant.", href: "/filieres", lien: "Lire les fiches", photo: "poules-batiment", position: "50% 50%" },
+  },
+  {
+    cle: "apprendre",
+    label: "Apprendre",
+    href: "/apprendre",
+    lienEnsemble: "Tout pour apprendre",
+    colonnes: [
+      {
+        titre: "Comprendre",
+        liens: [
+          { titre: "Guides", description: "Les méthodes, pas à pas", href: "/guides", icone: "guides" },
+          { titre: "Blog", description: "Analyses et retours de terrain", href: "/blog", icone: "blog" },
+        ],
+      },
+      {
+        titre: "S'appuyer sur",
+        liens: [
+          { titre: "Cours des prix", description: "Les relevés des marchés, en accès libre", href: "/cours-des-prix", icone: "prix" },
+          { titre: "Fiches par activité", description: "Dix activités, sans promesse", href: "/filieres", icone: "culture" },
+          { titre: "Centre d'aide", description: "Les réponses aux questions courantes", href: "/centre-daide", icone: "aide" },
+          { titre: "Demander une démo", description: "On te présente Cultiso en réunion", href: "/demander-une-demo", icone: "demo" },
+        ],
+      },
+    ],
+    vedette: { titre: "Quel rendement obtient-on vraiment ?", texte: "Le maïs au Togo, mesuré sur 4 770 parcelles.", href: "/blog/rendement-mais-togo-chiffres-reels", lien: "Lire l'article", photo: "agricultrice-labour", position: "70% 40%" },
+  },
+];
 
-export const LIENS_DIRECTS_NAV = [
-  { id: "cours-des-prix", label: "Cours des prix", href: "/cours-des-prix" },
-  { id: "place-du-marche", label: "Place du Marché", href: "/place-du-marche" },
+export const LIENS_DIRECTS = [
+  { label: "Tarifs", href: "/tarifs" },
+  { label: "Entreprise", href: "/entreprises" },
 ] as const;
 
-export const COLONNES_FOOTER = {
-  produits: [
-    { label: "Simulateur Projets", href: "/projets/nouveau" },
-    { label: "Gestion", href: "/gestion" },
-    { label: "Place du Marché", href: "/place-du-marche" },
-    { label: "Cours des prix", href: "/cours-des-prix" },
-    { label: "Cultisia IA", href: "/cultisia" },
-    { label: "Experts", href: "/cultisia/experts" },
-  ],
-  ressources: [
-    { label: "Le Blog", href: "/blog" },
-    { label: "Guides Agrobusiness", href: "/guides" },
-    { label: "Demander une démo", href: "/demander-une-demo" },
-    { label: "Centre d'aide", href: "/centre-daide" },
-  ],
-  societe: [
-    { label: "À propos", href: "/a-propos" },
-    { label: "Carrières", href: "/carrieres" },
-    { label: "Partenaires", href: "/partenaires" },
-    { label: "Créer un compte", href: "/register" },
-    { label: "Contact (WhatsApp)", href: WHATSAPP_CONTACT_URL, externe: true },
-  ],
-  legal: [
-    { label: "Mentions légales", href: "/mentions-legales" },
-    { label: "Politique de confidentialité", href: "/confidentialite" },
-    { label: "CGV", href: "/cgv" },
-  ],
-} as const;
+export const COLONNES_PIED: ColonneMenu[] = [
+  {
+    titre: "Produit",
+    liens: [
+      { titre: "Cultisia IA", href: "/intelligence" },
+      { titre: "Accueil", href: "/produits/accueil" },
+      { titre: "Gestion", href: "/produits/gestion" },
+      { titre: "Projets", href: "/produits/projets" },
+      { titre: "Marché", href: "/produits/marche" },
+      { titre: "Experts", href: "/produits/experts" },
+      { titre: "Fonctionnalités", href: "/fonctionnalites" },
+      { titre: "Visite guidée", href: "/visite-guidee" },
+      { titre: "Sur ton téléphone", href: "/application-mobile" },
+      { titre: "Tarifs", href: "/tarifs" },
+    ],
+  },
+  {
+    titre: "Solutions",
+    liens: [
+      { titre: "Cultures et maraîchage", href: "/solutions/cultures" },
+      { titre: "Élevage", href: "/solutions/elevage" },
+      { titre: "Pisciculture", href: "/solutions/pisciculture" },
+      { titre: "Transformation", href: "/solutions/transformation" },
+      { titre: "Porteurs de projet", href: "/solutions/porteurs-de-projet" },
+      { titre: "Coopératives", href: "/solutions/cooperatives" },
+      { titre: "Financeurs", href: "/solutions/financeurs" },
+      { titre: "Fiches par activité", href: "/filieres" },
+    ],
+  },
+  {
+    titre: "Apprendre",
+    liens: [
+      { titre: "Guides", href: "/guides" },
+      { titre: "Blog", href: "/blog" },
+      { titre: "Cours des prix", href: "/cours-des-prix" },
+      { titre: "Comparer", href: "/comparer" },
+      { titre: "Centre d'aide", href: "/centre-daide" },
+    ],
+  },
+  {
+    titre: "Cultiso",
+    liens: [
+      { titre: "À propos", href: "/a-propos" },
+      { titre: "Entreprise", href: "/entreprises" },
+      { titre: "Partenaires", href: "/partenaires" },
+      { titre: "Nous rejoindre", href: "/carrieres" },
+      { titre: "Contact", href: "/contact" },
+      { titre: "Demander une démo", href: "/demander-une-demo" },
+      { titre: "Chaîne WhatsApp", href: WHATSAPP_CONTACT_URL, externe: true },
+    ],
+  },
+];
+
+export const LIENS_LEGAUX = [
+  { label: "Mentions légales", href: "/mentions-legales" },
+  { label: "Confidentialité", href: "/confidentialite" },
+  { label: "Conditions", href: "/cgv" },
+  { label: "Sécurité", href: "/securite" },
+  { label: "Crédits photos", href: "/credits-photos" },
+] as const;

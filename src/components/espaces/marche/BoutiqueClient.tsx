@@ -482,7 +482,6 @@ function BoutiqueContenu({ membre }: { membre: Membre }) {
       poidsVariable:
         prodAjout?.poidsVariable ?? /poulet|volaille|poisson|tilapia/i.test(p.titreCourt),
       preventeJours: prodAjout?.preventeJours,
-      lienCommunauteWhatsapp: mLocale.configWhatsapp?.lienCultisoCommunaute,
       telephoneVendeurWhatsapp: mLocale.configWhatsapp?.telephoneVendeurWhatsapp,
     });
   };

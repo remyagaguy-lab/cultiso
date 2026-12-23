@@ -1,59 +1,30 @@
-import { PageEditoriale } from "@/components/marketing/PageEditoriale";
-import { WHATSAPP_CONTACT_URL } from "@/components/layout/marketing-nav";
+import Link from "next/link";
+import { Points, Section } from "@/components/site/Blocs";
+import { Champs, Fin, OuverturePage } from "@/components/site/Compositions";
+import { metaPage } from "@/lib/site/pages";
 
-
-// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
-export const revalidate = 3600;
-export const metadata = {
-  title: "Carrières & Réseau d'Experts | Cultiso",
-  description:
-    "Rejoignez l'équipe Orkedio / Cultiso ou intégrez notre réseau d'experts agronomes, zootechniciens et agroéconomistes.",
-};
-
-const PROFILS = [
-  {
-    titre: "Experts & Conseillers agricoles",
-    description:
-      "Agronomes, vétérinaires, zootechniciens et technologues agroalimentaires souhaitant relire des itinéraires techniques, valider des plans et accompagner des porteurs de projets dans l'espace Experts.",
-  },
-  {
-    titre: "Enquêteurs & Relais marchés",
-    description:
-      "Collecte et vérification de relevés de prix locaux, suivi de la qualité des offres sur les bassins de production en Afrique de l'Ouest.",
-  },
-  {
-    titre: "Ingénierie produit & Data agricole",
-    description:
-      "Développement logiciel, modélisation agroéconomique, corpus documentaires et outils terrain hors-ligne au sein du studio Orkedio (Lomé, Togo).",
-  },
-] as const;
+export const revalidate = 300;
+export const generateMetadata = () => metaPage("carrieres");
+const candidater = <Link href="/contact" className="cs-btn cs-btn-cta sp-btn-grand">Proposer mon aide</Link>;
 
 export default function CarrieresPage() {
   return (
-    <PageEditoriale
-      badge="Orkedio · Talents & Experts"
-      titre="Construire l'infrastructure agrobusiness avec nous"
-      sousTitre="Cultiso est développé par Orkedio à Lomé (Togo). Nous accueillons en continu les candidatures spontanées d'experts métiers, relais terrain et bâtisseurs produit."
-      actions={[
-        { label: "Contacter via WhatsApp Cultiso", href: WHATSAPP_CONTACT_URL, variante: "primary", externe: true },
-        { label: "Découvrir l'espace Experts", href: "/cultisia/experts", variante: "secondary" },
-      ]}
-    >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {PROFILS.map((profil) => (
-          <section
-            key={profil.titre}
-            className="rounded-2xl border border-border bg-surface p-6 space-y-2.5"
-          >
-            <h2 className="font-title font-bold text-[18px] text-foreground m-0">
-              {profil.titre}
-            </h2>
-            <p className="text-[14px] text-muted leading-relaxed m-0">
-              {profil.description}
-            </p>
-          </section>
-        ))}
-      </div>
-    </PageEditoriale>
+    <>
+      <OuverturePage cle="carrieres" forme="affiche" position="50% 50%">{candidater}</OuverturePage>
+      <Section titre="Les profils que nous cherchons." texte="Il n'y a pas de poste ouvert à cette date. Nous gardons les candidatures et nous recontactons quand un besoin se précise.">
+        <Champs colonnes={3} format="3x2" items={[
+          { photo: "laboratoire-tomate", titre: "Experts agricoles", texte: "Agronomes, vétérinaires, zootechniciens, technologues : relire des plans et répondre aux questions du terrain.", position: "60% 40%" },
+          { photo: "vendeuse-ignames", titre: "Relais de marché", texte: "Relever les prix dans ta ville, avec la bonne unité et la bonne date." },
+          { photo: "carnet-champ", titre: "Produit et données", texte: "Développer le logiciel, les calculs et les données agricoles, avec le studio Orkedio à Lomé.", position: "70% 50%" },
+        ]} />
+      </Section>
+      <Section ton="creux">
+        <div className="sp-deux">
+          <div className="sp-rangee-texte"><h2 className="sp-titre-3">Ce qu&apos;on regarde</h2><Points items={["Ce que tu as déjà fait, même petit", "Ta façon d'expliquer simplement", "Ton honnêteté quand tu ne sais pas"]} /></div>
+          <div className="sp-rangee-texte"><h2 className="sp-titre-3">Ce qu&apos;il faut nous écrire</h2><Points items={["Ton métier et ta ville", "Une chose que tu améliorerais dans Cultiso", "Un lien ou un exemple de ton travail"]} /></div>
+        </div>
+      </Section>
+      <Fin photo="champ-manioc" position="48% 30%" titre="Tu connais le terrain ? On a des choses à apprendre de toi.">{candidater}</Fin>
+    </>
   );
 }

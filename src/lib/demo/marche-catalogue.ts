@@ -40,15 +40,15 @@ export interface CategorieMarche {
 }
 
 export const CATEGORIES_MARCHE: readonly CategorieMarche[] = [
-  { id: "toutes", libelle: "Tout voir", image: "/images/marche/legumes.jpg" },
-  { id: "elevage", libelle: "Élevage & Pisciculture", image: "/images/marche/poulet.jpg" },
-  { id: "intrants", libelle: "Intrants, Aliments & Véto", image: "/images/marche/engrais.jpg" },
-  { id: "transformation", libelle: "Agro-transformation", image: "/images/marche/gari.jpg" },
-  { id: "legumes", libelle: "Légumes & Maraîchage", image: "/images/marche/tomate.jpg" },
+  { id: "toutes", libelle: "Tout voir", image: "/images/site/panier-legumes-640.webp" },
+  { id: "elevage", libelle: "Élevage & Pisciculture", image: "/images/site/poules-batiment-640.webp" },
+  { id: "intrants", libelle: "Intrants, Aliments & Véto", image: "/images/site/grains-main-640.webp" },
+  { id: "transformation", libelle: "Agro-transformation", image: "/images/site/usine-jus-640.webp" },
+  { id: "legumes", libelle: "Légumes & Maraîchage", image: "/images/site/tomates-640.webp" },
   { id: "cereales", libelle: "Céréales & Tubercules", image: "/images/marche/mais.jpg" },
-  { id: "fruits", libelle: "Fruits frais", image: "/images/marche/ananas.jpg" },
-  { id: "machines_froid", libelle: "Machines, Froid & Logistique", image: "/images/marche/engrais.jpg" },
-  { id: "economie_circulaire", libelle: "Compost, BSF & Bio-intrants", image: "/images/marche/manioc.jpg" },
+  { id: "fruits", libelle: "Fruits frais", image: "/images/marche/photo-attendue.svg" },
+  { id: "machines_froid", libelle: "Machines, Froid & Logistique", image: "/images/site/tracteur-640.webp" },
+  { id: "economie_circulaire", libelle: "Compost, BSF & Bio-intrants", image: "/images/site/billons-640.webp" },
 ];
 
 export type SegmentTarif = "detail" | "horeca" | "gros";
@@ -116,40 +116,36 @@ export interface OffreMarche {
 }
 
 export const GALERIE_IMAGES_DISPONIBLES = [
-  { label: "Gari / Farine de manioc", value: "/images/marche/gari.jpg" },
-  { label: "Tomates fraîches", value: "/images/marche/tomate.jpg" },
-  { label: "Poulets de chair", value: "/images/marche/poulet.jpg" },
+  { label: "Tomates fraîches", value: "/images/site/tomates-640.webp" },
+  { label: "Poulets de chair", value: "/images/site/poules-batiment-640.webp" },
   { label: "Maïs grain jaune", value: "/images/marche/mais.jpg" },
-  { label: "Œufs en plateaux", value: "/images/marche/oeufs.jpg" },
-  { label: "Ananas frais", value: "/images/marche/ananas.jpg" },
-  { label: "Mangues & bananes", value: "/images/marche/mangue.jpg" },
+  { label: "Œufs en plateaux", value: "/images/site/oeufs-plateau-640.webp" },
   { label: "Piments rouges", value: "/images/marche/piment.jpg" },
   { label: "Oignons & poivrons", value: "/images/marche/oignon.jpg" },
-  { label: "Huile rouge artisanale", value: "/images/marche/huile.jpg" },
-  { label: "Choux & légumes verts", value: "/images/marche/chou.jpg" },
-  { label: "Manioc, compost & biomasse", value: "/images/marche/manioc.jpg" },
-  { label: "Engrais, aliments & froid", value: "/images/marche/engrais.jpg" },
+  { label: "Choux & légumes verts", value: "/images/site/choux-640.webp" },
 ];
 
 export function imagePourProduit(libelle: string, imagePersonnalisee?: string): string {
   if (imagePersonnalisee) return imagePersonnalisee;
   const s = libelle.toLowerCase();
-  if (s.includes("gari") || s.includes("farine") || s.includes("soja")) return "/images/marche/gari.jpg";
-  if (s.includes("tomate")) return "/images/marche/tomate.jpg";
-  if (s.includes("poulet") || s.includes("volaille") || s.includes("tilapia") || s.includes("poisson")) return "/images/marche/poulet.jpg";
+  if (s.includes("gari") || s.includes("farine")) return "/images/marche/photo-attendue.svg";
+  if (s.includes("soja")) return "/images/site/soja-sac-640.webp";
+  if (s.includes("tomate")) return "/images/site/tomates-640.webp";
+  if (s.includes("poulet") || s.includes("volaille")) return "/images/site/poules-batiment-640.webp";
   if (s.includes("maïs") || s.includes("mais")) return "/images/marche/mais.jpg";
-  if (s.includes("oeuf") || s.includes("œuf")) return "/images/marche/oeufs.jpg";
-  if (s.includes("ananas")) return "/images/marche/ananas.jpg";
-  if (s.includes("mangue")) return "/images/marche/mangue.jpg";
+  if (s.includes("oeuf") || s.includes("œuf")) return "/images/site/oeufs-plateau-640.webp";
+  if (s.includes("ananas")) return "/images/marche/photo-attendue.svg";
+  if (s.includes("mangue")) return "/images/marche/photo-attendue.svg";
   if (s.includes("piment")) return "/images/marche/piment.jpg";
   if (s.includes("oignon")) return "/images/marche/oignon.jpg";
-  if (s.includes("huile")) return "/images/marche/huile.jpg";
-  if (s.includes("chou")) return "/images/marche/chou.jpg";
-  if (s.includes("manioc") || s.includes("compost") || s.includes("bsf")) return "/images/marche/manioc.jpg";
+  if (s.includes("huile")) return "/images/marche/photo-attendue.svg";
+  if (s.includes("chou")) return "/images/site/choux-640.webp";
+  if (s.includes("manioc") || s.includes("compost") || s.includes("bsf")) return "/images/site/champ-manioc-640.webp";
   if (s.includes("engrais") || s.includes("npk") || s.includes("veto") || s.includes("aliment") || s.includes("froide") || s.includes("isotherme")) {
-    return "/images/marche/engrais.jpg";
+    return "/images/marche/photo-attendue.svg";
   }
-  return "/images/marche/legumes.jpg";
+  if (s.includes("légume") || s.includes("legume")) return "/images/site/panier-legumes-640.webp";
+  return "/images/marche/photo-attendue.svg"; // jamais la photo d'un autre produit
 }
 
 export function categoriePourProduit(p: ProduitBoutique): Exclude<CategorieMarcheId, "toutes"> {
@@ -174,8 +170,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "TG",
     description:
       "Gari blanc tamisé, séché au feu doux dans notre atelier de transformation de Kpalimé. Idéal pour la restauration collective, les ménages et la revente en gros.",
-    image: "/images/marche/gari.jpg",
-    galerie: ["/images/marche/gari.jpg", "/images/marche/manioc.jpg"],
+    image: "/images/marche/photo-attendue.svg",
+    galerie: ["/images/marche/photo-attendue.svg"],
     vendeur: {
       id: "ent-kloto",
       nom: "Domaine de Kloto",
@@ -231,8 +227,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "TG",
     description:
       "Tomates fermes récoltées à maturité optimale en caisse aérée pour limiter les pertes au transport.",
-    image: "/images/marche/tomate.jpg",
-    galerie: ["/images/marche/tomate.jpg", "/images/marche/legumes.jpg"],
+    image: "/images/site/tomates-640.webp",
+    galerie: ["/images/site/tomates-640.webp"],
     vendeur: {
       id: "ent-kloto",
       nom: "Domaine de Kloto",
@@ -280,8 +276,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "TG",
     description:
       "Poulets de chair élevés en bâtiment ventilé avec suivi sanitaire strict. Poids moyen vif de 1,8 à 2,1 kg. Pesée exacte confirmée sur balance avant validation Mobile Money.",
-    image: "/images/marche/poulet.jpg",
-    galerie: ["/images/marche/poulet.jpg", "/images/marche/oeufs.jpg"],
+    image: "/images/site/poules-batiment-640.webp",
+    galerie: ["/images/site/poules-batiment-640.webp"],
     vendeur: {
       id: "ent-kloto",
       nom: "Domaine de Kloto",
@@ -328,7 +324,7 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     description:
       "Maïs grain jaune nettoyé et séché, prêt pour la provenderie, la transformation ou la consommation humaine.",
     image: "/images/marche/mais.jpg",
-    galerie: ["/images/marche/mais.jpg", "/images/marche/gari.jpg"],
+    galerie: ["/images/marche/mais.jpg"],
     vendeur: {
       id: "ven-coop-plateaux",
       nom: "Coopérative Grain d'Or (fictive)",
@@ -373,8 +369,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "TG",
     description:
       "Œufs roux calibrés pondus du jour, emballés en plateaux alvéolés renforcés pour les hôtels, boulangeries et grossistes.",
-    image: "/images/marche/oeufs.jpg",
-    galerie: ["/images/marche/oeufs.jpg", "/images/marche/poulet.jpg"],
+    image: "/images/site/oeufs-plateau-640.webp",
+    galerie: ["/images/site/oeufs-plateau-640.webp"],
     vendeur: {
       id: "ven-avipole",
       nom: "Ferme Avicole des Plateaux (fictive)",
@@ -408,8 +404,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "TG",
     description:
       "Ananas Pain de Sucre très sucrés récoltés dans la zone maritime, adaptés aux transformateurs de jus et aux marchés frais.",
-    image: "/images/marche/ananas.jpg",
-    galerie: ["/images/marche/ananas.jpg", "/images/marche/mangue.jpg"],
+    image: "/images/marche/photo-attendue.svg",
+    galerie: ["/images/marche/photo-attendue.svg"],
     vendeur: {
       id: "ven-zio",
       nom: "Verger du Zio (fictif)",
@@ -444,7 +440,7 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     description:
       "Piment fort aromatique récolté en paniers ventilés pour la transformation en purée, le séchage ou la vente au détail.",
     image: "/images/marche/piment.jpg",
-    galerie: ["/images/marche/piment.jpg", "/images/marche/oignon.jpg"],
+    galerie: ["/images/marche/piment.jpg"],
     vendeur: {
       id: "ven-maraichers",
       nom: "Union Maraîchère de Notsè (fictive)",
@@ -477,8 +473,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "TG",
     description:
       "Huile de palme rouge pressée à chaud, filtrée et conditionnée en bidons neufs scellés pour restaurants et grossistes.",
-    image: "/images/marche/huile.jpg",
-    galerie: ["/images/marche/huile.jpg", "/images/marche/gari.jpg"],
+    image: "/images/marche/photo-attendue.svg",
+    galerie: ["/images/marche/photo-attendue.svg"],
     vendeur: {
       id: "ven-palmeraie",
       nom: "Huilerie de Kpélé (fictive)",
@@ -510,8 +506,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "TG",
     description:
       "Engrais granulé équilibré pour cultures maraîchères et vivrières (tomate, maïs, igname). Stock disponible en dépôt régional.",
-    image: "/images/marche/engrais.jpg",
-    galerie: ["/images/marche/engrais.jpg", "/images/marche/legumes.jpg"],
+    image: "/images/marche/photo-attendue.svg",
+    galerie: ["/images/marche/photo-attendue.svg"],
     vendeur: {
       id: "ven-intrants-lome",
       nom: "Agri-Intrants du Golfe (fictif)",
@@ -553,7 +549,7 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     description:
       "Aliment complet granulé pour poulets de chair et pondeuses, formulé sans mycotoxines avec prémix vitaminé pour les fermes Gestion.",
     image: "/images/marche/mais.jpg",
-    galerie: ["/images/marche/mais.jpg", "/images/marche/poulet.jpg"],
+    galerie: ["/images/marche/mais.jpg"],
     vendeur: {
       id: "ven-provenderie-agoe",
       nom: "NutriFerme Agoè (fictive)",
@@ -594,8 +590,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "TG",
     description:
       "Pack complet anti-stress thermique, vitamine AD3E et électrolytes validé avec les vétérinaires partenaires pour les 21 premiers jours.",
-    image: "/images/marche/engrais.jpg",
-    galerie: ["/images/marche/engrais.jpg", "/images/marche/poulet.jpg"],
+    image: "/images/marche/photo-attendue.svg",
+    galerie: ["/images/marche/photo-attendue.svg"],
     vendeur: {
       id: "ven-veto-maritime",
       nom: "Pharmacie Véto du Plateau (fictive)",
@@ -629,8 +625,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "BJ",
     description:
       "Poissons frais élevés en étangs et bacs hors-sol à Abomey-Calavi. Poids variable entre 350 g et 600 g pièce : pesée exacte sur balance avant lien de paiement Mobile Money.",
-    image: "/images/marche/poulet.jpg",
-    galerie: ["/images/marche/poulet.jpg", "/images/marche/huile.jpg"],
+    image: "/images/site/poules-batiment-640.webp",
+    galerie: ["/images/site/poules-batiment-640.webp"],
     vendeur: {
       id: "ven-aqua-calavi",
       nom: "AquaFerme de l'Ouémé (fictive)",
@@ -672,8 +668,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "CI",
     description:
       "Soja décortiqué, torréfié et moulu pour ateliers alimentaires, cantines et fabricants d'aliments bétail/volaille en Côte d'Ivoire et corridor UEMOA.",
-    image: "/images/marche/gari.jpg",
-    galerie: ["/images/marche/gari.jpg", "/images/marche/mais.jpg"],
+    image: "/images/marche/photo-attendue.svg",
+    galerie: ["/images/marche/photo-attendue.svg"],
     vendeur: {
       id: "ven-soja-gbeke",
       nom: "Unité Agro-Transfo Gbêkê (fictive)",
@@ -712,8 +708,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "SN",
     description:
       "Service de transport sous température dirigée (+2 °C à +6 °C) et location de bacs isothermes 60 L pour maraîchers des Niayes, abattoirs et hôtels de Dakar.",
-    image: "/images/marche/engrais.jpg",
-    galerie: ["/images/marche/engrais.jpg", "/images/marche/tomate.jpg"],
+    image: "/images/marche/photo-attendue.svg",
+    galerie: ["/images/marche/photo-attendue.svg"],
     vendeur: {
       id: "ven-froid-niayes",
       nom: "Froid & Chaîne Niayes (fictive)",
@@ -746,8 +742,8 @@ export const OFFRES_CATALOGUE_MARCHE: readonly OffreMarche[] = [
     pays: "GN",
     description:
       "Bio-protéines d'insectes (Mouche Soldat Noire) pour poissons/volailles et compost mûr tamisé issu du recyclage de sous-produits maraîchers et fruitiers.",
-    image: "/images/marche/manioc.jpg",
-    galerie: ["/images/marche/manioc.jpg", "/images/marche/engrais.jpg"],
+    image: "/images/site/champ-manioc-640.webp",
+    galerie: ["/images/site/champ-manioc-640.webp"],
     vendeur: {
       id: "ven-circ-kindia",
       nom: "BioCycle Kindia (fictive)",
@@ -984,7 +980,7 @@ export const COMMANDES_SUIVI_DEMO: readonly CommandeSuivi[] = [
       {
         offreId: "off-oeufs-atakpame",
         titre: "Œufs frais de ferme (plateaux de 30)",
-        image: "/images/marche/oeufs.jpg",
+        image: "/images/site/oeufs-plateau-640.webp",
         varianteLibelle: "5 plateaux (150 œufs)",
         quantite: 1,
         sousTotalFcfa: 10500,
@@ -1018,7 +1014,7 @@ export const COMMANDES_SUIVI_DEMO: readonly CommandeSuivi[] = [
       {
         offreId: "off-gari-kloto",
         titre: "Gari blanc fin de Kpalimé",
-        image: "/images/marche/gari.jpg",
+        image: "/images/marche/photo-attendue.svg",
         varianteLibelle: "Sac 25 kg",
         quantite: 2,
         sousTotalFcfa: 22500,
@@ -1052,7 +1048,7 @@ export const COMMANDES_SUIVI_DEMO: readonly CommandeSuivi[] = [
       {
         offreId: "off-npk-lome",
         titre: "Engrais NPK 15-15-15 (sac certifié 50 kg)",
-        image: "/images/marche/engrais.jpg",
+        image: "/images/marche/photo-attendue.svg",
         varianteLibelle: "Sac 50 kg",
         quantite: 2,
         sousTotalFcfa: 49000,

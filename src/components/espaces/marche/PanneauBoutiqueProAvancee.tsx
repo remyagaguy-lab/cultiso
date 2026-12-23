@@ -439,7 +439,7 @@ export function SectionCapacitesEtCirculaire() {
         categorie: "economie_circulaire",
         description:
           "Lot issu de la bourse Économie Circulaire Cultiso (traçabilité NPK / protéines brutes vérifiée).",
-        image: "/images/marche/manioc.jpg",
+        image: "/images/site/champ-manioc-640.webp",
         stock_kg: 500,
         prix_fcfa_kg: prixFcfaKg,
         delaiLivraison: "Sous 48 h (départ atelier)",

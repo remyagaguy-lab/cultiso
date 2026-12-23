@@ -3,18 +3,20 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Chart2Icon, MagnifierIcon } from "@solar-icons/react/linear";
+import { Chart2Icon, LeafIcon, MagnifierIcon } from "@solar-icons/react/linear";
 
 export const ONGLETS_PROJETS = [
   { href: "/projets", libelle: "Mes projets", icone: Chart2Icon },
   { href: "/projets/explorer", libelle: "Explorer les filières", icone: MagnifierIcon },
+  { href: "/projets/explorer/semences", libelle: "Semences et engrais", icone: LeafIcon },
 ] as const;
 
 export function OngletsProjets({ children }: { children?: React.ReactNode }) {
   const chemin = usePathname() ?? "/projets";
 
   const estActif = (href: string) => {
-    if (href === "/projets/explorer") return chemin.startsWith("/projets/explorer");
+    if (href === "/projets/explorer/semences") return chemin.startsWith("/projets/explorer/semences");
+    if (href === "/projets/explorer") return chemin.startsWith("/projets/explorer") && !chemin.startsWith("/projets/explorer/semences");
     return chemin === "/projets" || (chemin.startsWith("/projets/") && !chemin.startsWith("/projets/nouveau") && !chemin.startsWith("/projets/explorer"));
   };
 

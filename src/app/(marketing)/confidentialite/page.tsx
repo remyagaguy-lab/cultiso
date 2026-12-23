@@ -1,51 +1,19 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { PageEditoriale } from "@/components/marketing/PageEditoriale";
-import { WHATSAPP_CONTACT_URL } from "@/components/layout/marketing-nav";
 
-
-// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
 export const revalidate = 3600;
-export const metadata = {
-  title: "Politique de confidentialité | Cultiso",
-  description: "Traitement des données personnelles, stockage local et sécurité des comptes sur Cultiso.",
-};
+export const metadata: Metadata = { title: "Confidentialité | Cultiso", description: "Quelles données Cultiso garde, à quoi elles servent, et comment demander leur suppression.", alternates: { canonical: "/confidentialite" } };
 
-export default function ConfidentialitePage() {
+export default function Page() {
   return (
-    <PageEditoriale
-      badge="Protection des données"
-      titre="Politique de confidentialité"
-      sousTitre="Cultiso applique un principe de confidentialité stricte : vos données d'exploitation, simulations et budgets restent privés."
-    >
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 space-y-6 text-[14.5px] leading-relaxed text-foreground/90">
-        <section className="space-y-2">
-          <h2 className="font-title font-bold text-[18px] text-foreground m-0">1. Données collectées</h2>
-          <p className="m-0 text-muted">
-            Vos préférences d&apos;affichage et certaines saisies sont enregistrées localement dans votre navigateur (<code>localStorage</code>). Lors de la création d&apos;un compte, nous collectons les informations saisies dans le formulaire (nom, adresse e-mail) et un mot de passe, conservé uniquement sous forme chiffrée ; une vérification anti-robot Cloudflare Turnstile protège le formulaire.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="font-title font-bold text-[18px] text-foreground m-0">2. Cloisonnement et sécurité</h2>
-          <p className="m-0 text-muted">
-            Les données des espaces connectés sont hébergées sur Supabase avec isolation au niveau des lignes (Row Level Security). Aucune donnée d&apos;exploitation privée n&apos;est vendue ni rendue publique sans action explicite de votre part (par exemple la publication volontaire d&apos;une offre sur la Place du Marché).
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="font-title font-bold text-[18px] text-foreground m-0">3. Vos droits</h2>
-          <p className="m-0 text-muted">
-            Vous pouvez demander la consultation, la rectification ou la suppression de vos informations en contactant l&apos;équipe via la{" "}
-            <a
-              href={WHATSAPP_CONTACT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-t-brand font-semibold hover:underline"
-            >
-              Chaîne officielle Cultiso
-            </a>
-            .
-          </p>
-        </section>
+    <PageEditoriale titre="Confidentialité" sousTitre="Ce que nous gardons, pourquoi, et comment le faire effacer.">
+      <div className="sp-prose">
+        <section><h2>Ce que nous gardons</h2><p>À la création du compte : ton nom, ton adresse e-mail et un mot de passe, conservé sous une forme que personne ne peut lire. Ensuite : ce que tu notes toi-même sur ton activité. Si tu nous écris ou demandes une démo : ton message et le contact que tu as laissé.</p></section>
+        <section><h2>Ce qui reste sur ton appareil</h2><p>Tes préférences d’affichage et certaines saisies en cours sont gardées par ton navigateur, sur ton téléphone ou ton ordinateur.</p></section>
+        <section><h2>À quoi ça sert</h2><p>À faire fonctionner ton espace, à te répondre et à protéger le service. Tes données d’exploitation ne sont ni vendues ni rendues publiques sans une action de ta part.</p></section>
+        <section><h2>Où elles se trouvent</h2><p>Les comptes et les données de ton activité sont hébergés par Supabase. Le site, ses articles et les messages de la page Contact le sont par Cloudflare. Chaque entreprise est séparée des autres dans la base elle-même. Cloudflare vérifie aussi que le formulaire d’inscription n’est pas rempli par un robot.</p></section>
+        <section><h2>Tes droits</h2><p>Tu peux demander à voir, corriger ou supprimer tes informations. <Link href="/contact">Écris-nous</Link> en choisissant le sujet « Mes données personnelles ». Nous vérifions d’abord que la demande vient de toi.</p></section>
       </div>
     </PageEditoriale>
   );

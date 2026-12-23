@@ -1,7 +1,7 @@
 /**
  * Les partages au financeur (rôle Observateur, Phase 2, socle commun).
  * L'entrepreneur seul ouvre, modifie ou retire un partage ; le financeur lit et chaque
- * lecture est journalisée par `partage.noter_consultation` (migration 0017).
+ * lecture est journalisée par `partage.noter_consultation` (migration socle_commun).
  */
 import { schema } from "@/core/schema-core";
 

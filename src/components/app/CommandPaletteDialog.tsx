@@ -136,6 +136,7 @@ export function CommandPaletteDialog() {
       lien("nav-terrain", "Terrain", "Météo et mesures", "/gestion/terrain"),
       lien("nav-activites", "Activités du domaine", "Cultures, élevage, transformation", "/gestion/activites"),
       lien("nav-explorer", "Explorateur de filières", "Comparer des filières avant de choisir", "/projets/explorer"),
+      lien("nav-semences", "Semences et engrais", "Variétés, doses et sol de ton canton", "/projets/explorer/semences"),
       lien("nav-marche", "Cours des prix", "Relevés des marchés", "/marche/prix"),
       ...(estExploitationPrete
         ? [

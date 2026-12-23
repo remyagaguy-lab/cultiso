@@ -3,7 +3,34 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "compte": {
+  "site": {
+          Tables: {
+            "equipe": {
+                  Row: { "cree_le": string; "nom": string; "role": string; "user_id": string }
+                  Insert: { "cree_le"?: string; "nom": string; "role"?: string; "user_id": string }
+                  Update: { "cree_le"?: string; "nom"?: string; "role"?: string; "user_id"?: string }
+                  Relationships: []
+                }
+            "journal": {
+                  Row: { "action": string; "cible": string; "detail": string; "id": number; "le": string; "objet": string; "par": string | null }
+                  Insert: { "action": string; "cible"?: string; "detail"?: string; "id"?: number; "le"?: string; "objet": string; "par"?: string | null }
+                  Update: { "action"?: string; "cible"?: string; "detail"?: string; "id"?: number; "le"?: string; "objet"?: string; "par"?: string | null }
+                  Relationships: []
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "admin_chiffres": { Args: never; Returns: Json },"admin_compte": { Args: { "p_id": string }; Returns: Json },"admin_comptes": { Args: { "p_recherche"?: string, "p_filtre"?: string, "p_limite"?: number, "p_decalage"?: number }; Returns: { id: string; email: string | null; nom: string | null; pays: string | null; region: string | null; cree_le: string; vu_le: string | null; suspendu: boolean; conseiller: boolean; entreprises: number; total: number }[] },"admin_entreprises": { Args: { "p_recherche"?: string, "p_statut"?: string, "p_limite"?: number, "p_decalage"?: number }; Returns: { id: string; nom: string; statut: string; pays: string | null; region: string | null; cree_le: string; proprietaire_id: string | null; proprietaire: string | null; membres: number; activites: number; projets: number; credits: number; abonnement: string | null; total: number }[] },"admin_expertises": { Args: never; Returns: { id: string; objet: string; type_expertise: string; statut: string; entreprise: string; conseiller: string | null; envoyee_le: string | null; repondue_le: string | null; cree_le: string }[] },"admin_crediter": { Args: { "p_entreprise": string, "p_montant": number, "p_raison": string }; Returns: number },"admin_suspendre": { Args: { "p_id": string, "p_suspendre": boolean }; Returns: undefined },"admin_regler_drapeau": { Args: { "p_cle": string, "p_actif": boolean }; Returns: undefined },"admin_regler_parametre": { Args: { "p_cle": string, "p_valeur": number }; Returns: undefined },"ajouter_membre": { Args: { "p_email": string, "p_nom": string, "p_role": string }; Returns: undefined },"est_admin": { Args: never; Returns: boolean },"est_super_admin": { Args: never; Returns: boolean },"est_equipe": { Args: never; Returns: boolean },"role_courant": { Args: never; Returns: string }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"compte": {
           Tables: {
             "abonnements": {
                   Row: {
@@ -21,14 +48,14 @@ export type Database = {
                   ]
                 },"demandes_demo": {
                   Row: {
-                    "contact": string,"cree_le": string,"entreprise": string | null,"id": string,"message": string | null,"nom": string,"statut": string,"user_id": string | null
+                    "contact": string,"cree_le": string,"entreprise": string | null,"id": string,"message": string | null,"nom": string,"note_interne": string,"statut": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact": string,"cree_le"?: string,"entreprise"?: string | null,"id"?: string,"message"?: string | null,"nom": string,"statut"?: string,"user_id"?: string | null
+                    "contact": string,"cree_le"?: string,"entreprise"?: string | null,"id"?: string,"message"?: string | null,"nom": string,"note_interne"?: string,"statut"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "contact"?: string,"cree_le"?: string,"entreprise"?: string | null,"id"?: string,"message"?: string | null,"nom"?: string,"statut"?: string,"user_id"?: string | null
+                    "contact"?: string,"cree_le"?: string,"entreprise"?: string | null,"id"?: string,"message"?: string | null,"nom"?: string,"note_interne"?: string,"statut"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     

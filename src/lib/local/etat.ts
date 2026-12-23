@@ -180,7 +180,6 @@ export interface DemandeMarcheLocale {
 }
 
 export interface ConfigCommunauteWhatsappLocale {
-  lienCultisoCommunaute: string;
   lienChaineWhatsapp?: string;
   telephoneVendeurWhatsapp?: string;
   partenaireBiferaActif: boolean;
@@ -560,7 +559,6 @@ export function marketplaceEffective(etat: EtatLocal): MarketplaceEtatLocal {
     demandesAjoutees: etat.marketplace?.demandesAjoutees ?? [],
     engagementsGroupement: etat.marketplace?.engagementsGroupement ?? {},
     configWhatsapp: etat.marketplace?.configWhatsapp ?? {
-      lienCultisoCommunaute: "https://chat.whatsapp.com/FCi0cFFFSBj6Tx8mHCIxbI?s=cl&p=a&iam=2",
       lienChaineWhatsapp: "https://whatsapp.com/channel/0029VaB5rz57oQhm5fFmdi3h",
       partenaireBiferaActif: true,
     },
@@ -634,7 +632,6 @@ export function majConfigCommunauteWhatsappLocal(
 ): EtatLocal {
   const m = marketplaceEffective(etat);
   const courante = m.configWhatsapp ?? {
-    lienCultisoCommunaute: "https://chat.whatsapp.com/FCi0cFFFSBj6Tx8mHCIxbI?s=cl&p=a&iam=2",
     lienChaineWhatsapp: "https://whatsapp.com/channel/0029VaB5rz57oQhm5fFmdi3h",
     partenaireBiferaActif: true,
   };

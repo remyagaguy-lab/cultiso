@@ -11,8 +11,14 @@ type Traiter = (requete: Request, env: Record<string, unknown>, ctx: Contexte) =
 const traiter: Traiter = (requete, env, ctx) =>
   (application as unknown as { fetch: Traiter }).fetch(requete, env, ctx);
 
+/** La base et les fichiers du site, lus par src/lib/site/base/stockage.ts. */
+function poserLiaisons(env: Record<string, unknown>): void {
+  (globalThis as { __cultisoLiaisons?: unknown }).__cultisoLiaisons = env;
+}
+
 export default {
   fetch(requete: Request, env: Record<string, unknown>, ctx: Contexte): Promise<Response> | Response {
+    poserLiaisons(env);
     // Adresse de référence : www. Le domaine nu y renvoie pour les pages, sauf /api/* pour éviter le 308 sur POST mobile.
     const url = new URL(requete.url);
     if (url.hostname === "cultiso.com" && !url.pathname.startsWith("/api/")) {
@@ -23,6 +29,7 @@ export default {
   },
 
   async scheduled(_declencheur: unknown, env: Record<string, unknown>, ctx: Contexte): Promise<void> {
+    poserLiaisons(env);
     const secret = env.CRON_SECRET;
     if (typeof secret !== "string" || !secret) {
       console.warn("[veille] CRON_SECRET absent : veille non lancée.");

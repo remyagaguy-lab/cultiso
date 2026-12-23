@@ -21,7 +21,7 @@ import {
   type CategorieMarcheId,
   type PaysUemoa,
 } from "@/lib/demo/marche-catalogue";
-import { COMMUNAUTES_WHATSAPP_DEFAUT, PAYS_UEMOA_CONFIG } from "@/lib/marche/whatsapp-kit";
+import { PAYS_UEMOA_CONFIG } from "@/lib/marche/whatsapp-kit";
 
 const PAYS_FILTRES: { code: "TOUS" | PaysUemoa; label: string }[] = [
   { code: "TOUS", label: "Tous pays (UEMOA + Guinée)" },
@@ -85,15 +85,6 @@ export function PlaceMarchePublicClient() {
               <Link href="/marche/suivi" className="cul-focus cul-btn-secondary cul-btn-pill no-underline">
                 Suivre une commande
               </Link>
-              <a
-                href={COMMUNAUTES_WHATSAPP_DEFAUT.cultisoCommunaute.lienInvitation}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cul-focus cul-btn-primary cul-btn-pill no-underline"
-              >
-                <span>Groupe Marché WhatsApp</span>
-                <ArrowRightIcon className="w-4 h-4" />
-              </a>
             </div>
           </div>
 

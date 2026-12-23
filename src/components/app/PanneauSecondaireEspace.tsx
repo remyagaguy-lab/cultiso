@@ -17,6 +17,7 @@ import {
   GraphNewUpIcon,
   Home2Icon,
   LayersMinimalisticIcon,
+  LeafIcon,
   MagnifierIcon,
   MapPointIcon,
   PinIcon,
@@ -219,7 +220,8 @@ export function PanneauSecondaireEspace({
 
   const liensProjets: LienSecondaire[] = [
     { href: "/projets", libelle: "Mes projets", exact: true, icone: Chart2Icon },
-    { href: "/projets/explorer", libelle: "Explorer les filières", icone: MagnifierIcon },
+    { href: "/projets/explorer", libelle: "Explorer les filières", exact: true, icone: MagnifierIcon },
+    { href: "/projets/explorer/semences", libelle: "Semences et engrais", icone: LeafIcon },
     { href: "/projets/nouveau", libelle: "Simuler un projet", icone: AddCircleIcon },
   ];
 

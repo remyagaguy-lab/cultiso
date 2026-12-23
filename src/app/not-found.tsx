@@ -1,38 +1,36 @@
+import type { Metadata } from "next";
+import "@/design-system/composants.css";
+import "@/app/site.css";
+import "@/app/site-grille.css";
 import Link from "next/link";
-import { ArrowRightIcon } from "@solar-icons/react/linear";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { SiRubriqueOuverte } from "@/components/ui/Rubriques";
+import { ListeLiens } from "@/components/site/Blocs";
+import { Photo } from "@/components/site/Photo";
+
+export const metadata: Metadata = { title: "Page introuvable | Cultiso", robots: { index: false } };
+
 export default function NotFound() {
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground">
+    <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex-grow flex items-center justify-center px-4 py-16">
-        <div className="max-w-lg w-full rounded-2xl border border-border bg-surface p-8 text-center space-y-5">
-          <span className="inline-flex px-3 py-1 rounded-full bg-[var(--cul-pill-active-bg)] text-t-brand text-[12px] font-bold">
-            Erreur 404
-          </span>
-          <h1 className="font-title font-extrabold text-[28px] sm:text-[32px] text-foreground m-0">
-            Page introuvable
-          </h1>
-          <p className="text-[15px] text-muted leading-relaxed m-0">
-            Le lien suivi n&apos;existe pas ou a été déplacé. Vous pouvez revenir à l&apos;accueil ou accéder directement aux espaces ouverts de Cultiso.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link href="/" className="cul-focus cul-btn-primary cul-btn-pill no-underline">
-              <span>Retour à l&apos;accueil</span>
-              <ArrowRightIcon className="w-4 h-4" />
-            </Link>
-            <SiRubriqueOuverte href="/place-du-marche">
-              <Link href="/place-du-marche" className="cul-focus cul-btn-secondary cul-btn-pill no-underline">
-              Place du Marché
-            </Link>
-            </SiRubriqueOuverte>
-            <Link href="/cours-des-prix" className="cul-focus cul-btn-secondary cul-btn-pill no-underline">
-              Cours des prix
-            </Link>
+      <main className="flex-grow sp-page">
+        <section className="sp-affiche">
+          <div className="sp-affiche-texte">
+            <h1>Rien ne pousse ici.</h1>
+            <p>Cette page n&apos;existe pas, ou elle a changé d&apos;adresse. Le reste du champ est en bon état.</p>
+            <Link href="/" className="cs-btn cs-btn-cta sp-btn-grand">Revenir à l&apos;accueil</Link>
           </div>
-        </div>
+          <Photo photo="agricultrice-labour" position="70% 50%" prioritaire />
+        </section>
+        <section className="sp-section"><div className="sp-int">
+          <ListeLiens items={[
+            { href: "/cours-des-prix", titre: "Cours des prix", texte: "Les relevés des marchés, par produit et par ville." },
+            { href: "/blog", titre: "Blog", texte: "Des analyses et des guides, avec leurs sources." },
+            { href: "/centre-daide", titre: "Centre d'aide", texte: "Les réponses aux questions courantes." },
+            { href: "/contact", titre: "Nous écrire", texte: "Dis-nous quel lien t'a mené ici, nous le réparerons." },
+          ]} />
+        </div></section>
       </main>
       <Footer />
     </div>

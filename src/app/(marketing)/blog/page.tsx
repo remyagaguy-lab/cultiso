@@ -1,14 +1,22 @@
-import { BlogCatalogueClient } from "@/components/blog/BlogCatalogueClient";
+import { Section } from "@/components/site/Blocs";
+import { CarteLecture, Fin, OuverturePage } from "@/components/site/Compositions";
+import { ListeArticlesPublique } from "@/components/site/ListeArticlesPublique";
+import { lireArticles, lireCategories } from "@/lib/site/articles";
+import { metaPage } from "@/lib/site/pages";
+import { enCarte } from "@/lib/site/types";
 
+export const revalidate = 300;
+export const generateMetadata = async () => ({ ...(await metaPage("blog")), alternates: { canonical: "/blog", types: { "application/rss+xml": "/rss.xml" } } });
 
-// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
-export const revalidate = 3600;
-export const metadata = {
-  title: "Blog & Insights Agrobusiness | Cultiso",
-  description:
-    "Guides pratiques, analyses de marché et conseils techniques pour structurer, financer et piloter vos projets agricoles en Afrique de l'Ouest.",
-};
-
-export default function BlogPage() {
-  return <BlogCatalogueClient />;
+export default async function PageBlog() {
+  const [tous, categories] = await Promise.all([lireArticles(), lireCategories()]);
+  const une = tous.find((a) => a.a_la_une);
+  return (
+    <>
+      <OuverturePage cle="blog" forme="texte">{null}</OuverturePage>
+      {une ? <Section><CarteLecture a={enCarte(une)} categories={categories} grande /></Section> : null}
+      <Section ton="creux" titre="Tous les articles."><ListeArticlesPublique articles={tous.map(enCarte)} categories={categories.filter((c) => tous.some((a) => a.categorie === c.cle))} /></Section>
+      <Fin photo="billons" position="50% 50%" titre="Un bon article donne envie d'essayer. Commence chez toi." />
+    </>
+  );
 }

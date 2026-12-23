@@ -146,7 +146,7 @@ function resoudreContexte(pathname: string | null, entCourante: EntrepriseDemo):
       suggestions: [
         "Mes prix sont-ils compétitifs face aux cours du marché local ?",
         "Quel conditionnement ou conservation améliore ma marge nette ?",
-        "Aide-moi à fixer le bon prix plancher de vente selon mes coûts",
+        "Aide-moi à fixer le bon prix minimum de vente selon mes coûts",
       ],
     };
   }

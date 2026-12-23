@@ -146,7 +146,7 @@ function StockageContenu({ membre }: { membre: Membre }) {
           : `Maïs / Grain stocké warranté (${r.codeWarrant})`,
         categorie: estFroid ? "legumes" : "cereales",
         description: `Lot entreposé sous contrôle Stockage (${r.entrepotNom}, réf. ${r.codeWarrant}).`,
-        image: estFroid ? "/images/marche/tomate.jpg" : "/images/marche/mais.jpg",
+        image: estFroid ? "/images/site/tomates-640.webp" : "/images/marche/mais.jpg",
         stock_kg: stockKg,
         prix_fcfa_kg: estFroid ? 550 : 290,
         delaiLivraison: "Départ entrepôt sous 24 h",

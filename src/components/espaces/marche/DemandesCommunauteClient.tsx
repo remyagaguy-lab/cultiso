@@ -235,46 +235,21 @@ function DemandesContenu() {
               {COMMUNAUTES_WHATSAPP_DEFAUT.partenaireBifera.noteGouvernance}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={COMMUNAUTES_WHATSAPP_DEFAUT.partenaireBifera.lienInvitation}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="cul-focus cul-btn-primary no-underline"
-            >
-              <span>Ouvrir le groupe WhatsApp BIFERA</span>
-              <ArrowRightIcon className="w-4 h-4" />
-            </a>
-          </div>
         </Carte>
 
         <Carte className="p-4 flex flex-col justify-between gap-3">
           <div className="space-y-1">
             <div className="text-[11.5px] font-bold uppercase tracking-wider text-muted">
-              Votre communauté &amp; chaîne Cultiso
+              Votre chaîne Cultiso
             </div>
             <h2 className="font-title font-bold text-[15.5px] text-foreground m-0">
-              {COMMUNAUTES_WHATSAPP_DEFAUT.cultisoCommunaute.nom}
+              {COMMUNAUTES_WHATSAPP_DEFAUT.chaineOfficielle.nom}
             </h2>
             <p className="text-[12.5px] text-muted m-0">
-              <strong>Groupe Marché Agricole</strong> pour vos ventes/achats (#Vends, #JeCherche,
-              paiement Mobile Money) + <strong>Chaîne officielle</strong> pour les mercuriales et
-              annonces.
+              Les mercuriales et les annonces officielles.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={
-                mLocale.configWhatsapp?.lienCultisoCommunaute ||
-                COMMUNAUTES_WHATSAPP_DEFAUT.cultisoCommunaute.lienInvitation
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              className="cul-focus cul-btn-secondary no-underline"
-            >
-              <span>Groupe Marché Agricole</span>
-              <ArrowRightIcon className="w-3.5 h-3.5 text-t-brand" />
-            </a>
             <a
               href={
                 mLocale.configWhatsapp?.lienChaineWhatsapp ||

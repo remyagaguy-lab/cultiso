@@ -201,7 +201,7 @@ describe("annuaire", () => {
       libelle: "Ananas Pain de Sucre bio",
       categorie: "fruits",
       description: "Récolté à maturité sur parcelle P2",
-      image: "/images/marche/ananas.jpg",
+      image: "/images/site/tomates-640.webp",
       stock_kg: 150,
       prix_fcfa_kg: 450,
       remise_pct: 10,

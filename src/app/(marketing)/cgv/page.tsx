@@ -1,41 +1,19 @@
+import type { Metadata } from "next";
 import { PageEditoriale } from "@/components/marketing/PageEditoriale";
 
-
-// Contenu fixe : servi depuis le cache de Cloudflare et renouvelé toutes les heures.
 export const revalidate = 3600;
-export const metadata = {
-  title: "Conditions Générales d'Utilisation et de Vente | Cultiso",
-  description: "Cadre d'utilisation de la plateforme Cultiso, du simulateur et de la Place du Marché.",
-};
+export const metadata: Metadata = { title: "Conditions d’utilisation et de vente | Cultiso", description: "Les règles d’utilisation du site, des comptes, des simulations et des prix publiés par Cultiso.", alternates: { canonical: "/cgv" } };
 
-export default function CgvPage() {
+export default function Page() {
   return (
-    <PageEditoriale
-      badge="Cadre d'utilisation"
-      titre="Conditions Générales d'Utilisation et de Vente (CGU / CGV)"
-      sousTitre="Règles applicables à l'utilisation du site public, des outils en accès libre et des comptes Cultiso."
-    >
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 space-y-6 text-[14.5px] leading-relaxed text-foreground/90">
-        <section className="space-y-2">
-          <h2 className="font-title font-bold text-[18px] text-foreground m-0">1. Objet et accès Bêta</h2>
-          <p className="m-0 text-muted">
-            Cultiso fournit des outils numériques de simulation financière, de suivi d&apos;exploitation et d&apos;information sur les marchés agricoles. La création d&apos;un compte est ouverte avec une adresse e-mail et un mot de passe. Le simulateur demande un compte ; les cours des prix et la vitrine Place du Marché sont ouverts à la consultation.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="font-title font-bold text-[18px] text-foreground m-0">2. Responsabilité sur les calculs et conseils</h2>
-          <p className="m-0 text-muted">
-            Les estimations issues du référentiel constituent des bases de travail qui doivent être adaptées aux conditions réelles de votre site et validées avant tout engagement financier ou sanitaire. Les prescriptions phytosanitaires ou vétérinaires relèvent exclusivement de professionnels qualifiés.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="font-title font-bold text-[18px] text-foreground m-0">3. Place du Marché et Cours des prix</h2>
-          <p className="m-0 text-muted">
-            Les offres publiées sur la Place du Marché engagent les vendeurs et acheteurs concernés sur la conformité des lots, les prix et les conditions de livraison indiqués. Les cours des prix sont publiés à titre indicatif selon les relevés disponibles.
-          </p>
-        </section>
+    <PageEditoriale titre="Conditions d’utilisation et de vente" sousTitre="Les règles du jeu, en clair.">
+      <div className="sp-prose">
+        <section><h2>Ce que propose Cultiso</h2><p>Des outils pour simuler un projet, suivre une exploitation et consulter des prix agricoles. Les prix, les articles et la visite guidée sont libres. Le simulateur demande un compte.</p></section>
+        <section><h2>Ton compte</h2><p>Il est personnel. Garde ton mot de passe pour toi et invite les autres avec leur propre compte. Tu réponds de ce qui est noté dans ton espace.</p></section>
+        <section><h2>Les calculs et les conseils</h2><p>Les estimations sont une base de travail. Adapte-les à ton terrain et fais-les vérifier avant tout engagement d’argent. Les traitements des plantes et des animaux relèvent de professionnels qualifiés.</p></section>
+        <section><h2>Les prix publiés</h2><p>Ils viennent de relevés datés et sont donnés à titre indicatif. Le prix réel est celui du marché, le jour de la vente.</p></section>
+        <section><h2>Le paiement</h2><p>Aucun paiement n’est demandé aujourd’hui. Les tarifs seront affichés sur la page Tarifs, et rien ne sera débité sans ta confirmation.</p></section>
+        <section><h2>Achat et vente entre utilisateurs</h2><p>Cette partie n’est pas encore ouverte. Ses règles seront publiées ici avant son ouverture.</p></section>
       </div>
     </PageEditoriale>
   );

@@ -1,428 +1,222 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  AltArrowDownIcon,
-  AltArrowRightIcon,
-  CloseIcon,
-  HamburgerMenuIcon,
-} from "@solar-icons/react/linear";
+import { AltArrowDownIcon, AltArrowLeftIcon, AltArrowRightIcon, ArrowRightIcon, CloseIcon, HamburgerMenuIcon } from "@solar-icons/react/linear";
 import { Logo } from "@/components/ui/Logo";
-import {
-  LIENS_DIRECTS_NAV,
-  SECTIONS_MEGA_MENU,
-  WHATSAPP_CONTACT_URL,
-} from "./marketing-nav";
-import { MegaMenuPanel } from "./MegaMenuPanel";
-import { useRubriques } from "@/components/ui/Rubriques";
-type CleMenu = "produits" | "solutions" | "ressources";
-const CLES_MENUS: CleMenu[] = ["produits", "solutions", "ressources"];
+import { APPEL, LIENS_DIRECTS, MENUS, type EntreeMenu, type LienNavigation } from "./marketing-nav";
+import { IconeNav } from "./IconeNav";
+import { Photo } from "@/components/site/Photo";
 
+type Cle = EntreeMenu["cle"];
+
+function LienMenu({ lien, onClick }: { lien: LienNavigation; onClick: () => void }) {
+  return (
+    <Link href={lien.href} onClick={onClick} className="sp-menu-lien">
+      {lien.icone ? <span className="sp-menu-icone"><IconeNav nom={lien.icone} className="sp-ic" /></span> : null}
+      <span className="sp-menu-texte">
+        <span className="sp-menu-titre">{lien.titre}</span>
+        {lien.description ? <span className="sp-menu-desc">{lien.description}</span> : null}
+      </span>
+    </Link>
+  );
+}
+
+/** Barre du site public : méga-menus au survol et au clic sur ordinateur, menu à deux niveaux sur tablette et téléphone. */
 export const Header = () => {
-  const pathname = usePathname();
-  const ouvert = useRubriques();
-  const [hoverMenu, setHoverMenu] = useState<CleMenu | null>(null);
-  const [pinnedMenu, setPinnedMenu] = useState<CleMenu | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [openMobileSection, setOpenMobileSection] = useState<CleMenu | null>("produits");
+  const chemin = usePathname() ?? "/";
+  const [ouvert, setOuvert] = useState<Cle | null>(null);
+  const [epingle, setEpingle] = useState(false);
+  const [tiroir, setTiroir] = useState(false);
+  const [niveau, setNiveau] = useState<Cle | null>(null);
+  const ref = useRef<HTMLElement>(null);
+  const boutonTiroir = useRef<HTMLButtonElement>(null);
+  const boutons = useRef<Partial<Record<Cle, HTMLButtonElement | null>>>({});
+  const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const headerRef = useRef<HTMLElement>(null);
-  const triggerRefs = useRef<Record<CleMenu, HTMLButtonElement | null>>({
-    produits: null,
-    solutions: null,
-    ressources: null,
-  });
-  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const activeMenu = pinnedMenu ?? hoverMenu;
-
-  const annulerFermeture = useCallback(() => {
-    if (closeTimerRef.current) {
-      clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
+  const garder = useCallback(() => {
+    if (minuteur.current) clearTimeout(minuteur.current);
+    minuteur.current = null;
   }, []);
+  const fermer = useCallback(() => {
+    garder();
+    setOuvert(null);
+    setEpingle(false);
+  }, [garder]);
+  const fermerTiroir = useCallback(() => {
+    setTiroir(false);
+    setNiveau(null);
+  }, []);
+  const fermerBientot = () => {
+    if (epingle) return;
+    garder();
+    minuteur.current = setTimeout(() => setOuvert(null), 180);
+  };
+  const survoler = (cle: Cle, type: string) => {
+    if (type !== "mouse") return;
+    garder();
+    // Un court délai à la première ouverture : traverser la barre ne déclenche rien.
+    if (ouvert) setOuvert(cle);
+    else minuteur.current = setTimeout(() => setOuvert(cle), 90);
+  };
 
-  const fermerTout = useCallback(() => {
-    annulerFermeture();
-    setHoverMenu(null);
-    setPinnedMenu(null);
-  }, [annulerFermeture]);
-
-  const planifierFermeture = useCallback(() => {
-    annulerFermeture();
-    closeTimerRef.current = setTimeout(() => {
-      setHoverMenu(null);
-    }, 160);
-  }, [annulerFermeture]);
-
-  const ouvrirAuSurvol = useCallback(
-    (cle: CleMenu, pointerType?: string) => {
-      if (pointerType === "touch") return;
-      if (
-        typeof window !== "undefined" &&
-        window.matchMedia &&
-        !window.matchMedia("(hover: hover)").matches
-      ) {
-        return;
-      }
-      annulerFermeture();
-      setHoverMenu(cle);
-      if (pinnedMenu && pinnedMenu !== cle) {
-        setPinnedMenu(cle);
-      }
-    },
-    [annulerFermeture, pinnedMenu],
-  );
-
-  const basculerAuClic = useCallback(
-    (cle: CleMenu) => {
-      annulerFermeture();
-      if (pinnedMenu === cle) {
-        setPinnedMenu(null);
-        setHoverMenu(null);
-        return;
-      }
-      setPinnedMenu(cle);
-      setHoverMenu(cle);
-    },
-    [annulerFermeture, pinnedMenu],
-  );
-
-  // Fermeture sur clic extérieur ou Escape (desktop + mobile)
   useEffect(() => {
-    const onPointerDown = (e: PointerEvent) => {
-      if (!headerRef.current) return;
-      if (!headerRef.current.contains(e.target as Node)) {
-        fermerTout();
+    const dehors = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) fermer();
+    };
+    const touche = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (tiroir) {
+        fermerTiroir();
+        boutonTiroir.current?.focus();
+      } else if (ouvert) {
+        const cle = ouvert;
+        fermer();
+        boutons.current[cle]?.focus();
       }
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (mobileMenuOpen) {
-          setMobileMenuOpen(false);
-          return;
-        }
-        if (activeMenu) {
-          const prev = activeMenu;
-          fermerTout();
-          triggerRefs.current[prev]?.focus();
-        }
-      }
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", dehors);
+    document.addEventListener("keydown", touche);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", dehors);
+      document.removeEventListener("keydown", touche);
     };
-  }, [activeMenu, fermerTout, mobileMenuOpen]);
+  }, [fermer, fermerTiroir, ouvert, tiroir]);
 
-  // Verrouille le scroll du document lorsque le tiroir mobile est ouvert
   useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const prev = document.body.style.overflow;
+    if (!tiroir) return undefined;
+    const avant = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Passer en grand écran referme le menu du téléphone (sinon la page resterait bloquée).
+    const large = window.matchMedia?.("(min-width: 1024px)");
+    const surLarge = () => large?.matches && fermerTiroir();
+    large?.addEventListener("change", surLarge);
     return () => {
-      document.body.style.overflow = prev;
+      document.body.style.overflow = avant;
+      large?.removeEventListener("change", surLarge);
     };
-  }, [mobileMenuOpen]);
+  }, [tiroir, fermerTiroir]);
 
-  useEffect(() => () => annulerFermeture(), [annulerFermeture]);
+  useEffect(() => garder, [garder]);
 
-  if (pathname === "/cultisia" || pathname.startsWith("/projets") || pathname.startsWith("/cultisia/experts")) {
-    return null;
-  }
+  const actif = (href: string) => chemin === href || chemin.startsWith(`${href}/`);
+  const sousMenu = MENUS.find((m) => m.cle === niveau);
 
   return (
-    <header
-      ref={headerRef}
-      className={`border-b border-border sticky top-0 z-50 transition-colors duration-200 ${
-        mobileMenuOpen ? "bg-surface" : "bg-surface"
-      }`}
-    >
-      <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6">
-        <div className="flex justify-between items-center gap-3 min-h-[64px]">
-          {/* Logo officiel Cultiso */}
-          <div className="flex-shrink-0 flex items-center z-50">
-            <Link
-              href="/"
-              aria-label="Cultiso, accueil"
-              className="block transition-transform active:scale-[0.97]"
+    <header ref={ref} className="sp-entete">
+      <div className="sp-entete-barre">
+        <Link href="/" aria-label="Cultiso, accueil" className="sp-entete-logo" onClick={() => { fermer(); fermerTiroir(); }}>
+          <span className="inline-flex [[data-theme=dark]_&]:hidden"><Logo size="md" tone="on-light" priority /></span>
+          <span className="hidden [[data-theme=dark]_&]:inline-flex"><Logo size="md" tone="on-dark" priority /></span>
+        </Link>
+
+        <nav aria-label="Navigation principale" className="sp-entete-nav" onPointerLeave={fermerBientot}>
+          {MENUS.map((m) => (
+            <button
+              key={m.cle}
+              ref={(el) => { boutons.current[m.cle] = el; }}
+              type="button"
+              className={`sp-entete-lien${actif(m.href) ? " sp-actif" : ""}`}
+              aria-expanded={ouvert === m.cle}
+              aria-controls={`menu-${m.cle}`}
+              onPointerEnter={(e) => survoler(m.cle, e.pointerType)}
               onClick={() => {
-                setMobileMenuOpen(false);
-                fermerTout();
+                if (ouvert === m.cle && epingle) return fermer();
+                garder();
+                setOuvert(m.cle);
+                setEpingle(true);
               }}
             >
-              <span className="inline-flex [[data-theme=dark]_&]:hidden">
-                <Logo
-                  variant="horizontal"
-                  size="md"
-                  tone="on-light"
-                  priority
-                  className="w-[132px] xl:w-[152px] shrink-0"
-                />
-              </span>
-              <span className="hidden [[data-theme=dark]_&]:inline-flex">
-                <Logo
-                  variant="horizontal"
-                  size="md"
-                  tone="on-dark"
-                  priority
-                  className="w-[132px] xl:w-[152px] shrink-0"
-                />
-              </span>
-            </Link>
-          </div>
-
-          {/* Navigation Desktop */}
-          <nav
-            aria-label="Navigation principale"
-            className="hidden lg:flex items-center gap-0.5 xl:gap-1 self-stretch min-w-0"
-            onPointerLeave={() => {
-              if (!pinnedMenu) planifierFermeture();
-            }}
-            onBlurCapture={(e) => {
-              const next = e.relatedTarget as Node | null;
-              if (next && headerRef.current && !headerRef.current.contains(next)) {
-                fermerTout();
-              }
-            }}
-          >
-            {CLES_MENUS.map((cle) => {
-              const section = SECTIONS_MEGA_MENU[cle];
-              const isOpen = activeMenu === cle;
-              return (
-                <div
-                  key={cle}
-                  className="flex items-center self-stretch"
-                  onPointerEnter={(e) => ouvrirAuSurvol(cle, e.pointerType)}
-                >
-                  <button
-                    ref={(el) => {
-                      triggerRefs.current[cle] = el;
-                    }}
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={`megamenu-${cle}`}
-                    onClick={() => basculerAuClic(cle)}
-                    className={`cul-focus rounded-full font-medium px-2.5 xl:px-3 py-1.5 min-h-9 text-[13px] xl:text-[13.5px] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
-                      isOpen
-                        ? "bg-[var(--cul-pill-active-bg)] text-t-brand"
-                        : "text-foreground hover:bg-sunken"
-                    }`}
-                  >
-                    <span>{section.label}</span>
-                    <AltArrowDownIcon
-                      className={`w-3.5 h-3.5 opacity-75 transition-transform duration-150 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                </div>
-              );
-            })}
-
-            {LIENS_DIRECTS_NAV.filter((lien) => ouvert(lien.href)).map((lien) => {
-              const actif = pathname === lien.href || pathname?.startsWith(`${lien.href}/`);
-              return (
-                <Link
-                  key={lien.id}
-                  href={lien.href}
-                  aria-current={actif ? "page" : undefined}
-                  onPointerEnter={() => {
-                    if (!pinnedMenu) planifierFermeture();
-                  }}
-                  onClick={fermerTout}
-                  className={`cul-focus rounded-full font-medium px-2.5 xl:px-3 py-1.5 min-h-9 text-[13px] xl:text-[13.5px] inline-flex items-center whitespace-nowrap no-underline transition-colors ${
-                    actif
-                      ? "bg-[var(--cul-pill-active-bg)] text-t-brand font-semibold"
-                      : "text-foreground hover:bg-sunken"
-                  }`}
-                >
-                  {lien.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* CTA & Bouton Mobile */}
-          <div className="flex items-center gap-2 z-50 shrink-0">
-            <Link
-              href="/login"
-              onClick={fermerTout}
-              className="hidden lg:inline-flex cul-focus cul-btn-secondary cul-btn-pill no-underline whitespace-nowrap !px-3.5 xl:!px-4 text-[12.5px] xl:text-[13px]"
-            >
-              Se connecter
-            </Link>
-
-            <Link
-              href="/register"
-              onClick={fermerTout}
-              className="cul-focus cul-btn-primary cul-btn-pill no-underline whitespace-nowrap !px-3.5 xl:!px-4 text-[12.5px] xl:text-[13px]"
-            >
-              Créer un compte
-            </Link>
-
-            <button
-              type="button"
-              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center -mr-1.5 text-foreground hover:bg-sunken rounded-full transition-colors cursor-pointer"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="menu-mobile-cultiso"
-            >
-              {mobileMenuOpen ? (
-                <CloseIcon className="w-6 h-6" />
-              ) : (
-                <HamburgerMenuIcon className="w-6 h-6" />
-              )}
+              {m.label}
+              <AltArrowDownIcon className="sp-chevron" aria-hidden="true" />
             </button>
-          </div>
-        </div>
+          ))}
+          {LIENS_DIRECTS.map((l) => (
+            <Link key={l.href} href={l.href} className={`sp-entete-lien${actif(l.href) ? " sp-actif" : ""}`} aria-current={chemin === l.href ? "page" : undefined} onPointerEnter={fermerBientot} onClick={fermer}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
 
-        {/* Panneau Méga-Menu Desktop (ancré au conteneur header, zéro zone morte) */}
-        {CLES_MENUS.map((cle) => (
-          <MegaMenuPanel
-            key={cle}
-            section={SECTIONS_MEGA_MENU[cle]}
-            isOpen={activeMenu === cle}
-            onClose={fermerTout}
-            onPointerEnter={annulerFermeture}
-            onPointerLeave={() => {
-              if (!pinnedMenu) planifierFermeture();
-            }}
-          />
-        ))}
+        <div className="sp-entete-actions">
+          <Link href="/login" className="sp-entete-lien sp-large" onClick={fermer}>Se connecter</Link>
+          <Link href={APPEL.href} className="cs-btn cs-btn-sm cs-btn-primary" onClick={() => { fermer(); fermerTiroir(); }}>{APPEL.court}</Link>
+          <button
+            ref={boutonTiroir}
+            type="button"
+            className="cs-iconbtn sp-etroit"
+            aria-label={tiroir ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={tiroir}
+            aria-controls="menu-mobile"
+            onClick={() => (tiroir ? fermerTiroir() : setTiroir(true))}
+          >
+            {tiroir ? <CloseIcon className="sp-ic" /> : <HamburgerMenuIcon className="sp-ic" />}
+          </button>
+        </div>
       </div>
 
-      {/* Tiroir de navigation Mobile */}
-      {mobileMenuOpen && (
-        <div
-          id="menu-mobile-cultiso"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu mobile"
-          className="fixed inset-x-0 top-[64px] bottom-0 bg-surface z-40 lg:hidden flex flex-col border-t border-border"
-        >
-          <nav
-            aria-label="Menu mobile"
-            className="flex-1 overflow-y-auto px-5 py-4 flex flex-col text-foreground"
-          >
-            {CLES_MENUS.map((cle) => {
-              const section = SECTIONS_MEGA_MENU[cle];
-              const isExpanded = openMobileSection === cle;
-              const liens = section.colonnes.flatMap((c) => c.liens).filter((l) => ouvert(l.href));
-
-              return (
-                <div key={cle} className="border-b border-border">
-                  <button
-                    type="button"
-                    aria-expanded={isExpanded}
-                    className="w-full flex justify-between items-center py-4 text-[18px] font-title font-bold tracking-tight cursor-pointer text-left"
-                    onClick={() =>
-                      setOpenMobileSection((prev) => (prev === cle ? null : cle))
-                    }
-                  >
-                    <span>{section.label}</span>
-                    <AltArrowRightIcon
-                      className={`w-5 h-5 text-muted transition-transform duration-200 ${
-                        isExpanded ? "rotate-90 text-t-brand" : ""
-                      }`}
-                    />
-                  </button>
-                  {isExpanded && (
-                    <div className="pb-4 pl-2 flex flex-col gap-2">
-                      {liens.map((lien) =>
-                        lien.externe ? (
-                          <a
-                            key={lien.id}
-                            href={lien.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="py-2 px-3 rounded-xl hover:bg-sunken flex flex-col no-underline"
-                          >
-                            <span className="text-[15px] font-semibold text-foreground">
-                              {lien.titre}
-                            </span>
-                            <span className="text-[12.5px] text-muted">
-                              {lien.description}
-                            </span>
-                          </a>
-                        ) : (
-                          <Link
-                            key={lien.id}
-                            href={lien.href}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="py-2 px-3 rounded-xl hover:bg-sunken flex flex-col no-underline"
-                          >
-                            <div className="flex items-center gap-2">
-                              <span className="text-[15px] font-semibold text-foreground">
-                                {lien.titre}
-                              </span>
-                              {lien.badge && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--cul-pill-active-bg)] text-t-brand">
-                                  {lien.badge}
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[12.5px] text-muted">
-                              {lien.description}
-                            </span>
-                          </Link>
-                        ),
-                      )}
-                    </div>
-                  )}
+      {MENUS.filter((m) => m.cle === ouvert).map((m) => (
+        <div key={m.cle} id={`menu-${m.cle}`} role="region" aria-label={`Menu ${m.label}`} className="sp-mega" onPointerEnter={garder} onPointerLeave={fermerBientot}>
+          <div className="sp-mega-int">
+            <div className="sp-mega-cols">
+              {m.colonnes.map((c) => (
+                <div key={c.titre} className="sp-mega-col">
+                  <p className="sp-mega-titre">{c.titre}</p>
+                  <ul>
+                    {c.liens.map((l) => <li key={l.titre}><LienMenu lien={l} onClick={fermer} /></li>)}
+                  </ul>
                 </div>
-              );
-            })}
-
-            {LIENS_DIRECTS_NAV.filter((lien) => ouvert(lien.href)).map((lien) => (
-              <Link
-                key={lien.id}
-                href={lien.href}
-                aria-current={pathname === lien.href ? "page" : undefined}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-4 text-[18px] font-title font-bold tracking-tight border-b border-border text-foreground no-underline"
-              >
-                {lien.label}
-              </Link>
-            ))}
-
-            <a
-              href={WHATSAPP_CONTACT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-4 text-[18px] font-title font-bold tracking-tight border-b border-border text-foreground no-underline"
-            >
-              Nous contacter (WhatsApp)
-            </a>
-          </nav>
-
-          {/* Barre d'actions toujours accessible sans scroll */}
-          <div className="p-4 border-t border-border bg-background flex items-center gap-3">
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 cul-focus cul-btn-secondary cul-btn-lg cul-btn-pill no-underline"
-            >
-              Se connecter
-            </Link>
-            <Link
-              href="/register"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 cul-focus cul-btn-primary cul-btn-lg cul-btn-pill no-underline"
-            >
-              Créer un compte
+              ))}
+            </div>
+            <Link href={m.vedette.href} onClick={fermer} className="sp-mega-vedette">
+              <Photo photo={m.vedette.photo} position={m.vedette.position} format="3x2" tailles="300px" decorative />
+              <span className="sp-mega-vedette-titre">{m.vedette.titre}</span>
+              <span className="sp-menu-desc">{m.vedette.texte}</span>
+              <span className="sp-lien-fleche">{m.vedette.lien}<ArrowRightIcon className="sp-ic-s" aria-hidden="true" /></span>
             </Link>
           </div>
+          <div className="sp-mega-pied">
+            <Link href={m.href} onClick={fermer} className="sp-lien-fleche">{m.lienEnsemble}<ArrowRightIcon className="sp-ic-s" aria-hidden="true" /></Link>
+          </div>
         </div>
-      )}
+      ))}
+
+      {tiroir ? (
+        <div id="menu-mobile" role="dialog" aria-modal="true" aria-label="Menu" className="sp-tiroir">
+          {sousMenu ? (
+            <nav aria-label={sousMenu.label} className="sp-tiroir-corps" key={sousMenu.cle}>
+              <button type="button" className="sp-tiroir-retour" onClick={() => setNiveau(null)}>
+                <AltArrowLeftIcon className="sp-ic" aria-hidden="true" />Menu
+              </button>
+              <Link href={sousMenu.href} onClick={fermerTiroir} className="sp-tiroir-titre">{sousMenu.lienEnsemble}<ArrowRightIcon className="sp-ic" aria-hidden="true" /></Link>
+              <div className="sp-tiroir-cols">
+                {sousMenu.colonnes.map((c) => (
+                  <div key={c.titre}>
+                    <p className="sp-mega-titre">{c.titre}</p>
+                    <ul>{c.liens.map((l) => <li key={l.titre}><LienMenu lien={l} onClick={fermerTiroir} /></li>)}</ul>
+                  </div>
+                ))}
+              </div>
+            </nav>
+          ) : (
+            <nav aria-label="Menu principal" className="sp-tiroir-corps">
+              <ul className="sp-tiroir-liste">
+                {MENUS.map((m) => (
+                  <li key={m.cle}>
+                    <button type="button" onClick={() => setNiveau(m.cle)}>{m.label}<AltArrowRightIcon className="sp-ic" aria-hidden="true" /></button>
+                  </li>
+                ))}
+                {LIENS_DIRECTS.map((l) => <li key={l.href}><Link href={l.href} onClick={fermerTiroir}>{l.label}</Link></li>)}
+              </ul>
+            </nav>
+          )}
+          <div className="sp-tiroir-pied">
+            <Link href={APPEL.href} onClick={fermerTiroir} className="cs-btn cs-btn-primary cs-btn-plein">{APPEL.label}</Link>
+            <Link href="/login" onClick={fermerTiroir} className="cs-btn cs-btn-text cs-btn-plein">Se connecter</Link>
+          </div>
+        </div>
+      ) : null}
     </header>
   );
 };

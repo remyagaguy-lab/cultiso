@@ -5,7 +5,6 @@ import { Button, Drawer, Input } from "antd";
 import { ArrowRightIcon, CheckCircleIcon, CopyIcon, StarsIcon } from "@solar-icons/react/linear";
 import type { PaysUemoa, RoleActeurMarche } from "@/lib/demo/marche-catalogue";
 import {
-  COMMUNAUTES_WHATSAPP_DEFAUT,
   FORMATS_AFFICHE_PRO,
   PAYS_UEMOA_CONFIG,
   STYLES_AFFICHE_PRO,
@@ -32,7 +31,6 @@ export interface DonneesKitWhatsApp {
   poidsVariable?: boolean;
   preventeJours?: number;
   lienProduitCultiso?: string;
-  lienCommunauteWhatsapp?: string;
   telephoneVendeurWhatsapp?: string;
 }
 
@@ -325,40 +323,6 @@ export function KitWhatsAppModal({
                 <span>Publier via WhatsApp (wa.me)</span>
                 <ArrowRightIcon className="w-4 h-4" />
               </a>
-            </div>
-
-            <div className="pt-2 border-t border-border/70 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
-              <span>
-                Relais :{" "}
-                <strong className="text-foreground">
-                  {COMMUNAUTES_WHATSAPP_DEFAUT.cultisoCommunaute.nom}
-                </strong>{" "}
-                &amp;{" "}
-                <strong className="text-foreground">BIFERA</strong>
-              </span>
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={
-                    entree.lienCommunauteWhatsapp ||
-                    COMMUNAUTES_WHATSAPP_DEFAUT.cultisoCommunaute.lienInvitation
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-t-brand font-semibold no-underline hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Groupe Marché Cultiso</span>
-                  <ArrowRightIcon className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href={COMMUNAUTES_WHATSAPP_DEFAUT.partenaireBifera.lienInvitation}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-muted font-semibold no-underline hover:text-foreground hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Partenaire BIFERA</span>
-                  <ArrowRightIcon className="w-3.5 h-3.5" />
-                </a>
-              </div>
             </div>
           </section>
         </div>
