@@ -1,16 +1,14 @@
 /**
  * Le fond des fiches par activité : comprendre, faire étape par étape, reconnaître un problème, compter.
- * Texte original de l'équipe. Aucune dose de produit : elles restent à valider par un expert. Les montants viennent du référentiel, marqués « Estimation ».
+ * Texte original de l'équipe. Aucune dose de produit : elles restent à valider par un expert. Aucun montant non plus : le lecteur met les siens (voir `montants.ts` pour les seuls chiffres sourcés).
  */
 export interface Etape { quand: string; titre: string; faire: string; pourquoi: string; signe: string }
 export interface Ennemi { nom: string; signe: string; cause: string; geste: string }
 export interface FicheProfonde {
   comprendre: string[]; etapes: Etape[]; ennemis: Ennemi[];
   erreurs: { avant: string; mieux: string }[];
-  /** Code dans supabase/donnees/referentiel-depart.json. `echelle` multiplie une spéculation comptée à la tête. */
-  calcul?: { code: string; base: string; echelle?: number; quantite: number; prix: number; unite: string; lecon: string };
-  /** Sans estimation fiable : les devis à demander. */
-  devis?: string[];
+  /** Les dépenses à chiffrer soi-même. Jamais de montant : aucun relevé fiable n'existe encore. Le terrain se demande à part. */
+  postes: string[]; unite: string;
   verifier: string[]; sources: { titre: string; url?: string }[];
 }
 
@@ -43,7 +41,7 @@ export const FICHES: Record<string, FicheProfonde> = {
       { avant: "Traiter chaque semaine, par habitude.", mieux: "Regarde d'abord, nomme le problème, puis décide. Respecte toujours le délai avant récolte écrit sur l'étiquette." },
       { avant: "Planter toute la surface le même jour.", mieux: "Deux ou trois dates écartées de quinze jours partagent le risque de prix." },
     ],
-    calcul: { code: "tomate", base: "1 hectare, un cycle", quantite: 8000, prix: 150, unite: "kg", lecon: "Baisse le prix à 80 : le gain disparaît presque. Sur la tomate, c'est la semaine de vente qui décide." },
+    postes: ["La semence, ou les plants", "Le fumier et l'engrais", "Les piquets et les liens", "L'eau : carburant, courant ou location de la pompe", "Les soins des plantes", "Les journées de travail, les tiennes comprises", "Les caisses et le transport"], unite: "kg",
     verifier: ["Ce qui a poussé sur la parcelle les trois dernières saisons", "Le débit du puits au mois le plus sec", "Le nom et le numéro de deux acheteurs", "Le moyen de transport du lendemain de la cueillette"],
     sources: [{ titre: "Cahier technique INRAE sur la mineuse de la tomate", url: "https://hal.inrae.fr/hal-02801329v1/file/Rey%20et%20al_2014_Cahier_technique_TutaPI_DEF_1.pdf" }, { titre: "Fiche technique de culture de la tomate, Direction de l'agriculture de Polynésie française", url: "https://www.service-public.pf/dag/wp-content/uploads/sites/28/2018/12/tomate-ft-culture_SDRdag_v2016.pdf" }],
   },
@@ -67,11 +65,11 @@ export const FICHES: Record<string, FicheProfonde> = {
       { nom: "Les grains percés au magasin", signe: "Farine au fond du sac, sac qui chauffe.", cause: "Charançons et petits perceurs.", geste: "Un grain bien sec, dans un sac à triple paroi fermé, tue les insectes sans produit." },
     ],
     erreurs: [
-      { avant: "Compter trois tonnes par hectare.", mieux: "Au Togo, la moyenne mesurée au champ est bien plus basse. Pars du chiffre de tes trois dernières années." },
+      { avant: "Compter trois tonnes par hectare.", mieux: "Sur 4 770 parcelles mesurées au Togo, la moitié donne moins de 0,84 tonne. Pars du chiffre de tes trois dernières années." },
       { avant: "Tout vendre à la récolte.", mieux: "Vends de quoi payer les dettes et garde le reste, si le grain est sec et le sac étanche." },
       { avant: "Traiter le grain que tu vas manger avec un produit de champ.", mieux: "N'emploie que ce qui est écrit pour les denrées stockées, ou des sacs étanches." },
     ],
-    calcul: { code: "mais", base: "1 hectare, une saison", quantite: 1250, prix: 175, unite: "kg", lecon: "À 1 250 kg, tu perds de l'argent. Monte à 1 700 kg, ou vends plus tard à un meilleur prix, et le résultat change de signe." },
+    postes: ["La semence", "L'engrais", "Le labour", "Les sarclages et la récolte, tes journées comprises", "Les soins des plantes", "L'égrenage et les sacs", "Le transport"], unite: "kg",
     verifier: ["Ton rendement des trois dernières années", "La place et les sacs pour stocker", "Le jour où le tracteur ou l'équipe est libre", "Le prix sur deux marchés, à la récolte et trois mois plus tard"],
     sources: [IFDC_MAIS, { titre: "FAO, techniques après récolte : le séchage du maïs", url: "https://www.fao.org/4/W1100F/W1100F03.HTM" }, { titre: "Helvetas, manuel de formation sur l'après-récolte du maïs au Bénin", url: "https://www.helvetas.org/Publications-PDFs/Switzerland/Projects/PostHarvest-Sub-Saharan-Africa/Training%20Material/Training%20Manual%20-%20PHM%20for%20Maize%20%28French%29.pdf" }],
   },
@@ -99,7 +97,7 @@ export const FICHES: Record<string, FicheProfonde> = {
       { avant: "Mettre beaucoup d'azote.", mieux: "La plante arrête alors de faire ses boules. Elle a surtout besoin de phosphore : fais analyser ton sol ou demande conseil." },
       { avant: "Finir une autre récolte avant le soja.", mieux: "Le maïs attend sur pied. Le soja, non." },
     ],
-    calcul: { code: "soja", base: "1 hectare, une saison", quantite: 850, prix: 400, unite: "kg", lecon: "Le soja supporte une baisse de prix, moins une levée ratée. À 575 kg, tu ne gagnes plus rien." },
+    postes: ["La semence", "Le labour", "L'engrais ou l'inoculum", "Les sarclages, tes journées comprises", "La récolte et le battage", "Les sacs et le transport"], unite: "kg",
     verifier: ["Le nom de deux acheteurs et leur poids minimum", "Le résultat de ton essai de levée", "Les bras disponibles la semaine de récolte", "L'histoire de la parcelle : du soja y a-t-il déjà poussé ?"],
     sources: [{ titre: "IFDC, fiche technique : conduite du soja", url: "https://ifdc.org/wp-content/uploads/2019/07/FICHE-TECHNIQUE-3-ITINERAIRE-TECHNIQUE-DU-SOJA-SOYABEAN-TECHNICAL-ITINERARY.pdf" }, { titre: "Ministère de l'Agriculture du Bénin, plaquette sur l'inoculation du soja", url: "https://maepwebdocu.gouv.bj/pdf/archives/prociva/PLAQUETTE_INOCULATION%20SOJA_UNPS_2020_VF.pdf" }],
   },
@@ -127,7 +125,7 @@ export const FICHES: Record<string, FicheProfonde> = {
       { avant: "Sécher sur le goudron.", mieux: "Le grain chauffe trop, se fend et ramasse des cailloux. Une bâche suffit." },
       { avant: "Comparer le prix du paddy et celui du riz blanc.", mieux: "Compte ce qui sort de la machine : pèse 100 kg de paddy et ce que tu récupères." },
     ],
-    devis: ["Le labour et la mise à plat", "La semence et la pépinière", "Le repiquage, au forfait ou à la journée", "L'engrais, selon une analyse ou un conseil local", "Le gardiennage contre les oiseaux", "Le battage, le séchage et le décorticage au sac"],
+    postes: ["Le labour et la mise à plat", "La semence et la pépinière", "Le repiquage, au forfait ou à la journée", "L'engrais, selon une analyse ou un conseil local", "Le gardiennage contre les oiseaux", "Le battage, le séchage et le décorticage au sac"], unite: "kg",
     verifier: ["D'où vient l'eau, et qui décide de son partage", "Le prix du décorticage et le poids de riz obtenu", "Les bâches et la place pour sécher", "L'acheteur : veut-il du blanc, de l'étuvé, du paddy ?"],
     sources: [{ titre: "JIRCAS et AfricaRice, manuel pour l'accroissement de la production rizicole en Afrique", url: "https://www.jircas.go.jp/sites/default/files/publication/manual_guideline/manual_guideline-_-_10.pdf" }, { titre: "JICA, guide pratique de la culture du riz NERICA", url: "https://www.jica.go.jp/activities/issues/agricul/approach/ku57pq00002m21du-att/guide_for_nerica_fr.pdf" }],
   },
@@ -154,7 +152,7 @@ export const FICHES: Record<string, FicheProfonde> = {
       { avant: "Arracher tout le champ, puis chercher un acheteur.", mieux: "Fixe la vente d'abord. Le champ est ton magasin." },
       { avant: "Oublier l'année sans recette.", mieux: "Ajoute une culture de trois mois entre les lignes et compte-la dans ton plan." },
     ],
-    devis: ["Le labour et le buttage", "Les boutures et leur transport", "Deux ou trois sarclages", "L'arrachage, au forfait", "Le camion jusqu'à la râpe ou au marché", "La location du terrain sur plus d'une saison"],
+    postes: ["Le labour et le buttage", "Les boutures et leur transport", "Deux ou trois sarclages", "L'arrachage, au forfait", "Le camion jusqu'à la râpe ou au marché"], unite: "kg",
     verifier: ["L'état des pieds mères, vus en feuilles", "Le temps jusqu'à la râpe la plus proche", "L'accord écrit du propriétaire pour toute la durée", "De quoi vivre pendant un an"],
     sources: [FAO_MANIOC, { titre: "CGIAR, banque de gènes : multiplication du manioc", url: "https://cropgenebank.sgrp.cgiar.org//images/file/cassava/Cassava_FR.pdf" }],
   },
@@ -182,7 +180,7 @@ export const FICHES: Record<string, FicheProfonde> = {
       { avant: "Entasser les ignames dans une chambre fermée.", mieux: "De l'air, de l'ombre, une seule couche. Passe chaque semaine enlever les pourries et casser les germes." },
       { avant: "Défricher une nouvelle forêt chaque année.", mieux: "Une rotation avec du pois d'Angole ou une autre légumineuse aide la terre à se refaire." },
     ],
-    devis: ["Les semenceaux, le poste le plus lourd", "Le buttage, à la butte", "Les tuteurs", "Les sarclages", "Les claies et l'abri", "Le transport, avec la casse"],
+    postes: ["Les semenceaux", "Le buttage, à la butte", "Les tuteurs", "Les sarclages", "Les claies et l'abri", "Le transport, avec la casse"], unite: "kg",
     verifier: ["Le prix et la qualité des semenceaux, vus et touchés", "La profondeur de la terre, à la houe", "Le lieu de stockage, à l'ombre et aéré", "Le prix deux et quatre mois après la récolte"],
     sources: [{ titre: "Cahiers Agricultures (CIRAD) : production de semenceaux d'igname", url: "https://revues.cirad.fr/index.php/cahiers-agricultures/article/view/30198" }, { titre: "Réseau Pratiques : fiche de multiplication de l'igname", url: "https://reseau-pratiques.org/wp-content/uploads/2018/09/fichemultiplicationigname.pdf" }],
   },
@@ -210,7 +208,7 @@ export const FICHES: Record<string, FicheProfonde> = {
       { avant: "Compter sur le prix le plus haut de l'année.", mieux: "Beaucoup d'autres stockent aussi, et l'oignon importé arrive. Vends en plusieurs fois." },
       { avant: "Fermer les sacs dès la récolte.", mieux: "Sèche d'abord. Des sacs à mailles, jamais de sacs plastiques." },
     ],
-    calcul: { code: "oignon", base: "1 hectare, un cycle", quantite: 8000, prix: 270, unite: "kg", lecon: "Nous partons du bas : 8 tonnes. Les gros rendements demandent une eau et une semence sans défaut. Refais le calcul avec un prix de 150." },
+    postes: ["La semence et la pépinière", "Le fumier et l'engrais", "Le repiquage, tes journées comprises", "L'eau : carburant, courant ou location de la pompe", "Les sarclages et les soins", "La récolte et le séchage", "Les sacs, l'abri et le transport"], unite: "kg",
     verifier: ["L'eau, du semis jusqu'au troisième mois après repiquage", "La date sur le sachet de semence", "Un abri aéré pour sécher et stocker", "Le prix à la récolte et trois mois après"],
     sources: [{ titre: "Plan d'affaires d'une exploitation maraîchère, cabinet CIRC, Sénégal : repères de repiquage, d'eau et de récolte, à confirmer pour le Togo" }],
   },
@@ -238,7 +236,7 @@ export const FICHES: Record<string, FicheProfonde> = {
       { avant: "Donner un antibiotique au premier éternuement.", mieux: "Tu caches le problème et tu laisses des traces dans la viande. Fais d'abord poser un diagnostic." },
       { avant: "Laisser entrer les visiteurs.", mieux: "Des bottes réservées au bâtiment et un pédiluve coûtent moins qu'une bande." },
     ],
-    calcul: { code: "poulet_chair", base: "500 sujets, une bande", echelle: 500, quantite: 997, prix: 2050, unite: "kg vif", lecon: "Le bâtiment n'est pas dans ce calcul : divise son prix par le nombre de bandes qu'il servira. Puis refais le calcul avec 15 morts sur 100." },
+    postes: ["Les poussins", "L'aliment, du premier au dernier jour", "Les vaccins et les soins", "La litière et le chauffage", "Les journées de travail, les tiennes comprises", "La part du bâtiment et du matériel pour cette bande", "Le transport"], unite: "kg vif",
     verifier: ["Le couvoir, la race et la date de livraison", "Le nom et le numéro du vétérinaire", "Le prix de l'aliment, livré, pour toute la bande", "Les commandes fermes avant la troisième semaine"],
     sources: [{ titre: "Hubbard, manuel d'élevage du poulet de chair", url: "https://www.hubbardbreeders.com/media/20180827__convent_broiler_manual__fr__file__042935500_1235_27082018.pdf" }, { titre: "Réussir Volailles : bien démarrer les poussins", url: "https://www.reussir.fr/volailles/bichonner-le-demarrage-des-poussins-0" }],
   },
@@ -266,7 +264,7 @@ export const FICHES: Record<string, FicheProfonde> = {
       { avant: "Creuser d'abord, chercher l'aliment ensuite.", mieux: "Demande le prix du sac livré avant le premier coup de pelle : c'est la grosse dépense." },
       { avant: "Oublier la vidange dans les plans.", mieux: "Un étang qu'on ne peut pas vider ne se nettoie pas et ne se pêche pas bien." },
     ],
-    calcul: { code: "tilapia", base: "un étang de 5 000 alevins, un cycle", quantite: 1200, prix: 1650, unite: "kg", lecon: "Nous partons du bas : 1 200 kg. Le creusement de l'étang n'est pas compté. Ajoute-le, divisé par le nombre d'années où il servira." },
+    postes: ["Les alevins", "L'aliment, jusqu'à la pêche", "La préparation de l'étang", "Les journées de travail, les tiennes comprises", "La part de l'étang, de la pompe et des filets pour ce cycle", "La glace et le transport"], unite: "kg",
     verifier: ["L'eau, toute l'année, et le droit de la prendre", "La provenance et le sexe des alevins", "Le prix de l'aliment livré", "Les acheteurs et la glace pour le jour de pêche"],
     sources: [{ titre: "FAO, tables sur l'élevage du tilapia du Nil : fertilisation et densités", url: "https://www.fao.org/fileadmin/user_upload/affris/docs/NileTilapiaFrenchTables/NileTilapiaFrTab7.pdf" }, { titre: "FAO, collection formation : méthodes simples pour l'aquaculture", url: "https://www.fao.org/fishery/static/FAO_Training/FAO_Training/General/x6709f/x6709f01.htm" }],
   },
@@ -294,7 +292,7 @@ export const FICHES: Record<string, FicheProfonde> = {
       { avant: "Raccourcir la fermentation parce que le client attend.", mieux: "Garde un petit stock prêt. La sécurité ne se presse pas." },
       { avant: "Vendre au même prix que le voisin.", mieux: "Un gari fin, blanc, sec et pesé se vend à d'autres clients : écoles, boutiques, ville." },
     ],
-    calcul: { code: "gari", base: "une fournée de 500 kg de manioc", quantite: 150, prix: 275, unite: "kg", lecon: "Avec ces chiffres, chaque kilo te coûte plus cher qu'il ne se vend. Deux leviers : faire plus de kilos dans la même journée de travail, et vendre un gari mieux trié." },
+    postes: ["Les racines, rendues à l'atelier", "Le râpage et le pressage", "Le bois ou le gaz", "Les journées de travail, les tiennes comprises", "Les sacs", "Le transport jusqu'au client"], unite: "kg",
     verifier: ["Le prix de la racine, livrée, au kilo", "Le nombre de kilos de gari pour 100 kg de racines", "L'eau propre et l'écoulement du jus", "Un client régulier, avec son calibre et son goût"],
     sources: [FAO_MANIOC, { titre: "Quæ, Le manioc, entre culture alimentaire et filière agro-industrielle", url: "https://library.oapen.org/bitstream/20.500.12657/23965/1/1006170.pdf" }],
   },

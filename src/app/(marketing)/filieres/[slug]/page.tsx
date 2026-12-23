@@ -11,7 +11,6 @@ import { Photo } from "@/components/site/Photo";
 import { CATALOGUE } from "@/contenu/catalogue";
 import { FICHES } from "@/contenu/fiches";
 import { FILIERES } from "@/contenu/filieres";
-import { budgetDepart } from "@/lib/fiches-budget";
 import { chargerMarche } from "@/lib/marche/lire-cours";
 import { lireArticles, lireCategories } from "@/lib/site/articles";
 import { enCarte } from "@/lib/site/types";
@@ -39,8 +38,6 @@ export default async function PageFiliere({ params }: Props) {
   const voisines = FILIERES.filter((x) => x.slug !== slug && x.famille === f.famille).slice(0, 4);
   const produit = CATALOGUE.find((x) => x.fiche === slug && !x.annonce);
   const cours = marche.lignes.find((l) => l.slug === produit?.slug)?.cours;
-  const budget = p.calcul ? budgetDepart(p.calcul.code, p.calcul.echelle) : null;
-  const max = budget?.lignes[0]?.montant ?? 1;
   return (
     <>
       <section className="sp-affiche">
@@ -82,17 +79,8 @@ export default async function PageFiliere({ params }: Props) {
         <p className="fi-doute">Un doute ? Prends trois photos : la plante ou la bête entière, la partie touchée, puis le champ ou le bâtiment. <Link className="sp-lien" href="/produits/experts">Un expert peut les regarder</Link>. Ne traite pas au hasard.</p>
       </Section>
 
-      <Section id="compter" ton="creux" titre="Compter, avec tes chiffres." texte={budget ? `Estimation pour ${p.calcul?.base}. Ces montants sont en cours de vérification : remplace-les par tes devis.` : "Nous n'avons pas encore de montants assez sûrs pour cette activité. Voici les devis à demander, puis le calcul à faire."}>
-        <div className="fi-compter">
-          {budget ? (
-            <div>
-              <ul className="fi-budget">{budget.lignes.map((l) => <li key={l.libelle}><span>{l.libelle}</span><i aria-hidden="true"><b style={{ width: `${(l.montant / max) * 100}%` }} /></i><strong>{formatNombre(l.montant)}</strong></li>)}</ul>
-              <p className="fi-total"><span>À dépenser</span><strong>{formatNombre(budget.total)} FCFA</strong></p>
-              {budget.durables.length ? <p className="fi-durables">À acheter une fois, en plus : {budget.durables.map((l) => `${l.libelle.toLowerCase()} (${formatNombre(l.montant)} FCFA)`).join(", ")}.</p> : null}
-            </div>
-          ) : <Points items={p.devis ?? []} />}
-          <Calcul depenses={budget?.total} quantite={p.calcul?.quantite} prix={p.calcul?.prix} unite={p.calcul?.unite ?? "kg"} lecon={p.calcul?.lecon} />
-        </div>
+      <Section id="compter" ton="creux" titre="Compter, avec tes chiffres." texte="Les prix changent d'un village à l'autre. Nous ne mettons donc aucun montant à ta place : demande chaque prix chez toi, puis écris-le ici.">
+        <Calcul postes={p.postes} unite={p.unite} terrain={f.famille === "Cultures"} />
       </Section>
 
       <Section id="decider" titre="Les erreurs qui coûtent cher.">

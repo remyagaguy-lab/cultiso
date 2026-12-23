@@ -24,6 +24,7 @@
 *   **Navigation Globale :** Implémenter la navigation avec des Mega Menus pour "Produits" et "Solutions" (structure spécifique : 2 colonnes de texte + 1 Cadre visuel d'appel à l'action sur la droite), et un lien simple "Blog".
 
 *   **Règles de marque :** suivre `1_Gouvernance/01_Identite-et-marque/REGLES-DE-MARQUE.md` (dossier du projet) : aucun enfant visible, aucune photo faible, des mots simples, tous les métiers à égalité, aucun chiffre ni témoignage inventé.
+*   **Chiffres :** Aucun chiffre inventé dans un guide, une fiche ou un article : un montant vient d'un relevé publié et daté, ou d'un calcul fait à partir de ce relevé. Sinon, la case reste vide et le lecteur met le sien. Le terrain se demande toujours (« j'en ai un » ou « je le loue »), jamais compté d'office. Liste des montants permis : `src/contenu/montants.ts`, contrôlée par `montants.test.ts`.
 
 🟡 **TU DEVRAIS (SHOULD) :**
 *   Utiliser le SDK officiel `@supabase/supabase-js` pour communiquer avec la base de données.

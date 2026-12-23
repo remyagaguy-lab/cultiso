@@ -7,13 +7,13 @@ export const METIERS = [
     anciens_slugs: ["aviculture-reduire-mortalite-poussins"],
     categorie: "elevage",
     titre: "500 poulets de chair : fais le compte avant d'acheter les poussins",
-    resume: "L'aliment prend plus de la moitié de l'argent. La mortalité et le retard de vente mangent le reste. Voici une bande de 500 sujets, ligne par ligne, avec ce qui la fait basculer.",
+    resume: "Poussins, aliment, morts, retard de vente : les lignes à chiffrer avec les prix de ton fournisseur, et les trois choses qui font basculer une bande.",
     image_url: "/images/site/poules-batiment-1200.webp", image_alt: "Des poules dans un bâtiment d'élevage",
     publie_le: "2026-12-21T07:00:00Z",
-    points_cles: ["Dans notre exemple, l'aliment pèse 56 % des dépenses de la bande.", "Passer de 5 à 15 % de morts enlève 215 000 FCFA au résultat.", "Chaque jour de vente en retard coûte environ 22 000 FCFA d'aliment.", "Trouve tes acheteurs avant d'acheter tes poussins."],
-    appel_titre: "Refais ce calcul avec tes propres prix.", appel_label: "Simuler un élevage", appel_lien: "/solutions/elevage",
-    seo_titre: "500 poulets de chair au Togo : le calcul complet",
-    seo_description: "Poussins, aliment, santé, main d'œuvre, mortalité et prix de vente : une bande de 500 poulets de chair calculée ligne par ligne.",
+    points_cles: ["Calcule l'aliment de toute la bande avant d'acheter les poussins.", "Refais le compte avec plus de morts et un prix plus bas.", "Chaque jour de retard à la vente se paie en aliment.", "Trouve tes acheteurs avant d'acheter tes poussins."],
+    appel_titre: "Fais ce calcul avec tes propres prix.", appel_label: "Simuler un élevage", appel_lien: "/solutions/elevage",
+    seo_titre: "500 poulets de chair au Togo : le compte à faire",
+    seo_description: "Poussins, aliment, santé, main d'œuvre, mortalité et prix de vente : les lignes à chiffrer avant d'élever 500 poulets de chair.",
     contenu: `
 Le poulet de chair attire parce qu'il va vite. En six semaines, l'argent rentre. Il peut aussi sortir à la même vitesse, si tu achètes les poussins avant d'avoir fait le compte.
 
@@ -21,42 +21,32 @@ Et tu n'es pas seul sur ce chemin. La volaille du Togo est passée de 19,3 milli
 
 ## Une bande, ligne par ligne
 
-Prenons 500 poussins élevés jusqu'à 2,1 kg. Les montants sont des estimations. Remplace-les par les prix de ton fournisseur.
+Nous ne te donnons pas de montants : ils changent d'un couvoir à l'autre et d'un mois à l'autre. Voici les lignes, et comment trouver chaque chiffre.
 
-| Dépense | Montant |
+| Dépense | Comment la chiffrer |
 |---|---|
-| 500 poussins d'un jour, à 650 FCFA | 325 000 FCFA |
-| Aliment, 40 sacs de 50 kg | 660 000 FCFA |
-| Vaccins, vitamines et soins | 87 500 FCFA |
-| Litière, eau, chauffage | 50 000 FCFA |
-| Main d'œuvre | 60 000 FCFA |
-| **Total** | **1 182 500 FCFA** |
+| Poussins | 500 × le prix du couvoir, transport compris |
+| Aliment | Les kilos par sujet indiqués par ton fournisseur × 500 × le prix du kilo |
+| Vaccins et soins | Le devis de ton vétérinaire, pour toute la bande |
+| Litière, eau, chauffage | Ce que tu paies sur place |
+| Travail | Les journées, les tiennes comprises × le prix d'une journée chez toi |
+| Bâtiment et matériel | Leur prix ÷ le nombre de bandes qu'ils serviront |
 
-:::graphique Où va l'argent de la bande | En FCFA
-Aliment ; 660000
-Poussins ; 325000
-Santé ; 87500
-Main d'œuvre ; 60000
-Litière et chauffage ; 50000
-:::
+Demande l'aliment pour **toute** la bande, jusqu'au jour de la vente. Beaucoup comptent les premiers sacs et découvrent les autres en route.
 
-L'aliment prend 56 % de l'argent. C'est là que tu gagnes ou que tu perds. Un sac mal fermé, une mangeoire trop pleine que les poulets renversent, et la marge part au sol.
+## Ce qui rentre
 
-## Ce qui reste à la vente
+> Ventes = poulets vivants le jour de la vente × poids moyen × prix du kilo vif
 
-Si tu perds 5 % des sujets, il t'en reste 475. À 2,1 kg chacun et 2 050 FCFA le kilo vif, tu encaisses 2 044 875 FCFA. Une fois la bande payée, il reste **862 375 FCFA**.
-
-Ce n'est pas encore ton bénéfice. Le bâtiment et le matériel ne sont pas comptés. Pour 500 sujets, prévois autour de 1 900 000 FCFA. Il faut donc un peu plus de deux bonnes bandes pour les rembourser.
+Le nombre de poulets vivants n'est jamais 500. Demande à deux éleveurs voisins combien ils en perdent, et garde le chiffre le moins flatteur.
 
 ## Trois choses font tout basculer
 
-| Ce qui change | Reste après la bande |
-|---|---|
-| Tout se passe comme prévu | 862 375 FCFA |
-| 15 % de morts au lieu de 5 % | 647 125 FCFA |
-| Vente à 1 900 FCFA le kilo au lieu de 2 050 | 712 750 FCFA |
+**Les morts.** Un poulet mort te coûte deux fois : tu perds sa vente, et tu as déjà payé ce qu'il a mangé. Plus il meurt tard, plus la perte est lourde. Refais ton compte avec deux fois plus de morts que prévu.
 
-La troisième chose est le retard. À la fin, 475 poulets mangent environ un sac et demi par jour, soit près de 22 000 FCFA. Dix jours à attendre un acheteur coûtent 220 000 FCFA. Les poulets grossissent encore un peu, mais de moins en moins pour ce qu'ils mangent.
+**Le prix.** Si tout le monde vend la même semaine, il baisse. Refais ton compte avec le prix le plus bas de l'année chez ton acheteur.
+
+**Le retard.** Pèse l'aliment mangé en une journée à la fin de la bande, puis multiplie par le prix du kilo. C'est ce que te coûte chaque jour à attendre un acheteur. Écris ce chiffre sur la porte du bâtiment.
 
 ## Garder les poussins en vie
 
@@ -75,14 +65,14 @@ N'ajoute jamais de nouveaux sujets dans une bande en cours. Entre deux bandes, v
 ## Avant d'acheter les poussins
 
 - Qui achète, combien, et à quelle date ? Un restaurant qui prend 50 poulets par semaine vaut mieux que dix promesses.
-- As-tu l'argent des 40 sacs, ou seulement celui des premiers ? Un poulet qu'on nourrit mal à la quatrième semaine ne rattrape pas son retard.
+- As-tu l'argent de tout l'aliment, ou seulement celui des premiers sacs ? Un poulet qu'on nourrit mal à la quatrième semaine ne rattrape pas son retard.
 - Que fais-tu si 200 poulets ne partent pas à la date prévue ?
 
 Commence plus petit si une seule de ces réponses manque. Cent sujets bien vendus apprennent plus que cinq cents mal placés.
 
 ## Sources
 
-Effectifs de volaille du Togo, 2015 et 2022 : [portail des données ouvertes du Togo](https://opendata.gouv.tg). Dépenses et prix de la bande : estimation de Cultiso, à remplacer par tes devis.
+Effectifs de volaille du Togo, 2015 et 2022 : [portail des données ouvertes du Togo](https://opendata.gouv.tg). Méthode de calcul : équipe Cultiso. Nous n'avons pas encore de relevé fiable des coûts d'une bande au Togo, c'est pourquoi aucun montant n'est donné.
 `,
   }),
   livrer({
@@ -90,59 +80,62 @@ Effectifs de volaille du Togo, 2015 et 2022 : [portail des données ouvertes du 
     anciens_slugs: ["transformation-manioc-racine-export"],
     categorie: "transformation",
     titre: "Combien te coûte vraiment un kilo de gari ?",
-    resume: "500 kg de manioc ne donnent pas 500 kg de gari. Entre l'épluchage, le pressage et la cuisson, le vrai coût surprend. Voici comment le trouver, fournée par fournée.",
+    resume: "Entre l'épluchage, le pressage et la cuisson, le manioc perd beaucoup de poids. Voici comment trouver ton vrai coût, fournée par fournée, et le comparer au prix du marché.",
     image_url: "/images/site/champ-manioc-1200.webp", image_alt: "Un cultivateur au milieu de son champ de manioc",
     publie_le: "2026-12-19T07:00:00Z",
-    points_cles: ["Pèse le gari sorti, pas le manioc entré : c'est lui qui fixe ton coût.", "Dans notre exemple, le kilo revient à 549 FCFA quand tout le travail est payé.", "Produire plus à la fois fait baisser le coût, si tu as l'acheteur."],
+    points_cles: ["Pèse le gari sorti, pas le manioc entré : c'est lui qui fixe ton coût.", "En octobre 2026, le kilo se vendait entre 298 et 435 FCFA au détail, selon la région.", "Produire plus à la fois fait baisser le coût, si tu as l'acheteur."],
     appel_titre: "Suis chaque fournée, de la racine au sac.", appel_label: "Voir la transformation", appel_lien: "/solutions/transformation",
     seo_titre: "Coût de revient du gari au kilo : le calcul",
-    seo_description: "Manioc, bois, main d'œuvre, sacs : comment calculer le vrai coût d'un kilo de gari, avec un exemple de 500 kg de racines.",
+    seo_description: "Manioc, bois, main d'œuvre, sacs : comment calculer le vrai coût d'un kilo de gari et le comparer au prix du marché.",
     contenu: `
-Tu vends ton gari 400 FCFA le kilo et la cliente est contente. Toi, tu es fatiguée, et à la fin du mois la caisse est presque vide. Le problème n'est peut-être pas le prix. C'est que personne n'a jamais compté ce que coûte le kilo.
+Tu vends tout ton gari et la cliente est contente. Toi, tu es fatiguée, et à la fin du mois la caisse est presque vide. Le problème n'est peut-être pas le prix. C'est que personne n'a jamais compté ce que coûte le kilo.
 
 ## Une fournée, tout compris
 
-Voici une fournée de 500 kg de racines, dans un petit atelier qui paie ses aides.
+Prends ta dernière fournée et chiffre chaque ligne avec ce que tu as vraiment payé.
 
-| Dépense | Montant |
+| Dépense | Ce qu'il faut compter |
 |---|---|
-| 500 kg de manioc | 25 000 FCFA |
-| Transport jusqu'à l'atelier | 7 500 FCFA |
-| Râpage et pressage | 5 000 FCFA |
-| Bois de cuisson | 5 000 FCFA |
-| Épluchage, tamisage, cuisson | 35 000 FCFA |
-| Sacs | 4 800 FCFA |
-| **Total** | **82 300 FCFA** |
-
-À la sortie, tu pèses 150 kg de gari. Le reste est parti en épluchures, en eau et en vapeur.
+| Racines | Le prix payé. Si elles viennent de ton champ, le prix auquel tu aurais pu les vendre |
+| Transport | Jusqu'à l'atelier |
+| Râpage et pressage | Le prix de la râpe, ou le carburant si elle est à toi |
+| Bois ou gaz | Même le bois ramassé a pris du temps |
+| Travail | Le nombre de personnes × les journées × le prix d'une journée chez toi |
+| Sacs | Ceux de cette fournée |
 
 :::retenir
-82 300 FCFA divisés par 150 kg : ton kilo te coûte **549 FCFA**.
+Ton coût au kilo = toutes ces dépenses ÷ les kilos de gari sec que tu as pesés
 :::
 
-En octobre 2026, le kilo de gari se vendait entre 298 et 435 FCFA au détail, selon la région. Cet atelier perd donc de l'argent, même avec de bonnes clientes.
+## Compare avec le prix du marché
+
+Voici le prix de détail du kilo de gari en octobre 2026.
+
+:::graphique Le prix du gari par région, octobre 2026 | FCFA par kilo, au détail
+Savanes ; 435
+Maritime ; 396
+Kara ; 370
+Plateaux ; 315
+Centrale ; 298
+:::
+
+Si ton coût au kilo est au-dessus du prix de ta région, l'atelier perd de l'argent, même avec de bonnes clientes. S'il est juste en dessous, il te reste très peu.
+
+:::exemple
+Dans la Maritime, 100 kg de gari se vendent 39 600 FCFA au détail. Pour ces 100 kg, toutes tes dépenses doivent rester sous ce montant, ton travail compris.
+:::
 
 ## Le travail qu'on oublie
 
-Beaucoup de transformatrices répondent : « Moi, je ne perds pas, je fais tout avec mes sœurs. » Sans compter ce travail, le kilo revient à 315 FCFA. L'atelier semble gagner.
+Beaucoup de transformatrices répondent : « Moi, je ne perds pas, je fais tout avec mes sœurs. » Sans compter ce travail, l'atelier semble gagner.
 
-Mais ces journées ont une valeur. Vends à 400 FCFA, et il reste 85 FCFA par kilo pour vous payer toutes : 12 750 FCFA pour la fournée. À partager entre combien de personnes, pour combien de jours ? Pose la question une fois. La réponse aide à fixer le prix.
+Mais ces journées ont une valeur. Fais le calcul deux fois : une fois sans le travail, une fois avec. Ce qui reste dans le premier cas est à partager entre combien de personnes, pour combien de jours ? La réponse aide à fixer le prix.
 
 ## Deux façons de faire baisser le coût
 
-**Tirer plus de gari des mêmes racines.** Avec les mêmes dépenses, tout dépend du poids à la sortie.
+**Tirer plus de gari des mêmes racines.** Les dépenses ne changent presque pas, donc chaque kilo de gari en plus fait baisser le coût. Râpe des racines fraîches. Un épluchage trop épais jette du gari à la poubelle. Compare tes fournées : kilos de gari pour 100 kg de racines.
 
-:::graphique Le coût du kilo selon le gari obtenu | 500 kg de manioc, en FCFA par kilo
-120 kg de gari ; 686
-150 kg de gari ; 549
-175 kg de gari ; 470
-:::
-
-Des racines fraîches, râpées dans les deux jours après la récolte, rendent mieux. Un épluchage trop épais jette du gari à la poubelle.
-
-**Produire plus à la fois.** Avec 1 000 kg de racines travaillés en cinq jours, les dépenses montent à 129 600 FCFA pour 300 kg de gari. Le kilo descend à 432 FCFA, parce que l'équipe perd moins de temps entre deux étapes.
-
-Même là, il faut un acheteur qui paie plus que le marché de détail. Un gari fin, bien sec, en sachet propre et au poids juste peut y arriver. Un gari ordinaire en bassine, non.
+**Produire plus à la fois.** L'équipe perd moins de temps entre deux étapes, et un même feu sert plus longtemps. Mais il faut un acheteur pour tout. Un gari fin, bien sec, en sachet propre et au poids juste peut se vendre mieux qu'un gari ordinaire en bassine. Vérifie auprès de deux clients avant d'investir.
 
 ## Ta fiche de fournée
 
@@ -164,69 +157,71 @@ Ne raccourcis jamais la fermentation, le pressage ou la cuisson pour aller plus 
 
 ## Sources
 
-Prix de détail du gari, octobre 2026 : [Programme alimentaire mondial, Togo Food Prices](https://data.humdata.org/dataset/wfp-food-prices-for-togo), licence CC BY-IGO. Dépenses et rendement de la fournée : exemple calculé par Cultiso, à remplacer par tes propres pesées.
+Prix de détail du gari, octobre 2026 : [Programme alimentaire mondial, Togo Food Prices](https://data.humdata.org/dataset/wfp-food-prices-for-togo), licence CC BY-IGO. Méthode : équipe Cultiso. Les dépenses d'un atelier changent trop d'un lieu à l'autre : nous n'en donnons pas.
+
 `,
   }),
   livrer({
     slug: "tilapia-calculer-avant-de-creuser",
     categorie: "elevage",
     titre: "Élever du tilapia : calcule l'aliment avant de creuser l'étang",
-    resume: "L'eau et le terrain font rêver. L'aliment décide. Avec 5 000 alevins, un projet peut perdre de l'argent avant même d'avoir payé l'étang. Le calcul et les façons de le redresser.",
+    resume: "L'eau et le terrain font rêver. L'aliment décide. Le calcul à faire avec les prix de ton fournisseur, avant le premier coup de pelle, et quatre façons de le redresser.",
     image_url: "/images/site/pecheur-1200.webp", image_alt: "Un pêcheur montre sa prise au bord du fleuve",
     publie_le: "2026-12-15T07:00:00Z",
-    points_cles: ["Il faut environ 1,5 kg d'aliment pour produire 1 kg de tilapia.", "Dans notre exemple, l'aliment fait 79 % des dépenses.", "Le poids des poissons vendus et leur survie comptent autant que le prix."],
+    points_cles: ["Demande combien de kilos d'aliment il faut pour un kilo de poisson.", "Compte l'aliment de tout le cycle, pas celui du premier mois.", "Le poids des poissons vendus et leur survie comptent autant que le prix."],
     appel_titre: "Teste ton projet avant le premier coup de pelle.", appel_label: "Voir la pisciculture", appel_lien: "/solutions/pisciculture",
     seo_titre: "Élevage de tilapia : le calcul avant l'étang",
     seo_description: "Alevins, aliment, survie, poids de vente : pourquoi un élevage de tilapia peut perdre de l'argent, et comment le redresser.",
     contenu: `
 Un terrain près de l'eau, un étang, des poissons qui grossissent tout seuls. C'est l'image qu'on se fait. Dans la réalité, le tilapia d'élevage mange tous les jours, et c'est toi qui paies.
 
-## Le calcul qui fait mal
+## Cinq chiffres à demander avant tout
 
-Prenons 5 000 alevins, élevés jusqu'à 300 g avec de l'aliment du commerce.
-
-- 80 % survivent, soit 4 000 poissons.
-- À 300 g chacun, cela fait 1 200 kg de poisson.
-- Il faut environ 1,5 kg d'aliment par kilo de poisson, donc 1 800 kg.
-- Le sac de 25 kg coûte 22 000 FCFA, soit 880 FCFA le kilo.
-
-| | Montant |
+| Le chiffre | À qui le demander |
 |---|---|
-| Aliment, 1 800 kg | 1 584 000 FCFA |
-| Alevins, main d'œuvre et autres frais | 417 000 FCFA |
-| **Dépenses** | **2 001 000 FCFA** |
-| Ventes, 1 200 kg à 1 650 FCFA | 1 980 000 FCFA |
-| **Résultat** | **21 000 FCFA de perte** |
+| Combien d'alevins survivent sur 100 | Deux éleveurs déjà installés près de chez toi |
+| Le poids d'un poisson quand il se vend | Tes futurs acheteurs |
+| Les kilos d'aliment pour un kilo de poisson | Le fournisseur d'aliment, puis un éleveur pour vérifier |
+| Le prix du kilo d'aliment, livré | Deux fournisseurs |
+| Le prix du kilo de poisson | Tes futurs acheteurs |
 
-Et l'étang n'est pas encore payé. Voilà pourquoi des étangs creusés avec enthousiasme se retrouvent vides deux ans plus tard.
+## Le calcul
+
+1. Alevins × survie = poissons vendus.
+2. Poissons vendus × poids = kilos de poisson.
+3. Kilos de poisson × kilos d'aliment par kilo = aliment à acheter.
+4. Aliment à acheter × prix du kilo = ta plus grosse dépense, le plus souvent.
+
+Ajoute les alevins, les journées de travail, le transport et la glace. Compare avec ce que tu vendras. Puis ajoute la part de l'étang : son prix divisé par le nombre de cycles où il servira.
+
+:::retenir
+Un calcul plus court : multiplie le prix du kilo d'aliment par les kilos qu'il faut pour un kilo de poisson. Si le résultat approche ton prix de vente, ne creuse pas.
+:::
 
 ## Quatre leviers pour redresser le projet
 
-**1. Le prix de l'aliment.** C'est le plus fort. Si le kilo passe de 880 à 700 FCFA, tu économises 324 000 FCFA sur la même récolte. Acheter à plusieurs, comparer deux marques, fabriquer une partie avec un technicien : cherche là d'abord.
+**1. Le prix de l'aliment.** Acheter à plusieurs, comparer deux marques, fabriquer une partie avec un technicien : cherche là d'abord.
 
-**2. La quantité donnée.** Le poisson qui ne finit pas en dix minutes a trop reçu. L'aliment qui reste coule, pourrit et salit l'eau. Tu paies deux fois.
+**2. La quantité donnée.** Si le poisson n'a pas fini en quelques minutes, il a trop reçu. L'aliment qui reste coule, pourrit et salit l'eau. Tu paies deux fois.
 
-**3. La survie.** À 90 % au lieu de 80 %, tu as 150 kg de plus à vendre, contre un peu plus d'aliment. Des alevins de bonne origine, tous mâles et de même taille, changent tout.
+**3. La survie.** Des alevins de bonne origine et de même taille changent beaucoup. Demande d'où ils viennent avant de payer.
 
-**4. La façon de vendre.** 1 650 FCFA est un prix de gros. Le poisson vivant vendu au bord de l'étang, ou préparé pour un restaurant, peut se payer mieux. Vérifie chez toi avant d'y croire.
-
-:::exemple
-Même étang, aliment à 700 FCFA le kilo et vente à 2 000 FCFA. Les dépenses tombent à 1 677 000 FCFA et les ventes montent à 2 400 000 FCFA. Il reste 723 000 FCFA pour rembourser l'étang et te payer. Deux chiffres ont tout changé.
-:::
+**4. La façon de vendre.** Le poisson vivant vendu au bord de l'étang, ou préparé pour un restaurant, peut se payer mieux qu'en gros. Vérifie chez toi avant d'y croire.
 
 ## Avant de creuser
 
 1. **L'eau reste-t-elle toute l'année ?** Demande aux anciens ce que devient le point d'eau en mars.
 2. **Le sol garde-t-il l'eau ?** Un trou d'essai rempli le soir et encore plein le lendemain est un bon début. Un technicien confirme.
 3. **Où est l'aliment le plus proche ?** Le transport s'ajoute à chaque sac.
-4. **Qui achète 1 200 kg de poisson ?** Le jour de la pêche, tu ne peux pas tout garder. Prévois la glace et plusieurs acheteurs.
+4. **Qui achète toute la pêche ?** Le jour de la pêche, tu ne peux pas tout garder. Prévois la glace et plusieurs acheteurs.
 5. **As-tu le droit d'utiliser cette eau ?** Renseigne-toi auprès de la mairie et des services de la pêche.
 
 Commence par un seul bassin. Pèse vingt poissons tous les quinze jours, note l'aliment donné, et tu sauras au bout d'un cycle si le deuxième étang a un sens.
 
 ## Sources
 
-Prix de l'aliment, survie et prix de vente : estimation de Cultiso à partir de relevés locaux. Ces chiffres changent d'une zone à l'autre. Demande un devis à ton fournisseur et l'avis d'un technicien en pisciculture avant d'investir.
+Méthode : équipe Cultiso. Nous n'avons pas encore de relevé fiable des coûts d'un étang au Togo, c'est pourquoi aucun montant n'est donné. Demande l'avis d'un technicien en pisciculture avant d'investir.
+
 `,
   }),
   livrer({
@@ -248,7 +243,7 @@ Tu as un projet solide et tu l'expliques avec passion. En face, la personne rega
 
 **1. Qui es-tu, et as-tu déjà fait ce travail ?** Deux saisons sur une petite surface valent mieux qu'un diplôme jamais mis en pratique. Apporte ton cahier, des photos, le nom d'un acheteur.
 
-**2. À quoi sert chaque franc ?** « 3 millions pour la ferme » ne dit rien. « 640 000 FCFA pour la pompe, devis joint » dit tout.
+**2. À quoi sert chaque franc ?** « De l'argent pour la ferme » ne dit rien. « La pompe, au prix du devis joint » dit tout.
 
 **3. Combien mets-tu toi-même ?** Ton apport montre que tu prends aussi le risque. L'argent compte, et aussi le terrain, le matériel et le stock que tu possèdes déjà. Fais-les estimer honnêtement.
 
@@ -262,19 +257,17 @@ Tu as un projet solide et tu l'expliques avec passion. En face, la personne rega
 
 Un dossier où tout va bien n'inspire pas confiance. La personne en face sait que ça n'arrive jamais.
 
-:::exemple
-Tu empruntes 500 000 FCFA et tu dois rendre 575 000 FCFA, frais compris.
+Recopie ce tableau et remplis-le avec les chiffres de ton projet.
 
 | | Année mauvaise | Année normale | Bonne année |
 |---|---|---|---|
-| Reste avant le prêt | 390 000 | 900 000 | 1 300 000 |
-| À rembourser | 575 000 | 575 000 | 575 000 |
-| Ce qui te reste | -185 000 | 325 000 | 725 000 |
+| Reste avant le prêt | | | |
+| À rembourser, frais compris | | | |
+| Ce qui te reste | | | |
 
-Il manque 185 000 FCFA en mauvaise année. Tu écris d'où ils viendraient : une épargne bloquée, la vente de deux porcs, un salaire dans la famille. Ou bien tu demandes un prêt plus petit.
-:::
+La deuxième ligne est la même dans les trois colonnes : la banque attend la même somme, que la pluie vienne ou non. S'il manque de l'argent en mauvaise année, écris d'où il viendrait : une épargne bloquée, la vente de deux porcs, un salaire dans la famille. Ou bien demande un prêt plus petit.
 
-Cette ligne est la plus importante du dossier. Elle prouve que tu as réfléchi avant de demander.
+Cette première colonne est la plus importante du dossier. Elle prouve que tu as réfléchi avant de demander.
 
 ## Fais suivre le prêt et les ventes
 
@@ -285,7 +278,7 @@ Pose un tableau mois par mois : l'argent qui entre, l'argent qui sort, ce qui re
 ## Les papiers à réunir
 
 - Ta pièce d'identité et un justificatif de domicile.
-- Le titre du terrain, ou un contrat de location écrit et signé.
+- Pour le terrain : le titre ou l'accord écrit de la famille s'il est à vous, le contrat signé si tu le loues.
 - Les devis récents, avec le nom et le contact du fournisseur.
 - Tes ventes et dépenses des deux dernières saisons.
 - Les papiers de l'entreprise ou de la coopérative, si elle existe.
@@ -302,7 +295,7 @@ Donne le dossier à quelqu'un qui ne connaît rien à ton métier. S'il comprend
 
 ## Sources
 
-Méthode et exemple chiffré : équipe Cultiso. Les montants de l'exemple sont inventés pour le calcul. Les conditions d'un prêt dépendent de chaque établissement.
+Méthode : équipe Cultiso. Les conditions d'un prêt dépendent de chaque établissement.
 `,
   }),
   livrer({
@@ -334,7 +327,7 @@ Demande-lui ce que rapportent 500 poulets. Elle prépare la question, mais c'est
 
 ## Elle attend ton accord
 
-Tu lui dis : « J'ai acheté deux sacs d'engrais à 34 000. » Elle prépare la dépense et te la montre. Rien n'est écrit dans tes comptes tant que tu n'as pas confirmé.
+Tu lui dis : « J'ai acheté deux sacs d'engrais à 36 000. » Elle prépare la dépense et te la montre. Rien n'est écrit dans tes comptes tant que tu n'as pas confirmé.
 
 ## Pose une bonne question
 
@@ -404,7 +397,7 @@ Le 12 octobre, Akossiwa livre 6 sacs de soja. La balance indique 588 kg. Les sac
 
 ## 3. Une caisse qui se vérifie en cinq minutes
 
-Chaque soir où l'argent bouge, la trésorière compte les billets et la secrétaire lit le cahier. Les deux chiffres doivent être les mêmes. S'il manque 2 000 FCFA, on le sait le jour même et on retrouve vite pourquoi. Trois mois plus tard, on ne retrouve rien.
+Chaque soir où l'argent bouge, la trésorière compte les billets et la secrétaire lit le cahier. Les deux chiffres doivent être les mêmes. S'il manque un billet, on le sait le jour même et on retrouve vite pourquoi. Trois mois plus tard, on ne retrouve rien.
 
 Trois règles simples aident beaucoup :
 
@@ -416,13 +409,13 @@ Trois règles simples aident beaucoup :
 
 Pas un long rapport. Une affiche, au magasin, avec cinq lignes.
 
-| Ce mois-ci | |
+| Ce mois-ci | Où trouver le chiffre |
 |---|---|
-| Produit reçu | 4 250 kg |
-| Produit vendu | 3 000 kg |
-| Argent entré | 1 020 000 FCFA |
-| Argent sorti | 310 000 FCFA |
-| Reste en caisse et à la banque | 1 460 000 FCFA |
+| Produit reçu, en kilos | Les reçus de pesée |
+| Produit vendu, en kilos | Les reçus de vente |
+| Argent entré | Le cahier de caisse |
+| Argent sorti | Le cahier de caisse |
+| Reste en caisse et à la banque | L'argent compté, pas l'argent calculé |
 
 Lis-la à voix haute, car tout le monde ne lit pas. Laisse dix minutes de questions. Si une ligne demande plus de deux phrases pour être expliquée, c'est qu'il faut la rendre plus claire.
 
@@ -440,7 +433,7 @@ Commence lundi avec les reçus de pesée. Ajoute le comptage de caisse la semain
 
 ## Sources
 
-Méthode : équipe Cultiso. Les personnes et les chiffres des exemples sont inventés.
+Méthode : équipe Cultiso. La personne et les poids de l'exemple servent à montrer un reçu.
 `,
   }),
   livrer({
@@ -476,13 +469,15 @@ Regarde aussi les [cours des prix](/cours-des-prix). Un prix demandé en pleine 
 
 Liste ce que tu achètes une seule fois : bâtiment, pompe, clôture, outils, machine. Demande un vrai devis pour les deux lignes les plus chères. Pour chaque achat, écris combien d'années il tient.
 
-:::exemple
-Une pompe à 120 000 FCFA qui tient quatre ans coûte 30 000 FCFA par an. C'est ce montant qui entre dans le calcul de chaque année.
-:::
+> Part de l'année = prix d'achat ÷ nombre d'années où l'objet tiendra
+
+C'est cette part qui entre dans le calcul de chaque année, pas le prix entier.
+
+**Et le terrain ?** Si tu en as déjà un, à toi ou à ta famille, tu ne mets rien. Si tu dois en louer un, demande le loyer au propriétaire et à deux voisins qui louent. Fais écrire l'accord, avec la surface, la durée et la date de paiement.
 
 ## Étape 4 : l'argent de la saison
 
-Liste ce que tu paies à chaque fois : semences ou jeunes animaux, engrais ou aliment, main d'œuvre, soins, transport, sacs, location. Ajoute ton propre travail.
+Liste ce que tu paies à chaque fois : semences ou jeunes animaux, engrais ou aliment, main d'œuvre, soins, transport, sacs. Si tu loues le terrain, mets le loyer. Ajoute ton propre travail.
 
 Écris aussi **quand** tu paies. Un projet peut gagner de l'argent sur l'année et te laisser sans rien pendant trois mois. C'est là que beaucoup s'arrêtent.
 
@@ -515,35 +510,37 @@ Tu cherches un prêt ? Lis ensuite [ce que la banque regarde](/blog/dossier-fina
 ## Un plan fait devant toi
 
 :::exemple
-Afi veut cultiver 1 000 m² d'oignon et vendre à trois boutiques de Tsévié.
+Afi vit dans les Plateaux. Elle veut semer un hectare de maïs sur la terre de sa famille.
 
-**L'acheteur.** Les boutiques prennent 200 kg par semaine, à 250, 270 et 300 FCFA le kilo. Afi garde le plus bas : 250.
+**Le terrain.** Il est à la famille : elle n'écrit rien sur cette ligne.
 
-**Ce qu'elle achète une fois.** Un tuyau et deux arrosoirs, 40 000 FCFA, pour quatre ans. Part de l'année : 10 000 FCFA.
+**Le prix.** Dans les Plateaux, le maïs valait 147 FCFA le kilo en octobre 2026, au détail.
 
-**La saison.** Semence 9 000, engrais et fumier 18 000, soins 6 000, journées 55 000, eau 12 000, sacs et transport 15 000. Total : 115 000 FCFA.
+**La récolte.** Elle ne connaît pas encore son rendement. Au Togo, la moitié des champs mesurés donnent moins de 840 kg par hectare. Elle part de là.
 
-**Ce qui rentre.** Les voisins obtiennent 900, 1 100 et 1 400 kg sur cette surface. Elle garde 1 100 et enlève 100 kg de pertes : 1 000 kg × 250 = 250 000 FCFA.
+**Ce qui rentre.** 840 kg × 147 = 123 480 FCFA.
 
-**Résultat ordinaire.** 250 000 moins 125 000, soit 125 000 FCFA.
+**La mauvaise année.** Un tiers de récolte en moins, 560 kg, et un prix plus bas d'un cinquième, 117,6 FCFA : environ 65 900 FCFA.
 
-**Mauvaise année.** 667 kg × 200 FCFA = 133 400 FCFA. Il reste 8 400 FCFA. Le projet ne rapporte presque rien, mais il ne la ruine pas.
+**L'engrais.** Le sac de 50 kg coûte 18 000 FCFA partout au Togo en 2026. Deux sacs feraient 36 000 FCFA, plus de la moitié des ventes d'une mauvaise année.
+
+**Sa décision.** Elle demande les autres prix dans son village. Si le total dépasse 123 480 FCFA, elle perd même en année courante. Elle commence donc sur un quart d'hectare, pour mesurer sa propre récolte.
 :::
 
-Remarque l'ordre : Afi a demandé les prix avant d'acheter la semence, et elle a choisi chaque fois le chiffre le moins flatteur.
+Remarque l'ordre : Afi connaît la limite à ne pas dépasser avant d'acheter la semence. Au champ, on la paiera d'ailleurs moins que le prix de détail.
 
 ## Le calendrier de l'argent
 
-Recopie ce tableau et remplis une colonne par mois. La dernière ligne ne doit jamais descendre sous zéro.
+Recopie ce tableau, avec une colonne par mois jusqu'à la vente.
 
 | | Mois 1 | Mois 2 | Mois 3 | Mois 4 |
 |---|---|---|---|---|
-| J'ai au début | 130 000 | 82 000 | 47 000 | 25 000 |
-| Je dépense | 48 000 | 35 000 | 22 000 | 20 000 |
-| Je vends | 0 | 0 | 0 | 250 000 |
-| Il me reste | 82 000 | 47 000 | 25 000 | 255 000 |
+| J'ai au début | | | | |
+| Je dépense | | | | |
+| Je vends | | | | |
+| Il me reste | | | | |
 
-Au troisième mois, il ne reste que 25 000 FCFA. Un imprévu de 30 000, et la récolte est en danger. Afi doit donc partir avec un peu plus, ou réduire la surface.
+Ce qui reste à la fin d'un mois est ce que tu as au début du suivant. La dernière ligne ne doit jamais descendre sous zéro. Si elle s'en approche, pars avec un peu plus d'argent, ou réduis la surface.
 
 ## Les cinq oublis les plus fréquents
 
@@ -551,11 +548,11 @@ Au troisième mois, il ne reste que 25 000 FCFA. Un imprévu de 30 000, et la r�
 2. Les frais de la maison pendant l'attente.
 3. Le transport jusqu'à l'acheteur.
 4. Les pertes entre le champ et la vente.
-5. Une réserve pour l'imprévu : garde au moins un dixième des dépenses.
+5. Une réserve pour l'imprévu.
 
 ## Sources
 
-Méthode : équipe Cultiso. Les montants sont des exemples.
+Prix du maïs : [Programme alimentaire mondial, Togo Food Prices](https://data.humdata.org/dataset/wfp-food-prices-for-togo), licence CC BY-IGO. Récolte : [GROW-Africa](https://zenodo.org/records/14961637), licence CC BY 4.0. Prix de l'engrais : [IFDC, relevé 2026 des engrais au Togo](https://ifdc.org/wp-content/uploads/2026/05/EN_2026-SIHAM-FSRP-TOGO-AGRIMARKET-INSIGHTS.pdf). Méthode : équipe Cultiso.
 `,
   }),
   livrer({
@@ -582,8 +579,8 @@ En haut de chaque page, écris la date de départ, la taille (surface, nombre de
 ## Note quatre choses, le jour même
 
 1. **Le travail.** « 12 mars, sarclage, trois personnes. »
-2. **L'argent qui sort.** « 12 mars, trois journées, 6 000 FCFA. »
-3. **L'argent qui entre.** « 30 mai, 8 caisses de tomate, 64 000 FCFA, Mme Adjo. »
+2. **L'argent qui sort.** « 12 mars, trois journées », et le montant payé.
+3. **L'argent qui entre.** « 30 mai, 8 caisses de tomate, Mme Adjo », et le montant reçu.
 4. **Le magasin.** « Reste 2 sacs d'engrais. »
 
 Une ligne suffit. L'important est de l'écrire avant de dormir. Tu peux aussi dicter à Cultisia : elle prépare la ligne et attend ton accord.
@@ -615,26 +612,26 @@ Compte dans la semaine qui suit la dernière vente. Trois chiffres suffisent.
 
 | | Prévu | Réel |
 |---|---|---|
-| Dépenses | 240 000 FCFA | 285 000 FCFA |
-| Quantité vendue | 1 500 kg | 1 200 kg |
-| Ventes | 375 000 FCFA | 330 000 FCFA |
+| Dépenses | | |
+| Quantité vendue | | |
+| Ventes | | |
 
-Ici, il reste 45 000 FCFA au lieu de 135 000. Cherche la plus grosse différence et écris pourquoi. Une seule leçon par saison, mais une vraie : « Semé trop tard, perdu 300 kg. »
+Remplis la colonne « Prévu » avant de commencer, et n'y touche plus. À la fin, cherche la plus grosse différence et écris pourquoi. Une seule leçon par saison, mais une vraie : « Semé trop tard, récolte plus faible. »
 
 C'est cette phrase que tu relis avant de recommencer.
 
 ## Une semaine de cahier, pour voir
 
 :::exemple
-**Lundi.** Sarclage, planches 1 à 4, deux personnes, 4 000 FCFA.
+**Lundi.** Sarclage, planches 1 à 4, deux personnes. Payé, montant noté.
 
-**Mercredi.** Vendu 3 caisses à Mme Adjo, 24 000 FCFA, payé 15 000. Reste 9 000.
+**Mercredi.** Vendu 3 caisses à Mme Adjo. Elle a payé deux caisses, elle en doit une.
 
 **Jeudi.** Acheté un sac d'engrais, 18 000 FCFA. Magasin : 2 sacs.
 
 **Samedi.** Vu des taches brunes sur la planche 3. Photo prise.
 
-**Dimanche.** Sorti 22 000, entré 15 000, à recevoir 9 000. À faire : relancer Mme Adjo, montrer la photo à un technicien, prévoir les caisses de la semaine prochaine.
+**Dimanche.** Total sorti, total entré, une caisse à recevoir. À faire : relancer Mme Adjo, montrer la photo à un technicien, prévoir les caisses de la semaine prochaine.
 :::
 
 Cinq lignes. Pourtant, tu y trouves une dette à réclamer, une maladie prise à temps et un achat à préparer. Sans le cahier, les trois seraient passés.
@@ -656,7 +653,7 @@ Prends la dernière semaine, de mémoire. Écris tout ce qui est sorti et tout c
 
 ## Sources
 
-Méthode : équipe Cultiso. Les montants sont des exemples.
+Méthode : équipe Cultiso. Prix du sac d'engrais en 2026 : [IFDC, relevé 2026 des engrais au Togo](https://ifdc.org/wp-content/uploads/2026/05/EN_2026-SIHAM-FSRP-TOGO-AGRIMARKET-INSIGHTS.pdf).
 `,
   }),
   livrer({

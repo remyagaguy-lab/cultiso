@@ -28,6 +28,10 @@ function morceaux(v: Morceau[]): ReactNode {
 
 const nombre = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 
+const enClair = (v: Morceau[]): string => v.map((m) => (m.t === "texte" ? m.v : m.t === "saut" ? " " : enClair(m.v))).join("");
+/** Une colonne de chiffres s'aligne à droite, une colonne de phrases se lit à gauche. */
+const colonneChiffree = (lignes: Morceau[][][], i: number) => { const cases = lignes.map((l) => enClair(l[i] ?? []).trim()).filter(Boolean); return i > 0 && cases.length > 0 && cases.every((c) => c.length < 28 && /^[+\-−]?\d/.test(c)); };
+
 function BlocTexte({ b }: { b: Bloc }) {
   switch (b.t) {
     case "titre": return b.niveau === 2 ? <h2 id={b.id}>{morceaux(b.v)}</h2> : <h3 id={b.id}>{morceaux(b.v)}</h3>;
@@ -64,8 +68,8 @@ function BlocTexte({ b }: { b: Bloc }) {
     case "tableau": return (
       <div className="sp-art-tableau" role="region" aria-label="Tableau" tabIndex={0}>
         <table>
-          <thead><tr>{b.tete.map((c, i) => <th key={i} scope="col">{morceaux(c)}</th>)}</tr></thead>
-          <tbody>{b.lignes.map((l, i) => <tr key={i}>{l.map((c, j) => (j === 0 ? <th key={j} scope="row">{morceaux(c)}</th> : <td key={j}>{morceaux(c)}</td>))}</tr>)}</tbody>
+          <thead><tr>{b.tete.map((c, i) => <th key={i} scope="col" data-nombre={colonneChiffree(b.lignes, i) || undefined}>{morceaux(c)}</th>)}</tr></thead>
+          <tbody>{b.lignes.map((l, i) => <tr key={i}>{l.map((c, j) => (j === 0 ? <th key={j} scope="row">{morceaux(c)}</th> : <td key={j} data-nombre={colonneChiffree(b.lignes, j) || undefined}>{morceaux(c)}</td>))}</tr>)}</tbody>
         </table>
       </div>
     );

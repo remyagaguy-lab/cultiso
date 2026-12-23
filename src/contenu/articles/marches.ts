@@ -76,7 +76,13 @@ Pourquoi ? Les prix étaient très hauts depuis 2023. Ils sont redescendus d'un 
 - l'argent immobilisé, surtout si tu dois emprunter pour vivre en attendant.
 
 :::exemple
-Tu as 1 000 kg à 150 FCFA en octobre, soit 150 000 FCFA. Le prix monte de 23 % : 184,5 FCFA en juin. Tu as perdu 5 % du grain, il reste 950 kg, donc 175 275 FCFA. Les sacs et la protection t'ont coûté 12 000 FCFA. Ton vrai gain est de 13 275 FCFA, soit 9 %. C'est utile. Ce n'est pas la fortune.
+**1 000 kg de maïs dans la Maritime, avec les prix relevés**
+
+En octobre 2026, le kilo valait 181 FCFA au détail : 1 000 kg font 181 000 FCFA.
+
+Si le prix monte de 22 % d'ici juin, la hausse médiane de cette région, le kilo vaudra environ 221 FCFA. L'écart serait d'environ 40 000 FCFA.
+
+De cet écart, retire tes sacs, ta protection et ton transport. Retire aussi les pertes : 50 kg abîmés, c'est environ 11 000 FCFA de moins. Ce qui reste est ton vrai gain.
 :::
 
 ## Ce que nous te conseillons
@@ -129,14 +135,21 @@ Ces écarts ne sont pas un accident d'un mois. Nous avons comparé la région la
 **3. Ce qui se perd en route.** Pour du grain sec, presque rien. Pour de la tomate, beaucoup. Compte les kilos vendables à l'arrivée, pas ceux du départ.
 
 :::exemple
-Tu as 1 500 kg de gari dans la Centrale. Sur place, on t'en donne 280 FCFA. Dans les Savanes, un grossiste t'annonce 400 FCFA. Le voyage complet coûte 105 000 FCFA, soit 70 FCFA par kilo. Il te reste 330 FCFA. Tu gagnes 50 FCFA de plus par kilo, donc 75 000 FCFA. Le voyage vaut le coup.
+**Du gari, de la Centrale aux Savanes**
 
-Avec 400 kg et 70 000 FCFA de frais, le transport monte à 175 FCFA par kilo. Il te reste 225 FCFA : tu perds à te déplacer.
+En octobre 2026, le kilo valait 298 FCFA dans la Centrale et 435 FCFA dans les Savanes. L'écart est de 137 FCFA. Ton voyage doit donc coûter moins que cela par kilo.
+
+| Ta charge | Le voyage complet doit coûter moins de |
+|---|---|
+| 400 kg | 54 800 FCFA |
+| 1 500 kg | 205 500 FCFA |
+
+Demande le prix du camion, aller et retour, puis compare. Ce sont des prix de détail : refais le calcul avec le prix que ton acheteur t'annonce.
 :::
 
 ## Partir à plusieurs change tout
 
-Le deuxième exemple perd de l'argent pour une seule raison : la charge est trop petite. Trois voisins qui remplissent le même camion divisent le transport par trois. C'est souvent le premier vrai gain d'un groupement, avant même de négocier les prix.
+Le camion coûte presque autant à moitié vide. Avec une petite charge, chaque kilo porte une grosse part du voyage. Trois voisins qui remplissent le même camion divisent le transport par trois. C'est souvent le premier vrai gain d'un groupement, avant même de négocier les prix.
 
 ## Avant de charger
 
@@ -151,7 +164,7 @@ Le bon marché n'est pas celui où le prix est le plus haut. C'est celui où il 
 
 ## Sources
 
-Prix de détail d'octobre 2026 : [Programme alimentaire mondial, Togo Food Prices](https://data.humdata.org/dataset/wfp-food-prices-for-togo), licence CC BY-IGO, médiane des marchés par région. Excédents et manques de maïs en 2018 : [données ouvertes du Togo](https://opendata.gouv.tg/datasets), bilan vivrier par région. Les montants des exemples sont inventés pour montrer le calcul.
+Prix de détail d'octobre 2026 : [Programme alimentaire mondial, Togo Food Prices](https://data.humdata.org/dataset/wfp-food-prices-for-togo), licence CC BY-IGO, médiane des marchés par région. Excédents et manques de maïs en 2018 : [données ouvertes du Togo](https://opendata.gouv.tg/datasets), bilan vivrier par région.
 `,
   }),
   livrer({
@@ -159,7 +172,7 @@ Prix de détail d'octobre 2026 : [Programme alimentaire mondial, Togo Food Price
     anciens_slugs: ["calculer-son-prix-plancher"],
     categorie: "marches",
     titre: "Ton prix minimum : le chiffre à connaître avant toute vente",
-    resume: "Si tu ne connais pas le prix en dessous duquel tu perds, c'est l'acheteur qui le fixe pour toi. Un calcul de cinq minutes, avec un exemple sur un hectare de maïs.",
+    resume: "Si tu ne connais pas le prix en dessous duquel tu perds, c'est l'acheteur qui le fixe pour toi. Un calcul simple, et ce qu'il donne sur un hectare de maïs.",
     image_url: "/images/site/sacs-mais-1200.webp", image_alt: "Des sacs de jute remplis de maïs",
     publie_le: "2026-12-11T07:00:00Z",
     points_cles: ["Prix minimum = toutes tes dépenses, divisées par ce que tu peux vraiment vendre.", "Compte ton propre travail, même si tu ne te paies pas.", "Divise par les kilos vendables, pas par les kilos récoltés."],
@@ -177,33 +190,33 @@ Deux erreurs reviennent toujours. On oublie des dépenses, et on divise par une 
 
 ## Première partie : toutes les dépenses
 
-Reprends la campagne depuis le premier jour. Semences, engrais, produits, location du terrain, labour, sarclage, récolte, battage, sacs, transport. Ajoute trois lignes que presque tout le monde oublie.
+Reprends la campagne depuis le premier jour. Semences, engrais, produits, labour, sarclage, récolte, battage, sacs, transport. Si tu loues ton terrain, ajoute le loyer. S'il est à toi, ne mets rien. Ajoute ensuite trois lignes que presque tout le monde oublie.
 
 - **Ton propre travail.** Si tu avais travaillé chez le voisin, on t'aurait payé. Compte ces journées.
-- **L'usure de ton matériel.** Une pompe achetée 120 000 FCFA qui tient quatre ans te coûte 30 000 FCFA par an.
+- **L'usure de ton matériel.** Divise le prix de ta pompe par le nombre d'années où elle tiendra : c'est sa part pour l'année.
 - **Les intérêts,** si tu as emprunté.
 
 ## Deuxième partie : ce que tu peux vendre
 
-Tu récoltes 1 200 kg. Tu gardes 200 kg pour la maison et 50 kg de semences. Tu perds 50 kg au séchage et au stockage. Il reste 900 kg à vendre. C'est par 900 qu'il faut diviser, pas par 1 200.
+Imagine que tu récoltes 1 200 kg. Tu gardes 200 kg pour la maison et 50 kg de semences. Tu perds 50 kg au séchage et au stockage. Il reste 900 kg à vendre. C'est par 900 qu'il faut diviser, pas par 1 200.
 
 La part que tu manges a de la valeur. Tu peux aussi la compter comme une vente, au prix du marché. L'important est de toujours faire le calcul de la même manière d'une année à l'autre.
 
 :::exemple
-**Un hectare de maïs**
+**Un hectare de maïs : combien peux-tu dépenser ?**
 
-| Poste | Montant |
+En octobre 2026, le maïs valait 181 FCFA le kilo dans la Maritime, au détail. Voici ce que rapporte un hectare selon la récolte mesurée au champ.
+
+| Récolte | Ventes, donc dépenses à ne pas dépasser |
 |---|---|
-| Semences, engrais, protection | 95 000 FCFA |
-| Labour, semis, sarclages, récolte | 85 000 FCFA |
-| Ton travail, 20 jours | 40 000 FCFA |
-| Sacs, battage, transport | 23 000 FCFA |
-| **Total** | **243 000 FCFA** |
-
-Avec 1 000 kg vendables, le minimum est de 243 FCFA par kilo. Avec 1 800 kg, il descend à 135 FCFA.
+| 840 kg, la moitié des champs font moins | 152 040 FCFA |
+| 1 440 kg, un champ sur quatre fait plus | 260 640 FCFA |
+| 2 400 kg, un champ sur dix fait plus | 434 400 FCFA |
 :::
 
-Regarde bien ces deux chiffres. En octobre 2026, le maïs se vendait entre 142 et 181 FCFA le kilo selon la région, au détail. À 1 000 kg par hectare, ce champ perd de l'argent partout. À 1 800 kg, il en gagne. Le prix minimum ne sert donc pas qu'à négocier : il te dit si la culture vaut la peine d'être refaite de la même façon.
+Additionne tes propres dépenses et place-les dans ce tableau. Si elles dépassent la première ligne, un champ courant te fait perdre de l'argent. Le prix minimum ne sert donc pas qu'à négocier : il te dit si la culture vaut la peine d'être refaite de la même façon.
+
+L'engrais a un prix fixe dans tout le pays : en 2026, 18 000 FCFA le sac de 50 kg de NPK 15-15-15 ou d'urée. Demande les autres prix chez toi.
 
 ## Comment t'en servir
 
@@ -219,7 +232,8 @@ Ce calcul n'est difficile que si tu dois retrouver six mois de dépenses de mém
 
 ## Sources
 
-Prix du maïs en octobre 2026 : [Programme alimentaire mondial](https://data.humdata.org/dataset/wfp-food-prices-for-togo), licence CC BY-IGO. Les dépenses de l'exemple sont inventées : remplace-les par les tiennes.
+Prix du maïs en octobre 2026 : [Programme alimentaire mondial, Togo Food Prices](https://data.humdata.org/dataset/wfp-food-prices-for-togo), licence CC BY-IGO. Récoltes : [GROW-Africa](https://zenodo.org/records/14961637), licence CC BY 4.0, 4 770 parcelles mesurées en 2017 et 2021. Prix de l'engrais : [IFDC, relevé 2026 des engrais au Togo](https://ifdc.org/wp-content/uploads/2026/05/EN_2026-SIHAM-FSRP-TOGO-AGRIMARKET-INSIGHTS.pdf). Cultiso n'a pas encore de relevé fiable des autres dépenses au Togo. Nous les laissons donc vides : demande les prix chez toi.
+
 `,
   }),
   livrer({
@@ -233,7 +247,7 @@ Prix du maïs en octobre 2026 : [Programme alimentaire mondial](https://data.hum
     points_cles: ["Vérifie toujours cinq choses : produit, unité, marché, date, détail ou gros.", "Ramène tout au kilo avant de comparer.", "Un seul relevé est une information. Trois relevés sont une tendance."],
     appel_titre: "Entraîne-toi sur les prix du jour.", appel_label: "Ouvrir les cours des prix", appel_lien: "/cours-des-prix",
     contenu: `
-« La tomate est à 5 000. » Le cageot ou le panier ? À Lomé ou à Dapaong ? Ce matin ou la semaine dernière ? Tant que tu n'as pas ces réponses, tu n'as pas un prix, tu as une rumeur.
+« La tomate est chère en ce moment. » Combien ? Le cageot ou le panier ? À Lomé ou à Dapaong ? Ce matin ou la semaine dernière ? Tant que tu n'as pas ces réponses, tu n'as pas un prix, tu as une rumeur.
 
 ## Étape 1 : vérifier les cinq informations
 
@@ -242,7 +256,7 @@ Prix du maïs en octobre 2026 : [Programme alimentaire mondial](https://data.hum
 | Quel produit exactement ? | Le maïs blanc et le maïs jaune n'ont pas le même prix. Le riz local et le riz importé non plus. |
 | Quelle unité ? | Un bol, un sac ou un cageot ne pèse pas la même chose partout. |
 | Quel marché ? | D'une région à l'autre, l'écart dépasse souvent 30 %. |
-| Quelle date ? | Un prix de tomate vieillit en trois jours, un prix de maïs en trois semaines. |
+| Quelle date ? | Un prix de tomate vieillit bien plus vite qu'un prix de maïs. |
 | Détail ou gros ? | Le prix payé par la ménagère n'est pas celui que tu toucheras. |
 
 S'il manque une réponse, demande-la. Si personne ne l'a, n'utilise pas le chiffre pour décider.
@@ -252,7 +266,7 @@ S'il manque une réponse, demande-la. Si personne ne l'a, n'utilise pas le chiff
 Pèse une fois ton bol, ton sac et ton cageot, remplis comme sur le marché. Écris les poids et garde-les.
 
 :::exemple
-Un vendeur annonce 450 FCFA le bol de 2,5 kg. Un autre propose 16 500 FCFA le sac de 100 kg. Le premier vend à 180 FCFA le kilo, le second à 165. Sans la balance, tu aurais comparé 450 et 16 500.
+En octobre 2026, le maïs valait 181 FCFA le kilo dans la Maritime. Si ton bol pèse 2,5 kg, il vaut environ 450 FCFA. Un sac de 100 kg vaut 18 100 FCFA. C'est le même prix, dit de trois façons. Sans la balance, tu comparerais 450 et 18 100.
 :::
 
 ## Étape 3 : comparer ce qui est comparable
@@ -295,28 +309,32 @@ Sept lignes, une minute. Au bout de trois mois, tu auras l'historique de prix qu
 ## Un cas suivi jusqu'au bout
 
 :::exemple
-Yao, près de Sokodé, reçoit trois prix pour son soja le même jour.
+Yao, près de Sokodé, a du soja à vendre. Son repère : 362 FCFA le kilo, le prix de détail de la Centrale en octobre 2026. Trois personnes lui font une offre.
 
-- Un voisin : « 1 100 le bol. » Le bol de son marché pèse 2,4 kg, donc 458 FCFA le kilo. C'est un prix de détail.
-- Un collecteur : « 38 000 le sac. » Yao pèse le sac : 104 kg. Cela fait 365 FCFA le kilo, payé tout de suite, au champ.
-- Une usine : « 420 le kilo, rendu chez nous, payé à quinze jours. » Le transport coûte 30 FCFA le kilo. Il lui reste 390 FCFA.
+| L'offre | Ce que Yao calcule | Le piège |
+|---|---|---|
+| Un voisin, au bol | Prix du bol ÷ poids du bol | Il faut passer des journées au marché |
+| Un collecteur, au sac | Prix du sac ÷ poids pesé, pas le poids annoncé | Un sac trop rempli te fait perdre |
+| Une usine, au kilo | Prix au kilo, moins le transport par kilo | Le paiement peut attendre |
 
-Le plus gros chiffre, 458, est celui de la vente au bol. Pour toucher ce prix, il faut passer des journées au marché. Entre les deux autres, l'usine donne 25 FCFA de plus par kilo, mais il faut attendre quinze jours. Sur une tonne, c'est 25 000 FCFA. À Yao de voir s'il peut attendre.
+Une fois tout au kilo, il compare à 362. Un collecteur paie moins que le détail, c'est normal : il transporte et il revend. Si l'écart est très grand, Yao appelle quelqu'un d'autre.
 :::
 
 ## À toi de jouer
 
-On te propose 24 000 FCFA pour un sac de haricots de 50 kg, et une vendeuse t'offre 1 250 FCFA le bol de 2,5 kg. Qui paie le mieux ? Que dois-tu encore demander ?
+À Kara, en octobre 2026, le kilo de soja valait 296 FCFA au détail. Ton sac pèse 104 kg et ton bol 2,4 kg. Combien valent le sac et le bol, à ce prix ?
 
 :::deplier Voir la réponse
-Le sac : 24 000 ÷ 50 = 480 FCFA le kilo. Le bol : 1 250 ÷ 2,5 = 500 FCFA le kilo.
+Le sac : 104 × 296 = 30 784 FCFA.
 
-La vendeuse paie 20 FCFA de plus par kilo. Mais demande-lui combien de bols elle prend, quand elle paie, et qui transporte. Si elle n'en prend que dix, elle achète 25 kg. Le reste sera à vendre ailleurs.
+Le bol : 2,4 × 296, soit environ 710 FCFA.
+
+Si on t'offre le prix d'un sac de 100 kg, tu donnes 4 kg de soja, donc 1 184 FCFA. Pèse avant de discuter.
 :::
 
 ## Sources
 
-Écarts entre régions calculés sur les relevés du [Programme alimentaire mondial au Togo](https://data.humdata.org/dataset/wfp-food-prices-for-togo), de janvier 2024 à octobre 2026, licence CC BY-IGO. Les montants des exemples servent à montrer le calcul.
+Prix d'octobre 2026 et écarts entre régions calculés sur les relevés du [Programme alimentaire mondial au Togo](https://data.humdata.org/dataset/wfp-food-prices-for-togo), de janvier 2024 à octobre 2026, licence CC BY-IGO. Les poids du bol et du sac servent à montrer le calcul : pèse les tiens.
 `,
   }),
 ];

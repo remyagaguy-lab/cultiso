@@ -16,7 +16,7 @@ Demande autour de toi combien donne un hectare de maïs. On te répondra deux, t
 
 ## Ce que disent les parcelles mesurées
 
-En 2017 et en 2021, des enquêteurs ont mesuré des champs au GPS dans des milliers de ménages togolais. La base internationale GROW-Africa rassemble ces relevés. Pour le maïs, elle compte 4 770 parcelles au Togo.
+En 2017 et en 2021, des enquêteurs ont mesuré des champs au GPS dans des milliers de ménages togolais. La base internationale GROW-Africa rassemble ces relevés. Pour le maïs, elle compte 4 770 parcelles au Togo. La surface vient du GPS pour neuf parcelles sur dix. Pour les autres, c'est le ménage qui l'a donnée. Les kilos récoltés sont ceux que le ménage a déclarés.
 
 :::graphique Rendement du maïs sur 4 770 parcelles | Tonnes par hectare
 Un quart des parcelles fait moins de ; 0,49
@@ -60,7 +60,7 @@ Un hectare dans la Centrale produit presque deux fois ce que donne un hectare da
 
 ## Mesure ta parcelle
 
-1. Fais le tour du champ avec un téléphone qui a le GPS. Beaucoup de « un hectare » n'en font que 0,7.
+1. Fais le tour du champ avec un téléphone qui a le GPS. Un hectare estimé à l'œil est souvent faux.
 2. Compte les sacs à la récolte, et pèse-en trois pour connaître le poids réel.
 3. Divise les kilos par la surface mesurée.
 4. Écris le résultat à côté de ce que tu as fait cette année-là.

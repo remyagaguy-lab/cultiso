@@ -163,24 +163,24 @@ export function VueGestion({ t }: { t: number }) {
   );
 }
 
-const CHARGES: [string, number][] = [["Main-d'œuvre", 245000], ["Engrais et fumure", 95000], ["Terrain", 80000], ["Transport", 65000], ["Eau", 60000], ["Le reste", 90000]];
+const CHARGES: [string, number][] = [["Main-d'œuvre", 245000], ["Engrais et fumure", 95000], ["Transport", 65000], ["Eau", 60000], ["Le reste", 90000]];
 export function VueProjets({ t }: { t: number }) {
   return (
     <>
-      <Entete titre="Tomate, 1 hectare" onglets={[["Résultat", Chart2Icon], ["Dépenses", WalletMoneyIcon], ["Dossier", DocumentTextIcon]]} actif={t < 5 ? 0 : t < 7 ? 1 : 2} />
+      <Entete titre="Exemple : tomate" onglets={[["Résultat", Chart2Icon], ["Dépenses", WalletMoneyIcon], ["Dossier", DocumentTextIcon]]} actif={t < 5 ? 0 : t < 7 ? 1 : 2} />
       {t < 5 ? (
         <div className="sc-vue" key="r">
-          <div className="sc-bandeau"><div><b>{t < 2 ? "Calcul en cours" : "Ce qu'il te reste après une année"}</b><small>70 jours de culture, vente au 3e mois</small></div><span>Estimation</span></div>
+          <div className="sc-bandeau"><div><b>{t < 2 ? "Calcul en cours" : "Ce qu'il te reste après une année"}</b><small>70 jours de culture, vente au 3e mois</small></div><span>Montants fictifs</span></div>
           <div className="sc-annees">
-            {([["Mauvaise année", 115000, 2], ["Année normale", 565000, 3], ["Bonne année", 1165000, 4]] as const).map(([n, v, a]) => (
-              <div key={n}><span className="sc-colonne"><i style={{ transform: `scaleY(${t >= a ? v / 1165000 : 0.015})` }} /></span><b>{t >= a ? f(v) : "..."}</b><small>{n}</small></div>
+            {([["Mauvaise année", 195000, 2], ["Année normale", 645000, 3], ["Bonne année", 1245000, 4]] as const).map(([n, v, a]) => (
+              <div key={n}><span className="sc-colonne"><i style={{ transform: `scaleY(${t >= a ? v / 1245000 : 0.015})` }} /></span><b>{t >= a ? f(v) : "..."}</b><small>{n}</small></div>
             ))}
           </div>
-          <div className="sc-total sc-total-3"><div><small>À réunir au départ</small><b>{t >= 3 ? f(382667) : "..."}</b></div><div><small>Ventes prévues</small><b>{t >= 3 ? f(1200000) : "..."}</b></div><div><small>Risque</small><b>{t >= 4 ? "Moyen" : "..."}</b></div></div>
+          <div className="sc-total sc-total-3"><div><small>À réunir au départ</small><b>{t >= 3 ? f(302667) : "..."}</b></div><div><small>Ventes prévues</small><b>{t >= 3 ? f(1200000) : "..."}</b></div><div><small>Risque</small><b>{t >= 4 ? "Moyen" : "..."}</b></div></div>
         </div>
       ) : t < 7 ? (
         <div className="sc-vue" key="d">
-          <div className="sc-total"><div><small>Total des dépenses</small><b>{f(635000)} FCFA</b></div><div><small>Ventes prévues</small><b>{f(1200000)} FCFA</b></div></div>
+          <div className="sc-total"><div><small>Total des dépenses</small><b>{f(555000)} FCFA</b></div><div><small>Ventes prévues</small><b>{f(1200000)} FCFA</b></div></div>
           <ul className="sc-table sc-budget">{CHARGES.map(([n, v], i) => <li key={n} className={i === 0 && t >= 6 ? "sc-touche" : undefined}><span className="sc-nom">{n}</span><Jauge v={v / 245000} ton={i ? "doux" : "or"} /><span className="sc-montant"><b>{f(v)}</b></span></li>)}</ul>
         </div>
       ) : (

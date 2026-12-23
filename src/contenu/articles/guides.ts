@@ -75,23 +75,25 @@ Passe le même jour, avec une lampe. Touche les sacs : l'un d'eux est-il chaud ?
 ## Étape 7 : calculer si l'attente vaut le coup
 
 :::exemple
-Afi a 10 sacs de maïs de 100 kg. Le prix à la récolte est de 16 000 FCFA le sac. Elle espère 20 000 dans quatre mois.
+Afi a 10 sacs de maïs de 100 kg, dans les Plateaux. En octobre 2026, le kilo y valait 147 FCFA au détail.
 
-Vendre maintenant : 10 × 16 000 = 160 000 FCFA.
+**Vendre maintenant :** 1 000 kg × 147 = 147 000 FCFA.
 
-Attendre : elle achète 10 sacs étanches à 1 500, soit 15 000 FCFA. Elle prévoit de perdre un demi-sac. Elle vendra donc 9,5 sacs à 20 000, soit 190 000. Moins les sacs : 175 000 FCFA.
+**Attendre juin :** depuis 2001, la hausse médiane d'octobre à juin est de 29 % dans cette région. Le kilo vaudrait environ 190 FCFA. Si elle perd un demi-sac, il lui reste 950 kg, soit environ 180 000 FCFA.
 
-Gain de l'attente : 15 000 FCFA pour quatre mois. Si Afi a une dette qui lui coûte plus de 15 000 FCFA sur ces quatre mois, elle doit vendre maintenant.
+**L'écart :** environ 33 000 FCFA pour huit mois. Afi en retire le prix de ses sacs et de sa protection. Si elle a une dette, elle retire aussi ce que cette dette lui coûte. Le reste est son gain, si le prix monte vraiment.
 :::
 
 ## À toi de jouer
 
-Koffi a 6 sacs de niébé. On lui en offre 40 000 FCFA le sac aujourd'hui. Il espère 50 000 dans trois mois. Il achète 6 sacs étanches à 1 500 FCFA et ne pense rien perdre. Combien gagne-t-il à attendre ? Et s'il garde le niébé dans des sacs ordinaires et en perd deux ?
+Dans la Maritime, le maïs valait 272 FCFA le kilo en octobre 2025, et 192 FCFA en juin 2026. Koffi avait 1 000 kg et il a attendu. Combien a-t-il perdu ? Et si 100 kg se sont gâtés ?
 
 :::deplier Voir la réponse
-Avec les sacs étanches : 6 × 50 000 = 300 000, moins 9 000, soit 291 000 FCFA. Il gagne 51 000 FCFA de plus qu'aujourd'hui (240 000).
+En octobre : 1 000 × 272 = 272 000 FCFA. En juin : 1 000 × 192 = 192 000 FCFA. Il perd 80 000 FCFA, sans compter ses sacs.
 
-Avec des sacs ordinaires et deux sacs perdus : 4 × 50 000 = 200 000 FCFA. Il perd 40 000 FCFA par rapport à une vente immédiate. Le bon sac valait donc 91 000 FCFA.
+Avec 100 kg gâtés : 900 × 192 = 172 800 FCFA. La perte monte à 99 200 FCFA.
+
+Attendre a payé 21 années sur 25 dans cette région. Cette année-là, non. Vendre en plusieurs fois réduit ce risque.
 :::
 
 ## Ta fiche de stock à recopier
@@ -114,7 +116,7 @@ Regarde [quand vendre ton maïs](/blog/quand-vendre-son-mais-togo) et compare le
 - [IFDC, stockage et conservation du maïs](https://ifdc.org/wp-content/uploads/2019/07/FICHES-TECHNIQUE-2-STOCKAGE-ET-CONSERVATION-DU-MAI%CC%88S-STORAGE-AND-CONSERVATION-OF-MAIZE.pdf)
 - [FAO, techniques après récolte en Afrique](https://www.fao.org/4/W1100F/W1100F00.htm)
 
-Les personnes et les montants des exemples sont inventés.
+- Prix du maïs : [Programme alimentaire mondial, Togo Food Prices](https://data.humdata.org/dataset/wfp-food-prices-for-togo), licence CC BY-IGO
 `,
   }),
   livrer({
@@ -236,7 +238,7 @@ Puis compte : ventes, moins poussins, aliment, soins, litière, chauffage, journ
 - [Hubbard, manuel d'élevage du poulet de chair](https://www.hubbardbreeders.com/media/20180827__convent_broiler_manual__fr__file__042935500_1235_27082018.pdf)
 - [Réussir Volailles, le démarrage des poussins](https://www.reussir.fr/volailles/bichonner-le-demarrage-des-poussins-0)
 
-Le programme de vaccins se décide avec un vétérinaire. Relecture par un expert en cours. Les personnes et les chiffres des exemples sont inventés.
+Le programme de vaccins se décide avec un vétérinaire. Relecture par un expert en cours. Les poids et les nombres des deux exercices servent à s'entraîner au calcul : ce ne sont pas des objectifs.
 `,
   }),
   livrer({
@@ -251,7 +253,7 @@ Le programme de vaccins se décide avec un vétérinaire. Relecture par un exper
     seo_titre: "Lire un sac d'engrais NPK : le guide simple",
     seo_description: "Comprendre les trois nombres d'un sac d'engrais, comparer les prix, calculer la quantité pour sa parcelle et bien l'apporter.",
     contenu: `
-Deux sacs sont posés devant toi. L'un coûte 18 000 FCFA, l'autre 22 000. Lequel est le moins cher ? Tu ne peux pas répondre avant d'avoir lu les trois nombres.
+Deux sacs sont posés devant toi. Même poids, même prix : 18 000 FCFA. Pourtant, ils ne nourrissent pas ta plante de la même façon. La réponse est dans les trois nombres.
 
 ## Étape 1 : les trois nombres
 
@@ -266,7 +268,7 @@ Sur un sac, tu lis par exemple **15-15-15**. Dans l'ordre :
 Le nombre donne les kilos pour 100 kg d'engrais. Un sac de 50 kg de 15-15-15 contient donc 7,5 kg de chacun. L'urée porte **46-0-0** : 46 kg d'azote pour 100 kg, et rien d'autre.
 
 :::attention
-Ces signes se ressemblent, et une maladie peut les imiter. Une analyse de sol coûte moins cher qu'une saison ratée. Demande où la faire près de chez toi.
+Ces signes se ressemblent, et une maladie peut les imiter. Une analyse de sol aide à trancher. Demande où la faire près de chez toi.
 :::
 
 ## Étape 2 : comparer le vrai prix
@@ -274,14 +276,16 @@ Ces signes se ressemblent, et une maladie peut les imiter. Une analyse de sol co
 Additionne les kilos utiles du sac, puis divise le prix.
 
 :::exemple
-Sac A : 50 kg de 15-15-15 à 18 000 FCFA. Kilos utiles : 7,5 + 7,5 + 7,5 = 22,5. Prix : 18 000 ÷ 22,5 = 800 FCFA le kilo utile.
+En 2026, le sac de 50 kg est fixé à 18 000 FCFA partout au Togo, pour le NPK 15-15-15 comme pour l'urée.
 
-Sac B : 50 kg de 20-10-10 à 17 000 FCFA. Kilos utiles : 10 + 5 + 5 = 20. Prix : 17 000 ÷ 20 = 850 FCFA le kilo utile.
+**NPK 15-15-15 :** 7,5 + 7,5 + 7,5 = 22,5 kg utiles. 18 000 ÷ 22,5 = 800 FCFA le kilo utile.
 
-Le sac B coûte moins cher à la caisse, mais plus cher au champ.
+**Urée 46-0-0 :** 23 kg utiles, seulement de l'azote. 18 000 ÷ 23, soit environ 783 FCFA le kilo.
+
+Si ta culture manque seulement d'azote, le NPK te donne 7,5 kg d'azote et l'urée 23 kg, pour le même argent. Si elle manque de phosphore, l'urée ne sert à rien.
 :::
 
-Ce calcul sert à comparer deux sacs du même type. Ensuite, regarde ce dont ta culture a besoin : si elle manque surtout d'azote, un sac plein de phosphore ne la sauvera pas, même en promotion.
+Fais ce calcul pour chaque sac qu'on te propose, puis regarde ce dont ta culture a besoin. Si on te demande plus de 18 000 FCFA pour ces deux engrais, demande pourquoi.
 
 ## Étape 3 : de la recommandation à ta parcelle
 
@@ -290,12 +294,12 @@ Un conseil s'écrit souvent par hectare. Ta parcelle est rarement un hectare. Me
 > Quantité pour moi = quantité par hectare × ma surface ÷ 10 000
 
 :::exemple
-Le technicien conseille 100 kg par hectare. Ma parcelle fait 40 m sur 30 m, soit 1 200 m².
+Imagine qu'un technicien te conseille 100 kg par hectare. Ta parcelle fait 40 m sur 30 m, soit 1 200 m².
 
 100 × 1 200 ÷ 10 000 = 12 kg.
 :::
 
-Pour savoir combien mettre par trou, divise par le nombre de trous. Si j'ai 4 800 trous : 12 000 g ÷ 4 800 = 2,5 g. Pèse 100 doses sur une balance de cuisine, puis cherche le bouchon de bouteille qui contient la bonne dose. Garde-le toujours.
+Pour savoir combien mettre par trou, divise par le nombre de trous. Si tu as 4 800 trous : 12 000 g ÷ 4 800 = 2,5 g. Pèse 100 doses sur une balance de cuisine, puis cherche le bouchon de bouteille qui contient la bonne dose. Garde-le toujours.
 
 ## Étape 4 : le bon moment
 
@@ -314,7 +318,7 @@ Une terre sans fumier ni débris de plantes retient mal l'eau et l'engrais. Le f
 
 ## À toi de jouer
 
-Kodjo a une parcelle de 50 m sur 50 m. On lui conseille 150 kg par hectare d'un engrais vendu 18 000 FCFA le sac de 50 kg. Combien de kilos lui faut-il, et pour quel prix ?
+Kodjo a une parcelle de 50 m sur 50 m. Imagine qu'on lui conseille 150 kg par hectare d'un engrais vendu 18 000 FCFA le sac de 50 kg. Combien de kilos lui faut-il, et pour quel prix ?
 
 :::deplier Voir la réponse
 Surface : 50 × 50 = 2 500 m².
@@ -335,22 +339,22 @@ Un sac entier suffit et il reste 12,5 kg, à garder au sec, fermé, loin des ali
 
 ## Sources
 
-Méthode de calcul : équipe Cultiso. Les prix, les quantités et les personnes des exemples sont inventés et ne sont pas des conseils de dose. Pour la quantité à apporter chez toi, demande l'[avis d'un expert](/produits/experts). Relecture par un expert en cours.
+Prix des engrais au Togo en 2026 : [IFDC, relevé 2026 des engrais au Togo](https://ifdc.org/wp-content/uploads/2026/05/EN_2026-SIHAM-FSRP-TOGO-AGRIMARKET-INSIGHTS.pdf). Méthode de calcul : équipe Cultiso. Les quantités par hectare des exercices servent à s'entraîner au calcul et ne sont pas des conseils de dose. Pour la quantité à apporter chez toi, demande l'[avis d'un expert](/produits/experts). Relecture par un expert en cours.
 `,
   }),
   livrer({
     slug: "calculer-son-cout-de-revient",
     type: "guide", categorie: "gestion",
     titre: "Combien te coûte vraiment un kilo, un œuf ou un sac ?",
-    resume: "Le prix de vente se négocie, le coût de revient se calcule. Quatre familles de dépenses, une division, et tu sais enfin sur quoi tu gagnes.",
+    resume: "Le prix de vente se négocie, le coût de revient se calcule. Quatre familles de dépenses, une division avec tes propres chiffres, et tu sais enfin sur quoi tu gagnes.",
     image_url: "/images/site/oeufs-plateau-1200.webp", image_alt: "Un plateau d'œufs posé dehors",
     publie_le: "2026-12-20T07:00:00Z",
     points_cles: ["Compte aussi ce que tu ne paies pas en billets : ton travail, ta semence, l'usure.", "Divise par ce que tu vends vraiment, pas par ce que tu as produit.", "Compare tes activités par journée de travail, pas seulement par gain total."],
     appel_titre: "Cultiso fait la division à chaque vente.", appel_label: "Voir l'espace Gestion", appel_lien: "/produits/gestion",
     seo_titre: "Coût de revient agricole : le calcul pas à pas",
-    seo_description: "Kilo de maïs, plateau d'œufs ou sac de gari : calculer son coût de revient avec les dépenses cachées, exemples et exercice corrigé.",
+    seo_description: "Kilo de maïs, plateau d'œufs ou sac de gari : calculer son coût de revient avec les dépenses cachées, une feuille à recopier et un exercice corrigé.",
     contenu: `
-« Je vends mes œufs 2 600 FCFA le plateau, donc je gagne. » Peut-être. Tant que tu ne sais pas ce que le plateau t'a coûté, tu ne sais pas si tu travailles pour toi ou pour ton client.
+« Je vends tous mes œufs, donc je gagne. » Peut-être. Tant que tu ne sais pas ce que le plateau t'a coûté, tu ne sais pas si tu travailles pour toi ou pour ton client.
 
 ## Étape 1 : choisir la période et l'unité
 
@@ -363,11 +367,13 @@ Une saison pour un champ, une bande pour des poulets, un mois pour des pondeuses
 | Ce que tu achètes à chaque fois | Semence, aliment, engrais, bois, sacs | Oublier la semence gardée de l'an dernier |
 | Les bras | Journées payées, et les tiennes | Se compter à zéro |
 | Ce qui s'use | Bâtiment, pompe, outils | Tout mettre sur la première année, ou rien |
-| Ce qui entoure | Transport, téléphone, location, crédit | Dire que « ce n'est rien » |
+| Ce qui entoure | Transport, téléphone, crédit, loyer si tu loues | Dire que « ce n'est rien » |
 
 **Pour ton travail**, prends le prix d'une journée dans ton village. Si tu ne le faisais pas, tu paierais quelqu'un.
 
-**Pour ce qui s'use**, divise le prix par le nombre d'années où l'objet tiendra. Une pompe à 120 000 FCFA qui dure quatre ans coûte 30 000 FCFA par an.
+**Pour ce qui s'use**, divise le prix par le nombre d'années où l'objet tiendra.
+
+**Pour le terrain**, mets le loyer si tu loues. S'il est à toi, ne mets rien.
 
 ## Étape 3 : compter ce que tu vends vraiment
 
@@ -377,29 +383,26 @@ Enlève la casse, les pertes, les invendus et ce qui est donné. Ce que la maiso
 
 > Coût de revient = toutes les dépenses ÷ quantité vendue
 
-:::exemple
-Edem a 100 pondeuses. Sur un mois :
+Prends des pondeuses, sur un mois. Voici ce que tu poses sur la feuille.
 
-- aliment : 330 kg à 320 FCFA, soit 105 600 FCFA ;
-- soins et eau : 6 000 FCFA ;
-- son travail : 10 journées à 2 000 FCFA, soit 20 000 FCFA ;
-- bâtiment et matériel : 650 000 FCFA sur 5 ans, soit environ 10 800 FCFA par mois ;
-- remplacement des poules : 7 000 FCFA par poule sur 14 mois de ponte, soit 50 000 FCFA par mois.
+| Ligne | Comment trouver le chiffre |
+|---|---|
+| Aliment | Kilos distribués dans le mois × prix du kilo |
+| Soins et eau | Ce que tu as payé |
+| Ton travail | Tes journées × le prix d'une journée au village |
+| Bâtiment et matériel | Prix d'achat ÷ années ÷ 12 |
+| Remplacement des poules | Prix d'une poule ÷ mois de ponte × nombre de poules |
+| Quantité vendue | Œufs ramassés, moins la casse, ÷ 30 pour avoir des plateaux |
 
-Total : 192 400 FCFA. Il a ramassé 2 250 œufs et en a cassé 60. Il en vend 2 190, soit 73 plateaux.
-
-192 400 ÷ 73 = 2 636 FCFA le plateau.
-:::
-
-Au prix de 2 600 FCFA, Edem perd 36 FCFA par plateau. S'il n'avait compté que l'aliment et les soins, il aurait trouvé 1 529 FCFA et se serait cru riche.
+Le remplacement des poules est la ligne la plus oubliée. Une poule ne pond pas toujours : chaque mois en use une partie.
 
 ## Étape 5 : chercher le bon levier
 
 Ne coupe pas partout. Regarde la plus grosse ligne et demande-toi ce qui la fait bouger.
 
-- Pour Edem, l'aliment pèse plus de la moitié. S'il perd moins d'aliment au sol, tout change.
-- S'il ramasse 2 500 œufs au lieu de 2 250 avec les mêmes dépenses, son plateau tombe à environ 2 370 FCFA.
-- S'il trouve un client qui paie 2 800 FCFA pour des œufs triés, il gagne sans rien changer d'autre.
+- Si c'est l'aliment, regarde d'abord ce qui tombe au sol.
+- Si c'est le travail, cherche l'étape qui prend le plus de temps.
+- Si toutes les lignes sont justes, essaie de vendre mieux : un produit trié, un client régulier.
 
 :::retenir
 Il y a trois façons de gagner plus : dépenser moins, produire plus avec la même dépense, vendre mieux. Cherche toujours les trois.
@@ -407,18 +410,18 @@ Il y a trois façons de gagner plus : dépenser moins, produire plus avec la mê
 
 ## Étape 6 : comparer deux activités
 
-Divise ce qu'il te reste par le nombre de journées que tu y as passées. Une activité qui laisse 60 000 FCFA pour 20 journées rapporte 3 000 par jour. Une autre laisse 90 000 pour 60 journées : 1 500 par jour. La seconde semble meilleure, et pourtant.
+Divise ce qu'il te reste par le nombre de journées que tu y as passées. Tu obtiens ce que chaque journée te rapporte. L'activité qui laisse le plus d'argent à la fin n'est pas toujours celle qui paie le mieux ta journée.
 
 ## À toi de jouer
 
-Afi fait une fournée de gari. Racines : 25 000 FCFA. Râpe : 7 500. Bois et sacs : 8 000. Travail : 10 journées à 2 000. Elle obtient 125 kg et en garde 5 pour la maison. Quel est son coût au kilo ? À partir de quel prix gagne-t-elle ?
+Afi, dans la Maritime, sort 125 kg de gari de sa fournée. Elle en garde 5 pour la maison. En octobre 2026, le kilo y valait 396 FCFA au détail. Quel est le total de dépenses à ne pas dépasser ? Par combien de kilos divise-t-elle ses dépenses ?
 
 :::deplier Voir la réponse
-Dépenses : 25 000 + 7 500 + 8 000 + 20 000 = 60 500 FCFA.
+Les 5 kg de la maison ont de la valeur, donc on compte bien 125 kg.
 
-Les 5 kg de la maison ont de la valeur, donc on divise par 125 : 60 500 ÷ 125 = 484 FCFA le kilo.
+125 × 396 = 49 500 FCFA. Si toutes ses dépenses, son travail compris, dépassent ce montant, elle perd.
 
-Au-dessus de 484 FCFA le kilo, elle gagne. À 400, elle perd 84 FCFA par kilo, soit 10 500 FCFA sur la fournée. Elle travaille alors dix jours pour 9 500 FCFA au lieu de 20 000.
+Son coût de revient est le total de ses dépenses divisé par 125. Elle le compare à 396.
 :::
 
 ## Les trois erreurs qui faussent tout
@@ -433,7 +436,7 @@ Au-dessus de 484 FCFA le kilo, elle gagne. À 400, elle perd 84 FCFA par kilo, s
 2. Achats
 3. Journées payées, et mes journées × prix du village
 4. Part de ce qui s'use
-5. Transport, location, crédit, téléphone
+5. Transport, crédit, téléphone, et le loyer si je loue
 6. Total
 7. Quantité vendue, plus la part de la maison
 8. Coût de revient : ligne 6 ÷ ligne 7
@@ -442,7 +445,7 @@ Ensuite, passe au [prix minimum](/blog/calculer-son-prix-minimum) et compare ave
 
 ## Sources
 
-Méthode : équipe Cultiso. Les personnes et les montants des exemples sont inventés.
+Prix du gari en octobre 2026 : [Programme alimentaire mondial, Togo Food Prices](https://data.humdata.org/dataset/wfp-food-prices-for-togo), licence CC BY-IGO. Méthode : équipe Cultiso.
 `,
   }),
 ];

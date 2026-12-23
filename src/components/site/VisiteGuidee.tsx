@@ -7,9 +7,9 @@ import { BoutonAppel } from "./Blocs";
 import { Morceau } from "./Ecrans";
 
 const ANNEES = [
-  { nom: "Mauvaise année", dit: "Il reste 115 000 FCFA. Le projet tient encore, de justesse. C'est ce chiffre qu'il faut regarder avant de s'engager." },
-  { nom: "Année réaliste", dit: "Il reste 565 000 FCFA. C'est l'année sur laquelle tu bâtis ton plan." },
-  { nom: "Bonne année", dit: "Il reste 1 165 000 FCFA. C'est agréable à lire, mais on ne construit pas un budget dessus." },
+  { nom: "Mauvaise année", dit: "Dans cet exemple, il reste 195 000 FCFA. Le projet tient encore, de justesse. C'est ce chiffre qu'il faut regarder avant de s'engager." },
+  { nom: "Année réaliste", dit: "Dans cet exemple, il reste 645 000 FCFA. C'est l'année sur laquelle tu bâtis ton plan." },
+  { nom: "Bonne année", dit: "Dans cet exemple, il reste 1 245 000 FCFA. C'est agréable à lire, mais on ne construit pas un budget dessus." },
 ];
 
 function Annees() {
@@ -22,7 +22,7 @@ function Accord() {
 }
 
 const ETAPES: { nom: string; titre: string; texte: string; scene: ReactNode }[] = [
-  { nom: "L'idée", titre: "Afi veut planter un hectare de tomate.", texte: "On lui a dit que ça paie. Avant d'acheter la semence, elle ouvre Cultiso et regarde trois années possibles. Touche chacune d'elles.", scene: <Annees /> },
+  { nom: "L'idée", titre: "Afi a un terrain et veut planter de la tomate.", texte: "On lui a dit que ça paie. Avant d'acheter la semence, elle ouvre Cultiso, entre ses propres prix et regarde trois années possibles. Les montants montrés ici sont fictifs. Touche chacune d'elles.", scene: <Annees /> },
   { nom: "Le choix", titre: "Elle met la tomate face au piment.", texte: "Même surface, mêmes repères. L'argent à réunir et le risque ne sont pas les mêmes. C'est à elle de choisir ce qu'elle peut porter.", scene: <Morceau cle="comparer" /> },
   { nom: "La journée", titre: "La campagne commence, chacun sait quoi faire.", texte: "Le plan est devenu une liste de tâches. Yao voit les siennes sur son téléphone. Afi voit ce qui est fait sans avoir à appeler.", scene: <Morceau cle="taches" /> },
   { nom: "La dépense", titre: "Kodjo a acheté deux sacs d'engrais.", texte: "Il a noté l'achat depuis le magasin. La dépense attend l'accord d'Afi avant d'entrer dans les comptes.", scene: <Accord /> },

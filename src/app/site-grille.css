@@ -242,7 +242,8 @@
 .sp-encadre-attention .sp-encadre-titre svg { color: var(--error); }
 .sp-art-tableau { overflow-x: auto; }
 .sp-art-tableau table { width: 100%; border-collapse: collapse; font: 400 16px/24px var(--font-sans); font-variant-numeric: tabular-nums; }
-.sp-art-tableau :is(th, td) { padding: 12px var(--space-3); border-bottom: 1px solid var(--outline-variant); text-align: right; vertical-align: top; }
+.sp-art-tableau :is(th, td) { padding: 12px var(--space-3); border-bottom: 1px solid var(--outline-variant); text-align: left; vertical-align: top; }
+.sp-art-tableau [data-nombre] { text-align: right; font-variant-numeric: tabular-nums; }
 .sp-art-tableau :is(th, td):first-child { padding-left: 0; text-align: left; }
 .sp-art-tableau thead th { border-bottom-color: var(--outline); font-weight: 600; }
 .sp-art-tableau tbody th { font-weight: 500; }

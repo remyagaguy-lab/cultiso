@@ -82,15 +82,15 @@ function Confirmation({ titre, qui, lignes, piece }: { titre: string; qui?: Pers
   );
 }
 
-const ANNEES: [string, number][] = [["Mauvaise année", 115000], ["Année normale", 565000], ["Bonne année", 1165000]];
+const ANNEES: [string, number][] = [["Mauvaise année", 195000], ["Année normale", 645000], ["Bonne année", 1245000]];
 function Scenarios() {
   return (
-    <Cadre espace="projets" vue="Tomate, 1 hectare" droite={<Origine kind="estimation" />}>
+    <Cadre espace="projets" vue="Exemple : tomate" droite={<span className="sc-m-compte">Montants fictifs</span>}>
       <p className="sc-m-question">Ce qu&apos;il te reste après une année, en FCFA</p>
       <div className="sc-annees sc-m-annees">
-        {ANNEES.map(([n, v]) => <div key={n}><span className="sc-colonne"><i style={{ transform: `scaleY(${v / 1165000})` }} /></span><b>{f(v)}</b><small>{n}</small></div>)}
+        {ANNEES.map(([n, v]) => <div key={n}><span className="sc-colonne"><i style={{ transform: `scaleY(${v / 1245000})` }} /></span><b>{f(v)}</b><small>{n}</small></div>)}
       </div>
-      <dl className="sc-m-reperes"><div><dt>À réunir au départ</dt><dd>{f(382667)}</dd></div><div><dt>Risque</dt><dd>Moyen</dd></div></dl>
+      <dl className="sc-m-reperes"><div><dt>À réunir au départ</dt><dd>{f(302667)}</dd></div><div><dt>Risque</dt><dd>Moyen</dd></div></dl>
     </Cadre>
   );
 }
@@ -115,11 +115,11 @@ function PlanReel({ lignes }: { lignes: [string, number, number][] }) {
 export const MORCEAUX = {
   scenarios: () => <Scenarios />,
   comparer: () => (
-    <Cadre espace="projets" vue="Comparer" droite={<Origine kind="estimation" />}>
+    <Cadre espace="projets" vue="Comparer" droite={<span className="sc-m-compte">Montants fictifs</span>}>
       <table className="sc-m-duel">
         <thead><tr><td /><th scope="col"><Puce act="Tomate" /></th><th scope="col"><span className="sc-act sc-act-poulets">Piment</span></th></tr></thead>
         <tbody>
-          {([["À réunir", 382667, 373333], ["Mauvaise année", 115000, 162000], ["Année normale", 565000, 722000], ["Bonne année", 1165000, 1562000]] as const).map(([n, a, b]) => <tr key={n}><th scope="row">{n}</th><td>{f(a)}</td><td>{f(b)}</td></tr>)}
+          {([["À réunir", 302667, 293333], ["Mauvaise année", 195000, 242000], ["Année normale", 645000, 802000], ["Bonne année", 1245000, 1642000]] as const).map(([n, a, b]) => <tr key={n}><th scope="row">{n}</th><td>{f(a)}</td><td>{f(b)}</td></tr>)}
           <tr><th scope="row">Durée</th><td>70 jours</td><td>90 jours</td></tr>
           <tr><th scope="row">Risque</th><td><span className="sc-etat sc-etat-or">Moyen</span></td><td><span className="sc-etat sc-etat-or">Moyen</span></td></tr>
         </tbody>
@@ -147,10 +147,10 @@ export const MORCEAUX = {
     </Cadre>
   ),
   seuil: () => (
-    <Cadre espace="projets" vue="Ton prix minimum" droite={<Origine kind="estimation" />}>
-      <div className="sc-m-seuil"><i /><span style={{ left: "53%" }}><b>53 %</b>des ventes : tes frais sont couverts</span></div>
-      <dl className="sc-m-reperes"><div><dt>Dépenses</dt><dd>{f(635000)}</dd></div><div><dt>Ventes prévues</dt><dd>{f(1200000)}</dd></div><div><dt>Reste</dt><dd>{f(565000)}</dd></div></dl>
-      <p className="sc-m-note">Pour 8&nbsp;000 kg, tes frais sont à 80 francs le kilo. En dessous, tu perds.</p>
+    <Cadre espace="projets" vue="Ton prix minimum" droite={<span className="sc-m-compte">Montants fictifs</span>}>
+      <div className="sc-m-seuil"><i /><span style={{ left: "46%" }}><b>46 %</b>des ventes : tes frais sont couverts</span></div>
+      <dl className="sc-m-reperes"><div><dt>Dépenses</dt><dd>{f(555000)}</dd></div><div><dt>Ventes prévues</dt><dd>{f(1200000)}</dd></div><div><dt>Reste</dt><dd>{f(645000)}</dd></div></dl>
+      <p className="sc-m-note">Pour 8&nbsp;000 kg, tes frais sont à 70 francs le kilo. En dessous, tu perds.</p>
     </Cadre>
   ),
   expert: () => (
@@ -167,12 +167,12 @@ export const MORCEAUX = {
   lecture: () => (
     <Echange question="Est-ce que je tiens mon budget ?">
       <p>Oui, sur l&apos;ensemble. Une ligne dépasse&nbsp;: la main-d&apos;œuvre, de <b>{f(24000)}&nbsp;FCFA</b>.</p>
-      <div className="sc-m-budget"><p><span>Dépensé</span><b>{f(412000)} sur {f(635000)}</b></p><Jauge v={412 / 635} /></div>
+      <div className="sc-m-budget"><p><span>Dépensé</span><b>{f(412000)} sur {f(555000)}</b></p><Jauge v={412 / 555} /></div>
       <p className="sc-m-sources"><span>Documents lus</span><span><WalletMoneyIcon aria-hidden="true" />Journal de ta campagne</span></p>
     </Echange>
   ),
   saisie: () => <Echange qui="kodjo" question="J'ai payé 36 000 francs d'engrais ce matin."><p>Je te prépare la dépense.</p><Confirmation titre="Ajouter une dépense" lignes={[["Catégorie", "Semences et engrais"], ["Montant", "36 000 FCFA"], ["Pour", "Tomate, parcelle nord"]]} /></Echange>,
-  accord: () => <Cadre espace="accueil" vue="À décider" droite={<span className="sc-etat sc-etat-or">Attend ton accord</span>}><Confirmation qui="kodjo" titre="Kodjo a noté une dépense" lignes={[["Objet", "Engrais, 2 sacs"], ["Montant", "36 000 FCFA"], ["Budget restant", "223 000 FCFA"]]} piece="Photo du reçu" /></Cadre>,
+  accord: () => <Cadre espace="accueil" vue="À décider" droite={<span className="sc-etat sc-etat-or">Attend ton accord</span>}><Confirmation qui="kodjo" titre="Kodjo a noté une dépense" lignes={[["Objet", "Engrais, 2 sacs"], ["Montant", "36 000 FCFA"], ["Budget restant", "143 000 FCFA"]]} piece="Photo du reçu" /></Cadre>,
   sol: () => (
     <Cadre espace="projets" vue="Ton canton, ton sol" droite={<span className="sc-m-compte">373 cantons</span>}>
       <p className="sc-cherche"><MapPointIcon aria-hidden="true" />Choisis ton canton</p>
@@ -185,7 +185,7 @@ export const MORCEAUX = {
   tachesEtang: () => <Taches vue="Étang 1, aujourd'hui" act="Tilapia" lignes={[["Nourrir le matin", "yao", "fait à 8 h", true], ["Noter la couleur de l'eau", "yao", "à midi"], ["Vérifier l'arrivée d'eau", "koffi", "avant 17 h"]]} />,
   stocksEtang: () => <Stocks vue="Étang 1, tilapia" lignes={[["Aliment restant", 7, 20, "sacs", "Assez pour 9 jours", "moyen"], ["Chaux agricole", 2, 4, "sacs", "Prochain vide", "ok"], ["Filets", 2, 2, "pièces", "Hangar", "ok"]]} />,
   projetEtang: () => (
-    <Cadre espace="projets" vue="Tilapia, 5 000 alevins" droite={<Origine kind="estimation" />}>
+    <Cadre espace="projets" vue="Exemple : tilapia" droite={<span className="sc-m-compte">Montants fictifs</span>}>
       <dl className="sc-m-reperes"><div><dt>À réunir au départ</dt><dd>{f(1280333)}</dd></div><div><dt>Un cycle</dt><dd>180 jours</dd></div></dl>
       <p className="sc-m-question">L&apos;aliment, de loin la première dépense</p>
       <ul className="sc-m-parts">{([["Aliment", 880000], ["Main-d'œuvre", 210000], ["Alevins", 175000], ["Pompe et filets", 165000], ["Chaux", 32000]] as const).map(([n, v], i) => <li key={n}><span>{n}</span><Jauge v={v / 880000} ton={i ? "doux" : "or"} /><b>{f(v)}</b></li>)}</ul>
