@@ -24,7 +24,7 @@ export default function AProposPage() {
           <li><span><b>Tes données restent les tiennes.</b>Nous vivons de l&apos;abonnement, pas de tes chiffres.</span></li>
         </ol>
       </Section>
-      <Section ton="creux" titre="Et l'intelligence artificielle ?" texte="Nous l'utilisons beaucoup, avec une frontière nette entre ce qu'elle dit et ce que le code calcule."><RegleCultisia /></Section>
+      <Section ton="creux" titre="Et l'intelligence artificielle ?" texte="Nous l'utilisons beaucoup, avec une frontière nette entre ce qu'elle dit et ce que le logiciel calcule."><RegleCultisia /></Section>
       <Section titre="Une marque Orkedio." texte="Cultiso est conçu à Lomé, au Togo, par Orkedio, un studio qui crée des produits numériques pour l'Afrique.">
         <div className="sp-actions"><LienFleche href="/partenaires">Travailler avec nous</LienFleche><LienFleche href="/carrieres">Rejoindre l&apos;équipe</LienFleche><LienFleche href="/contact">Nous écrire</LienFleche></div>
       </Section>

@@ -87,7 +87,7 @@ export function SectionVoix() {
         <li>Vouvoiement dans le produit et les documents. Signature en minuscules et en italique : <em>l’agrobusiness sans improvisation</em>.</li>
       </ul>
       <div className="ds-grille ds-grille-3">
-        {["L’IA propose, le code calcule, l’expert valide.", "Plan vérifié par un expert Cultiso.", "Qu’aucun projet agricole ne se décide plus à l’aveugle."].map((t) => (
+        {["L’IA propose, le logiciel calcule, l’expert valide.", "Plan vérifié par un expert Cultiso.", "Qu’aucun projet agricole ne se décide plus à l’aveugle."].map((t) => (
           <Carte key={t} variant="remplie" title={t} />
         ))}
       </div>
@@ -224,7 +224,7 @@ export function SectionComposants() {
         </div>
         <div className="ds-banc">
           <h3>Zone de texte et étapes</h3>
-          <ChampZone id="z-1" label="Question à Cultisia" placeholder="Quelle variété de tomate pour la saison sèche ?" help="L’IA propose, le code calcule, l’expert valide." />
+          <ChampZone id="z-1" label="Question à Cultisia" placeholder="Quelle variété de tomate pour la saison sèche ?" help="L’IA propose, le logiciel calcule, l’expert valide." />
           <Etapes steps={["Filière", "Surface", "Budget", "Dossier"]} current={2} />
         </div>
       </div>

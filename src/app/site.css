@@ -235,7 +235,15 @@
 .sp-regle h3 { font: 600 20px/28px var(--font-display); }
 .sp-regle p { margin-top: var(--space-2); color: var(--on-surface-variant); font: 400 15px/24px var(--font-sans); }
 .sp-ton-marque .sp-regle p { color: inherit; }
-.sp-regle > li { padding-top: var(--space-5); border-top: 2px solid currentColor; }
+.sp-regle:not(.sp-relais) > li { padding-top: var(--space-5); border-top: 2px solid currentColor; }
+.sp-relais > li { display: grid; align-content: start; gap: var(--space-4); }
+.sp-relais-qui { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-full); }
+.sp-relais-qui > :is(svg, img) { width: 20px; height: 20px; }
+.sp-relais-ia { background: var(--primary-container); }
+.sp-relais-ia > img { width: 28px; height: 28px; }
+.sp-relais-code { background: var(--brand); color: var(--on-brand); }
+.sp-relais-expert { background: var(--tertiary); color: var(--on-tertiary); }
+.sp-ton-marque .sp-relais-code { background: var(--brand-container); color: var(--on-brand-container); }
 .sp-filieres { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); align-items: center; }
 .sp-filieres > img { width: 100%; aspect-ratio: 4 / 5; max-height: 600px; object-fit: cover; border-radius: var(--radius-panel); }
 .sp-liste-liens li + li { border-top: 1px solid var(--outline-variant); }
@@ -379,6 +387,9 @@
 }
 .sp-ia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: var(--space-16); align-items: start; }
 .sp-ia .sp-regle { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.sp-ia .sp-relais { gap: var(--space-8); }
+.sp-ia .sp-relais > li { grid-template-columns: 40px minmax(0, 1fr); }
+@media (max-width: 639px) { .sp-relais { gap: var(--space-8); } .sp-relais > li { grid-template-columns: 40px minmax(0, 1fr); } }
 .sp-offre > p:not(.sp-offre-prix) { min-height: 50px; }
 @media (max-width: 899px) { .sp-ia { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); } }
 .sp-ton-creux .sp-scene:not(.sp-scene-marque) { background: var(--surface); }

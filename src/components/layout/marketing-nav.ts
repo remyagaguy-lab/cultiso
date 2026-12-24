@@ -68,7 +68,7 @@ export const MENUS: EntreeMenu[] = [
         ],
       },
     ],
-    vedette: { titre: "L'IA propose, le code calcule, l'expert valide.", texte: "La règle qui tient Cultisia, à chaque réponse.", href: "/intelligence", lien: "Découvrir Cultisia", photo: "laboratoire-tomate", position: "60% 40%" },
+    vedette: { titre: "L'IA propose, le logiciel calcule, l'expert valide.", texte: "La règle qui tient Cultisia, à chaque réponse.", href: "/intelligence", lien: "Découvrir Cultisia", photo: "laboratoire-tomate", position: "60% 40%" },
   },
   {
     cle: "produit",

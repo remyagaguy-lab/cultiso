@@ -17,7 +17,7 @@ const PHOTOS_SOLUTION: Record<string, ClePhoto> = {
 export const PAGES_SITE: PageSite[] = [
   { cle: "accueil", groupe: "Accueil", nom: "Page d'accueil", chemin: "/",
     titre: "L'agrobusiness africain, sans improvisation.",
-    texte: "Cultures, élevage, poisson, transformation : prépare ton projet, organise le travail, suis ta production et vends mieux. Tout est au même endroit, sur ton téléphone.",
+    texte: "Agriculture, élevage, transformation agroalimentaire : prépare ton business agricole, organise le travail, suis ta production et vends mieux. Tout est au même endroit, sur ton téléphone.",
     seoTitre: "Cultiso | L'agrobusiness africain, sans improvisation", seoDescription: "Cultures, élevage, pisciculture, transformation : prépare ton projet, organise le travail de l'équipe, suis ta production, demande conseil et vends mieux." },
   { cle: "intelligence", groupe: "Produit", nom: "Cultisia", chemin: "/intelligence", photo: "agricultrice-labour",
     titre: "Demande. Elle répond avec ses sources.",

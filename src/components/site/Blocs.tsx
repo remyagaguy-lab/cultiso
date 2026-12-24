@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { AddCircleIcon, ArrowRightIcon, CheckIcon } from "@solar-icons/react/linear";
+import { AddCircleIcon, ArrowRightIcon, CalculatorMinimalisticIcon, CheckIcon, UserCheckIcon } from "@solar-icons/react/linear";
+import { IconeCultisia } from "@/components/layout/IconeNav";
 import { APPEL, DISCUTER } from "@/components/layout/marketing-nav";
 import { fr } from "@/lib/site/typo";
 
@@ -116,10 +117,10 @@ export function ListeLiens({ items }: { items: { href: string; titre: string; te
 /** La règle de Cultisia, trois étapes dans l'ordre. */
 export function RegleCultisia() {
   return (
-    <ol className="sp-regle">
-      <li><h3>L&apos;IA propose</h3><p>Cultisia lit ta question, cherche dans ses sources et te fait une proposition claire.</p></li>
-      <li><h3>Le code calcule</h3><p>Les quantités, les doses et les montants passent par un vrai calcul. L&apos;IA ne devine jamais un résultat.</p></li>
-      <li><h3>L&apos;expert valide</h3><p>Quand l&apos;enjeu le demande, un agronome ou un vétérinaire relit et donne son avis.</p></li>
+    <ol className="sp-regle sp-relais">
+      <li><span className="sp-relais-qui sp-relais-ia"><IconeCultisia /></span><div><h3>L&apos;IA propose</h3><p>Cultisia lit ta question, cherche dans ses sources et te fait une proposition claire.</p></div></li>
+      <li><span className="sp-relais-qui sp-relais-code"><CalculatorMinimalisticIcon aria-hidden="true" /></span><div><h3>Le logiciel calcule</h3><p>Les quantités, les doses et les montants passent par un vrai calcul. L&apos;IA ne devine jamais un résultat.</p></div></li>
+      <li><span className="sp-relais-qui sp-relais-expert"><UserCheckIcon aria-hidden="true" /></span><div><h3>L&apos;expert valide</h3><p>Quand l&apos;enjeu le demande, un agronome ou un vétérinaire relit et donne son avis.</p></div></li>
     </ol>
   );
 }

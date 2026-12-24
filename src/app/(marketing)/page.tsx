@@ -62,7 +62,7 @@ export default async function PageAccueil() {
         <NoteExemple />
       </Section>
 
-      <Section ton="creux" titre="Cultisia te répond, et te dit d'où elle le tient." texte="Tu parles ou tu écris, comme à un conseiller. Elle cherche dans ses documents, tient compte de ton activité, et attend ton accord avant de noter quoi que ce soit.">
+      <Section ton="creux" titre="Pose ta question. Cultisia répond et montre ses sources." texte="Tu parles ou tu écris, comme à un conseiller. Elle cherche dans ses documents, tient compte de ton activité, et attend ton accord avant de noter quoi que ce soit.">
         <div className="sp-ia">
           <ScenePhoto photo="poules-parcours" position="50% 50%"><Morceau cle="terrain" /></ScenePhoto>
           <div><RegleCultisia /><div className="sp-hero-lien"><LienFleche href="/intelligence">Découvrir Cultisia</LienFleche></div></div>
@@ -99,7 +99,7 @@ export default async function PageAccueil() {
         <GrilleLecture articles={articles.slice(0, 3).map(enCarte)} categories={categories} />
       </Section>
 
-      <Fin photo="agricultrice-labour" position="70% 50%" titre="Ta ferme mérite un vrai outil de travail." />
+      <Fin photo="agricultrice-labour" position="70% 50%" titre="Ton business agricole mérite un vrai outil de travail." />
     </>
   );
 }

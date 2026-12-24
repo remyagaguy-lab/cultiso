@@ -24,7 +24,7 @@ export default function PageIntelligence() {
           { id: "preparer", titre: "Tu dictes, elle prépare", texte: "« J'ai payé 36 000 francs d'engrais. » La dépense est rédigée. Tu vérifies le montant, tu confirmes, et c'est à ce moment-là seulement qu'elle compte.", visuel: <Morceau cle="saisie" /> },
         ]} />
       </Section>
-      <Section ton="marque" titre="L'IA propose, le code calcule, l'expert valide." texte="Une intelligence artificielle sait parler. Elle ne sait pas toujours compter. Alors, chez nous, elle ne compte pas."><RegleCultisia /></Section>
+      <Section ton="marque" titre="L'IA propose, le logiciel calcule, l'expert valide." texte="Une intelligence artificielle sait parler. Elle ne sait pas toujours compter. Alors, chez nous, elle ne compte pas."><RegleCultisia /></Section>
       <Section titre="Onze domaines, une seule conversation." texte="Tu n'as pas à choisir le bon spécialiste. Elle comprend de quoi tu parles et cherche au bon endroit.">
         <dl className="sp-domaines">{DOMAINES.map((d) => <div key={d.titre}><dt>{d.titre}</dt><dd>{d.items.join(", ")}</dd></div>)}</dl>
       </Section>
