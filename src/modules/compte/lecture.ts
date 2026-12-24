@@ -11,6 +11,23 @@ export interface CompteEntreprise {
   formule: string | null;
 }
 
+export interface AccesIA {
+  /** Le super admin du site utilise Cultisia sans limite. */
+  illimite: boolean;
+  jetonsCeMois: number;
+  reponsesCeMois: number;
+}
+
+const ACCES_ORDINAIRE: AccesIA = { illimite: false, jetonsCeMois: 0, reponsesCeMois: 0 };
+
+/** L'accès de la personne connectée. Sans la migration 20261224096000, tout le monde est un compte ordinaire. */
+export async function lireAccesIA(client: object): Promise<AccesIA> {
+  const { data, error } = await schema(client, "compte").rpc("mon_acces_ia");
+  if (error || !data) return ACCES_ORDINAIRE;
+  const lu = data as { illimite?: boolean; jetons_ce_mois?: number; reponses_ce_mois?: number };
+  return { illimite: lu.illimite === true, jetonsCeMois: Number(lu.jetons_ce_mois ?? 0), reponsesCeMois: Number(lu.reponses_ce_mois ?? 0) };
+}
+
 export async function lireCompte(client: object, entrepriseId: string, aujourdhui = new Date()): Promise<CompteEntreprise> {
   const compte = schema(client, "compte");
   const debutDuMois = new Date(Date.UTC(aujourdhui.getUTCFullYear(), aujourdhui.getUTCMonth(), 1)).toISOString();

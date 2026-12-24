@@ -2,6 +2,7 @@
  * Appels du navigateur vers /api/terrain/* : routes ouvertes (essai sans compte) et routes du compte (jeton Supabase).
  * Les types viennent du domaine terrain ; rien n'est recalculé ici.
  */
+import type { MethodeMesure } from "@/domaines/terrain/mesure";
 import { createClient } from "@/lib/supabase/client";
 import type { LectureMeteo, LectureRendement, LectureVegetation, ReferenceRendement } from "@/domaines/terrain/interpretation";
 import type { FicheLue } from "@/domaines/terrain/service";
@@ -132,14 +133,38 @@ export interface SuiviSite {
   alertes: AlerteSite[];
   appareils: AppareilSite[];
   regles: RegleSite[];
+  mesures?: MesureSite[];
+}
+
+export interface MesureSite {
+  id: string;
+  methode: MethodeMesure;
+  surface_ha: number;
+  precision_m: number | null;
+  marge_ha: number | null;
+  mesure_le: string;
+  actuelle: boolean;
+}
+
+/** Ce que l'appareil envoie avec un contour mesuré sur place. */
+export interface MesureEnvoyee {
+  id: string;
+  methode: "gps_coins" | "gps_marche" | "gps_tour" | "recepteur_precis" | "releve_geometre";
+  precision_m: number | null;
+  marge_ha: number | null;
+  points: { lng: number; lat: number; precision: number }[];
 }
 
 export const monCompte = {
   sites: () => compte<{ sites: SiteListe[] }>("sites"),
   suivi: (siteId: string) => compte<SuiviSite>(`sites/${siteId}`),
   recalculer: (siteId: string) => compte<FicheLue>(`sites/${siteId}/fiche`, { method: "POST" }),
-  contour: (siteId: string, geometrie: GeometrieParcelle, source: "dessin" | "gps" | "contour_propose" | "import") =>
-    compte<{ surface_mesuree_ha: number }>(`sites/${siteId}/contour`, { method: "PUT", body: JSON.stringify({ geometrie, source }) }),
+  contour: (siteId: string, geometrie: GeometrieParcelle, source: "dessin" | "gps" | "contour_propose" | "import", mesure?: MesureEnvoyee) =>
+    compte<{ surface_mesuree_ha: number }>(`sites/${siteId}/contour`, { method: "PUT", body: JSON.stringify({ geometrie, source, mesure }) }),
+  controler: (siteId: string, surfaceHa: number) =>
+    compte<{ surface_ha: number }>(`sites/${siteId}/controle`, { method: "POST", body: JSON.stringify({ id: crypto.randomUUID(), surface_ha: surfaceHa }) }),
+  decouper: (siteId: string, id: string, parcelles: { nom: string; geometrie: GeometrieParcelle }[], remplacer = false) =>
+    compte<{ parcelles: number }>(`sites/${siteId}/decoupage`, { method: "POST", body: JSON.stringify({ id, parcelles, remplacer }) }),
   traiterAlerte: (alerteId: string, statut: "vue" | "traitee" | "ignoree") =>
     compte<{ id: string; statut: string }>(`alertes/${alerteId}`, { method: "PATCH", body: JSON.stringify({ statut }) }),
   poserRegle: (entrepriseId: string, siteId: string | null, modele: string, seuil?: number) =>

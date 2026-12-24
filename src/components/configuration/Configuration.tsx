@@ -8,9 +8,10 @@ import { createClient } from "@/lib/supabase/client";
 import { lireQuestion } from "@/lib/question-en-attente";
 import { configurerActivite, enregistrerIntentions } from "@/domaines/entreprise/configuration-serveur";
 import {
-  LIBELLE_MODULE, contexteActiviteAConfigurer, erreursConfigurationActivite, modulesPourIntentions, planConfiguration,
+  LIBELLE_MODULE, contexteActiviteAConfigurer, erreursConfigurationActivite, modulesPourIntentions, planConfiguration, suiteDesIntentions,
   type ConfigurationActivite, type EtapeConfiguration,
 } from "@/domaines/entreprise/intentions";
+import { useRubriques } from "@/components/ui/Rubriques";
 import { lireProfil } from "@/domaines/entreprise/profil";
 import { Apercu } from "./Apercu";
 import { EtapeFilieres, EtapeIdentite, EtapeIntentions, EtapeSites, EtapeTailles } from "./Etapes";
@@ -42,6 +43,7 @@ function manque(etape: EtapeConfiguration, b: Brouillon): string | null {
 export function Configuration() {
   const router = useRouter();
   const [supabase] = useState(createClient);
+  const ouvert = useRubriques();
   const [compte, setCompte] = useState<{ id: string; prenom: string } | null>(null);
   const [panne, setPanne] = useState(false);
   const [b, setB] = useState<Brouillon | null>(null);
@@ -95,6 +97,7 @@ export function Configuration() {
   const etapes = etapesDe(b);
   const etape = etapes[Math.min(index, etapes.length - 2)] ?? "intentions";
   const contexte = contexteActiviteAConfigurer(b.intentions);
+  const suite = suiteDesIntentions(b.intentions, ouvert);
   const derniere = index >= etapes.length - 2;
   const probleme = manque(etape, b);
 
@@ -183,7 +186,7 @@ export function Configuration() {
                   {contexte === "entreprise" && b.sites.some((s) => s.trim()) ? <li><b>{b.sites.filter((s) => s.trim()).length} lieu{b.sites.filter((s) => s.trim()).length > 1 ? "x" : ""}</b>{b.sites.filter((s) => s.trim()).join(", ")}</li> : null}
                   {modulesPourIntentions(b.intentions).length > 0 ? <li><b>Pour toi</b>{modulesPourIntentions(b.intentions).map((m) => LIBELLE_MODULE[m]).join(", ")}</li> : null}
                 </ul>
-                <button type="button" className="cs-btn cs-btn-primary" onClick={() => router.push(lireQuestion() ? "/cultisia" : contexte === "projet" ? "/projets" : contexte ? "/accueil" : "/moi")}>{lireQuestion() ? "Poser ma question à Cultisia" : "Entrer dans mon espace"}<ArrowRightIcon size={18} aria-hidden="true" /></button>
+                <button type="button" className="cs-btn cs-btn-primary" onClick={() => router.push(lireQuestion() ? "/cultisia" : suite ? suite : contexte === "projet" ? "/projets" : contexte ? "/accueil" : "/moi")}>{lireQuestion() ? "Poser ma question à Cultisia" : "Entrer dans mon espace"}<ArrowRightIcon size={18} aria-hidden="true" /></button>
               </>
             )}
           </div></div>

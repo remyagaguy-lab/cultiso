@@ -12,7 +12,9 @@ export interface ParcelleLocale {
   id: string;
   nom: string;
   geometrie: GeometrieParcelle | null;
-  source: "dessin" | "contour_propose" | "demo" | null;
+  source: "dessin" | "gps" | "import" | "contour_propose" | "demo" | null;
+  /** Marge sur la surface (ha) quand le contour a été mesuré sur place. */
+  margeHa?: number | null;
   fiche: FicheLue | null;
   ficheLe: string | null;
 }

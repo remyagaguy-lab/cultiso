@@ -10,6 +10,13 @@ describe("rubriques du Marché", () => {
       expect(drapeauDuChemin(c)).not.toBeNull();
   });
 
+  it("n'ouvre jamais un écran d'exemple avec le Marché réel", () => {
+    for (const c of ["/marche/catalogue", "/marche/commandes"]) expect(drapeauDuChemin(c)).toBe("marche.acheter");
+    expect(drapeauDuChemin("/marche/boutique")).toBe("marche.vendre");
+    expect(drapeauDuChemin("/livreur/societe")).toBe("marche.livraison");
+    for (const c of ["/place-du-marche", "/marche/offre/x", "/marche/boutique/ferme", "/marche/demandes", "/api/marche/offres", "/api/marche/livraisons"]) expect(drapeauDuChemin(c)).toBe("commerce.transactionnel");
+  });
+
   it("renvoie vers les prix publics ou ceux de l'application", () => {
     expect(destinationFermee("/place-du-marche")).toBe("/cours-des-prix");
     expect(destinationFermee("/marche/boutique/ferme")).toBe("/cours-des-prix");

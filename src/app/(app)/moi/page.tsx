@@ -6,6 +6,8 @@
  * Les écrans détaillés de chaque module viennent avec la Phase 3 : ici, rien n'est inventé.
  */
 import React from "react";
+import { useRubriques } from "@/components/ui/Rubriques";
+import { AccueilMoi } from "@/components/espaces/types/Moi";
 import { useAppWorkspace } from "@/components/app/AppWorkspaceContext";
 import { LIBELLE_MODULE, type ModulePersonnel } from "@/domaines/entreprise/intentions";
 
@@ -18,7 +20,12 @@ const DESCRIPTION_MODULE: Record<ModulePersonnel, string> = {
   releves_prix: "Relevés de prix : contribuer aux prix constatés sur les marchés.",
 };
 
+/** Tant que les passages ne sont pas ouverts, la page d'attente reste telle qu'elle est en ligne. */
 export default function PageMoi() {
+  return useRubriques()("/moi/evoluer") ? <AccueilMoi /> : <MoiEnAttente />;
+}
+
+function MoiEnAttente() {
   const { user, userDisplayName, profilPersonnel } = useAppWorkspace();
   const modules = profilPersonnel?.modules ?? [];
 

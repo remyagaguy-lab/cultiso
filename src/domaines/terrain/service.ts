@@ -14,7 +14,7 @@ import { ClientPerception, type ZoneParcelle } from "./perception";
 import type { FicheMesuree, GeometrieParcelle } from "./types";
 
 export class ErreurTerrain extends Error {
-  constructor(message: string, readonly code: "invalide" | "introuvable" | "refuse" | "base") {
+  constructor(message: string, readonly code: "invalide" | "introuvable" | "refuse" | "existe" | "base") {
     super(message);
     this.name = "ErreurTerrain";
   }
@@ -42,7 +42,7 @@ export type SiteTerrain = z.infer<typeof schemaSite> & { contour: GeometrieParce
 
 /** Site lu avec les droits de l'utilisateur, et son contour. */
 export async function lireSite(utilisateur: SupabaseClient, siteId: string): Promise<SiteTerrain> {
-  if (!z.uuid().safeParse(siteId).success) throw new ErreurTerrain("Identifiant de site invalide.", "invalide");
+  if (!z.guid().safeParse(siteId).success) throw new ErreurTerrain("Identifiant de site invalide.", "invalide");
   const { data, error } = await utilisateur
     .schema("exploitation")
     .from("sites_terrain")
@@ -69,7 +69,18 @@ export async function definirContour(
   siteId: string,
   geometrie: GeometrieParcelle,
   source: "dessin" | "gps" | "contour_propose" | "import",
+  mesure?: { id: string; methode: string; precision_m: number | null; marge_ha: number | null; points: unknown[] },
 ): Promise<number> {
+  if (mesure) {
+    const r = await utilisateur.schema("exploitation").rpc("enregistrer_mesure", {
+      p_site: siteId, p_methode: mesure.methode, p_geojson: geometrie, p_precision_m: mesure.precision_m, p_marge_ha: mesure.marge_ha, p_points: mesure.points, p_id: mesure.id,
+    });
+    if (!r.error) return Number(r.data);
+    if (r.error.code === "42501") throw new ErreurTerrain("Seuls le propriétaire et le gérant mesurent les parcelles.", "refuse");
+    if (r.error.code === "23514") throw new ErreurTerrain(r.error.message, "invalide");
+    // Fonction absente (migration pas encore appliquée) : le contour s'enregistre quand même, sans son détail.
+    if (r.error.code !== "PGRST202") throw new ErreurTerrain(`Enregistrement de la mesure impossible : ${r.error.message}`, "base");
+  }
   const { data, error } = await utilisateur.schema("exploitation").rpc("definir_contour_site", { p_site: siteId, p_geojson: geometrie, p_source: source });
   if (error) {
     if (error.code === "42501") throw new ErreurTerrain("Seuls le propriétaire et le gérant dessinent les parcelles.", "refuse");

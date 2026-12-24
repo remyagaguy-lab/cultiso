@@ -29,6 +29,13 @@ import {
   BoltIcon,
   CartLarge2Icon,
   WalletMoneyIcon,
+  CalendarIcon,
+  ChefHatIcon,
+  ClipboardListIcon,
+  DocumentTextIcon,
+  FolderWithFilesIcon,
+  ShieldCheckIcon,
+  UsersGroupTwoRoundedIcon,
 } from "@solar-icons/react/linear";
 import {
   Home2Icon as Home2BoldDuotoneIcon,
@@ -46,6 +53,7 @@ import {
   sectionDuContexte,
 } from "@/domaines/entreprise/contextes";
 import { LIBELLE_MODULE } from "@/domaines/entreprise/intentions";
+import { useNotifications } from "./useNotifications";
 import { entrepriseActive, LIBELLE_ROLE, alertesPour, cycle, jourRelatif, tacheParId } from "@/lib/demo";
 import { aUnAcces } from "@/lib/demo/equipe";
 import { useEnLigne } from "@/lib/local/hooks";
@@ -53,21 +61,34 @@ import { useAppWorkspace } from "./AppWorkspaceContext";
 import { useDemo } from "./DemoContext";
 import { CommandPaletteDialog } from "./CommandPaletteDialog";
 import { CultisiaSidePanel } from "./CultisiaSidePanel";
+import { avecCesure, espaceDansCoquille, type IconeCoquille } from "./coquilles";
+import { OngletsCoquille, PanneauCoquille } from "./PanneauCoquille";
+import { useCoquille } from "./useCoquille";
 import { PanneauSecondaireEspace, type ClePanneauSecondaire } from "./PanneauSecondaireEspace";
 import { BandeauHorsLigne, EnregistrerServiceWorker, viderPagesGardees } from "./HorsLigne";
 import { getLocalItem, setLocalItem, subscribeLocalStore } from "./localStore";
 import { IconeCultisia } from "@/components/layout/IconeNav";
 import { dejaEntreIci, noterConfigurationFaite } from "@/components/configuration/brouillon";
-import { ESPACES, espaceDeRoute, espacesVisibles, titreDeRoute, type CleEspace } from "./navigation";
+import { ESPACES, espaceDeRoute, espacesVisibles, titreDeRoute } from "./navigation";
 
 type Icone = React.ComponentType<{ className?: string }>;
 
-const ICONES: Record<CleEspace, { icone: Icone; actif: Icone }> = {
+const ICONES: Record<IconeCoquille, { icone: Icone; actif: Icone }> = {
   accueil: { icone: Home2Icon, actif: Home2BoldDuotoneIcon },
   gestion: { icone: ChecklistMinimalisticIcon, actif: ChecklistMinimalisticBoldDuotoneIcon },
   cultisia: { icone: IconeCultisia, actif: IconeCultisia },
   projets: { icone: Chart2Icon, actif: Chart2BoldDuotoneIcon },
   marche: { icone: GraphNewUpIcon, actif: GraphNewUpBoldDuotoneIcon },
+  cuisine: { icone: ChefHatIcon, actif: ChefHatIcon },
+  moi: { icone: UserIcon, actif: UserIcon },
+  dossiers: { icone: FolderWithFilesIcon, actif: FolderWithFilesIcon },
+  portefeuille: { icone: UsersGroupTwoRoundedIcon, actif: UsersGroupTwoRoundedIcon },
+  rapports: { icone: DocumentTextIcon, actif: DocumentTextIcon },
+  missions: { icone: ClipboardListIcon, actif: ClipboardListIcon },
+  agenda: { icone: CalendarIcon, actif: CalendarIcon },
+  gains: { icone: WalletMoneyIcon, actif: WalletMoneyIcon },
+  verifications: { icone: ShieldCheckIcon, actif: ShieldCheckIcon },
+  supervision: { icone: EyeIcon, actif: EyeIcon },
 };
 
 const abonnerRien = () => () => {};
@@ -95,6 +116,8 @@ function routeAlerte(source: string, cible: string): string {
 
 function parentDeRoute(chemin: string | null): string | null {
   if (!chemin || chemin === "/accueil") return null;
+  const cadre = chemin.match(/^\/(moi|partenaire|expert|equipe)(\/.+)?$/);
+  if (cadre) return cadre[2] ? `/${cadre[1]}` : null;
   const matchBudget = chemin.match(/^\/gestion\/cycles\/([^/]+)\/budget/);
   if (matchBudget) return `/gestion/cycles/${matchBudget[1]}`;
   if (/^\/gestion\/cycles\/[^/]+/.test(chemin)) return "/gestion";
@@ -108,6 +131,7 @@ function parentDeRoute(chemin: string | null): string | null {
   if (chemin === "/marche/prix/proposer") return "/marche/prix";
   if (chemin === "/marche/prix" || chemin === "/marche") return "/accueil";
   if (chemin.startsWith("/marche/")) return "/marche/prix";
+  if (chemin.startsWith("/livreur/")) return "/livreur";
   if (chemin.startsWith("/cultisia/experts/")) return "/cultisia/experts";
   if (chemin.startsWith("/cultisia/")) return "/cultisia";
   if (chemin.startsWith("/experts/")) return "/cultisia/experts";
@@ -125,6 +149,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     userDisplayName,
     userInitials,
     tokensBalance,
+    accesIA,
     workspaces,
     activeWorkspace,
     setActiveWorkspaceId,
@@ -162,8 +187,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
   const isPinned = epingleChoisi && estOrdinateur;
 
-  const [espaceSurvole, setEspaceSurvole] = useState<ClePanneauSecondaire | null>(null);
-  const [espaceMobileTiroir, setEspaceMobileTiroir] = useState<ClePanneauSecondaire | null>(null);
+  const [espaceSurvole, setEspaceSurvole] = useState<string | null>(null);
+  const [espaceMobileTiroir, setEspaceMobileTiroir] = useState<string | null>(null);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [themeMode, setThemeMode] = useState<CultisoThemeMode>("light");
   const [themePref, setThemePref] = useState<CultisoThemeMode | "system">("light");
@@ -282,7 +307,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const ouvrirSurvolEspace = (cle: ClePanneauSecondaire) => {
+  const ouvrirSurvolEspace = (cle: string) => {
     if (isPinned || bloquerSurvolRef.current) return;
     annulerFermeture();
     setEspaceSurvole(cle);
@@ -315,9 +340,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return null;
   }, [estExploitationPrete, pathname]);
 
-  const espaceActif = espaceDeRoute(pathname);
+  const cadre = useCoquille();
+  const autreCadre = cadre.nom !== "entreprise";
+  const espaceEntreprise = espaceDeRoute(pathname);
+  const espaceCadre = cadre.espaces ? espaceDansCoquille(cadre.espaces, pathname ?? "") : undefined;
+  const espaceActif: { cle: string; nom: string; href: string } | undefined = autreCadre ? espaceCadre : espaceEntreprise;
   const titreEcran = titreDeRoute(pathname);
-  const contexteCultisia = espaceActif?.cle ?? "cultisia";
+  const contexteCultisia = espaceEntreprise?.cle ?? "cultisia";
 
   const titreAriane = useMemo(() => {
     if (!pathname) return titreEcran;
@@ -358,9 +387,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [estExploitationPrete, membreActif, etatLocal.equipe],
   );
 
+  /** Ce que montrent le rail et la barre du bas : les cinq espaces de l'entreprise, ou les onglets de l'autre cadre. */
+  const onglets: { cle: string; nom: string; href: string; icone: IconeCoquille }[] = cadre.espaces ?? espaces.map((e) => ({ cle: e.cle, nom: e.nom, href: e.href, icone: e.cle }));
+
   // Recalculé à chaque rendu : les alertes dépendent de l'équipe et des saisies de l'entreprise active.
   const alertes = estExploitationPrete ? alertesPour(membreActif) : [];
   const nbImportantes = alertes.filter((a) => a.niveau === "important").length;
+  const { notifications, nonLues, lire: lireNotification } = useNotifications();
+  const nbCloche = nbImportantes + nonLues;
   const peutAdministrer = !estExploitationPrete || membreActif.role === "proprietaire" || membreActif.role === "gerant";
 
   const libelleSource = (source: string) => {
@@ -381,8 +415,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   /* ---------- Menus ---------- */
 
   // Le sélecteur de contextes (Phase 2) : Moi, Mes entreprises, Mes postes, Partenaires, Cultiso.
+  const tousContextes: typeof contextes =
+    cadre.passagesOuverts && !contextes.some((c) => c.genre === "moi")
+      ? [{ id: "moi", genre: "moi", nom: "Moi", famille: null, role: null, ville: null, modules: [] }, ...contextes]
+      : contextes;
+  const nomContexte = cadre.nom === "moi" ? "Moi" : cadre.nom === "expert" ? "Expert Cultiso" : cadre.nom === "equipe" ? "Équipe Cultiso" : activeWorkspace.name;
   const groupesContextes = ORDRE_SECTIONS.flatMap((section) => {
-    const liste = contextes.filter((c) => sectionDuContexte(c) === section);
+    const liste = tousContextes.filter((c) => sectionDuContexte(c) === section);
     if (liste.length === 0) return [];
     return [
       {
@@ -391,7 +430,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         label: <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">{LIBELLE_SECTION[section]}</span>,
         children: liste.map((c) => {
           if (c.genre === "moi") {
-            const actif = pathname === "/moi" || pathname.startsWith("/moi/");
+            const actif = cadre.nom === "moi" || pathname === "/moi" || pathname.startsWith("/moi/");
             return {
               key: "ctx-moi",
               onClick: () => router.push("/moi"),
@@ -409,12 +448,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             };
           }
           const ws = workspaces.find((w) => w.id === c.id);
-          const actif = c.id === activeWorkspace.id && !(pathname === "/moi" || pathname.startsWith("/moi/"));
+          const actif = c.id === activeWorkspace.id && !["moi", "expert", "equipe"].includes(cadre.nom) && !pathname.startsWith("/moi");
           return {
             key: c.id,
             onClick: () => {
               setActiveWorkspaceId(c.id);
-              if (pathname === "/moi" || pathname.startsWith("/moi/")) router.push("/accueil");
+              if (c.famille === "partenaire" && cadre.passagesOuverts) router.push("/partenaire");
+              else if (autreCadre || pathname.startsWith("/moi")) router.push("/accueil");
             },
             label: (
               <div className="flex items-center justify-between gap-4 py-0.5 min-w-[230px]">
@@ -445,10 +485,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     ];
   });
 
+  // Les rôles donnés par Cultiso ne sont pas des entreprises : ils s'ajoutent, sans rien remplacer.
+  const rolesCultiso = [
+    { cle: "expert", ouvert: cadre.estExpert, nom: "Expert Cultiso", href: "/expert" },
+    { cle: "equipe", ouvert: cadre.estEquipe, nom: "Équipe Cultiso", href: "/equipe" },
+  ]
+    .filter((r) => r.ouvert)
+    .map((r) => ({
+      key: `role-${r.cle}`,
+      onClick: () => router.push(r.href),
+      label: (
+        <div className="flex items-center justify-between gap-4 py-0.5 min-w-[230px] text-[14px] font-semibold text-foreground">
+          {r.nom}
+          {cadre.nom === r.cle && <CheckCircleIcon className="w-4 h-4 text-t-brand shrink-0" aria-label="Contexte actif" />}
+        </div>
+      ),
+    }));
+
   const workspaceMenu = {
     items: [
       ...groupesContextes,
-      ...(peutAdministrer
+      ...rolesCultiso,
+      ...(peutAdministrer && !["moi", "expert", "equipe"].includes(cadre.nom)
         ? [
             { type: "divider" as const },
             {
@@ -528,13 +586,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "bg-sunken text-muted border border-border"
               }`}
             >
-              {nbImportantes > 0 ? `${nbImportantes} urgente${nbImportantes > 1 ? "s" : ""}` : "À jour"}
+              {nbImportantes > 0 ? `${nbImportantes} urgente${nbImportantes > 1 ? "s" : ""}` : nonLues > 0 ? `${nonLues} à lire` : "À jour"}
             </span>
           </div>
         ),
         children: [],
       },
-      ...(alertes.length === 0
+      ...notifications.slice(0, 5).map((n) => ({
+        key: `n-${n.id}`,
+        label: (
+          <div className="max-w-[310px] py-1 whitespace-normal">
+            <div className={`text-[13.5px] leading-5 text-foreground ${n.lue_le ? "" : "font-semibold"}`}>{n.titre}</div>
+            {n.corps && <div className="text-[12.5px] leading-4.5 text-muted mt-0.5">{n.corps}</div>}
+          </div>
+        ),
+        onClick: () => {
+          lireNotification(n.id);
+          if (n.lien) router.push(n.lien);
+        },
+      })),
+      ...(alertes.length === 0 && notifications.length > 0
+        ? []
+        : alertes.length === 0
         ? [{ key: "aucune", disabled: true, label: <span className="text-[14px] text-muted">Rien de nouveau.</span> }]
         : alertes.slice(0, 5).map((a) => ({
             key: a.id,
@@ -669,7 +742,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           { key: "compte-notif", label: "Notifications", icon: <BellIcon className="w-4 h-4" />, onClick: () => router.push("/compte?onglet=notifications") },
           {
             key: "compte-credits",
-            label: tokensBalance === null ? "Abonnement & crédits" : `Abonnement & crédits (${tokensBalance.toLocaleString("fr-FR")})`,
+            label: accesIA?.illimite ? "Abonnement & crédits (illimité)" : tokensBalance === null ? "Abonnement & crédits" : `Abonnement & crédits (${tokensBalance.toLocaleString("fr-FR")})`,
             icon: <BoltIcon className="w-4 h-4 text-t-action" />,
             onClick: () => router.push("/compte?onglet=abonnement"),
           },
@@ -722,10 +795,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const espaceRouteCourante: ClePanneauSecondaire = pathname?.startsWith("/compte")
     ? "compte"
-    : espaceActif?.cle ?? "accueil";
-  const espaceSecondaireCourant: ClePanneauSecondaire = espaceSurvole ?? espaceRouteCourante;
-  const espaceMobileCourant: ClePanneauSecondaire = espaceMobileTiroir ?? espaceRouteCourante;
+    : espaceEntreprise?.cle ?? "accueil";
+  const espaceSecondaireCourant: ClePanneauSecondaire = (espaceSurvole as ClePanneauSecondaire | null) ?? espaceRouteCourante;
+  const espaceMobileCourant: ClePanneauSecondaire = (espaceMobileTiroir as ClePanneauSecondaire | null) ?? espaceRouteCourante;
 
+  const ongletCadre = (cle: string | null) => cadre.espaces?.find((e) => e.cle === cle) ?? espaceCadre ?? cadre.espaces?.[0];
+  const espaceTiroir = ongletCadre(espaceMobileTiroir);
+  const panneauAncre = ongletCadre(null);
+  const panneauSurvole = ongletCadre(espaceSurvole);
   const estSurCultisia = Boolean(pathname?.startsWith("/cultisia"));
 
   if (seuil) {
@@ -773,9 +850,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex-1 flex flex-col justify-start px-0.5 pt-2 pb-3 min-h-0 overflow-hidden">
           <ul className="list-none m-0 p-0 flex flex-col gap-1.5">
-            {espaces.map((e) => {
+            {onglets.map((e) => {
               const actif = espaceActif?.cle === e.cle;
-              const { icone, actif: iconeActive } = ICONES[e.cle];
+              const { icone, actif: iconeActive } = ICONES[e.icone];
               const Icone = actif ? iconeActive : icone;
               return (
                 <li key={e.cle}>
@@ -788,7 +865,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className={classeItemRail(actif)}
                   >
                     <span className={classeCaseRail(actif)}><Icone className="w-(--icone-nav) h-(--icone-nav) shrink-0" /></span>
-                    <span className="text-[11px] leading-[14px] text-center truncate w-full">{e.nom}</span>
+                    <span className="text-[11px] leading-[13px] text-center w-full">{avecCesure(e.nom)}</span>
                   </Link>
                 </li>
               );
@@ -805,7 +882,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             isCultisiaOpen ? "w-[212px] xl:w-[224px] 2xl:w-[236px]" : "w-[228px] 2xl:w-[244px]"
           }`}
         >
-          <PanneauSecondaireEspace
+          {autreCadre && panneauAncre ? (
+<PanneauCoquille espace={panneauAncre} isPinned onTogglePin={togglePinned} />
+) : (
+<PanneauSecondaireEspace
             espace={espaceRouteCourante}
             membre={membreActif}
             estDemo={estDemo}
@@ -817,6 +897,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             peutAdministrer={peutAdministrer}
             onTogglePin={togglePinned}
           />
+)}
         </aside>
       )}
 
@@ -828,7 +909,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onMouseLeave={planifierFermetureSurvol}
           className="hidden md:flex flex-col fixed left-[60px] top-2 bottom-2 w-[248px] rounded-[var(--ork-use-radius-card)] border border-border bg-surface shadow-overlay z-40 overflow-hidden"
         >
-          <PanneauSecondaireEspace
+          {autreCadre && panneauSurvole ? (
+<PanneauCoquille espace={panneauSurvole} isPinned={false} onTogglePin={estOrdinateur ? togglePinned : undefined} onNavigate={() => setEspaceSurvole(null)} />
+) : (
+<PanneauSecondaireEspace
             espace={espaceSecondaireCourant}
             membre={membreActif}
             estDemo={estDemo}
@@ -842,6 +926,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onTogglePin={estOrdinateur ? togglePinned : undefined}
             onNavigate={() => setEspaceSurvole(null)}
           />
+)}
         </aside>
       )}
 
@@ -879,10 +964,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Dropdown menu={workspaceMenu} trigger={["click"]} placement="bottomRight">
               <button
                 type="button"
-                aria-label={`Entreprise active : ${activeWorkspace.name}`}
+                aria-label={`Contexte actif : ${nomContexte}`}
                 className="cul-focus px-2 h-8 rounded-[var(--ork-use-radius-control)] bg-sunken border border-border text-[11.5px] font-semibold text-foreground max-w-[120px] truncate"
               >
-                {activeWorkspace.name}
+                {nomContexte}
               </button>
             </Dropdown>
             <button
@@ -902,9 +987,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <>
               <div className="w-16 shrink-0 bg-sunken/70 border-r border-border py-2.5 px-1 flex flex-col justify-start items-center overflow-hidden">
                 <ul className="list-none m-0 p-0 flex flex-col gap-1.5 w-full">
-                  {espaces.map((e) => {
-                    const actif = espaceMobileCourant === e.cle;
-                    const { icone, actif: iconeActive } = ICONES[e.cle];
+                  {onglets.map((e) => {
+                    const actif = (autreCadre ? espaceTiroir?.cle : espaceMobileCourant) === e.cle;
+                    const { icone, actif: iconeActive } = ICONES[e.icone];
                     const Icone = actif ? iconeActive : icone;
                     return (
                       <li key={e.cle}>
@@ -915,7 +1000,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           className={`${classeItemRail(actif)} border-0 cursor-pointer ${actif ? "" : "bg-transparent"}`}
                         >
                           <span className={classeCaseRail(actif)}><Icone className="w-(--icone-nav) h-(--icone-nav) shrink-0" /></span>
-                          <span className="text-[11px] leading-[14px] text-center truncate w-full">{e.nom}</span>
+                          <span className="text-[11px] leading-[13px] text-center w-full">{avecCesure(e.nom)}</span>
                         </button>
                       </li>
                     );
@@ -923,7 +1008,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </ul>
               </div>
               <div className="flex-1 min-w-0">
-                <PanneauSecondaireEspace
+                {autreCadre && espaceTiroir ? (
+<PanneauCoquille espace={espaceTiroir} isPinned onNavigate={() => { setIsMobileDrawerOpen(false); setEspaceMobileTiroir(null); }} />
+) : (
+<PanneauSecondaireEspace
                   espace={espaceMobileCourant}
                   membre={membreActif}
                   estDemo={estDemo}
@@ -938,6 +1026,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     setEspaceMobileTiroir(null);
                   }}
                 />
+)}
               </div>
             </>
           )}
@@ -971,14 +1060,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Dropdown menu={workspaceMenu} trigger={["click"]} placement="bottomLeft">
               <button
                 type="button"
-                aria-label={`Changer d'entreprise. Entreprise active : ${activeWorkspace.name}`}
-                title={`${activeWorkspace.name} — changer d'entreprise`}
+                aria-label={`Changer de contexte. Contexte actif : ${nomContexte}`}
+                title={`${nomContexte} : changer de contexte`}
                 className="cul-focus hidden md:inline-flex items-center gap-1.5 h-7 px-2 rounded-[8px] border border-border bg-surface hover:bg-sunken text-[12.5px] font-semibold text-foreground transition-colors max-w-[190px] shrink-0"
               >
                 <span className="w-4.5 h-4.5 rounded-[5px] bg-primary text-on-primary text-[9.5px] font-bold flex items-center justify-center shrink-0">
-                  {activeWorkspace.name.slice(0, 2).toUpperCase()}
+                  {nomContexte.slice(0, 2).toUpperCase()}
                 </span>
-                <span className="hidden md:inline lg:hidden xl:inline truncate">{activeWorkspace.name}</span>
+                <span className="hidden md:inline lg:hidden xl:inline truncate">{nomContexte}</span>
                 <AltArrowDownIcon className="w-3 h-3 text-muted shrink-0" aria-hidden="true" />
               </button>
             </Dropdown>
@@ -1073,6 +1162,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {themeMode === "dark" ? <SunIcon className="w-4 h-4 text-[var(--cul-amber-fg)]" aria-hidden="true" /> : <MoonIcon className="w-4 h-4" aria-hidden="true" />}
             </button>
 
+            {!autreCadre && (
             <Dropdown menu={quickCreateMenu} trigger={["click"]} placement="bottomRight">
               <button
                 type="button"
@@ -1083,17 +1173,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Créer
               </button>
             </Dropdown>
+            )}
 
             <Dropdown menu={notificationMenu} trigger={["click"]} placement="bottomRight">
               <button
                 type="button"
-                aria-label={nbImportantes > 0 ? `Notifications, ${nbImportantes} à traiter` : "Notifications"}
+                aria-label={nbCloche > 0 ? `Notifications, ${nbCloche} à voir` : "Notifications"}
                 className="cul-focus relative w-7 h-7 flex items-center justify-center rounded-[7px] text-muted hover:text-foreground hover:bg-sunken transition-colors"
               >
                 <BellIcon className="w-4 h-4" />
-                {nbImportantes > 0 && (
+                {nbCloche > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-danger text-on-danger text-[9.5px] font-bold flex items-center justify-center" aria-hidden="true">
-                    {nbImportantes}
+                    {nbCloche}
                   </span>
                 )}
               </button>
@@ -1127,6 +1218,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 : "overflow-y-auto custom-scrollbar max-md:pb-24"
             }`}
           >
+            {autreCadre && <OngletsCoquille espace={espaceCadre} />}
             {children}
           </main>
           {!estSurCultisia && <CultisiaSidePanel barreEpinglee={isPinned} />}
@@ -1134,7 +1226,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* ══ Créer, sous le pouce (téléphone) ══ */}
-      {estExploitationPrete && !estSurCultisia && pathname !== "/gestion/taches" && (
+      {estExploitationPrete && !autreCadre && !estSurCultisia && pathname !== "/gestion/taches" && (
         <Dropdown menu={quickCreateMenu} trigger={["click"]} placement="topRight">
           <button type="button" aria-label="Créer" className="cul-focus sm:hidden fixed right-4 bottom-20 z-30 w-12 h-12 rounded-2xl bg-primary text-on-action shadow-overlay flex items-center justify-center border-0">
             <AddCircleIcon className="w-7 h-7" aria-hidden="true" />
@@ -1147,9 +1239,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Les espaces de Cultiso"
         className="md:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-border flex justify-around items-stretch h-16 z-30"
       >
-        {espaces.map((e) => {
+        {onglets.map((e) => {
           const actif = espaceActif?.cle === e.cle;
-          const { icone, actif: iconeActive } = ICONES[e.cle];
+          const { icone, actif: iconeActive } = ICONES[e.icone];
           const Icone = actif ? iconeActive : icone;
           return (
             <Link

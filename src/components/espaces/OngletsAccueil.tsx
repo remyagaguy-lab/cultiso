@@ -8,8 +8,10 @@ import {
   ChartSquareIcon,
   CheckCircleIcon,
   Home2Icon,
+  UsersGroupTwoRoundedIcon,
 } from "@solar-icons/react/linear";
 import { useDemo } from "@/components/app/DemoContext";
+import { useRubriques } from "@/components/ui/Rubriques";
 import { alertesPour } from "@/lib/demo";
 
 export const ONGLETS_ACCUEIL = [
@@ -17,11 +19,13 @@ export const ONGLETS_ACCUEIL = [
   { href: "/accueil/aujourdhui", libelle: "À faire", exact: false, icone: CheckCircleIcon },
   { href: "/accueil/point", libelle: "Le point avec toi", exact: false, icone: ChartSquareIcon },
   { href: "/accueil/alertes", libelle: "Alertes", exact: false, icone: BellIcon },
+  { href: "/accueil/liens", libelle: "Mes partages", exact: false, icone: UsersGroupTwoRoundedIcon },
 ] as const;
 
 export function OngletsAccueil({ children }: { children: React.ReactNode }) {
-  const { estExploitationPrete, membreActif } = useDemo();
+  const { estDemo, estExploitationPrete, membreActif } = useDemo();
   const chemin = usePathname() ?? "/accueil";
+  const ouvert = useRubriques();
 
   if (!estExploitationPrete) return <>{children}</>;
 
@@ -33,7 +37,7 @@ export function OngletsAccueil({ children }: { children: React.ReactNode }) {
         <div className="max-w-[1280px] mx-auto px-4 flex items-center justify-between gap-2">
           <nav aria-label="Accueil" className="min-w-0 flex-1 overflow-x-auto no-scrollbar">
             <ul className="m-0 p-0 pr-5 list-none flex items-center gap-1.5 py-2">
-              {ONGLETS_ACCUEIL.map((o) => {
+              {ONGLETS_ACCUEIL.filter((o) => ouvert(o.href) && !(estDemo && o.href === "/accueil/liens")).map((o) => {
                 const Icone = o.icone;
                 const actif = o.exact ? chemin === o.href : chemin === o.href || chemin.startsWith(`${o.href}/`);
                 return (

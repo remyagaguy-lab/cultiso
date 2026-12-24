@@ -4,9 +4,13 @@
  * - Débit APRÈS l'appel, selon la consommation réelle.
  * - Aucune recharge automatique. 20 000 jetons offerts une seule fois (solde absent = jamais débité).
  * - Le solde est celui de l'ENTREPRISE (schéma `compte`, v0.3) ; sans entreprise, repli sur le solde personnel d'avant.
+ * - Le super admin du site n'a pas de limite : la base répond `SOLDE_ILLIMITE`, et sa consommation reste notée (`compte.usages_ia`).
  */
 
 export const SOLDE_INITIAL = 20000;
+
+/** Valeur rendue par la base pour un compte sans limite (20261224096000_acces_ia_et_mesure.sql). Jamais affichée. */
+export const SOLDE_ILLIMITE = 2147483647;
 
 export class CreditsEpuises extends Error {
   constructor(readonly solde: number) {

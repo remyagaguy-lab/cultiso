@@ -16,7 +16,7 @@ export const ESPACES: Espace[] = [
   { cle: "gestion", nom: "Gestion", href: "/gestion", prefixes: ["/gestion", "/cultima"] },
   { cle: "cultisia", nom: "Cultisia", href: "/cultisia", prefixes: ["/cultisia", "/experts", "/cultiseil"] },
   { cle: "projets", nom: "Projets", href: "/projets", prefixes: ["/projets", "/cultiplan", "/explorer"] },
-  { cle: "marche", nom: "Marché", href: "/marche/prix", prefixes: ["/marche", "/marches"] },
+  { cle: "marche", nom: "Marché", href: "/marche/prix", prefixes: ["/marche", "/marches", "/livreur"] },
 ];
 
 function correspond(chemin: string, prefixe: string): boolean {
@@ -66,14 +66,15 @@ export const TITRES_ROUTES: [string, string][] = [
   ["/marche/catalogue", "Place de marché"],
   ["/marche/demandes-b2b", "Devis & Contrats B2B"],
   ["/marche/demandes", "Demandes & WhatsApp"],
-  ["/marche/commandes", "Suivi & livraisons"],
+  ["/livreur/societe", "Société de livraison"],
+  ["/livreur", "Mes courses"],
+  ["/marche/commandes", "Mes achats"],
   ["/marche/prix/proposer", "Proposer un prix"],
   ["/marche/prix", "Cours des prix"],
   ["/marche/boutique", "Ma boutique"],
   ["/marche/annuaire", "Annuaire"],
   ["/marche", "Marché"],
   ["/marches", "Cours des prix"],
-  ["/livreur", "Livreur"],
   ["/stockage", "Stockage"],
   ["/admin/marche", "Admin Marché"],
   ["/cultisia/experts/nouvelle", "Demander un expert"],
@@ -82,11 +83,39 @@ export const TITRES_ROUTES: [string, string][] = [
   ["/cultiseil", "Experts"],
   ["/cultisia", "Cultisia"],
   ["/compte", "Compte"],
+  ["/accueil/liens", "Mes partages"],
+  ["/gestion/missions", "Travail saisonnier"],
+  ["/gestion/cooperative", "Coopérative"],
+  ["/gestion/conservation", "Conservation"],
+  ["/marche/listes", "Mes listes d'achat"],
+  ["/moi/cuisine", "Cuisine"],
+  ["/moi/travail", "Travail"],
+  ["/moi/formations", "Formations"],
+  ["/moi/releves", "Relevés de prix"],
+  ["/moi/evoluer", "Faire plus"],
+  ["/moi/devenir", "Devenir partenaire ou expert"],
+  ["/moi/suivis", "Mes suivis"],
+  ["/moi", "Mon espace"],
+  ["/partenaire/dossiers", "Dossiers"],
+  ["/partenaire/suivis", "Portefeuille"],
+  ["/partenaire/programmes", "Programmes"],
+  ["/partenaire/formations", "Formations"],
+  ["/partenaire/rapports", "Rapports"],
+  ["/partenaire", "Accueil"],
+  ["/expert/missions", "Missions"],
+  ["/expert/agenda", "Agenda"],
+  ["/expert/gains", "Gains"],
+  ["/expert", "Accueil"],
+  ["/equipe/verifications", "Vérifications"],
+  ["/equipe/supervision", "Supervision"],
+  ["/equipe/releves", "Relevés de prix"],
+  ["/equipe", "Accueil"],
 ];
 
 export function titreDeRoute(chemin: string | null | undefined): string {
   if (!chemin) return "Espace Cultiso";
-  const trouve = TITRES_ROUTES.find(([prefixe]) => correspond(chemin, prefixe));
+  // Le préfixe le plus long l'emporte : « /accueil/liens » avant « /accueil ».
+  const trouve = TITRES_ROUTES.filter(([prefixe]) => correspond(chemin, prefixe)).sort((a, b) => b[0].length - a[0].length)[0];
   return trouve ? trouve[1] : "Espace Cultiso";
 }
 

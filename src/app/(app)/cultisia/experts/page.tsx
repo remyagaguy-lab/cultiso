@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { CheckCircleIcon, ClockCircleIcon, DocumentTextIcon } from "@solar-icons/react/linear";
+import { SuitesExpert, SuiteDemande } from "@/components/espaces/types/SuitesExpert";
 import { useDemo } from "@/components/app/DemoContext";
 import { SiDemo } from "@/components/espaces/SiDemo";
 import { Carte, EnTeteEcran, EtatVide, PageEspace } from "@/components/espaces/Structure";
@@ -130,6 +131,7 @@ export default function PageExperts() {
                 ))}
               </div>
 
+              <SuitesExpert>
               <ul className="m-0 p-0 list-none grid gap-3 grid-cols-1 lg:grid-cols-2">
                 {affichees.map((d) => {
                   const estRepondue = d.statut === "repondue";
@@ -152,6 +154,7 @@ export default function PageExperts() {
                         <h2 className="m-0 font-title text-[15px] leading-5 font-semibold text-foreground line-clamp-2">{d.sujet}</h2>
 
                         {d.reponse && <p className="m-0 text-[13px] leading-5 text-foreground whitespace-pre-line">{d.reponse}</p>}
+                        <SuiteDemande id={d.id} repondue={estRepondue} />
 
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
                           {d.lie_a && (
@@ -201,6 +204,7 @@ export default function PageExperts() {
                   );
                 })}
               </ul>
+              </SuitesExpert>
             </>
           )}
         </PageEspace>

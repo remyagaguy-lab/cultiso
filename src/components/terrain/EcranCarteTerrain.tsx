@@ -13,10 +13,12 @@ import { surfaceHa } from "@/domaines/terrain/geometrie";
 import type { LectureMeteo } from "@/domaines/terrain/interpretation";
 import type { FicheLue } from "@/domaines/terrain/service";
 import type { ContourPropose, GeometrieParcelle, Previsions } from "@/domaines/terrain/types";
-import { essai, jetonSession, monCompte, type SiteListe, type SuiviSite } from "@/lib/terrain/client-api";
+import { ErreurTerrainApi, essai, jetonSession, monCompte, type MesureEnvoyee, type SiteListe, type SuiviSite } from "@/lib/terrain/client-api";
 import { ecrireParcelles, lireParcelles, nomLibre, nouvelId, surface, type ParcelleLocale } from "@/lib/terrain/parcelles-locales";
 import type { MagasinCles } from "@/lib/local/stockage";
 import type { ModeCarte, Superposition } from "./CarteTerrain";
+import { DecoupageTerrain } from "./DecoupageTerrain";
+import { MesureTerrain } from "./MesureTerrain";
 import { FicheParcelle, MeteoSemaine, SimulateurRendement } from "./PanneauxTerrain";
 import { AlertesSite, AppareilsSite, DroneSite, ReglesSite } from "./SuiviCompte";
 
@@ -66,6 +68,14 @@ export function EcranCarteTerrain() {
   const [fiche, setFiche] = useState<EtatCharge<true>>(VIDE);
   const [meteo, setMeteo] = useState<{ pour: GeometrieParcelle; erreur: string | null; valeur: { previsions: Previsions; lecture: LectureMeteo | null } | null } | null>(null);
   const [annonce, setAnnonce] = useState<string | null>(null);
+  const [mesureOuverte, setMesureOuverte] = useState(false);
+  const [decoupageOuvert, setDecoupageOuvert] = useState(false);
+  const [apercu, setApercu] = useState<{ g: GeometrieParcelle | null; position: { lng: number; lat: number } | null }>({ g: null, position: null });
+  const montrerApercu = useCallback((g: GeometrieParcelle | null, position: { lng: number; lat: number } | null) => setApercu({ g, position }), []);
+  const fermerMesure = () => {
+    setMesureOuverte(false);
+    setApercu({ g: null, position: null });
+  };
 
   /* ---------- Chargement : compte avec sites, sinon essai local ---------- */
 
@@ -135,6 +145,8 @@ export function EcranCarteTerrain() {
     mode === "compte" ? (suivi?.fiche ? { fiche: suivi.fiche, le: suivi.fiche.calculeeLe } : null) : locale?.fiche ? { fiche: locale.fiche, le: locale.ficheLe } : null;
 
   function choisir(id: string) {
+    fermerMesure();
+    setDecoupageOuvert(false);
     setSelection(id);
     setModeCarte("voir");
     setBrouillon(null);
@@ -160,20 +172,58 @@ export function EcranCarteTerrain() {
 
   /* ---------- Contour : dessin, correction, proposition depuis les images ---------- */
 
-  async function enregistrerContour(g: GeometrieParcelle, source: "dessin" | "contour_propose") {
+  async function enregistrerContour(g: GeometrieParcelle, source: "dessin" | "gps" | "import" | "contour_propose", mesure?: MesureEnvoyee) {
     if (!selection) return;
     if (mode === "compte") {
-      const r = await monCompte.contour(selection, g, source);
+      const r = await monCompte.contour(selection, g, source, mesure);
       await chargerSuivi(selection);
       setSites((avant) => avant.map((s) => (s.id === selection ? { ...s, dessine: true, surface_mesuree_ha: r.surface_mesuree_ha } : s)));
       setAnnonce(`Contour enregistré : ${r.surface_mesuree_ha.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} ha.`);
     } else {
-      sauverLocales(locales.map((p) => (p.id === selection ? { ...p, geometrie: g, source, fiche: null, ficheLe: null } : p)));
+      sauverLocales(locales.map((p) => (p.id === selection ? { ...p, geometrie: g, source, margeHa: mesure?.marge_ha ?? null, fiche: null, ficheLe: null } : p)));
       setAnnonce(`Contour gardé sur cet appareil : ${surfaceHa(g).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} ha.`);
     }
     setModeCarte("voir");
     setBrouillon(null);
     setProposition(VIDE);
+  }
+
+  /** Les parcelles s'ajoutent au terrain, qui garde son contour et son histoire. */
+  async function creerParcelles(id: string, parts: { nom: string; geometrie: GeometrieParcelle }[]) {
+    if (!selection || !choisie) return;
+    if (mode === "compte") {
+      try {
+        await monCompte.decouper(selection, id, parts);
+      } catch (e) {
+        if (!(e instanceof ErreurTerrainApi) || e.statut !== 409) throw e;
+        if (!window.confirm(`${e.message} Les remplacer par ces ${parts.length} parcelles ?`)) return;
+        await monCompte.decouper(selection, id, parts, true);
+      }
+      const { sites: liste } = await monCompte.sites();
+      setSites(liste);
+      const nouvelles = liste.filter((s) => s.dessine && !suivis[s.id]);
+      await Promise.allSettled(nouvelles.map((s) => chargerSuivi(s.id)));
+    } else {
+      sauverLocales([
+        ...locales,
+        ...parts.map((p): ParcelleLocale => ({ id: nouvelId(), nom: p.nom.slice(-80), geometrie: p.geometrie, source: locale?.source ?? "dessin", fiche: null, ficheLe: null })),
+      ]);
+    }
+    setDecoupageOuvert(false);
+    setAnnonce(`${parts.length} parcelles créées dans « ${choisie.nom} ».`);
+  }
+
+  async function garderControle(ha: number) {
+    if (selection && mode === "compte") {
+      await monCompte.controler(selection, ha);
+      await chargerSuivi(selection);
+    }
+    const ecart = geometrie ? (surfaceHa(geometrie) / ha - 1) * 100 : null;
+    setAnnonce(
+      `Contrôle au décamètre : ${(ha * 1e4).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} m².` +
+        (ecart === null ? "" : ` Le contour donne ${Math.abs(ecart).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} % ${ecart >= 0 ? "de plus" : "de moins"}.`),
+    );
+    fermerMesure();
   }
 
   async function valider() {
@@ -261,6 +311,17 @@ export function EcranCarteTerrain() {
 
   const meteoCourante = meteo && meteo.pour === geometrie ? meteo : null;
   const surfaceChoisie = choisie?.geometrie ? surface(choisie) : null;
+  const mesureActuelle = suivi?.mesures?.find((m) => m.actuelle);
+  const controle = suivi?.mesures?.find((m) => m.methode === "decametre");
+  const marge = mode === "compte" ? (mesureActuelle?.marge_ha ?? null) : (locale?.margeHa ?? null);
+  const origine = mode === "compte" ? (mesureActuelle?.methode === "releve_geometre" ? "import" : mesureActuelle ? "gps" : "dessin") : locale?.source;
+  const enHa = (v: number) => v.toLocaleString("fr-FR", { maximumFractionDigits: 3 });
+  const origineContour =
+    (marge !== null
+      ? `Mesuré sur place, à ${enHa(marge)} ha près.`
+      : origine === "import"
+        ? "Contour venu d'un relevé : sa précision est écrite sur le plan."
+        : "Contour tracé sur la carte : la surface est approximative. Mesure sur place pour connaître la marge.") + (controle ? ` Contrôle au décamètre : ${enHa(controle.surface_ha)} ha.` : "");
   const enEdition = modeCarte === "dessiner" || modeCarte === "modifier";
 
   return (
@@ -294,7 +355,8 @@ export function EcranCarteTerrain() {
               onBrouillon={setBrouillon}
               onPoint={pointChoisi}
               superposition={superposition}
-              proposition={proposition.valeur ? (proposition.valeur.geometrie as GeometrieParcelle) : null}
+              proposition={apercu.g ?? (proposition.valeur ? (proposition.valeur.geometrie as GeometrieParcelle) : null)}
+              repere={apercu.position}
             />
           </div>
 
@@ -320,9 +382,17 @@ export function EcranCarteTerrain() {
                     Nouvelle parcelle
                   </button>
                 )}
+                <button type="button" className={boutonAction} disabled={!selection || mesureOuverte} onClick={() => { setDecoupageOuvert(false); setMesureOuverte(true); }}>
+                  Mesurer sur place
+                </button>
                 <button type="button" className={bouton} disabled={!selection} onClick={() => setModeCarte(geometrie ? "modifier" : "dessiner")}>
                   {geometrie ? "Corriger le contour" : "Dessiner le contour"}
                 </button>
+                {geometrie && (
+                  <button type="button" className={bouton} disabled={decoupageOuvert} onClick={() => { fermerMesure(); setDecoupageOuvert(true); }}>
+                    Découper en parcelles
+                  </button>
+                )}
                 <button type="button" className={bouton} disabled={!selection || proposition.chargement} onClick={() => setModeCarte("pointer")}>
                   Repérer le champ depuis le satellite
                 </button>
@@ -333,8 +403,24 @@ export function EcranCarteTerrain() {
             {modeCarte === "dessiner" && "Touche chaque coin du champ, puis le premier coin pour fermer. Ensuite, déplace les coins si besoin et valide."}
             {modeCarte === "modifier" && "Déplace les coins ; touche le milieu d'un côté pour ajouter un coin. Puis valide."}
             {modeCarte === "pointer" && "Touche le milieu de ton champ sur la carte : Cultiso cherche ses limites sur les images récentes."}
-            {modeCarte === "voir" && "Fond satellite de 2016 (10 m) : pour un contour précis, appuie-toi sur l'image récente de la parcelle ou marche le tour avec ton téléphone."}
+            {modeCarte === "voir" && "Le fond de carte date de 2016 et un point y fait 10 m : il sert à se repérer, pas à mesurer. Pour une surface sûre, utilise « Mesurer sur place »."}
           </p>
+
+          {mesureOuverte && selection && (
+            <MesureTerrain
+              onApercu={montrerApercu}
+              onFermer={fermerMesure}
+              onControle={garderControle}
+              onEnregistrer={async (g, source, mesure) => {
+                await enregistrerContour(g, source, mesure);
+                fermerMesure();
+              }}
+            />
+          )}
+
+          {decoupageOuvert && choisie?.geometrie && (
+            <DecoupageTerrain key={`${choisie.id}-${choisie.geometrie.coordinates.flat(3).length}`} nom={choisie.nom} geometrie={choisie.geometrie} onCreer={creerParcelles} onFermer={() => setDecoupageOuvert(false)} />
+          )}
 
           {(proposition.chargement || proposition.erreur || proposition.valeur) && (
             <Carte className="space-y-2" aria-live="polite">
@@ -431,6 +517,7 @@ export function EcranCarteTerrain() {
             <>
               <Carte className="space-y-3">
                 <TitreSection titre={`${choisie?.nom ?? "Parcelle"}${surfaceChoisie !== null ? ` · ${surfaceChoisie.toLocaleString("fr-FR")} ha` : ""}`} />
+                <p className="m-0 text-[13px] text-muted">{origineContour}</p>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Image récente de la parcelle">
                   <button type="button" className={bouton} aria-pressed={image.valeur?.genre === "ndvi"} disabled={image.chargement} onClick={() => montrerImage("ndvi")}>
                     Vigueur récente

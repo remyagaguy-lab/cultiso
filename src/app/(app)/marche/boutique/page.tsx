@@ -1,5 +1,5 @@
-import BoutiqueClient from "@/components/espaces/marche/BoutiqueClient";
+import { PageBoutiqueVendeur } from "@/components/espaces/marche/reel/PagesMarche";
 
 export default function PageBoutique() {
-  return <BoutiqueClient />;
+  return <PageBoutiqueVendeur />;
 }

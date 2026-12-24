@@ -1,9 +1,7 @@
-import LivreurPwaClient from "@/components/espaces/marche/LivreurPwaClient";
+import { PageCourses } from "@/components/espaces/marche/reel/PagesMarche";
 
-export const metadata = {
-  title: "Cultiso Livreur PWA | Logistique Marché",
-};
+export const metadata = { title: "Mes courses | Cultiso" };
 
 export default function PageLivreur() {
-  return <LivreurPwaClient />;
+  return <PageCourses />;
 }

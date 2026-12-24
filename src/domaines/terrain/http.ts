@@ -11,7 +11,7 @@ import { ErreurTerrain } from "./service";
 
 export { json };
 
-const STATUT_TERRAIN: Record<ErreurTerrain["code"], number> = { invalide: 400, introuvable: 404, refuse: 403, base: 500 };
+const STATUT_TERRAIN: Record<ErreurTerrain["code"], number> = { invalide: 400, introuvable: 404, refuse: 403, existe: 409, base: 500 };
 const STATUT_PERCEPTION: Record<ErreurPerception["code"], number> = { invalide: 422, introuvable: 404, indisponible: 503, non_configure: 503 };
 
 export function reponseErreurTerrain(erreur: unknown): Response {

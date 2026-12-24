@@ -12,10 +12,12 @@ import {
   LayersMinimalisticIcon,
   MapPointIcon,
   SettingsIcon,
+  UserCheckIcon,
   UsersGroupTwoRoundedIcon,
   WalletMoneyIcon,
 } from "@solar-icons/react/linear";
 import { useDemo } from "@/components/app/DemoContext";
+import { useRubriques } from "@/components/ui/Rubriques";
 import { activite, activitesVisibles, cyclesActuels, cyclesEnCours, type Membre } from "@/lib/demo";
 
 interface OngletGestion {
@@ -26,6 +28,11 @@ interface OngletGestion {
   icone: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   si?: (m: Membre) => boolean;
 }
+
+const dirige = (m: Membre) => m.role === "proprietaire" || m.role === "gerant";
+
+/** Des écrans qui relient de vrais comptes : rien à montrer dans la démonstration. */
+const RESEAU = ["missions", "cooperative", "conservation"];
 
 const ONGLETS_GESTION: OngletGestion[] = [
   { cle: "apercu", href: "/gestion", libelle: "Vue d'ensemble", exact: true, icone: LayersMinimalisticIcon },
@@ -49,19 +56,23 @@ const ONGLETS_GESTION: OngletGestion[] = [
     icone: ChartSquareIcon,
     si: (m) => m.role !== "ouvrier",
   },
+  { cle: "missions", href: "/gestion/missions", libelle: "Travail saisonnier", icone: UserCheckIcon, si: dirige },
+  { cle: "cooperative", href: "/gestion/cooperative", libelle: "Coopérative", icone: UsersGroupTwoRoundedIcon, si: dirige },
+  { cle: "conservation", href: "/gestion/conservation", libelle: "Conservation", icone: BoxIcon, si: dirige },
   {
     cle: "parametres",
     href: "/gestion/parametres",
     libelle: "Paramètres",
     icone: SettingsIcon,
-    si: (m) => m.role === "proprietaire" || m.role === "gerant",
+    si: dirige,
   },
 ];
 
 export function OngletsGestion() {
-  const { estExploitationPrete, membreActif, optionsEntreprise } = useDemo();
+  const { estDemo, estExploitationPrete, membreActif, optionsEntreprise } = useDemo();
   const chemin = usePathname() ?? "/gestion";
   const router = useRouter();
+  const ouvert = useRubriques();
 
   if (!estExploitationPrete) return null;
 
@@ -74,6 +85,7 @@ export function OngletsGestion() {
 
   const actifs = ONGLETS_GESTION.filter((o) => {
     if (o.si && !o.si(membreActif)) return false;
+    if (!ouvert(o.href) || (estDemo && RESEAU.includes(o.cle))) return false;
     if (o.cle === "terrain" && !optionsEntreprise.modules.terrainMeteo) return false;
     if (o.cle === "equipe" && !optionsEntreprise.modules.equipeTemps) return false;
     if (o.cle === "finances" && !optionsEntreprise.modules.financesDetaillees) return false;

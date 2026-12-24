@@ -1,4 +1,4 @@
-// Entrée du Worker : les requêtes vont à l'application (vinext), le déclencheur programmé lance la veille du terrain.
+// Entrée du Worker : les requêtes vont à l'application (vinext), les déclencheurs programmés lancent la veille du terrain et le relais des signaux.
 import application from "vinext/server/fetch-handler";
 
 interface Contexte {
@@ -28,19 +28,21 @@ export default {
     return traiter(requete, env, ctx);
   },
 
-  async scheduled(_declencheur: unknown, env: Record<string, unknown>, ctx: Contexte): Promise<void> {
+  async scheduled(declencheur: { cron?: string }, env: Record<string, unknown>, ctx: Contexte): Promise<void> {
     poserLiaisons(env);
     const secret = env.CRON_SECRET;
     if (typeof secret !== "string" || !secret) {
-      console.warn("[veille] CRON_SECRET absent : veille non lancée.");
+      console.warn("[planifié] CRON_SECRET absent : rien n'est lancé.");
       return;
     }
-    const requete = new Request("https://cultiso.com/api/terrain/veille", {
+    // Chaque minute : le relais des signaux (commandes, livraisons, notifications). Toutes les trois heures : la veille du terrain.
+    const tache = declencheur.cron === "* * * * *" ? "socle/relais" : "terrain/veille";
+    const requete = new Request(`https://cultiso.com/api/${tache}`, {
       headers: { Authorization: `Bearer ${secret}` },
     });
     ctx.waitUntil(
       traiter(requete, env, ctx).then(async (reponse) => {
-        console.log(`[veille] HTTP ${reponse.status} ${(await reponse.text()).slice(0, 300)}`);
+        console.log(`[${tache}] HTTP ${reponse.status} ${(await reponse.text()).slice(0, 300)}`);
       }),
     );
   },

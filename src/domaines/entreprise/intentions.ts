@@ -97,6 +97,19 @@ export function intentionEnAttente(code: CodeIntention): boolean {
   return code === "I4" || code === "I8" || code === "I9" || code === "I10";
 }
 
+/** Où continue une intention qui a son propre parcours, une fois sa rubrique ouverte. */
+export const SUITES: Partial<Record<CodeIntention, readonly string[]>> = {
+  I4: ["/moi/evoluer"],
+  I8: ["/moi/evoluer"],
+  I10: ["/moi/devenir"],
+};
+
+/** La première suite ouverte. Une activité déjà créée passe avant : on continue plus tard depuis « Faire plus ». */
+export function suiteDesIntentions(intentions: readonly CodeIntention[], ouvert: (adresse: string) => boolean): string | null {
+  if (contexteActiviteAConfigurer(intentions)) return null;
+  return intentions.flatMap((i) => SUITES[i] ?? []).find(ouvert) ?? null;
+}
+
 /** Ce que la configuration crée comme contexte d'activité, s'il y en a un. */
 export type ContexteActiviteAConfigurer = "entreprise" | "boutique" | "projet" | null;
 

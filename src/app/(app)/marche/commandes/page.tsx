@@ -1,5 +1,5 @@
-import SuiviLivraisonClient from "@/components/espaces/marche/SuiviLivraisonClient";
+import { PageAchats } from "@/components/espaces/marche/reel/PagesMarche";
 
 export default function PageSuiviCommandesMarche() {
-  return <SuiviLivraisonClient />;
+  return <PageAchats />;
 }

@@ -182,7 +182,7 @@ function resoudreContexte(pathname: string | null, entCourante: EntrepriseDemo):
  */
 export function CultisiaSidePanel({ barreEpinglee = false }: { barreEpinglee?: boolean }) {
   const pathname = usePathname();
-  const { isCultisiaOpen, closeCultisia, cultisiaContext, tokensBalance } = useAppWorkspace();
+  const { isCultisiaOpen, closeCultisia, cultisiaContext, tokensBalance, accesIA } = useAppWorkspace();
   const { entrepriseCourante } = useDemo();
   const contexte = useMemo(() => resoudreContexte(pathname, entrepriseCourante), [pathname, entrepriseCourante]);
 
@@ -235,7 +235,7 @@ export function CultisiaSidePanel({ barreEpinglee = false }: { barreEpinglee?: b
             className="inline-flex items-center gap-1 px-2 h-7 rounded-full bg-[var(--ork-use-background-brand-subtle)] border border-[var(--ork-use-border-selected)] text-[11px] font-semibold text-t-brand no-underline hover:bg-selected transition-colors tabular-nums"
           >
             <BoltIcon className="w-3 h-3 text-t-action shrink-0" aria-hidden="true" />
-            {tokensBalance === null ? "—" : tokensBalance.toLocaleString("fr-FR")}
+            {accesIA?.illimite ? "Illimité" : tokensBalance === null ? "—" : tokensBalance.toLocaleString("fr-FR")}
           </Link>
           <Link
             href="/cultisia"

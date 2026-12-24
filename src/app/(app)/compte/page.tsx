@@ -85,7 +85,7 @@ function CompteContenu() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = useMemo(() => createClient(), []);
-  const { user, userDisplayName, userInitials, userRole, tokensBalance, workspaces, activeWorkspace } = useAppWorkspace();
+  const { user, userDisplayName, userInitials, userRole, tokensBalance, accesIA, workspaces, activeWorkspace } = useAppWorkspace();
   const { estDemo, membreActif } = useDemo();
   const enLigne = useEnLigne();
   const etatLocal = useEtatLocal();
@@ -450,10 +450,12 @@ function CompteContenu() {
                 <div className="p-4 rounded-[var(--ork-use-radius-control)] bg-[var(--ork-use-background-brand-subtle)] border border-[var(--ork-use-border-selected)]">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-t-brand">Crédits Cultisia</div>
                   <div className="text-lg font-bold text-foreground mt-1 tabular-nums">
-                    {creditsAffiches === null ? "—" : creditsAffiches.toLocaleString("fr-FR")}
+                    {accesIA?.illimite ? "Illimité" : creditsAffiches === null ? "—" : creditsAffiches.toLocaleString("fr-FR")}
                   </div>
                   <div className="text-xs text-muted mt-0.5">
-                    {compte && compte.solde !== null
+                    {accesIA?.illimite
+                      ? `${accesIA.reponsesCeMois.toLocaleString("fr-FR")} réponses, ${accesIA.jetonsCeMois.toLocaleString("fr-FR")} jetons ce mois`
+                      : compte && compte.solde !== null
                       ? `${compte.consommesCeMois.toLocaleString("fr-FR")} utilisés ce mois`
                       : "Conversations, bilans & dossiers"}
                   </div>

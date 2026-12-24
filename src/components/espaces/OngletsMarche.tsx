@@ -15,7 +15,8 @@ export const ONGLETS_MARCHE = [
     libelle: "Demandes & WhatsApp",
     prefixes: ["/marche/demandes", "/marche/demandes-b2b"],
   },
-  { href: "/marche/commandes", libelle: "Suivi & livraisons", prefixes: ["/marche/commandes"] },
+  { href: "/marche/commandes", libelle: "Mes achats", prefixes: ["/marche/commandes"] },
+  { href: "/marche/listes", libelle: "Mes listes d'achat", prefixes: ["/marche/listes"] },
   { href: "/marche/boutique", libelle: "Ma boutique", prefixes: ["/marche/boutique"] },
   { href: "/marche/prix", libelle: "Cours des prix", prefixes: ["/marche/prix", "/marches"] },
   { href: "/marche/annuaire", libelle: "Annuaire", prefixes: ["/marche/annuaire"] },
@@ -26,16 +27,25 @@ export function ongletActif(chemin: string | null | undefined): string | undefin
   return ONGLETS_MARCHE.find((o) => o.prefixes.some((p) => chemin === p || chemin.startsWith(`${p}/`)))?.href;
 }
 
-/**
- * Onglets du Marché. La Place de marché, le suivi, la boutique et l'annuaire sont disponibles dès que l'exploitation
- * est active avec le module boutique/marché ; sinon seul l'écran des prix reste accessible.
- */
+/** Ce qu'un compte sans entreprise utilise : acheter et lire les prix. */
+const SANS_ENTREPRISE: readonly string[] = ["/marche/catalogue", "/marche/commandes", "/marche/prix"];
+
+/** Les onglets à montrer. Une entreprise de démonstration sans module Marché ne garde que les prix. */
+export function ongletsMontres(cas: { entreprise: boolean; demo: boolean; moduleMarche: boolean }) {
+  if (cas.entreprise && cas.moduleMarche) return [...ONGLETS_MARCHE];
+  if (cas.demo) return ONGLETS_MARCHE.filter((o) => o.href === "/marche/prix");
+  return ONGLETS_MARCHE.filter((o) => SANS_ENTREPRISE.includes(o.href));
+}
+
+/** Onglets du Marché, sur téléphone et tablette. Les compteurs d'exemple restent dans la démonstration. */
 export function OngletsMarche({ children }: { children: React.ReactNode }) {
-  const { estExploitationPrete, optionsEntreprise, entrepriseCourante, etatLocal } = useDemo();
+  const { estExploitationPrete, optionsEntreprise, entrepriseCourante, etatLocal, ecriture } = useDemo();
+  const demo = estExploitationPrete && !ecriture;
   const chemin = usePathname();
   const ouvert = useRubriques();
 
   const { commandesATraiter, livraisonsEnCours, articlesPanier, nbAnnuaire } = useMemo(() => {
+    if (!demo) return { commandesATraiter: 0, livraisonsEnCours: 0, articlesPanier: 0, nbAnnuaire: 0 };
     const bLocale = boutiqueEffective(etatLocal);
     const mLocale = marketplaceEffective(etatLocal);
     const livrees = new Set(etatLocal.livraisons.map((l) => l.commandeId));
@@ -56,13 +66,12 @@ export function OngletsMarche({ children }: { children: React.ReactNode }) {
       articlesPanier: mLocale.panier.reduce((s, x) => s + x.quantite, 0),
       nbAnnuaire: entrepriseCourante.marche.annuaire.length,
     };
-  }, [entrepriseCourante, etatLocal]);
+  }, [demo, entrepriseCourante, etatLocal]);
 
-  if (!estExploitationPrete) return <>{children}</>;
   const actif = ongletActif(chemin);
-  const ongletsVisibles = (optionsEntreprise.modules.marcheBoutique
-    ? ONGLETS_MARCHE
-    : ONGLETS_MARCHE.filter((o) => o.href === "/marche/prix")).filter((o) => ouvert(o.href));
+  const ongletsVisibles = ongletsMontres({ entreprise: estExploitationPrete, demo, moduleMarche: optionsEntreprise.modules.marcheBoutique }).filter((o) => ouvert(o.href) && !(demo && o.href === "/marche/listes"));
+  // Un seul onglet n'aide personne : rien à montrer.
+  if (ongletsVisibles.length < 2) return <>{children}</>;
 
   return (
     <>

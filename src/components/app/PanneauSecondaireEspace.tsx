@@ -207,6 +207,9 @@ export function PanneauSecondaireEspace({
           },
         ]
       : [{ href: "/accueil/creation", libelle: "Créer mon entreprise", icone: AddCircleIcon }]),
+    // Un livreur salarié n'a pas l'espace Marché : ses courses s'ouvrent d'ici.
+    ...(estPrete && membre.role === "ouvrier" && ouvert("/livreur") ? [{ href: "/livreur", libelle: "Mes courses", icone: WheelIcon }] : []),
+    ...(estPrete && !estDemo && peutAdministrer && ouvert("/accueil/liens") ? [{ href: "/accueil/liens", libelle: "Mes partages", icone: UsersGroupTwoRoundedIcon }] : []),
   ];
 
   const liensCompte: LienSecondaire[] = [
@@ -247,27 +250,36 @@ export function PanneauSecondaireEspace({
     ...(membre.role !== "ouvrier"
       ? [{ href: "/gestion/activites", libelle: "Activités & sites", icone: ChartSquareIcon }]
       : []),
+    ...(peutAdministrer && !estDemo
+      ? [
+          { href: "/gestion/missions", libelle: "Travail saisonnier", icone: UserCheckIcon },
+          { href: "/gestion/cooperative", libelle: "Coopérative", icone: UsersGroupTwoRoundedIcon },
+          { href: "/gestion/conservation", libelle: "Conservation", icone: BoxIcon },
+        ].filter((l) => ouvert(l.href))
+      : []),
     ...(peutAdministrer
       ? [{ href: "/gestion/parametres", libelle: "Paramètres", icone: SettingsIcon }]
       : []),
   ];
 
+  // Acheter et livrer ne demandent pas d'entreprise ; vendre, si.
   const liensMarche = ([
+    { href: "/marche/catalogue", libelle: "Place de marché", icone: LayersMinimalisticIcon },
+    { href: "/marche/commandes", libelle: "Mes achats", icone: MapPointIcon },
+    ...(estPrete && !estDemo ? [{ href: "/marche/listes", libelle: "Mes listes d'achat", icone: ClipboardListIcon }] : []),
     ...(estPrete && modules.marcheBoutique
       ? [
-          { href: "/marche/catalogue", libelle: "Place de marché", icone: LayersMinimalisticIcon },
+          { href: "/marche/boutique", libelle: "Ma boutique", icone: BoxIcon },
           { href: "/marche/demandes", libelle: "Demandes & WhatsApp", icone: StarsIcon },
           { href: "/marche/demandes-b2b", libelle: "Contrats B2B", icone: ClipboardListIcon },
-          { href: "/marche/commandes", libelle: "Suivi & livraisons", icone: MapPointIcon },
-          { href: "/marche/boutique", libelle: "Ma boutique", icone: BoxIcon },
           { href: "/marche/annuaire", libelle: "Annuaire", icone: UsersGroupTwoRoundedIcon },
-          { href: "/livreur", libelle: "Livreur PWA", icone: WheelIcon },
           { href: "/stockage", libelle: "Stockage froid", icone: SunIcon },
           ...(peutAdministrer
             ? [{ href: "/admin/marche", libelle: "Admin Marché", icone: UserCheckIcon }]
             : []),
         ]
       : []),
+    { href: "/livreur", libelle: "Livrer", icone: WheelIcon },
     { href: "/marche/prix", libelle: "Cours des prix", exact: true, icone: GraphNewUpIcon },
     ...(estPrete ? [{ href: "/marche/prix/proposer", libelle: "Proposer un prix", icone: AddCircleIcon }] : []),
   ] as LienSecondaire[]).filter((l) => ouvert(l.href));
@@ -452,7 +464,7 @@ export function PanneauSecondaireEspace({
               </ul>
             </div>
 
-            {estPrete && (
+            {estPrete && ent.marche.prix_references.length > 0 && (
               <div className="border-t border-border pt-3">
                 <p className="m-0 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
                   Références du moment

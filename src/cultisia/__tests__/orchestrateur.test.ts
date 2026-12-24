@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { CreditsEnMemoire, CreditsEpuises } from "../credits";
+import { CreditsEnMemoire, CreditsEpuises, SOLDE_ILLIMITE } from "../credits";
 import { appel, FauxModele, texte, usage, type TourScripte } from "../llm/faux-modele";
 import { lancerCultisia, MESSAGE_PLAFOND, type RequeteCultisia } from "../orchestrateur";
 import { registreParDefaut } from "../outils";
@@ -129,6 +129,17 @@ describe("orchestrateur Cultisia", () => {
     const { modele, dependances } = preparer([[texte("ne doit pas être appelé")]], new Map([["u1", 0]]));
     await expect(lancerCultisia(requete(), dependances)).rejects.toBeInstanceOf(CreditsEpuises);
     expect(modele.requetes).toHaveLength(0);
+  });
+
+  it("un compte sans limite n'est jamais bloqué, et le solde technique n'est pas envoyé à l'écran", async () => {
+    const { credits, dependances } = preparer([[texte("ok"), usage(37000)]], new Map([["u1", SOLDE_ILLIMITE]]));
+    credits.debiter = async (utilisateurId, jetons) => {
+      credits.debits.push({ utilisateurId, jetons });
+      return SOLDE_ILLIMITE;
+    };
+    const evenements = await collecter(await lancerCultisia(requete(), dependances));
+    expect(evenements.at(-1)).toEqual({ type: "done", jetons: 37000 });
+    expect(credits.debits).toEqual([{ utilisateurId: "u1", jetons: 37000 }]);
   });
 
   it("n'envoie au modèle que la fenêtre de mémoire, sans rôle system venu du client", async () => {

@@ -8,7 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { lireCompte } from "@/modules/compte/lecture";
+import { lireAccesIA, lireCompte, type AccesIA } from "@/modules/compte/lecture";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { ETAT_VIDE, definirOptionsEntreprise } from "@/lib/local/etat";
@@ -80,6 +80,8 @@ interface AppWorkspaceContextValue {
   userRole: string;
   /** Crédits Cultisia de l'entreprise active ; null tant qu'ils sont inconnus ou réservés aux gérants. */
   tokensBalance: number | null;
+  /** Accès à Cultisia de la personne connectée : le super admin n'a pas de limite. */
+  accesIA: AccesIA | null;
   workspaces: CultisoWorkspace[];
   localEnterprises: EntrepriseEnregistree[];
   activeWorkspace: CultisoWorkspace;
@@ -456,6 +458,20 @@ export function AppWorkspaceProvider({
     };
   }, [supabase, idEntrepriseBase, isCultisiaOpen]);
 
+  const [accesLu, setAccesLu] = useState<{ id: string; acces: AccesIA } | null>(null);
+  const idUtilisateur = user?.id ?? null;
+  useEffect(() => {
+    if (!idUtilisateur) return undefined;
+    let annule = false;
+    lireAccesIA(supabase)
+      .then((acces) => !annule && setAccesLu({ id: idUtilisateur, acces }))
+      .catch((e: unknown) => console.error("Accès à Cultisia illisible :", e));
+    return () => {
+      annule = true;
+    };
+  }, [supabase, idUtilisateur, isCultisiaOpen]);
+  const accesIA = accesLu && accesLu.id === idUtilisateur ? accesLu.acces : null;
+
   // Sans entreprise, la base retombe sur le solde du compte (20 000 jetons offerts s'il n'a jamais servi).
   const soldePersonnel: unknown = user?.app_metadata?.tokens_balance;
   const tokensBalance = idEntrepriseBase
@@ -512,6 +528,7 @@ export function AppWorkspaceProvider({
     userInitials,
     userRole,
     tokensBalance,
+    accesIA,
     workspaces,
     localEnterprises,
     activeWorkspace,

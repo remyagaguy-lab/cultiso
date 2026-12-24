@@ -117,7 +117,7 @@ BEGIN
     RAISE EXCEPTION 'ÉCHEC P1 : prix introuvable par nom';
   END IF;
   PERFORM * FROM prix.derniers_par_nom(ARRAY['Œuf'], current_date - 30);
-  IF (SELECT count(*) FROM compte.demandes_demo) <> 1 THEN RAISE EXCEPTION 'ÉCHEC D2 : demande de démo non enregistrée'; END IF;
+  IF (SELECT count(*) FROM compte.demandes_demo WHERE contact = '+228 90 00 00 00') <> 1 THEN RAISE EXCEPTION 'ÉCHEC D2 : demande de démo non enregistrée'; END IF;
   PERFORM terrain.enregistrer_observations('f1000000-0000-0000-0000-000000000001',
     '[{"grandeur":"ndvi","valeur":0.5,"observe_le":"2026-12-01","source":"satellite","source_ref":"s2"}]');
 END $$;

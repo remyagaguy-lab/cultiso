@@ -5,7 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { MODELES_REGLES } from "@/domaines/regles/moteur";
-import { schemaGeometrieParcelle } from "./geometrie";
+import { schemaGeometrieParcelle, schemaPolygone } from "./geometrie";
 import { ClientPerception } from "./perception";
 import { calculerFicheSite, clientService, definirContour, ErreurTerrain, lireFicheEnregistree, lireSite } from "./service";
 
@@ -45,11 +45,20 @@ export async function listerSites(client: SupabaseClient) {
   };
 }
 
+/** Un contrôle au décamètre : il s'ajoute aux mesures du site sans toucher au contour. */
+export const schemaControle = z.object({ id: z.uuid(), surface_ha: z.number().positive().max(50_000) });
+export async function enregistrerControle(client: SupabaseClient, siteId: string, d: z.infer<typeof schemaControle>) {
+  if (!z.guid().safeParse(siteId).success) throw new ErreurTerrain("Identifiant de site invalide.", "invalide");
+  const { error } = await client.schema("exploitation").rpc("enregistrer_mesure", { p_site: siteId, p_methode: "decametre", p_surface_ha: d.surface_ha, p_id: d.id });
+  if (error) throw new ErreurTerrain(error.code === "42501" ? error.message : `Enregistrement impossible : ${error.message}`, error.code === "42501" ? "refuse" : "base");
+  return { surface_ha: d.surface_ha };
+}
+
 /** Tout ce qu'il faut pour l'écran d'un site : contour, fiche, mesures récentes, alertes, appareils, règles. */
 export async function suiviSite(client: SupabaseClient, siteId: string) {
   const site = await lireSite(client, siteId);
   const depuis = new Date(Date.now() - 400 * 86_400_000).toISOString();
-  const [fiche, obs, alertes, appareils, regles] = await Promise.all([
+  const [fiche, obs, alertes, appareils, regles, mesures] = await Promise.all([
     lireFicheEnregistree(client, siteId),
     client.schema("terrain").from("observations").select("grandeur, valeur, valeur_texte, unite, observe_le, source, statut").eq("site_id", siteId)
       .gte("observe_le", depuis).order("observe_le", { ascending: false }).limit(1000),
@@ -58,9 +67,12 @@ export async function suiviSite(client: SupabaseClient, siteId: string) {
     client.schema("terrain").from("appareils").select("id, nom, type, protocole, grandeurs, etat, derniere_mesure_le, batterie_pct").eq("site_id", siteId),
     client.schema("terrain").from("regles").select("id, nom, grandeur, operateur, seuil, gravite, active").eq("entreprise_id", site.entreprise_id)
       .or(`site_id.is.null,site_id.eq.${siteId}`),
+    client.schema("exploitation").from("mesures_terrain").select("id, methode, surface_ha, precision_m, marge_ha, mesure_le, actuelle").eq("site_id", siteId)
+      .order("mesure_le", { ascending: false }).limit(10),
   ]);
+  // Les mesures arrivent avec la migration 20261224093000 : tant qu'elle n'est pas appliquée, l'écran marche sans elles.
   for (const r of [obs, alertes, appareils, regles]) if (r.error) throw new ErreurTerrain(`Lecture impossible : ${r.error.message}`, "base");
-  return { site, fiche, observations: obs.data ?? [], alertes: alertes.data ?? [], appareils: appareils.data ?? [], regles: regles.data ?? [] };
+  return { site, fiche, observations: obs.data ?? [], alertes: alertes.data ?? [], appareils: appareils.data ?? [], regles: regles.data ?? [], mesures: mesures.data ?? [] };
 }
 
 export function recalculerFiche(client: SupabaseClient, siteId: string) {
@@ -70,11 +82,39 @@ export function recalculerFiche(client: SupabaseClient, siteId: string) {
 export const schemaContourSite = z.object({
   geometrie: schemaGeometrieParcelle,
   source: z.enum(["dessin", "gps", "contour_propose", "import"]).default("dessin"),
+  // Comment le contour a été mesuré, et de combien il peut se tromper.
+  mesure: z
+    .object({
+      id: z.uuid(),
+      methode: z.enum(["gps_coins", "gps_marche", "gps_tour", "recepteur_precis", "releve_geometre"]),
+      precision_m: z.number().min(0).max(100).nullable(),
+      marge_ha: z.number().min(0).max(50_000).nullable(),
+      points: z.array(z.object({ lng: z.number(), lat: z.number(), precision: z.number() })).max(2000),
+    })
+    .optional(),
 });
 
 export async function enregistrerContour(client: SupabaseClient, siteId: string, d: z.infer<typeof schemaContourSite>) {
-  const surface = await definirContour(client, siteId, d.geometrie, d.source);
+  const surface = await definirContour(client, siteId, d.geometrie, d.source, d.mesure);
   return { surface_mesuree_ha: surface };
+}
+
+/** Le découpage d'un site en parcelles. Le même envoi répété (réseau coupé) ne découpe qu'une fois. */
+export const schemaDecoupage = z.object({
+  id: z.uuid(),
+  parcelles: z.array(z.object({ nom: z.string().trim().min(1).max(120), geometrie: schemaPolygone })).min(2).max(51),
+  /** Accord donné pour retirer les parcelles d'un découpage précédent, si elles n'ont jamais servi. */
+  remplacer: z.boolean().default(false),
+});
+
+export async function decouperSite(client: SupabaseClient, siteId: string, d: z.infer<typeof schemaDecoupage>) {
+  if (!z.guid().safeParse(siteId).success) throw new ErreurTerrain("Identifiant de site invalide.", "invalide");
+  const { data, error } = await client.schema("exploitation").rpc("decouper_site", { p_site: siteId, p_id: d.id, p_parcelles: d.parcelles, p_remplacer: d.remplacer });
+  if (error) {
+    const connue = error.code === "42501" ? "refuse" : error.code === "23514" ? "invalide" : error.code === "23505" ? "existe" : "base";
+    throw new ErreurTerrain(connue === "base" ? "Le découpage n'a pas pu être enregistré." : error.message, connue);
+  }
+  return { parcelles: data as number };
 }
 
 export const schemaStatutAlerte = z.object({ statut: z.enum(["vue", "traitee", "ignoree"]) });

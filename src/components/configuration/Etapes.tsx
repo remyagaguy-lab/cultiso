@@ -3,9 +3,10 @@
 import { useState, type ComponentType, type ReactNode } from "react";
 import { AddCircleIcon, BuildingsIcon, CartLarge2Icon, CaseMinimalisticIcon, CheckCircleIcon, ChefHatIcon, CloseCircleIcon, DeliveryIcon, LeafIcon, LetterIcon, Rocket2Icon, ShopIcon, SquareAcademicCapIcon } from "@solar-icons/react/linear";
 import {
-  FORMES_ENTREPRISE, GROUPES_INTENTIONS, INTENTIONS, LIBELLE_ETAT_FILIERE, UNITES_TAILLE, UNITE_PAR_DEFAUT, intentionEnAttente,
+  FORMES_ENTREPRISE, GROUPES_INTENTIONS, INTENTIONS, LIBELLE_ETAT_FILIERE, UNITES_TAILLE, UNITE_PAR_DEFAUT, SUITES, intentionEnAttente,
   type CodeIntention, type EtatFiliere, type FiliereSaisie, type TypeActivite,
 } from "@/domaines/entreprise/intentions";
+import { useRubriques } from "@/components/ui/Rubriques";
 import { FAMILLES_FILIERES } from "@/domaines/entreprise/filieres-proposees";
 import { REGIONS, VILLES, lirePhraseConfiguration } from "@/domaines/entreprise/phrase-configuration";
 import type { Brouillon } from "./brouillon";
@@ -27,6 +28,7 @@ function Champ({ label, facultatif, children }: { label: string; facultatif?: bo
 /* 1. Ce que la personne veut faire */
 export function EtapeIntentions({ b, changer }: PropsEtape) {
   const [ouverte, setOuverte] = useState(false);
+  const ouvert = useRubriques();
   const [phrase, setPhrase] = useState("");
   const [echo, setEcho] = useState("");
   const basculer = (code: CodeIntention) => changer({ intentions: b.intentions.includes(code) ? b.intentions.filter((c) => c !== code) : [...b.intentions, code] });
@@ -53,7 +55,7 @@ export function EtapeIntentions({ b, changer }: PropsEtape) {
                 const Icone = ICONES[i.code];
                 return (
                   <button key={i.code} type="button" className="cf-tuile" data-large={i.code === "I2" || undefined} aria-pressed={b.intentions.includes(i.code)} onClick={() => basculer(i.code)}>
-                    <Icone className="cf-ic" /><span>{i.libelle}{i.code === "I2" ? <small>Cultiver, élever, transformer, faire du commerce ou rendre des services</small> : null}{intentionEnAttente(i.code) ? <small>Ouvre bientôt. On garde ton choix.</small> : null}</span>
+                    <Icone className="cf-ic" /><span>{i.libelle}{i.code === "I2" ? <small>Cultiver, élever, transformer, faire du commerce ou rendre des services</small> : null}{intentionEnAttente(i.code) && !SUITES[i.code]?.some((s) => ouvert(s)) ? <small>Ouvre bientôt. On garde ton choix.</small> : null}</span>
                     <CheckCircleIcon className="cf-coche" />
                   </button>
                 );

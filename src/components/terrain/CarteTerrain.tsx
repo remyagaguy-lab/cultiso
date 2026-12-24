@@ -8,7 +8,7 @@
 import { roles } from "@/design-system/jetons";
 import React, { useEffect, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { GeoJSONSource, Map as CarteMapLibre, MapMouseEvent, StyleSpecification } from "maplibre-gl";
+import type { GeoJSONSource, Map as CarteMapLibre, MapMouseEvent, Marker, StyleSpecification } from "maplibre-gl";
 import type { TerraDraw } from "terra-draw";
 import { emprise } from "@/domaines/terrain/geometrie";
 import type { GeometrieParcelle } from "@/domaines/terrain/types";
@@ -38,6 +38,10 @@ interface Props {
   onPoint: (longitude: number, latitude: number) => void;
   superposition: Superposition | null;
   proposition: GeometrieParcelle | null;
+  /** Repère posé sur la carte (lieu de retrait, adresse de livraison). */
+  repere?: { lng: number; lat: number } | null;
+  /** En mode « pointer », toucher la carte de trop loin la rapproche au lieu de poser un point imprécis. */
+  zoomPourPointer?: number;
 }
 
 // Maplibre ne lit pas les variables CSS : couleurs prises dans les rôles du design system (thème Clair, fond satellite).
@@ -114,16 +118,19 @@ function premierPolygone(g: GeometrieParcelle): GeoJSON.Polygon {
   return g.type === "Polygon" ? { type: "Polygon", coordinates: g.coordinates } : { type: "Polygon", coordinates: g.coordinates[0] };
 }
 
-export function CarteTerrain({ parcelles, selection, onSelection, mode, onBrouillon, onPoint, superposition, proposition }: Props) {
+export function CarteTerrain({ parcelles, selection, onSelection, mode, onBrouillon, onPoint, superposition, proposition, repere = null, zoomPourPointer = 0 }: Props) {
   const conteneur = useRef<HTMLDivElement>(null);
   const carte = useRef<CarteMapLibre | null>(null);
   const dessin = useRef<TerraDraw | null>(null);
   const [pret, setPret] = useState(false);
   const [panne, setPanne] = useState<string | null>(null);
   // Références vers les derniers rappels et le mode : les écouteurs de la carte sont posés une seule fois.
-  const rappels = useRef({ onSelection, onBrouillon, onPoint, mode });
+  const marque = useRef<Marker | null>(null);
+  const creerMarque = useRef<(() => Marker) | null>(null);
+  const [posee, setPosee] = useState(false);
+  const rappels = useRef({ onSelection, onBrouillon, onPoint, mode, zoomPourPointer });
   useEffect(() => {
-    rappels.current = { onSelection, onBrouillon, onPoint, mode };
+    rappels.current = { onSelection, onBrouillon, onPoint, mode, zoomPourPointer };
   });
 
   // Création de la carte et de l'outil de dessin (une fois).
@@ -131,7 +138,7 @@ export function CarteTerrain({ parcelles, selection, onSelection, mode, onBrouil
     let annule = false;
     (async () => {
       try {
-        const [{ Map, NavigationControl, GeolocateControl, ScaleControl, AttributionControl, setWorkerUrl }, td, { TerraDrawMapLibreGLAdapter }] = await Promise.all([
+        const [{ Map, NavigationControl, GeolocateControl, ScaleControl, AttributionControl, Marker, setWorkerUrl }, td, { TerraDrawMapLibreGLAdapter }] = await Promise.all([
           import("maplibre-gl"),
           import("terra-draw"),
           import("terra-draw-maplibre-gl-adapter"),
@@ -141,6 +148,15 @@ export function CarteTerrain({ parcelles, selection, onSelection, mode, onBrouil
         setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
         const m = new Map({ container: conteneur.current, style: STYLE, ...VUE_DEPART, maxZoom: 19, attributionControl: false });
         carte.current = m;
+        creerMarque.current = () => new Marker({ color: TERRE_CUITE });
+        setPosee(true);
+        // Posé avant la fin du chargement : sur un réseau faible, le point se place sans attendre toutes les images.
+        m.on("click", (e: MapMouseEvent) => {
+          const { mode: actuel, zoomPourPointer: seuil, onPoint: poser } = rappels.current;
+          if (actuel !== "pointer") return;
+          if (m.getZoom() < seuil) m.easeTo({ center: e.lngLat, zoom: Math.min(m.getZoom() + 4, seuil), duration: 400 });
+          else poser(e.lngLat.lng, e.lngLat.lat);
+        });
         m.addControl(new AttributionControl({ compact: true }), "bottom-right");
         m.addControl(new NavigationControl({ showCompass: false }), "top-right");
         m.addControl(new GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false }), "top-right");
@@ -176,9 +192,6 @@ export function CarteTerrain({ parcelles, selection, onSelection, mode, onBrouil
           });
           m.on("mouseleave", "parcelles-fond", () => {
             if (rappels.current.mode === "voir") m.getCanvas().style.cursor = "";
-          });
-          m.on("click", (e: MapMouseEvent) => {
-            if (rappels.current.mode === "pointer") rappels.current.onPoint(e.lngLat.lng, e.lngLat.lat);
           });
 
           const draw = new td.TerraDraw({
@@ -238,9 +251,22 @@ export function CarteTerrain({ parcelles, selection, onSelection, mode, onBrouil
       }
       carte.current?.remove();
       carte.current = null;
+      marque.current = null;
       dessin.current = null;
     };
   }, []);
+
+  // Repère : la carte y va quand il vient d'ailleurs (position du téléphone).
+  const [lng, lat] = [repere?.lng, repere?.lat];
+  useEffect(() => {
+    const m = carte.current;
+    if (!posee || !m) return;
+    marque.current?.remove();
+    marque.current = null;
+    if (lng === undefined || lat === undefined) return;
+    marque.current = creerMarque.current?.().setLngLat([lng, lat]).addTo(m) ?? null;
+    if (!m.getBounds().contains([lng, lat]) || m.getZoom() < 12) m.jumpTo({ center: [lng, lat], zoom: 15 });
+  }, [posee, lng, lat]);
 
   // Contours affichés.
   useEffect(() => {
@@ -317,7 +343,7 @@ export function CarteTerrain({ parcelles, selection, onSelection, mode, onBrouil
         aria-label="Carte des parcelles. Les mêmes actions sont disponibles avec les boutons à côté de la carte."
       />
       {!pret && !panne && (
-        <div className="absolute inset-0 grid place-items-center text-[13px] text-muted animate-pulse" aria-live="polite">
+        <div className="pointer-events-none absolute inset-0 grid place-items-center text-[13px] text-muted animate-pulse" aria-live="polite">
           Chargement de la carte…
         </div>
       )}

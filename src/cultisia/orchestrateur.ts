@@ -2,7 +2,7 @@
  * Orchestrateur de Cultisia : compose le prompt, appelle le modèle, exécute les outils, diffuse le flux.
  * Ne dépend ni du réseau ni de la base : tout est injecté (`DependancesCultisia`).
  */
-import { verifierSolde, type ServiceCredits } from "./credits";
+import { SOLDE_ILLIMITE, verifierSolde, type ServiceCredits } from "./credits";
 import type { AccesDonnees } from "./donnees";
 import type { EvenementCultisia } from "./evenements";
 import { modeleConfigure, type AppelOutilModele, type MessageModele, type ModeleLangage } from "./llm/client";
@@ -157,5 +157,5 @@ async function* executerCultisia(
       console.error("[cultisia] débit des crédits impossible", cause);
     }
   }
-  if (!erreur) yield { type: "done", jetons, ...(solde !== undefined ? { solde } : {}) };
+  if (!erreur) yield { type: "done", jetons, ...(solde !== undefined && solde !== SOLDE_ILLIMITE ? { solde } : {}) };
 }

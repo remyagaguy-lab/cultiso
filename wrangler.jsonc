@@ -17,6 +17,7 @@
   "workers_dev": true,
   "main": "./cloudflare/worker.ts",
   // Veille du terrain toutes les trois heures (cloudflare/worker.ts).
+  // À ajouter en même temps que la migration 20261224092000_livraison.sql : "* * * * *", le relais des signaux.
   "triggers": { "crons": ["0 */3 * * *"] },
   "observability": { "enabled": true },
   // Le contenu du site public : textes dans D1, photos et PDF dans R2. Lus par src/lib/site/base/stockage.ts.
