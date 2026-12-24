@@ -72,7 +72,7 @@ export async function suiviSite(client: SupabaseClient, siteId: string) {
   ]);
   // Les mesures arrivent avec la migration 20261224093000 : tant qu'elle n'est pas appliquée, l'écran marche sans elles.
   for (const r of [obs, alertes, appareils, regles]) if (r.error) throw new ErreurTerrain(`Lecture impossible : ${r.error.message}`, "base");
-  return { site, fiche, observations: obs.data ?? [], alertes: alertes.data ?? [], appareils: appareils.data ?? [], regles: regles.data ?? [], mesures: mesures.data ?? [] };
+  return { site, fiche, observations: obs.data ?? [], alertes: alertes.data ?? [], appareils: appareils.data ?? [], regles: regles.data ?? [], mesures: mesures.error ? undefined : (mesures.data ?? []) };
 }
 
 export function recalculerFiche(client: SupabaseClient, siteId: string) {

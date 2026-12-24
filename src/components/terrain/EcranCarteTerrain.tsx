@@ -214,14 +214,15 @@ export function EcranCarteTerrain() {
   }
 
   async function garderControle(ha: number) {
-    if (selection && mode === "compte") {
+    if (selection && mode === "compte" && suivi?.mesures) {
       await monCompte.controler(selection, ha);
       await chargerSuivi(selection);
     }
     const ecart = geometrie ? (surfaceHa(geometrie) / ha - 1) * 100 : null;
     setAnnonce(
       `Contrôle au décamètre : ${(ha * 1e4).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} m².` +
-        (ecart === null ? "" : ` Le contour donne ${Math.abs(ecart).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} % ${ecart >= 0 ? "de plus" : "de moins"}.`),
+        (ecart === null ? "" : ` Le contour donne ${Math.abs(ecart).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} % ${ecart >= 0 ? "de plus" : "de moins"}.`) +
+        (mode === "compte" && !suivi?.mesures ? " Note ce chiffre : il n'est pas encore gardé dans ton compte." : ""),
     );
     fermerMesure();
   }
@@ -312,6 +313,8 @@ export function EcranCarteTerrain() {
   const meteoCourante = meteo && meteo.pour === geometrie ? meteo : null;
   const surfaceChoisie = choisie?.geometrie ? surface(choisie) : null;
   const mesureActuelle = suivi?.mesures?.find((m) => m.actuelle);
+  // Dans un compte, le découpage s'enregistre avec les tables des mesures : sans elles, il n'est pas proposé.
+  const decoupagePossible = mode !== "compte" || Boolean(suivi?.mesures);
   const controle = suivi?.mesures?.find((m) => m.methode === "decametre");
   const marge = mode === "compte" ? (mesureActuelle?.marge_ha ?? null) : (locale?.margeHa ?? null);
   const origine = mode === "compte" ? (mesureActuelle?.methode === "releve_geometre" ? "import" : mesureActuelle ? "gps" : "dessin") : locale?.source;
@@ -388,7 +391,7 @@ export function EcranCarteTerrain() {
                 <button type="button" className={bouton} disabled={!selection} onClick={() => setModeCarte(geometrie ? "modifier" : "dessiner")}>
                   {geometrie ? "Corriger le contour" : "Dessiner le contour"}
                 </button>
-                {geometrie && (
+                {geometrie && decoupagePossible && (
                   <button type="button" className={bouton} disabled={decoupageOuvert} onClick={() => { fermerMesure(); setDecoupageOuvert(true); }}>
                     Découper en parcelles
                   </button>
